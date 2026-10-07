@@ -4,6 +4,22 @@ Academic workspace for the **Master's degree in Data Science at Berliner Hochsch
 
 This repository contains coursework, study notes, assignments, projects, exam preparation, and eventually the master's thesis.
 
+## Current semester
+
+**Winter Semester 2026/27**
+
+The current semester contains:
+
+- Business Intelligence
+- Computer Science for Big Data
+- Data Science Platform
+- Mathematical Models
+- Python for Data Science
+- Statistical Computing
+- Fortgeschrittene Softwaretechnik
+
+See [courses/ws-2026-27](./courses/ws-2026-27/) for the course workspaces.
+
 ## Repository structure
 
 - `courses/` — course-specific notes, exercises, and coursework
