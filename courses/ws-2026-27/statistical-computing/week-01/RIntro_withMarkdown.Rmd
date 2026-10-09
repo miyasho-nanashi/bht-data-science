@@ -1,0 +1,1888 @@
+---
+title: "Introduction to Handling Data in R for Data Science and Statistical Computing (as a supplement to many online materials, official and otherwise)"
+author: "Ulrike Grömping"
+date: "4 November 2021"
+graphics: yes
+encoding: UTF-8
+output:
+  bookdown::pdf_document2:
+    fig_caption: yes
+    fig_height: 3.5
+    fig_width: 7
+    keep_tex: yes
+    number_sections: yes
+    toc: no
+  bookdown::html_document2:
+    css: ../shiny/css-statistik.css
+    fig_caption: no
+    fig_height: 3.5
+    fig_width: 7
+    number_sections: yes
+    toc: yes
+    toc_float: yes
+  pdf_document:
+    fig_caption: yes
+    fig_height: 3.5
+    fig_width: 7
+    keep_tex: yes
+    number_sections: yes
+    toc: no
+  word_document:
+    fig_caption: yes
+    fig_height: 3.5
+    fig_width: 7
+header-includes:
+  - \usepackage{mdframed}
+  - \definecolor{shadecolor}{gray}{.95}
+  - \renewenvironment{Shaded}{\begin{mdframed}[
+      backgroundcolor=shadecolor,
+      linecolor = shadecolor,
+      leftmargin=\dimexpr\leftmargin-2pt\relax,
+      innerleftmargin=1.6pt,
+      innertopmargin=5pt,
+      skipabove=10pt,skipbelow=3pt
+    ]}{\end{mdframed}}
+  - \catcode`\@=11
+    \let \saveverbatime \@xverbatim
+    \def \@xverbatim {\leftskip = 1cm\relax\saveverbatime}
+    \catcode`\@=12
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, class.source="mycode", class.output="myout")
+source("data/readLeeds18.R")
+require(data.table)
+require(roperators)
+options(reindent.spaces = 2)
+```
+
+**This material is work in progress. It will be extended and most likely also corrected in places.**
+
+R packages used or mentioned (apart from the standard packages **base**, **stats**, **graphics**, **methods**, **utils**):
+
+**data.table**, **roperators**, **fasttime**, **readr**, **RCurl**, **xml2**, **XML**, **htmltab**, **httr**, **knitr**, **kableExtra**, **lubridate**, **stargazer**
+
+
+# Installation and Getting Started
+Download the R installation file for your OS from a "Comprehensive R Archive Network" (CRAN) Mirror.
+For Windows and MacOS, there are prepared binaries.
+*With Linux, it's more complicated --> research on the web*
+
+## Setting up R itself
+Follow the [installation instructions](https://cran.r-project.org/) on CRAN.
+
+R has a GUI, which can e.g. be accessed by (double-)clicking the R symbol (Windows).
+The R GUI is not very convenient; we will therefore mainly work with a more convenient interface, the RStudio Integrated Development Environment (IDE), short RStudio. Occasionally, RStudio has difficulties with some R code; for these occasions it is good to remember the conventional R GUI.
+
+## Setting up RStudio
+For efficient work with R, it is recommended to use RStudio. This can be installed from the <a href="https://www.rstudio.com/products/rstudio/download/#download">Rstudio server</a>. Instructions on its installation and use can be found there.
+
+For a first idea on how to use R, go to the Console window in RStudio and enter the command
+
+```{r help, eval=FALSE}
+help.start()
+```
+
+This opens a help window which offers a  selection of help topics.
+For R beginners, "An Introduction to R" is a good choice. This text by Venables and others (2018) is also available as a pdf file. Don't allow yourself to get frustrated: 
+this text - like many help files in R - has some hard-to-read parts; it is usually wise to take each and every word at face value.
+
+I recommend that you immediately install a number of packages that will be useful throughout our class:
+
+   1. Choose a CRAN Mirror (menu `Tools -> Global Options -> Packages`)
+   2. Run the command
+      `install.packages( c("car", "DAAG", "effects", "mosaic", "vcd", "data.table", "roperators", "lubridate") )` (or install those packages using the menu `Tools -> Install Packages...`)
+
+The command `install.packages` or the menu can be used any time for installing further packages of interest.
+
+## Resources for learning R
+This material tries to give a structured introduction to the fundamentals of R. 
+
+In addition, you find many more or less useful things on the web; a small selection is listed in the "References" section (Section&nbsp;\@ref(sec:ref)).
+
+And, of course, you can always consult the documentation. It sometimes also pays off to consider the R FAQ, especially if R completely annoys or confuses you. Furthermore, there are mailing lists (e.g. R help), and many R questions are also discussed on StackOverflow. 
+
+# R packages {#sec:packages}
+The R functionality comes in "packages". 
+
+## Repositories and priorities
+Base R packages (**base**, **compiler**, **datasets**, **graphics**, **grDevices**, **grid**, **methods**, **parallel**, **splines**, **stats**, **stats4**, **tcltk**, **tools**, **utils**) are installed with every R installation. All other packages have to be separately installed.
+
+There is a small set of generally recommended CRAN packages that cover a range of statistical methods:
+
+```{r recommended, cache=TRUE, cache.path="RIntro_withMarkdown_cache", echo=FALSE}
+ap <- available.packages(repos="https://cran.r-project.org")
+ap[ap[,3]=="recommended" & !is.na(ap[,3]), 2:3]
+```
+
+CRAN is the most important repository for stable R packages. There is a large community of contributors who provide packages for special purposes; many of them, including myself, are first and foremost statisticians rather than computer scientists. CRAN provides an automated process that ensures a set of rules for keeping the entire system of R packages workable. Nevertheless, there is substantial variability in package philosophies and package quality. CRAN holds `r nrow(ap)` packages (status `r date()`). The <a href="https://cran.r-project.org/web/views/">CRAN task views</a> provide a task-based overview of selected packages. (Note that task views are more or less up-to-date.) Task views potentially have core packages and a longer list of optional packages. CRAN package **ctv** allows to install packages by task views.
+
+Besides CRAN, there is the large repository Bioconductor dedicated to packages used in Biotech. Furthermore, some packages can be installed from development repositories (R-Forge, Github). 
+
+## Working with packages
+Add-on packages can be installed from RStudio's package installation menu (`Tools -> Install packages`) or using the command `install.packages`. Mostly, packages extend the range of available functions. Many packages also provide object classes, example data sets and further objects. Packages have a namespace. All their objects exist in the package namespace; some are for internal usage only (and their APIs are not meant for package users) and some are exported for giving direct access to users, whenever the package is loaded.
+
+Installed packages can be loaded by the `library` command or by the `require` command; the latter checks whether the package is already loaded and only loads it otherwise. Even if an installed package is not loaded, its functions can be used by explicitly requesting them, e.g. `DAAG::align2D` for a function from package *DAAG* that aligns two sets of coordinates with each other.
+
+`::` requests a function that is exported by the package namespace, `:::` requests an internal unexported function from a package, e.g. `DAAG:::obounce`. Usually, there should be no need to request a function that is not exported by a package. Exceptions are methods for generic functions that are usually not exported, while their inspection may nevertheless be of interest (see Section&nbsp;\@ref(sec:OO)).
+
+## Packages for reproducible research
+For reproducible research, the entire process from data collection over data cleansing and all levels of data analysis must be well-organized and well-documented. R packages **rmarkdown** (e.g. in the flavor **bookdown**) and **knitr** help in this process. With **rmarkdown** (used from within RStudio or not), it is (relatively) straightforward to write reports interwoven with data analyses. For example, this material has been produced using these tools. Note that one can switch between html, pdf and Word documents, among others, with html and pdf documents being supported much better than Word documents. A [CRAN task view on reproducible research](https://cran.r-project.org/web/views/ReproducibleResearch.html) gives an overview.
+
+## Packages for handling (large) data
+* Package **sqldf** ([https://github.com/ggrothendieck/sqldf](https://github.com/ggrothendieck/sqldf)) allows to operate on data frames through SQL (function `sqldf`), and also allows to filter data on the fly, while reading (function `read.csv.sql`).
+* Package **data.table** ([https://github.com/Rdatatable/data.table/wiki](https://github.com/Rdatatable/data.table/wiki)) allows to read and operate on large data fast, and also has a syntax that is somewhat related to SQL.
+* The so-called "tidyverse", which is a meta package that comprises several other packages by RStudio authors, "is an opinionated collection of R packages designed for data science" (quote from <a href="https://www.tidyverse.org/">https://www.tidyverse.org/</a>). This meta package has some components that care about speed and handling of large data (packages **tibble** and **dplyr**, for example). For an account of the tidyverse world, look at Grolemund and Wickham (2017). 
+* A nice small package for converting character strings to dates in case of large data is the package **fasttime** with its single function `fastPOSIXct`. It can make a huge difference whether one converts a string directly using the standard function `as.Date` or applies `fastPOSIXct` first (e.g. factor 100 in the benchmark below on my Windows 10 machine).
+
+```{r fasttimedemo, eval=FALSE}
+zeichen <- rep("2021/07/20 00:00:00", 1000000)
+system.time(as.Date(zeichen)) ## approx 8.7 s
+system.time(as.Date(fasttime::fastPOSIXct(zeichen))) ## approx 0.09 s
+```
+
+Among these tools, this introduction focuses on package **data.table** (besides covering base R tools, of course). You are welcome to also use other approaches - you simply won't learn them from me, and you can't answer my exam questions using them.
+
+# The very basics {#sec:basics}
+R does not know scalars - a number is a length 1 numeric vector. Nevertheless, we will start considering numbers and single character strings.
+
+## Assignments, numbers, commands
+The following brief line of code contains several elements of the R syntax:
+
+```{r xabcd}
+    x <- 2; a <- 3; b <- 1; c <- 1.5; d <- -1L
+    ## define numbers
+```
+
++ a semicolon allows to combine several commands in one row;
+  it is permitted but not required to finish the line with a semicolon.
++ `<-` is the recommended assigment syntax (`=` also works, but should be reserved for options).
++ `#` starts a comment.
++ The decimal separator is the point ("."). 
+  We will see how numbers with decimal comma can be read from data files.
++ The postfix "L" declares a number to be an integer.
+
+Grouping code:
+
++ Parentheses (`()`) group operations within an expression,
++ curly brackets (`{}`) group blocks of commands 
+  (e.g. for functions or `if`/`else` blocks).
+
+
+## Naming conventions {#sec:namkonv}
+Use of lower or upper case letters matters!
+
+```{R grossklein}
+    a
+    A <- 100
+    a
+```
+
+The letters, numbers and the special characters `.` and `_` can be used in  
+syntactically valid names; 
+names must not start with a digit; 
+names that start with a point (which must not be immediately followed by a digit) correspond to hidden objects. 
+
+```{R namen}
+    nyNumber <- 7; my.number <- 9; your_number <- -3
+    .secretNumber <- 999
+    ls()
+```
+
+`ls()` lists the Contend of the current environment (Workspace).
+Use the option `all.names=TRUE` for also showing hidden objects:
+
+```{R allenamen}
+    ls(all.names=TRUE)
+```
+
+It is possible, but usually not useful, 
+to assign syntactically invalid names, by enclosing them in quotes.
+Special characters (e.g. umlauts) can even be syntactically valid without quotes, depending on system settings; 
+however, they are detrimental to transportability (between machines, over time) and should thus be avoided!
+
+## Atomic vectors and data types
+R knows so-called "atomic" vectors and lists. An atomic vector consists of elements of a single data type. 
+
+### Data types
+Possible types for atomic vectors are 
+
+* `logical`. Possible elements of logical vectors are `TRUE`, `FALSE` or `NA` (= not available, i.e., missing); for historical reasons, `T` and `F` also represent `TRUE` and `FALSE`.
+* `numeric`, more specific: `integer` or `double`. Possible elements of numeric vectors are numbers, `NA` (= not available), `NaN` (= not a number, e.g. 0/0), `-Inf` or `+Inf` (for infinite results, e.g. obtained by 1/0).
+* `complex` (rare, ignored in the following). 
+* `raw` (rare, ignored in the following). 
+* `character`. Possible elements of character vectors are character strings or NA (= not available). Note: we will later discuss a special representation of character-valued vectors, the factor.
+
+Empty vectors can be initialized by the commands `logical`, `numeric`, `integer`, `double`, or `character`, giving the number of elements; all elements of thus-initialized vectors are `FALSE` (locical), `0` (numeric) or `""` (character). It is also possible to specify length zero vectors.
+
+Besides the atomic vectors, there is a `NULL` object that is an empty object of no data type at all.
+
+Note that `"NA"` or `""` or `NULL` are different from `NA`.
+
+```{r missing}
+is.na("A");is.na("NA");is.na(NA);
+is.na("");is.na(numeric(0));is.na(NULL)
+```
+
+Missing and infinite values can occur as results of calculations.
+
+```{r NaN}
+7/0; 0/0; -7/0; NA/2
+is.na(NaN)
+is.nan(NA)
+is.finite(Inf)
+```
+
+### Elementary functions for handling atomic vectors
+As was mentioned before, a scalar is an atomic vector of length one. 
+
+* The simplest way of defining a non-empty vector with more than one element is to use the function `c` for combining elements into a vector. A single element is a vector of length&nbsp;1 and does not need the `c` function. 
+* Function `length` retrieves the number of vector elements. 
+* Function `nchar` retrieves the vector of numbers of characters in a vector of character strings.
+
+Examples for `length` and `nchar`:
+```{r examples}
+cvec1 <- "statistical computing"
+cvec2 <- c("statistical", "computing")
+length(cvec1)
+length(cvec2)
+nchar(cvec2)
+```
+
+Vectors of all types can have missing elements (`NA` or `NaN` (numeric only), see above); note that `""` or `"NA"` in a character vector are not missing values!
+
+Data types can be queried using functions 
+
+* `str` (for structure), 
+* `class`, `typeof`, `mode`,
+* `is.logical`, `is.integer`, `is.double`, `is.numeric`, `is.character`. 
+
+A few examples:
+```{R Typabfragen}
+    str(a); class(a); typeof(a); is.numeric(a); is.integer(a)
+    str(d); class(d) ; typeof(d); is.numeric(d); is.integer(d)
+    L <- d == -1  ## comparison (see below)
+    str(L); class(L) ; typeof(L); is.logical(L)
+    zeich <- "characterString"
+    str(zeich); class(zeich); typeof(zeich); is.character(zeich)
+```
+
+### Coercion {#sec:coerce}
+Changes between data types are possible by coercion; this happens using function `as.whatever` (replacing `whatever` with the desired type). In all coercions, `NA` (or `NaN`) values are coerced to `NA` values. 
+
+\begin{description}
+\item{logical vs. numeric:}
+Coercing logical to numeric yields 0 for \texttt{FALSE} (or \texttt{F}) and 1 for `\texttt{TRUE} (or \texttt{T}): coercing numeric to logical yields \texttt{FALSE} for zero and \texttt{TRUE} for all other numbers.
+\item{logical vs. character:}
+Coercing a logical to a character vector yields a vector containing the character strings \texttt{"TRUE"} or \texttt{"FALSE"} and possibly \texttt{NA} values; the reverse coercion coerces \texttt{"T"}, \texttt{"True"}, \texttt{"true"} or \texttt{"TRUE"} to logical \texttt{TRUE}, \texttt{"F"}, \texttt{"False"}, \texttt{"false"}, or \texttt{"FALSE"} to logical \texttt{FALSE}; all other values (regardless whether or not they represent numbers) are coerced to \texttt{NA}. 
+\item{integer vs. double} Coercion of integer to double is trivial. When coercing double to integer, numbers are truncated towards zero; coercing infinite values to integer yields \texttt{NA}. Caution: the truncation towards zero implies that approximately integral computational results may be wrongly interpreted as the next smaller integer - if in doubt, round them! 
+ 
+\item{character vs. numeric:}
+A number coerced to character becomes a character string with all digits; this will rarely yield the desired result without precautions on formatting, except possibly for integers (see function \texttt{sprintf}). Coercing a character vector to a number will yield \texttt{NA}, unless the character string contains a number.
+\end{description}
+
+
+An example on character coercion vs. formatting:
+```{r coercion}
+## numeric to character
+vec <- c(1,2,3,4,5)/6
+as.character(vec)
+sprintf("%0.3f", vec)
+```
+
+Remember that an atomic vector can only have a single data type; this implies that coercion may happen implicitly, when combining elements of different types into a single atomic vector (or when replacing an element of a vector).
+
+```{r implicitcoerce}
+c(2, 5, "d")       ## coerced to character
+c(FALSE, TRUE, 27) ## coerced to numeric
+c(FALSE, 3, "d")   ## coerced to character
+```
+
+Implicit coercion may also happen by using functions or operators that require certain data types. Coercions always follow the rules outlined in this section.
+
+## Comparisons{#sec:comparisons}
+A few initial comparisons show how R handles numbers:
+
+```{R Vergleiche1}
+    a == 2         ## Compare a with the numbers 2 and 3
+    a == 3
+```
+
+The comparison using `==` compares the numeric value and declares the integer `d` to be identical to the number `-1`, which has not been declared to be an integer; if you want the integrality property to be respected, the function `identical` should be used.
+```{R Vergleiche2}
+    d == -1
+    identical(d, -1); identical(d, -1L)
+```  
+
+The following comparison operators are generally on offer:
+
+`==, >, >=, <, <=, !=, %in%`
+
+Except for `%in%` (which checks whether the LHS vector elements are contained in the RHS vector), these operate element wise on vectors of equal length, *recycling the shorter vector if necessary* (see Section&nbsp;\@ref(sec:recycle)).
+
+`!` is also used for negating an entire statement (unary logical operator, see next section).
+```{R Vergleiche3}
+    d != -1
+    !(d == 1)
+```  
+
+For strings, `==` and `!=` work as expected, while order comparisons may depend on the machine (e.g.: "A" < "b" or not). R package **data.table** defines further infix comparison operators: `%like%`, `%between%` and `%inrange%` (`?like`, `?between`, `?inrange`, with **data.table** loaded). 
+
+* `%like%` checks whether the LHS character vector contains the RHS pattern
+* `%between%` checks whether the LHS vector is between the first (=lower) and second (=upper) component of the RHS vector or two-element list (including the boundaries)
+* `%inrange%` checks whether the LHS vector is in any of the ranges specified by corresponding pairs of elements of first (=lower) and second (=upper) component of list RHS
+
+```{r inrange}
+c(3, 25, 40, 50, 60, 75, 90) %between% c(20, 55)
+c(3, 25, 40, 50, 60, 75, 90) %inrange% list(c(20,45,70), c(30, 55, 80))
+```
+
+We already saw `identical` for a strict equality check of two objects. `all.equal` is a different tool that returns information on the nature of a difference (and is less strict than `identical`, as evidenced by `all.equal(1L, 1)`).
+
+```{r allequal}
+1==TRUE
+identical(1, TRUE)
+(comp <- all.equal(1, TRUE))
+## can be made into guaranteed logical by wrapping it in isTRUE
+isTRUE(comp)
+isTRUE(all.equal(1, as.numeric(TRUE)))
+```
+
+## Operators {#sec:operators}
+### Built-in standard operators
+`:` counts in steps of plus or minus 1 from the LHS to the RHS (takes length one vectors as arguments only).
+
+```{R vector_colon}    
+    3:12   ## colon increases by "+1"
+    12:3   ## or decreases by "-1"
+    ## result is integer, if possible
+    6:pi   ## integer: 6 5 4
+    pi:6   ## numeric: pi, pi+1, pi+2
+```
+
+The following element wise calculation operators are defined between two numeric vectors; they are listed in order of precedence: 
+
+* `^` for exponentiation,
+* `*, /` for multiplication and division,
+* `+, -` for addition and subtraction.
+
+`:` preceeds `*` and `/`, but succeeds `^`.
+
+```{r hierarch}
+2^3:3^2  ## colon succeeds ^
+2/3:3*2  ## colon preceeds / and *
+```
+
+The comparison operators `==, >, >=, <, <=, !=` of the previous section also operate element wise. They succeed all the calculation operators in the operator hierarchy (otherwise the result below would become `c(4, 8)`, with `TRUE` counting as 1 and `FALSE` as 0):
+
+```{r compweakest}
+c(2, 3) + c(3, 4) == c(3, 2) + c(1, 5)
+```
+
+The following element wise logical operators exist in R:
+
++ `!`:  negation (unary operator)
++ `&`, `|`: And or Or element wise
++ `xor(l1, l2)`:  *either* the logical expression `l1` *or* the logical expression `l2`; strictly speaking, this is a function and not an operator.
+
+```{r logicalop}
+xor(c(1,2,2) < c(2,2,3), c(1,2,2) < c(1,3,3))
+(c(1,2,2) < c(2,2,3)) & (c(1,2,2) < c(1,3,3))
+(c(1,2,2) < c(2,2,3)) | (c(1,2,2) < c(1,3,3))
+```
+
+The logical operators succeed the comparison operators in the operator hierarchy; `!` preceeds `&` which in turn preceeds `|`.
+
+`?Syntax` gives an overview of general R operators and their precedence behavior.
+
+The following overall logical operators and functions (that return a one-element logical vector) exist in R:
+
++ `&&`, `||`: And or Or connecting one-element logicals (or using the first element only, without warning (!))
++ `all(L)`: `TRUE` if all elements of the logical vector L are `TRUE`
++ `any(L)`: `TRUE` if at least one element of the logical vector L is `TRUE`
+
+
+```{r singleandor}
+(c(1,2,2) < c(2,2,3)) && (c(1,2,2) < c(1,3,3))
+(c(1,2,2) < c(2,2,3)) || (c(1,2,2) < c(1,3,3))
+```
+    
+Overall comparisons are possible using functions `all` and `any`, applied to logical vectors:
+
+```{R allany}
+    a <- c(2,4)
+    b <- c(5,6)
+    all(a < b); any(2*a < b); all(2*a < b)
+```
+
+Remember also the functions `identical` and `all.equal` (the latter combined with `isTRUE`), see Section&nbsp;\@ref(sec:comparisons).
+
+For the combination of character strings, functions `paste` or `paste0` can be used,
+further functions allow manipulations of strings (see Section&nbsp;\@ref(sec:strings)).
+
+### Type conversion
+When using operators or functions that require a certain type, arguments are coerced to that type where possible (see Section&nbsp;\@ref(sec:coerce) for how this is done).
+
+### Recycling {#sec:recycle}
+When using element wise operators on two vectors of different lengths, the shorter vector is recycled as many times as needed for matching the longer vector. If its length does not divide that of the longer vector, a warning is thrown.
+
+```{r recycle}
+1:4 + 2:3
+1:5 + 2:3
+```
+
+### Operators provided by package **roperators** {#sec:roperators}
+The recent package **roperators** adds several groups of operators:
+
+Two additional logical operators supplement the base ones:
+
+* `%xor%` operator for exclusive or
+* `%aon%` operator for all or nothing
+
+Some additional comparison operators are provided, and the first group of three operators show different behavior than the built-in ones for missing values:
+
+* `%==%`, `%<=%`, `%>=%` check equality, a less or equal or a greater or equal relation, with `NA` evaluated as equal to `NA` (equality is exact for these operators)
+* `%~=%` checks approximate equality (floating point accuracy)
+* `%ni%` checks whether the elements of the object on the left-hand side are *not in* the object on the right-hand side (as opposed to %in%)
+* `%><%` and  `%>=<%` check whether the elements of the object on the left-hand side are between the two elements of the right-hand side object (excluding or including these)
+
+Base R concatenates strings using functions `paste` or `paste0`; there are no operators between strings. Package **roperators** provides several:
+
+* `%+%` corresponds to `paste0`, i.e., simply glues two strings together.
+* `%-%` subtracts the right-hand side string from the left-hand side string (all occurrences are removed).
+* `%s*%` replicates the left-hand side string as many times as required by the right-hand side (glued together); the right-hand side can have length&nbsp;1 or the length of the left-hand side; it behaves like the `times` argument of function `rep`.
+* `%s/%` counts the number of times disjoint instances of the right-hand side string are contained in the left-hand side string.
+
+Some operators modify objects in place (this is not otherwise usual in R):
+
+* `%+=%` adds the right-hand side expression "in place" to the object on the left-hand side (numeric or string),
+* `%-=%` subtracts the right-hand side expression "in place" from the object on the left-hand side (numeric or string),
+* `%*=%` multiplies the object on the left-hand side "in place" with right-hand side expression (numeric),
+* `%/=%` divides the object on the left-hand side "in place" by the right-hand side expression (numeric),
+* `%^=%` exponentiates the object on the left-hand side "in place" with the right-hand side expression (numeric),
+* `%root=%` subjects the object on the left-hand side "in place" to the root specified by the right-hand side expression (e.g., square root, if the object of the right-hand side is 2) (numeric),
+* `%log=%` takes the logarithm the object on the left-hand side to the base specified by the expression on the right-hand side; this is also done "in place" (numeric).
+
+
+## Control structures
+### Conditional execution 
+`?Control`  shows the syntax of R control structures. Conditional statements follow the syntax
+
+    if(cond) expr
+    if(cond) cond.expr  else  alt.expr
+    
+* When using control structures within functions, there may be a line break before `else`; this is not permitted when executing code from the console. 
+* `expr`, `cond.expr` and `alt.expr` can contain a single command or a group of commands in curly brackets. 
+* It is important that `cond` returns **a single** logical value (`&&` or `||` are appropriate here); otherwise, only the first element is used, with a warning!
+
+Note: there is also an `ifelse`-function that carries out element wise conditional statements involving vectors.
+
+### Loops 
+The syntax for loops and further control structures can be found below. In addition to these, there is the function `replicate` (use `?replicate` for more detail on this practical function) for repeated random execution of a statement.
+ 
+    for (var in seq) expr
+    while (cond) expr
+    repeat expr
+    break
+    next
+
+* `expr` is a single command or a group of commands in curly brackets.
+* `cond` must return a single logical value, as before.
+* `break` stops execution of the innermost loop, `next` moves the innermost loop to the next looping index.
+
+Note that it is unadvisable to sequentially extend an object in a loop. Thus, objects should always be initialized with the necessary size, e.g. with the `vector` function (see Section&nbsp;\@ref(sec:vecdefine)).
+
+Note: it often makes sense to avoid loops, and many loops can be avoided by applying functions to vectors, matrices, or dimensions of matrices (e.g. functions `sum`, `colSums` or `rowSums`). Another way for avoiding loops is to use the `apply` or `outer` functions (see Section&nbsp;\@ref(sec:apply)).
+
+## Storing and retrieving
+### Working directory
+`getwd()` queries the working directory,
+`setwd` (`?setwd`) can modify it.
+In RStudio, the working directory can be set in the `Session` menu.
+
+### Path specifications
+Path specifications can be absolute (e.g. `"c:/users/messie/r/data/readdata.r"`) or relative to the current working directory (e.g. `"readdata.r"` or `"data/read.data.r"` or `"data\\read.data.r"`); note that the backslash in paths must be duplicated or replaced by a forward slash.
+
+### Storing scripts
+For working with larger amounts of code, the R GUI has a script window, and RStudio has script windows as well.
+Open the R GUI script window via the file menu (File --> New Script, or for an existing script, File --> Open Script). 
+Stored scripts make your work reproducible.
+
+Scripts can also be embedded in Rmarkdown documents; these files (extension `Rmd`) can e.g. be created from RStudio with `File -> New File -> R Markdown`. This document has been written with Rmarkdown, using Rmarkdown is also a very useful way for working on exercises.
+
+### The work space
+Every R session has a workspace, and objects in that space (the global environment) are directly accessible.
+
++ `ls()`
++ `ls(all.names=TRUE)`  
+
+lists the content of the work space, with or without hidden objects ([see above](#sec:namkonv)). In RStudio, the `Enviroment` tab lists the elements of the work space, as well as of other namespaces.
+
++ `rm(list=ls(all.names=TRUE))` empties the workspace; `rm` stands for "remove"; 
+  function `rm` can also remove specific objects only (`?rm`).
+
+### Saving and loading R objects
++ `save.image()`  stores the entire work space in the working directory under the name `.RData`. 
+  You can also specify a different name. Usual file endings are `RData` or `rda`.
++ `save` allows to store selected objects (`?save`) to `RData` or `rda` files.
++ `saveRDS` stores a single object (`?saveRDS`) to an `rds` file.
+
+In workspaces stored with `save.image` or `save`, the objects are stored together with their names. These workspaces can be loaded into an R session using the command `load`; if the session already holds objects which have the same names as those in the loaded workspace, these are overwritten by loading. 
+
+On the contrary, `saveRDS` stores the content of the R object only, without storing its name. An object stored with `saveRDS` can be loaded with `readRDS`. When loading such an object, one has to specify a name for it and thus does not silently and unknowingly overwrite an existing object.
+
+The "R Internals" manual, accessible for example after calling `help.start()`, explains the data structure of these files.
+
+### The history
+Commands `savehistory`, `loadhistory` or `history` (`?history`) handle the session's history of R commands.
+
+The `History` tab of RStudio also holds the history, and allows to resubmit or store commands from it.
+
+
+## Functions
+This section is on using functions. Section \@ref(sec:fndef) will give further detail and will discuss self-written functions. 
+
+R functions are generally called with arguments in parentheses (`()`). If the parentheses are omitted, the function definition is printed.
+Simple functions include `sum`, `mean`, `max`, `min`, `pmax`, `pmin`, .... 
+
+```{R sum}
+sum
+sum(23, 12, 1, -7)
+sum(23, 12, 1, NA, -7)
+sum(23, 12, 1, NA, -7, na.rm=TRUE)
+```
+
+Many R functions have the useful feature of providing a `...` argument (called ellipsis). This argument has two main purposes:
+
+* It allows to leave the number of arguments unspecified for functions that can take a varying number of arguments of the same nature, like `c` or `rbind` or `sum`.
+* It allows to collect arguments that can be passed on to other functions. For example, functions for plotting often allow passing on general arguments on plot symbol, color, line width etc. to functions called inside the function code. We will see an example in Section&nbsp;\@ref(sec:fndef).
+
+Functions can have arguments with and without defaults. For example, the function definition of function `count.fields` (see below) has the argument "file", which must be specified, because it does not have a default. All the other arguments have defaults. By the way, note the useful function `head` in the code below: it displays the start of the object it is applied to. 
+
+```{r funcf}
+head(count.fields, n=2)  ## display first two lines of count.fields function
+```
+
+If argument names are not given, arguments must be given in the order specified in the function definition. Argument names can be abbreviated, as long as the abbreviation is unambiguous. However, arguments that occur after an ellipsis cannot be abbreviated.
+
+You find more information on R functions in Section&nbsp;10 of the Introduction to R.
+
+# Data structures in R
+This section explains the general data structures available in R in some detail. The most fundamental distinction is that between atomic vectors (see Sections \@ref(sec:vecs) and \@ref(sec:arrays)) and lists (see Sections&nbsp;\@ref(sec:lists) and \@ref(sec:lists2)): the atomic vectors we have already met with have to consist of "atoms" of a single data type, whereas the elements of a list can be of an arbitrary nature. A list is also a vector, but not an *atomic* vector.
+
+R handles matrices and arrays (see Section&nbsp;\@ref(sec:arrays)) as special cases of atomic vectors with "attributes", whereas data are typically handled with special types of lists that also carry certain attributes.
+
+## More on atomic vectors {#sec:vecs}
+In this section, we consider atomic vectors that are not matrices or arrays (i.e., do not have a `dim` attribute). Calculations and comparisons between atomic vectors, including consequences on type conversion and recycling of elements, were already covered in Section&nbsp;\@ref(sec:basics)
+
+### Define atomic vectors {#sec:vecdefine}
+
+#### ... with function `c` (part I) ###
+Function `c` combines elements into a vector. The following examples illustrate that R enforces a common data type for all vector elements: 
+
+* a mix of double and integer becomes double, 
+* a mix of logical and numeric becomes numeric, 
+* a mix that involves any character element becomes character.
+
+```{R vector_c}    
+    (V1 <- c(3,5,22,8))
+    (V2 <- c(3L,5L,22L,8L))
+    (V3 <- c(3L,5L,22,8))
+    identical(V1, V3)     ## TRUE (numeric)
+    identical(V2, V3)     ## FALSE (integer)
+    (V4 <- c(3,5,"22",8))  ## all elements become character
+    identical(V1, as.numeric(V4))
+```
+
+Function `c` can define vectors with named elements.
+```{R vector_benannt}
+    (V5 <- c(a=2, b=5, ende=27)) ## named
+```
+
+#### ... as sequences of numbers
+We already saw the colon operator (`:`), which creates a sequences with step length +1 or -1.
+
+Function `seq` (`?seq`) allows more general sequences. The result is of type `ìnt` or `double`, and according to the help it is hard to predict the type. One can create sequences by specifying `from`, `to` and `by`. 
+```{R vector_seq, error=TRUE}
+    seq(3, 12, 1)   
+    seq(3, 12, 3)   
+    seq(3, 12, -3)  
+```
+
+Another use of `seq` is the specification of `from`, `to` and `length.out`, or `along.with` instead of `length.out` for obtaining the required length from another vector.
+
+Functions `seq_len` and `seq_along` create index vectors.
+
+```{R vector_seq2, error=TRUE}
+    ## the following commands create an index vector 
+    ## with the same length as V1
+    seq_along(V1) 
+    seq_len(length(V1))  ## length determines the length
+    1:length(V1)  
+```
+
+  
+#### ... by replication of patterns (part I)
+Function `rep` (`?rep`) repeats vectors with different possible strategies: the arguments are `x`, `times`, `each` and `length.out`. 
+
+* `x` is the vector to be replicated.
+* `times` can be a single number or a vector with the same length as `x`:
+    * If it is a single number, it repeats the entire vector `x` so many times.
+    * If it is a vector, it repeats each element of `x` as many times as the corresponding element of `times` indicates. 
+    
+    Note that non-integer `times` vaues are truncated towards zero, which makes it important to make sure that calculated numbers are not slightly too small.
+    If there is only a single unnamed argument in addition to `x`, it is interpreted as `times`.
+* The single integer `each` repeats each element of `x` the specified number of times before switching to the next element of `x`. In other words, `each=3` is equivalent to `times=rep(3, length(x))`. `each` can be combined with a single integer `times`, which creates a pattern, e.g. `rep(1:4, each=3, times=2)`.
+* The `length.out` argument specifies the target length of the result (non-integer values are rounded towards zero). `x` is repeated as many times as needed for obtaining a vector of that length (and possibly fractionally repeated, e.g. `rep(1:4, length.out=10)`). If `length.out` is specified, `times` is ignored. `length.out` can be combined with `each`, however; in that case, `each is applied first`. 
+
+```{R vector_rep}
+    rep(1:4, 3)   
+    rep(1:4, 4:1)   
+    rep(1:4, each=2, times=3)
+    rep(1:4, length.out=10)
+    rep(1:4, length.out=10, each=2)
+```
+    
+Function `rep` works for arbitrary types of atomic vectors (and even for lists).
+
+#### Define an empty vector
+One sometimes wants to specify an empty vector of a given length. We already saw functions `integer`, `numeric`, `character` or `logical` (among others). Equivalently, function `vector` can be used with the appropriate `mode` argument. 
+
+```{R emptyvec}
+vector(3, mode="logical")
+```
+
+Function `vector` can also be used for initializing a list (see later).
+
+### Accessing elements of an atomic vector
+#### ... using numeric index
+Vector elements can be accessed by placing a number or a numeric index vector in square brackets. 
+
+If a numeric index vector is used, the same element can be repeatedly accessed; for invalid index elements, an `NA` value (not available) is returned.
+
+It is also possible to deselect elements by using `-` with a numeric vector.
+
+```{R vector_ind}
+    V1 <- c(3,5,22,8)
+    V1[3]
+    V1[-3]
+    V1[c(4,2,3,1,6,3,2,4,5)] 
+```
+
+#### ... using a logical vector
+Vector elements can be accessed by specifying a logical vector that has the value `TRUE` for all desired elements. For most meaningful applications, *this vector should have the same length as the vector to pick from*. Deviating from this rule is possible: if it is too short, it is recycled as necessary (without warning!); if it is too long, NA entries are added to the result, if `TRUE` elements occur for non-existing positions. 
+
+Function `which` queries a logical vector and returns the positions of the `TRUE` entries; thus, it can obtain a numeric index vector from a logical vector
+```{R vector_log}
+        L1 <- V1>6
+        L1          ## same length as V1
+        V1[L1]      ## keeps the elements with L1==TRUE
+        V1[V1>6]    ## without the detour via L1
+        which(L1)   ## indices of elements with L1==TRUE
+        V1[c(TRUE, FALSE, TRUE)] ## recycled (no warning!)
+        V1[c(TRUE, FALSE, TRUE, FALSE, TRUE)] ## NA added
+```
+
+#### ... using element names
+Elements of a named vector can be accessed by specifying a character vector of names in square brackets. 
+
+```{r }
+V5
+V5[c("b","ende","c")]
+```
+
+### Special vectors: factors {#sec:factors}
+An R factor is a data structure for a (usually character) vector with (usually) a few different values. For a set of `nlev` different values, the internal representation of the levels are the integers from 1 to `nlev`; the levels themselves are separately stored (as an attribute, see Section&nbsp;\@ref(sec:attrs)). Recoding a factor is easily possible by reassigning the levels: the code below translates the English color names to German.
+
+```{r factor}
+str(ff <- factor(c("blue", "yellow", "blue", "red", "blue", "red")))
+nlevels(ff)
+(oldlev <- levels(ff))
+## new levels in German
+newlev <- c("blau", "rot", "gelb")
+levels(ff) <- newlev
+## caution: user responsibility 
+## that the new level names are in the adequate order
+ff
+```
+
+Factors can be ordered or not; ordered factors are created with the command `ordered`. Note that factor levels are always character strings, even though they sometimes represent numbers; accessing the numeric values of the factor levels (instead of the internal integer representation) requires special care.
+
+```{r facnum}
+(ffn <- ordered(c(10, 100, 10, 1000, 10)))   ## note the "<" between levels
+as.numeric(ffn)
+as.numeric(as.character(ffn))
+as.numeric(levels(ffn))[ffn]   ## faster for long vectors
+## alternatively, use f.as.numeric(ffn) of package roperators
+```
+
+For categorical variables with a small number of possible values, factors are useful 
+
+* for statistical modeling (e.g. for automatically treating the variable adequately in a regression model, see next semester)
+* for efficient handling of long vectors (see above). 
+
+### Vector wise execution
+Vector wise execution is useful and can sometimes be much faster than using a loop. The following example illustrates this: the goal is to subtract `5` from all elements of `Vt1` that exceed `6`. 
+
+```{R vector_looplong, cache=TRUE}
+    Vt1 <- rep(3:9, 100000)
+## vector wise
+    Vt2 <- Vt1
+    system.time(Vt2[Vt1 > 6] <- Vt2[Vt1 > 6] - 5)
+    
+## using a loop
+    Vt2 <- Vt1
+    system.time(for (i in seq_along(Vt1)) 
+        if (Vt1[i] > 6) Vt2[i] <- Vt1[i] - 5)
+```
+
+
+## Lists, Part I {#sec:lists}
+`list` objects are *non-atomic* vectors whose elements are arbitrary objects.  
+    
+### Define General lists
+Lists can be defined in various ways: 
+
+* by using function `list` (`?list`) 
+* by initializing an empty list (all elements `NULL`) using function `vector` (`?vector`) with argument `mode=list`
+* by converting an atomic vector to a list (`as.list`). 
+
+Here are simple examples:
+```{R listdef}
+    (ll <- list(l=list("a", "old"), v=c(2,-100), s="s"))
+    as.list(3:4)
+```
+    
+Lists are often the result from applying a function, since functions can only return a single result; a list is an easy way to collect various results in a single structure. 
+
+Functions `c` and `rep` can also be applied to lists.
+```{r replist}
+rep(ll, each=2)
+c(ll, 7)
+```
+
+### Access list elements {#sec:listaccess}
+The subsequent code shows how list elements can be accessed: 
+
+* `[[]]` or `$` with the name of a list element access individual list elements; for `$`, unambiguous starts of names are sufficient (but one should not rely on that), for `[[]]`, this behavior can be requested by setting `exact=FALSE`. 
+* `[]` selects a sub list with one or more list elements; *the result is again a list*.
+
+
+```{R listenzugriff}
+    ll[2]     ## list with only the second element
+    ll[[2]]   ## the second element
+    ll[[1]]$x ## the element x of the first list element 
+```
+
+```{r accesslist}
+## column access for data frame (and list) swiss
+## which contains (among others) the elements
+## Fertility, Examination and Education
+## using incomplete names
+swiss$Fert
+swiss[["Fert"]]
+swiss[["Fert", exact=FALSE]]
+swiss$E
+swiss$Ex
+## better: swiss$Examination
+```
+
+## Attributes {#sec:attrs}
+We briefly look at attributes. The attributes of an R object can be queried with the functions `attributes` or `attr`, and set with function `attr`. There are special attributes, for example `names`, `class` or `levels`, that have specific accessor functions. Attributes will e.g. be used to declare atomic vectors as matrices or arrays (see Section&nbsp;\@ref(sec:arrays)). The following code specifies and displays the factor from Section&nbps;\@ref(sec:factors), retrieves its attributes, specifically retrieves the `levels` attribute with `attr`, and retrieves the `levels` attribute with its dedicated accessor function.
+
+```{r attr}
+ffn <- ordered(c(10, 100, 10, 1000, 10))
+attributes(ffn)  ## the result is a named list
+attr(ffn, "levels")
+levels(ffn)      ## the result is a character vector
+```
+
+## Matrices and arrays {#sec:arrays}
+Matrices are rectangular arrangements of a single data type (i.e., into rows and columns), arrays generalize matrices into more than two dimensions. Functions `dim`, `nrow`, `ncol` and `length` can be used to query the dimensions of the object:
+
+* `dim` returns the vector of dimension extents, e.g. `c(2, 4)` for the $2 \times 4$ matrix `M1`
+* `nrow` returns the number of rows (e.g. 2), 
+* `ncol` returns the number of columns (e.g. 4),
+* `length` returns the number of elements (e.g. 8).
+
+```{r matrices1}
+(M1 <- matrix(1:8, nrow=2, ncol=4))
+dim(M1)
+length(M1)
+```
+
+Matrices and arrays are atomic vectors with dimension attributes, which is why they have to consist of a single data type only; if necessary, this is enforced by R using type coercion.
+
+### Define and handle matrices and arrays
+Functions `matrix` (`?matrix`) or `array` (`?array`) directly define a matrix or an array from a vector of elements. The vector is arranged into the requested form, if necessary repeating it as often as needed, and per default column by column; for `matrix`, the default can be modified using the argument `byrow`. 
+
+```{R mat}
+    (M1 <- matrix(1:8, nrow=2, ncol=4))  
+    (M2 <- matrix(1:8, nrow=2, ncol=4, byrow=TRUE))
+    ### the dimnames argument uses a list; we will learn about lists later
+    (A1 <- array(1:8, dim=c(2,2,2), dimnames=list(rows=paste0("R", 1:2),
+            columns=paste0("C",1:2), pages=paste0("P", 1:2))))
+```
+
+Function `t` (`?t`) transposes a matrix, function `aperm` switches dimensions of a general array.
+
+```{r taperm}
+t(M1)
+aperm(A1, c(2,1,3))
+```
+
+Note that matrices and arrays are simply vectors with dimension (and class) attributes.
+```{R mat2}
+    (v <- 1:8)  
+    is.matrix(v)
+    attr(v, "dim") <- c(2, 4); class(v); v
+```
+    
+Functions `rbind` and `cbind` (`?rbind`) combine suitable vectors or matrices; `rbind` binds rows together, `cbind` binds columns together. 
+    
+````{R bind}
+    rbind(1:4, 11:14)
+    rbind(one=1:4, two=11:14)  ## named, row names
+    rbind(M1, M2)
+```
+    
+Rows and/or columns of a matrix can also be systematically named, e.g. with function `matrix`, or by declaring dimension names for an existing matrix (we did this for array `A1`already, using a `list` object, see Section&nbsp;\@ref(sec:lists)).
+```{R mnames}
+## naming dimensions "on the fly"
+matrix(1:6, nrow=2,
+    dimnames=list(c("R1", "R2"), c("C1", "C2", "C3")))
+## the dimensions themselves can also be named
+    dimnames(M1) <- list(rows = c("R1", "R2"), columns=c("C1", "C2", "C3", "C4"))
+    M1
+```
+
+The `diag` command creates an identity matrix or a diagonal matrix from a vector; furthermore, when applied to a matrix, `diag` *extracts* the vector of main diagonal elements. **Caution**: this may come as a surprise, if it happens for a $1 \times n$ or an $m \times 1$ matrix!
+
+```{r diag}
+    diag(5)   ## identity matrix of dimension 5
+    V1; diag(V1)  ## 4x4 diagonal matrix
+    ## watch out: now the main diagonal is extracted
+    matrix(V1, nrow=1); diag(matrix(V1, nrow=1))    
+    ## recycling (caution: may be unexpected)
+    diag(V1, nrow=6)   ## 6x6 diagonal matrix 
+    diag(V1, nrow=6, ncol=4)    ## 6x4 diagonal matrix 
+```
+
+As was mentioned before, matrices (and arrays) are in fact vectors. Applying function `c` to a matrix or array (re-)arranges it into a vector (i.e. it drops the dimension and class attribute), proceeding column by column (for proceeding row by row, apply `t` before applying `c`). 
+
+```{R cmat}
+    M1; c(M1); c(t(M1))
+```
+    
+
+### Access parts of a matrix
+#### ... by numeric indices
+Matrix elements can be accessed via row and column numbers in square brackets, or via element numbers in square brackets (`?"["` or `?Extract`). 
+
+With a comma, the vector before the comma refers to rows, the vector after the comma refers to columns of the matrix. It is also possible to deselect rows or columns by using a `-` in one or both dimensions. 
+```{R matrix}
+    M1
+    M1[2, 4]       # one element
+    M1[, -3]       # matrix without the third column
+```
+
+If the resulting matrix has only one row or only one column, it depends on the `drop` argument whether or not the resulting object is still a matrix (`drop=FALSE`) or looses the `dim` attribute (default, as observed with `M1[2, 4]` above). Using `drop=FALSE` is often wise, because it ensures that one can be certain about the nature of the result in cases where dimensions may vary.
+
+```{R matrixdrop}
+    M1[2,]       # vector without dim
+    M1[2,, drop=FALSE]   # one row as a matrix
+    M1[,4]       # vector without dim
+    M1[,4, drop=FALSE]   # one column as a matrix
+```
+
+Using a single number or numeric vector in square brackets is the same as converting the matrix to a vector (stacking columns on top of each other) and subsequently accessing the vector element. For example, `M1[c(2,4)]` selects the second and fourth element of the $2 \times 4$ Matrix `M1`, which are the first two elements of the second row.
+
+#### ... using a logical vector or matrix
+Matrix elements can also be accessed by logical matrices or vectors. Regardless whether a logical matrix or a logical vector (say `L`) is used for the selection, `M[L]` returns the same result as `c(M)[c(L])]`; note that even matrices `L` with dimensions completely different from those of `M` can be used for logical indexing (usually not recommended!).
+
+```{r matlog}
+M2
+(L <- M2 %% 3 == 0) ## number multiple of 3
+M2[L]
+which(L)
+which(L, arr.ind = TRUE)
+```
+
+For a logical matrix or array, the function `which` per default returns the vector positions of the `TRUE` values. It may sometimes be useful to obtain the row and column (or array) positions instead; this can be done using the argument `arr.ind = TRUE`.
+
+#### ... using dimension names
+Access using dimension names works in the same way as access using numeric indices, and names and numbers can be combined (e.g. numbers for rows and names for columns). Omitting rows or columns by using `-` is not possible for named access.
+
+### Using matrices and arrays for storing data
+The primary structures for storing data are special types of lists (see Section&nbsp;\@ref(sec:lists2)). However, matrices and in particular arrays also play a certain role in storing data.
+
+A group of all-numeric variables can be easily stored in a matrix. For example, the all-numeric data frame `swiss` (`?swiss`) built-in into R would also work as a matrix. Nevertheless, many data analysis facilities in R are optimized for working with the `data.frame` objects of Section&nbsp\@ref(sec:lists2) rather than with matrices.
+
+```{r swiss}
+head(as.matrix(swiss))
+```
+
+All-categorical data can be economically stored as tables - and tables are special cases of arrays. For example, the built-in data set `Titanic` (?`Titanic`) contains a table of four categorical variables concerning the Titanic disaster.
+
+```{r titanic}
+Titanic
+attributes(Titanic)
+is.array(Titanic)
+nrow(Titanic)
+## pick 1st-class adult passengers
+Titanic["1st",,"Adult",] ## result is a 2x2 table
+```
+
+
+### Applying functions to margins of matrices or arrays
+
+Convenience wrappers `rowMeans`, `rowSums`, `colMeans` and `colSums` calculate averages or sums within rows and columns of numeric matrices, respectively. \\
+Note: These can also be applied to arrays - for an array, the first dimension is the row dimension, and `row...` sums or averages over all other dimensions, while `col...` sums or averages over the first dimension, keeping all other dimensions (a little inconsistent, because `ncol` gives the extent of the second dimension).
+
+More generally, function `apply` can be used. This function applies a function to a certain margin of the matrix or array. For example, `rowSums(M1)` is equivalent to `apply(M1, 1, sum)`. `apply` is very flexible, it can also handle vector-valued functions: the result is a matrix (or an array), if all results are atomic vectors of the same length, or a list (but with `dim` attribute) otherwise. 
+
+```{r apply}
+apply(M1, 2, function(obj) obj/sum(obj))
+apply(M1, 1, function(obj) 1:max(obj))
+## sum over dimensions 1 and 3
+apply(Titanic, c(2,4), sum)  
+## sum over dimensions 1 and 3 for passengers only
+apply(Titanic[1:3,,,], c(2,4), sum) 
+```
+
+Function `scale` subtracts the mean and divides by the standard deviation of each column (per default; either can be suppressed). This is useful for matrices (or `data.frame` objects) that hold numerical data (e.g. `scale(swiss)` or `scale(as.matrix(swiss))`). `scale` does not do anything reasonable for an array.
+
+Several convenience functions are useful for tables and generally work for arrays:
+
+* Function `addmargins`, per default, adds a "Sum" category to each dimension of an array. It is possible to request a subset of the dimensions only, as well as a different function (e.g. `prod` or `mean` instead of `sum`), or even a named list of margin-specific functions (one each per margin to be treated).
+* Function `margin.table` calculates marginal sums (`margin.table(Titanic, c(2,4))` is equivalent to `apply(Titanic, c(2,4), sum)`).
+(allows to divide by sums of certain margins; more generally, function `sweep` allows flexible operations over certain margins.
+* Function `prop.table` calculates proportions, dividing the entire array by the appropriate marginal sums for the specified margins.
+* Function `ftable` flattens a higher-dimensional table (or array) into a matrix. Even a 2-dimensional table, which is already a matrix, is modified, because an `ftable` object has different attributes (`dim`, `class`, `row.vars` and `col.vars`) than a `table` object (`dim`, `dimnames`, `class`). Per default, the last variable is the column variable, while all others are row variables. `ftable` can not only reshape the object, but can also aggregate it if desired (see below).
+
+The code below illustrates the use of `prop.table` and `addmargins`; subsequently, `ftable` is also illustrated.
+
+```{r proptable}
+## survivor proportions by sex
+round(100*addmargins(prop.table(apply(Titanic, c(2,4), sum), 1), 2), 1)
+```
+
+While convenience functions are perceived to be useful by some, others prefer to work with elementary functions only.
+
+A table like `Titanic` is a bit confusing to look at. A more tidy look can be obtained by "flattening" the table, using function `ftable`. The result is a matrix with attributes for row- and column variables.
+
+```{r ftable}
+(fTitanic <- ftable(Titanic, col.vars=c("Class", "Age")))
+str(fTitanic)
+is.matrix(fTitanic)
+## it is also possible to omit variables
+## which takes the sum over these
+ftable(Titanic, col.vars="Class", row.vars=c("Sex", "Survived"))
+```
+
+## Lists, Part II {#sec:lists2}
+This section covers lists for holding data sets. These have rectangular shape, like a matrix, i.e. they consist of a number of columns of equal lengths; different from matrices, the columns of such structures for holding data may have different data types. The oldest and most important such structure is the `data.frame` that comes with base R. Add-on packages have refined `data.frame` objects into `data.table` objects (package **data.table**) or `tibble` objects (package **tibble**). These are still `data.frame` objects, but have additional properties.
+
+### `data.frame` objects
+A data.frame is an established simple data structure: it is a list of equally long columns. It can be obtained by 
+
+* reading data from an external file (see Section&nbsp;\@ref(sec:readdata))
+* combining columns into a data.frame with the command `data.frame`; if one of the objects to be combined already is a data.frame, the general combination command `cbind` (for binding columns together) also creates a data.frame
+* converting a matrix or a suitable list into a data.frame (`as.data.frame`)
+
+Many data frames are available within R as example data sets, for example the data frame `swiss` (?swiss). Most data frames consist of vector-valued columns (some possibly factors); data frames can even have matrix-valued columns, but not all functionality in R properly handles such cases.
+
+Note: 
+
+* As was mentioned before, `data.frame` objects are rectangular objects similar to matrices, but may contain different data types. If a `data.frame` object is coerced to a matrix, all its columns will be coerced to the same type; this may be OK for `data.frame` objects with all numeric columns like `swiss`, but will pose problems in many cases, often resulting in all columns becoming converted to character.
+* The `apply` function (see Section&nbsp;\@ref(sec:apply)) can not only be used on arrays but also on `data.frame` objects; however, its first activity will be to coerce the `data.frame` object to a matrix. Therefore, it will often be a bad idea to use `apply` on a `data.frame` object.
+
+### `data.table` objects{#sec:datatable}
+R package **data.table** provides an extension of the data.frame concept: improvements have been made with big data situations in mind. data.table objects are also data.frame objects, but with some important differences: 
+
+* rownames are not used (though there is an attribute row.names, because this is needed for the data.frame class that is retained by the data.table object)
+* per default, character columns are not treated as factors
+* one can specify keys
+* there is an attribute ".internal.selfref" that allows efficient access to data rows
+* there are methods that allow convenient and efficient creation of subsets, summary statistics, sorted views, and so forth 
+
+Data tables can be created 
+
+* using the `fread` command from package **data.table** (stands for friendly read) for reading data from external files (see Section&nbsp;\@ref(sec:fread))
+* combining columns by function `data.table`; if one of the objects to be combined is a data.table, the general combination command `cbind` (for binding columns together) also creates a data.table
+* converting a data frame or matrix to a data table by `as.data.table`
+* by many operations on data.table objects (see Section&nbsp;\@ref(sec:datatable))
+
+Per default, row names are lost in data.table conversion; option `keep.rownames=TRUE` makes sure that rownames are stored in a separate column named `rn` (e.g., try  `as.data.table(swiss, keep.rownames=TRUE)`).
+
+### `tibble` objects
+The aforementioned tidyverse has its own variant of `data.frame` object, the `tibble`; `tibble` objects have similar properties as `data.table` objects, and conversion into a `tibble` can be made using function `as_tibble` from package **tibble**. As was mentioned before, this material largely ignores `tibble` objects and the tidyverse data handling world (including packages like **dplyr**), but focuses on the competing **data.table** approach instead. 
+
+### Accessing data
+#### ... for a `data.frame` object {#sec:dfaccess}
+If one wants to access single columns or a subset of the columns, the methods of the previous section are sufficient; alternatively, one can specify the columns in the syntax `df[, cols]`, where `cols` can be a character vector of column names or a numeric vector of column indices. If a single column is requested, the result is a column by default; one can obtain a single column data.frame by using the option `drop=FALSE`. 
+
+If one wants to access a subset of the rows, one can specify the rows in the syntax `df[rows, ]`, where `rows` can be a character vector of row names or a numeric vector of row indices. Even a single row is a data.frame per default (and becomes a list when requesting `drop=TRUE`). 
+
+Details can be found at `?"[.data.frame"`.
+
+#### ... for a `data.table` object {#sec:dtaccess}
+Most things from the previous section also apply to data.table objects, since these also have class `data.frame`. **Caution**: contrary to other list objects and data.frame objects, using square brackets (`[]`) with a single index without commata on a data.table object refers to rows instead of list elements! 
+
+There are many more possibilities, and this brief introduction cannot possibly cover them all. See the [DataCamp data.table cheat sheet](https://s3.amazonaws.com/assets.datacamp.com/blog_assets/datatable_Cheat_Sheet_R.pdf) or the tutorials that are linked from the package help. A few  examples of possibilities are given below. Some of these use base R syntax that has not been explained yet.
+
+One can easily select rows and/or columns.
+
+```{r datatable}
+dt.swiss <- as.data.table(swiss, keep.rownames = TRUE)
+dt.swiss[Catholic>80 & Fertility<70,]  ## the comma would not be needed
+setkey(dt.swiss, rn)   ## after setting this key, rows can be accessed by 
+                       ## by the string in column rn
+dt.swiss["Martigwy"]
+attributes(dt.swiss)
+```
+
+One can also obtain summary statistics, using elements of base R syntax that will be covered later (see Section&nbsp;\@ref(sec:datatableproc)). The special names `.N` and `.SD` stand for the group size and a list of variable names, respectively. The `lapply` function creates a list of means for the variables specified in `.SDcols`.
+
+```{r datatable2}
+dt.swiss[,c(.N, lapply(.SD, mean)),
+         keyby = .(Cath_cat=cut(Catholic, c(0,30,70,100))), 
+         .SDcols=c("Fertility", "Catholic", "Education", "Agriculture")]
+```
+
+
+#### Simplified access with `attach`, `with` and `within`
+If one wants to do operations involving various individual list elements or columns of a data frame or data table object, one often wishes to access them by column names without having to repeat the high level object name again and again. There are two strategies for achieving that:
+
+* `attach` adds all the individual list elements to the search path; `detach` can undo this. Note that `attach` attaches the status of the list at the moment of the attachment; if the list is subsequently changed, the attached version still reflects the old status. Because of this redundancy, I recommend to avoid attaching in cases where this may become relevant.
+* `with` or `within` allows to specify the list as the environment for conducting a set of commands; `with` just does something that uses the environment, `within` can additionally make some changes to a copy of the list object.
+
+    `with(swiss, plot(Catholic, Agriculture))`
+    `swissnew <- within(swiss, Agriculture2 <- (Agriculture - mean(Agriculture))^2)`
+
+# Operators between vectors and matrices
+## Element wise operators
+`+, -, *, /, ^` operate element wise between vectors and matrices of identical dimensions. When applying them to two matrices (or arrays), identity of dimensions is enforced, and deviations in dimensions throw an error. For example, misusing the `*` operator for matrix multiplication will throw an error, *if both arguments are matrices*.
+
+```{r dimdev}
+print(try(matrix(1:12, 3, 4) * matrix(1:4, 4, 1)))
+```
+
+According to the **recycling principle** of R (see Section&nbsp;\@ref(sec:recycle)), and since matrices (and arrays) are atomic vectors, the element wise operators also operate between atomic vectors of different lengths. This includes the case where the longer of the two objects is a matrix and the shorter is an atomic vector: the result has the dimensions of the matrix, and the atomic vector is recycled as needed. If `M` is a matrix and `v` an atomic vector with `length(M) >= length(v)`, `M * v` is the same as `M * matrix(v, nrow=nrow(M), ncol=ncol(M))` (`*` is an example only, the principle applies to all element wise infix operators).
+
+```{r recyclemat}
+matrix(1:12, 3, 4) * 1:3  ## may be useful
+matrix(1:12, 3, 4) * 1:4  ## is dangerous !!!
+```
+    
+Element wise comparison operators (`==`, `<`, `<=`, `>`, `>=`, `!=`), the logical `&` and `|`, and the logical function `xor` also work element wise. Their recycling behavior is analogous to that of the numeric operators.
+
+## Operators producing single logical outcomes
+`&&` and `||` are meant for combining single logical expressions only; when applied to vector-valued logicals, they use the first element of each vector only (without warning). 
+
+## Matrix multiplication    
+`%*%` conducts matrix multiplication between suitable matrices. If one of the two arguments is a vector, it is coerced to a suitable matrix (row or column), if possible. If both arguments are vectors of the same length, the inner product is calculated (and the result is a 1 $\times$ 1 matrix). 
+
+The special functions `crossprod` and `tcrossprod` are (slightly) more efficient versions of `t(x) %*% y` and `x %*%t (y)`, respectively.
+
+`%*%` is stronger than `*` or `/`, but weaker than `^`.
+
+Note that there is a package **expm** that (among other things) allows to take matrix powers (instead of element wise exponentiation with `^`), providing the operator `%^%`.
+    
+## Formula operator
+The formula operator `~` means: the left-hand side (LHS) vector is modelled by the expression on the right-hand side (RHS), e.g. `y ~ x`.
+
+# R functions{#sec:fndef}
+We already saw a few pre-defined functions, e.g. `sum`, `max`, `min`, `pmax`, `pmin`, or `c`, `t`, `rep`, `seq`. Remember that function calls generally provide the arguments within parentheses; even functions without arguments need the parentheses - e.g. `date()` for the current date and time. Calling the function without the parentheses will print it. This is generally true for functions.
+
+This section explains the creation of user-written functions and describes some built-in R functions.
+
+Functions can be written for returning calculation results or for producing side effects (like plotting something or making a noise or modifying a file or ...) or both.
+
+## Defining a very simple function
+```{R parab}
+    square <- function(x, a, b) a + b*x^2
+```
+defines a simple function that takes the arguments `x`, `a` and `b` and calculates a $y$-value from them, assuming a parabola in `x` with offset `a` and coefficient `b` for the square term. Function `square` returns the calculated value. 
+
+As specified above, it is always necessary to provide all three arguments. If one often wants a simple square function, i.e.`a=0` and `b=1`, these can be made default values:
+
+```{R parab01}
+    square <- function(x, a=0, b=1) a + b*x^2
+```
+
+## Using `...`
+We now define a function for plotting the result for `x` between -2 and 2 for given `a` and `b` values. This function uses the built-in `curve` function (`?curve`).
+
+```{R plot}
+    plotab <- function(a, b) curve(square(x, a=a, b=b), n=21)
+    xy <- plotab(-3, 2)
+    xy
+```
+
+Function `plotab` returns the output of function `curve`, which is an invisible list of the `x` and `y` values used for plotting. 
+
+The above function `plotab` works with the defaults of function `curve` for all its parameters. Using the `...` argument allows access to `curve`s arguments without explicitly mentioning those in the code of function `plotab`. `to` and `from` are explicit arguments to `curve`, while `lwd` and `col` are part of the `...` argument to function `curve` and are themselves passed on to function `plot`. Note that function `plotab_dots` also returns the `x` and `y` coordinates; since `curve` does so *invisibly*, these values are not printed.
+
+```{R plotabdots}
+    plotab_dots <- function(a, b, ...) curve(square(x, a=a, b=b), ...)
+    plotab_dots(-3, 2, from=-2, to=2, lwd=2, col="blue")
+```
+
+## Returning values
+If a function is supposed to execute a group of commands (as most functions will), these commands are (again) grouped by curly brackets.
+
+Functions `return` or `invisible` can be used for returning a value visibly (i.e. printing it on function call) or invisibly (i.e. not printing it, but allowing to assign it). Both take a single argument; if one wants to return many outcomes, these have to be arranged in a single object, e.g. a list object. Functions `return` and `invisible` end the function execution. 
+
+If neither `return` nor `invisible` is used within the function, the object returned by the last statement in the function is returned visibly or invisibly (if interactive running of the code would not print the object). In that case, if the last statement does not return an object, the function does not return an object.
+
+```{r return}
+fun_return <- function(v){
+  return(v^2)
+  print(v)
+}
+fun_nothing <- function(v){
+  v2 <- v^2
+  plot(1:10) ## last statement does not return anything
+}
+fun_implicit_invisible <- function(v){
+  v2 <- v^2
+}
+fun_implicit_visible <- function(v){
+  print(v)
+  v^2
+}
+fun_invisible <- function(v){
+  invisible(v^2)
+}
+fun_return(8)   ## print is not executed
+fun_implicit_visible(8)  ## print is executed, and v^2 is returned
+fun_invisible(8)  ## does not print the result
+(fun_invisible(8))  ## though it is returned
+(fun_implicit_invisible(8))  ## without parentheses, would not be shown
+(fun_nothing(8))  ## no value returned
+```
+
+If the last command in a function returns something, like in functions `function_implicit_visible` or `function_implicit_invisible` in the above code, this is also the result of the function, i.e., a `return` statement is not needed.
+
+If one wants to return several values, this is most easily achieved by returning a vector (in case all objects have the same type) or a list. For example, if the function is not only supposed to return the result but also the function call, this can be achieved as shown below; because of `n=7` (number of calculated plot points), the figure does not show a smooth curve.
+
+```{r returncall}
+plotab_call <- function(a, b, ...) {
+  call <- sys.call()
+  ret <- curve(square(x, a=a, b=b), ...)
+  return(list(call=call, plotdata=ret))
+}
+plotab_call(3, -1, from=-sqrt(3), to=sqrt(3), n=7)
+```
+
+## Producing and capturing errors, and debugging
+
+In writing functions, it often makes sense to throw or capture errors or to throw at least warnings.
+
+* Function `stop` can be used for throwing errors, if function inputs or data violate some necessary conditions, e.g. `if (!is.integer(i)) stop("i must be integer")`. If stopping is not necessary, one can use functions `warning` or, even weaker, `message`.
+* For statements which might throw an error, function `try` allows to execute them, yielding either the desired result or an object of class `try-error` that names the error that occurred. One can then proceed conditional on the result noth having class `try-error`: `ìf (!"try-error" in class(obj)) ...`
+
+When calling functions, and errors are encountered, these have to be debugged. 
+
+* Function `traceback` traces the cause of the latest error. * For debugging functions, it may be useful to include `cat` statements into the function body, in order to locate the command that causes an error. 
+* Functions `browser` and `debug` allow interactive debugging.
+
+## Some specific groups of functions
+### Function `match` and relatives
+`match` finds the positions of (first) matches of its first argument in its second argument. A `nomatch` argument specifies what integer value to return in case no match is found (default: `NA`). 
+
+```{r match}
+match(1:10, c(2:6, 2:6))
+match(1:10, c(2:6, 2:6), nomatch=0)
+match(1:10, c(2:6, 2:6), nomatch=0, incomparables=4)
+```
+
+`pmatch` does partial matches of character strings. It tries to find exact matches in the second argument for the elements of its first argument. If there are no exact matches, it looks for elements of the second argument that start with elements of the first argument; these must be unique. Per default, each element of the second argument can be used only once. The argument `duplicates.ok` can be set to `TRUE` for changing that. Note that it does not make sense to apply `pmatch`, if the second argument has duplicate values, because non-unique matches will be treated like non-matches.
+
+```{r pmatch}
+## the unique exact match for "a" is in the 2nd position,
+## the unique partial match for starting with "b" is in position 2
+pmatch(c("a","b"), c("as", "a", "bad"))
+
+## the unique exact match for "a" is in the 2nd position,
+## after this is used up, the unique partial match for "a" is in the first position
+pmatch(c("a","a","b"), c("as", "a", "bad"))
+## the exact match for a is unique and can be re-used
+pmatch(c("a","a","b"), c("as", "a", "bad"), duplicates.ok = TRUE)
+## after using up the exact match for "at", the partial match for a is unique
+pmatch(c("a","at","b"), c("as", "at", "bad"))
+## since "at" can be re-used, the partial match for a is non-unique
+pmatch(c("a","at","b"), c("as", "at", "bad"), duplicates.ok = TRUE)
+```
+
+`charmatch` is similar to `pmatch` with `duplicates.ok=TRUE`, but returns `0` for multiple partial (or exact) matches, and the nomatch integer for no match at all.  
+
+### Functions for handling sets
+* `unique` makes a vector with possible duplicates into a set (without duplicates).
+* `union(x,y)`, `intersect(x,y)`, `setdiff(x,y)` provide set unions $x \cup y$, set intersections $x \cap y$ and set differences $x \backslash y$.
+* `setequal(x,y)` checks for equality of the sets of elements of the two objects; before the comparison, list objects are coerced to an atomic vector by `as.vector`, if possible. 
+
+* `is.element(x, y)` checks for each element of vector `x` whether it is in `y`. It does the same as `x %in% y` (see Section&nbsp;\@ref(sec:comparisons)). 
+
+### Functions for string processing {#sec:strings}
+Section \@ref(sec:roperators) already provided some string operators and mentioned functions `paste` and `paste0`. This section discusses a few further base R functions for handling strings. Efficient handling of strings is a large topic in itself; you can find more in Buttrey et al. (2018) or [Sanchez (2014)](https://www.gastonsanchez.com/Handling_and_Processing_Strings_in_R.pdf).  
+
+```{r string basics}
+paste(c("A","c"), "B")
+paste(c("A","c"), "B", sep=":")
+paste0(c("A","c"), "B")
+etext <- paste0(c("A","c"), "B", collapse="--")
+substr(etext, 2,3)
+sub("-", "_", etext)
+gsub("-", "_", etext)
+nchar(etext)
+tolower(etext)
+grep("pattern", c("pattern1", "pattern2", "pattern3"))
+grep("pattern", c("pattern1", "pattern2", "pattern3"), value=TRUE)
+grepl("pattern", c("pattern1", "patttern2", "pattern3"))
+```
+* `paste` and `paste0` concatenate vectors of strings; `paste` allows to specify a separator, `paste0` does not use a separator; if a collapse string is specified, the resulting vector is collapsed into a single string with this string separating the elements.
+* `substr` extracts part of a string
+* `sub` and `gsub` replace parts of a string (`sub`: only the first occurrence, `gsub`: all occurrences).
+* `nchar` returns the (vector of) string length(s)
+* `tolower` and `toupper` modify all letters to lower or to upper case.
+* `grep` picks the elements that contain a specified pattern (and either returns their index positions or their actual values, depending on argument `value`); `grepl` returns a logical vector that shows whether or not there is a match.
+* `fixed=TRUE` or `fixed=FALSE` (default) and `perl=TRUE` or `perl=FALSE` (default) govern the mode in which these functions operate.
+
+# Object orientation {#sec:OO}
+R has several systems of object orientation: S3, S4 and reference classes. This material will only cover the S3 system and some very basic results on dealing with S4-based functionality. 
+
+In both S3 and S4, there are generic functions with default methods, and specific methods for object classes can be defined. For example, `plot` is a generic function both for S3 and S4. In the S3 world, methods for different classes are denoted by appending the class name after a ".", with a default method denoted by appending ".default" (e.g. `plot.default`). Whenever there is no specific method for a class, the default method is called. S3 methods can be queried by the `methods` function from package **utils** (which also lists S4 methods, if any), S4 methods by the `showMethods` function from package **methods**. An asterisk behind the name indicates that the function is not visible. Many plot methods are not visible; these can be inspected by explicitly requesting them from their package environment, e.g. `graphics:::plot.data.frame`. For the `:::` notation, see Section&nbsp;\@ref(sec:packages).
+
+```{r plotS34}
+plot
+# ?plot.default
+methods(plot)
+showMethods(plot)
+graphics:::plot.data.frame
+```
+
+The S3 system is very easy to use. A class can be easily assigned to an object; for an existing generic function `foo`, simply write a function `foo.bar` for creating a method for class `bar`. 
+
+```{R S3}
+modules <- data.frame(name=c("Statistical Computing", "Business Intelligence", "Mathematical Modelling"), lecturer=c("Grömping", "Löser", "Müller"), day=c("Friday", "Friday", "Wednesday"))
+modules$day <- factor(modules$day, levels=c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"))
+## assigning the class coursedf
+class(modules) <- "coursedf"
+## print method for coursedf objects
+print.coursedf <- function(x, ...){
+  for (dd in levels(x$day)){
+   cat(dd,"\n")
+    rowcur <- which(x$day==dd)
+    if (length(rowcur)==0) cat(".. no lectures\n")
+    else for (i in rowcur)
+       cat("..", as.character(x$name[i]), " (", as.character(x$lecturer[i]), ")\n")
+  }
+}
+## calling the new method
+print(modules)  
+```
+
+The S4 system is more complicated to use and closer to other software's object orientation behavior. For using functionality written in S4, it is useful to know that output objects in the S4 system have so-called slots that can be accessed using `@` (or function `slot`). However, it is considered good practice to not access slots this way, but to use accessor functions that should have been provided by package authors for everything that a user needs to access. If you want to learn about the S4 system in historical context, read e.g. the paper by Chambers (2014) or the S4 chapter in Wickham (2015).
+
+
+# Reading external data {#sec:readdata}
+Data can be read from files or from connections, including URLs. The simplest way to read very small data sets is from the clipboard. For example, data listed in an Exercises pdf might be copy-pasted into R:
+
+    ## the data
+    3, 5, 2, 6, 7.3, 8.9, 0, 12
+    ## entering them into R
+    x <- scan(sep=",")
+    1: ... paste the data and press enter twice
+
+In principle, this also works for rectangular data matrices, with specifying the `what` argument to `scan`. But for those, it is usually preferrable to read the data from a file.
+
+## Base R functions for reading data files in rectangular formats
+Data files in rectangular formats (ready for a `data.frame` object) can be read most easily with the following functions: 
+
+* Function `read.table` is the basic function for this purpose. Important options are `sep` (separator, default "" symbolizes white space), `dec` (decimal separator, default "."), `stringsAsFactors` (whether or not strings are treated as factors, default TRUE, if not set otherwise in the R options), or `header` (whether or not there is a header row, default FALSE).
+* `read.csv` and `read.csv2` are  convenience variants of `read.table`, with settings for reading comma separated files (with headers), where the `2` stands for the European decimal separator `,` (instead of `.`) combined with the European separator `;` (instead of `,`). 
+* `read.delim` and `read.delim2` are convenience variants of `read.table` for reading tab delimited files (with headers), where the `2` stands for the European decimal separator `,` (instead of `.`). 
+
+Function `scan` can read data from the keyboard (the default), as well as from a file (argument `file`) or from a vector of text lines (argument `text`). `file` can also specify a connection. The `what` argument specifies the expected data types to be read; with `what` specified, the scanned lines are also expected to be of rectangular format.
+
+Occasionally, files in rectangular format do not come with delimited values but with a fixed width pattern (as e.g. described in the identification section of the data dictionary in [https://www2.census.gov/census_2000/datasets/Race_Hispanic_Latino_Summary_File/RaceHisLat.PDF](https://www2.census.gov/census_2000/datasets/Race_Hispanic_Latino_Summary_File/RaceHisLat.PDF) for the file "usgeo.upl" contained in [https://www2.census.gov/census_2000/datasets/Race_Hispanic_Latino_Summary_File/USGEO.UPL.ZIP](https://www2.census.gov/census_2000/datasets/Race_Hispanic_Latino_Summary_File/USGEO.UPL.ZIP)). Such files can be read with function `read.fwf` (with `fwf` for fixed width file).
+
+## `readLines` for text lines with a more complex content
+For for handling data that come as text lines of custom formats (e.g. with regular patterns whose principal setup is known), it may be useful to read the lines of the file with function `readLines` and to proceed from there, using function `scan`. For example, suppose the lines
+
+    # first last
+    # age sex income educ
+    4
+    Joe Miller
+    20 M 35000 BS
+    Jane Doe
+    24 F 50000 MS
+    Max Koslowsky
+    30 M 65500 HS
+    Felicitas Amaro
+    55 F 85000 PhD
+
+contain information on four persons, and there is prior knowledge that the first two rows contain the variable names, followed by a row with the number of observations to be read, followed by data on each person comprised of two rows (starting with row four), and always containing the variables named in the first two rows.
+
+Function `readLines` reads the file into a vector of individual line text strings. The result is identical to the character vector given below.
+
+```{r readlines}
+## tt <- readLines(con="minidat.txt")
+## it may be necessary to use an encoding option
+tt <- c("first last",
+    "age sex income educ",
+    "4",
+    "Joe Miller",
+    "20 M 35000 BS",
+    "Jane Doe",
+    "24 F 50000 MS",
+    "Max Koslowsky",
+    "30 M 65500 HS",
+    "Felicitas Amaro",
+    "55 F 85000 PhD")
+```
+
+This character vector can now be post-processed and read by `scan` or `read.table`: 
+
+```{r readlines2}
+npersons <- as.numeric(tt[3])
+## each element of tttot contains a row for each object
+tttot <- paste(tt[3+2*(1:npersons)-1], text=tt[3+2*(1:npersons)])
+```
+
+```{r readlines3}
+nam <- unlist(strsplit(tt[1:2], split=" "))
+## read with read.table, suppress automatic string conversion
+dats1 <- read.table(text=tttot, col.names=nam, stringsAsFactors = FALSE)
+dats1$educ <- factor(dats1$educ, levels=c("HS","BS","MS","PhD"))
+
+## read with scan
+what <- list("a","a",0,"a",0,"a"); names(what) <- nam 
+dats2 <- as.data.frame(scan(text=tttot, what=what), stringsAsFactors=FALSE)
+dats2$educ <- factor(dats2$educ, levels=c("HS","BS","MS","PhD"))
+
+## compare the two objects (identical would yield FALSE)
+all.equal(dats1, dats2)
+
+## sanity check
+if (!nrow(dats2)==npersons) warning("wrong number of persons")
+
+## for later chunk
+write.csv2(dats2, "income.csv")
+```
+
+Notice the `stringsAsFactors` argument to the `data.frame` function, which makes sure that the names are treated as character strings while sex and education are treated as factors according to R's default `stringsAsFactors` setting (`options("stringsAsFactors")`). Also note that we use function `cbind` for binding columns together (see next section).
+
+Function `scan` can also be used for reading rectangular data that are pasted to the console (one line per observation, as one would read with `read.table` and friends).
+
+Besides the most important options explicitly mentioned above, various other options of the data reading functions are worth mentioning (and there are even more options not mentioned here, that are neither completely unimportant):
+
+* `quote` specifies quotation characters, in case strings are enclosed into some kinds of delimiters
+* `na.strings` specifies symbols that are to be treated as missing values
+* `skip` allows to skip a number of initial rows
+* `nrows` allows to limit the maximum number of rows to be read, `nlines` and `nmax` do related things for `scan`
+* `fill` prevents skipping to a new line when running out of values in the current line
+* `encoding` allows to adapt to the encoding of the data to be read.
+
+## Reading large files
+For large files, it can be necessary to read them piece-meal; this is possible with `scan` or `readLines`, opening the file in a connection.
+
+```{r conns}
+## open the file as a read-only connection
+conn <- file("income.csv", open="r")
+## read the headline
+readLines(conn, n=1)
+## read the first 2 data lines
+readLines(conn, n=2)
+## read the next 2 data lines
+readLines(conn, n=2)
+close(conn)
+```
+
+If large data are provided in a zip file, it is useful to be able to read them without unzipping. With the zip file `US00001.UPL.ZIP` (downloaded from [https://www2.census.gov/census_2000/datasets/Race_Hispanic_Latino_Summary_File/](https://www2.census.gov/census_2000/datasets/Race_Hispanic_Latino_Summary_File/)) in the current working directory, this can be done as follows:
+
+```{r readzipped, eval=FALSE}
+    ## open the connection
+    conn <- unz("US00001.UPL.ZIP", "us00001.upl", "r")
+    ## inspect the content of the first two rows
+    (x <- scan(conn, what="", sep="$", n=2))
+    ## close the connection again
+    close(conn)
+    ## count the number of values per row
+    length(strsplit(x, split=",")[[1]])
+    ## re-open the connection
+    conn <- unz("US00001.UPL.ZIP", "us00001.upl", "r")
+    ## read the entire connection with scan
+    what <- as.list(rep("",149))
+    names(what) <- paste0("V", 1:149)
+    x <- as.data.frame(scan(conn, what=what, sep=","), stringsAsFactors=FALSE)
+    close(conn)
+    head(x)
+    ## x can now be postprocessed according to the data documentation
+```
+    
+Allegedly, `read.csv` or `read.table` also work on such connections. I didn't get them to work on this one. Function `unz` or other uncompressing functions are quite useful in case of large data.
+
+
+## Function `fread` from package **data.table** {#sec:fread}
+`data.table::fread` is a more convenient replacement of `read.table`; it guesses settings for the usual options and is much faster in reading large data sets. 
+
+For a simple rectangular data file "persons.csv" that starts with the first line, `fread("persons.csv")` should read it, regardless of column separator, decimal character, or whether or not a header is available. `fread` also tries to automatically determine whether some rows at the top should be skipped because they are not data rows yet.
+
+A very important benefit of `fread` is its speed. For example, reading an approximately 34500 row data file with 7&nbsp;columns from the web took on average 1.04&nbsp;seconds with `fread` or 6.22&nbsp;seconds with `read.csv`, using the code below (repeated alternating tries on Thursday November&nbsp;4 2021 around 6pm on my home computer, yielded times 1.09, 1.08, 1.04, 1.10, 1.07, 1.10 for `fread` and 10.51, 10.51, 10.55, 10.48, 10.47, 10.50 for `read.csv`):
+
+    
+```{r freadvsreadtable, eval=FALSE}
+## line breaks for display purpose would have to be removed for running the code
+system.time(fread(input="https://cidportal.jrc.ec.
+                  europa.eu/ftp/jrc-opendata/ABCIS/AtmosphericParticles/
+                  Ver2016-01-01/Scattering_2016.csv"))
+    
+system.time(read.csv(file="https://cidportal.jrc.ec.
+                     europa.eu/ftp/jrc-opendata/ABCIS/AtmosphericParticles/
+                     Ver2016-01-01/Scattering_2016.csv"))
+```
+
+Function `readr::read_csv` (of the tidyverse) would read the data into a tibble about as fast as data.table::fread reads it into a data.table object, but requires a decision which function to use, like base R does.
+    
+For the data accessed with the above commands, see [https://data.europa.eu/euodp/data/dataset/jrc-abcis-ap-scatter-2016](https://data.europa.eu/euodp/data/dataset/jrc-abcis-ap-scatter-2016).
+
+Furthermore, but alas not yet implemented, the help file mentions the intention to provide a within column separator to allow list data values for certain columns, e.g. the multiple responses selected from a multiple choice question with the possibility of multiple selections (might e.g. be the list of transportation variants used on the way to Beuth, or the selection of cinema films familiar to a person, or ...); without the list possibility, such data require building an individual column for each potential answer, which is possible in some cases and inconvenient to ridiculous in others. List-valued columns can be handled using `data.table` objects but can not yet be directly read with `fread` yet.
+
+## Further data formats
+Package **readr** is another package for reading rectangular data; it produces `tibble` objects.
+
+Excel files (xls or xlsx) are not ideal for storing data and should be avoided if possible; if necessary, these can be read by add-on packages, e.g. package **gdata** for xls files (`read.xls`) and **xlsx** for xlsx files (`read.xlsx`).
+
+There are various add-on packages for reading specific types of data, e.g. spatial data, time series, network files, ...
+
+There are also interfaces for interacting with databases, e.g. **RODBC**, **odbc**, **RMySQL**, **RSQLite**, **RMariaDB**. Especially for large data bases, it is usually wise to conduct filtering and simple calculations within the data base, before extracting data for analysis in R. These activities are beyond the scope of this material.
+
+## Handling external files, directories, or web data
+
+### Files and directories
+Under windows, directory strings take a single forward slash or a double backslash instead of the usual single backslash (which is interpreted as indicating a special command, e.g. `\t` for a tab character).
+
+`list.files` or `list.dirs` provide a list of all the files or directories within a given path. It is possible to provide a regular expression for restricting the names to be considered.
+
+For example, `list.files(pattern=".pdf")` provides a listing of all pdf files in the current directory.
+
+```{r readexperiment, echo=TRUE, eval=FALSE}
+## obtain the names of all csv files in the current path
+lf <- list.files(pattern=".csv")
+## read all the csv files into a list of data.frame objects
+## with a name column that identifies the originating file
+explist <- lapply(lf, function(obj) cbind(name=obj, read.csv2(obj)))
+## combine them into a single data.frame object
+do.call(rbind, explist)
+```
+
+
+### Web data
+Many commands can also read from a URL, e.g. `read.table` can take a URL for the `file` argument. Reading static files (e.g. csv) from a URL is as simple as reading them from a directory, given an internet connection is available. 
+
+Reading web formats is often not quite as easy:
+
+* Say you want to read my time table from my website at the URL [http://prof.bht-berlin.de/groemping/timetable/?print=348&L=1&cHash=e5c86023de6b25ab90e38fc8853765c6](http://prof.bht-berlin.de/groemping/timetable/?print=348&L=1&cHash=e5c86023de6b25ab90e38fc8853765c6), and that the URL is stored in the text string `myurl`. The raw html can be obtained with <br>
+    `UGtimetablestring <- RCurl::getURI(myurl)`<br>
+as a single long string, which is usually not very useful. The **xml2** package offers the function `read_html` that extracts the information into an `xml_document` and `xml_node` object that separately contains the head and the body of the HTML file. The **XML** package provides a function `readHTMLTable`, which helps to read a tabular structure:<br>
+`XML::readHTMLTable(myurl, header=TRUE, stringsAsFactors=FALSE)[[1]]`
+* The small package **htmltab** is able to handle more complicated HTML tables, e.g. with cells that span several columns or rows (compare e.g. `htmltab::htmltab("http://www.kbv.de/html/7145.php")` with `XML::readHTMLTable("http://www.kbv.de/html/7145.php")`). Although this small package can read more complex tables, it cannot solve a key problem with this kind of data: it is often designed for displaying data, not for processing them, and therefore contains non-standardized content with comments etc.
+* Package **XML** contains a lot more XML and HTML functionality (besides `readHTMLTable`), e.g. can transform an HTML string (like `UGtimetablestring` above) into an HTML tree by `htmlTreeParse(UGtimetablestring)`.
+* Besides HTML and XML, JSON is another popular format for web content, e.g. for Twitter messages. Package **jsonlite** (functions `fromJSON` and `toJSON`; rationale described [here](https://arxiv.org/abs/1403.2805)) provides a mapping between the JSON and the R world. Alternatives include **rjson** and **RJSONIO** . 
+* A lot of web content is not provided on a static html page but via an API (application programming interface) to some database content.
+    * There are quite a few R packages that offer interfaces to APIs, e.g. **RgoogleMaps** for Google maps map data. The CRAN task view [Web Technologies and Services](https://cran.r-project.org/web/views/WebTechnologies.html) lists available APIs.
+    * Direct access to APIs is possible using R packages **httr** or **RCurl**. Many APIs permit automated access (though many prevent it, limit it to small amounts of data only and/or to registered users). For example, consider the website [https://www.census.gov/data/developers/data-sets/international-trade.html](https://www.census.gov/data/developers/data-sets/international-trade.html), which provides the APIs to US government data on international trade. This gives an example for a so-called "GET" call as "https://api.census.gov/data/timeseries/intltrade/exports/hs?get=DIST_NAME,CTY_NAME,E_COMMODITY_SDESC,ALL_VAL_YR&time=2013-12&CTY_CODE=0025&key=YOUR_KEY_GOES_HERE".
+A key is needed (only), if one wants to run more than the permitted free calls. Such a call can be implemented in R using function `GET` of package **httr** or function `getForm` of package **RCurl**: the following code loads the US trade result for all commodities with the EURO area for the year 2013.
+
+```{r echo=TRUE, eval=FALSE}
+url <- paste0("https://api.census.gov/data/",
+              "timeseries/intltrade/exports/hs?",
+              "get=DIST_NAME,CTY_NAME,E_COMMODITY_SDESC,", 
+              "ALL_VAL_YR&time=2019-12&CTY_CODE=0025")
+                ## line split for readability only
+    ## obtain a response object
+    resp <- httr::GET(url)
+    ## obtain its content
+    out <- httr::content(resp)
+```
+
+# Data processing, conventional
+The Cheat Sheet "A Visual Guide to Manipulating Data in R" (also in Moodle), which is based on another Cheat Sheat by Ernest Adrogué Calveras (2016), gives an overview of the base R functions for data processing tasks.
+
+## Combination and merging
+### Vertical and horizontal combination
+`rbind` vertically combines matrices or data frames, binding rows together, `cbind` horizontally combines matrices or data frames, binding columns together. It is possible to mix matrices and data frames, and even vectors or scalars. Of course, this flexibility comes with the risk of causing unwanted effects.
+
+Vertical combination of data.frame objects with equal number of corresponding columns *and identical column names* (possibly not in the same order) is straightforward with function `rbind`. On the contrary, using `rbind` for vertical combination of suitable matrix objects keeps the column names of the first object and ignores the column names of all further objects.
+
+```{r dfandcbind}
+## data frame column names are matched
+D1 <- data.frame(a=c(2,4), b=c(2,5), c=c(2,6))
+D2 <- data.frame(c=c(1,3), a=c(1,4), b=c(1,5))
+rbind(D1, D2)
+## matrix column names are ignored (for all but the first matrix)
+M1 <- cbind(a=c(2,4), b=c(2,5), c=c(2,6))
+M2 <- cbind(c=c(1,3), a=c(1,4), b=c(1,5))
+rbind(M1, M2)  
+```
+
+Horizontal combination of data with equal number of corresponding rows is straightforward with functions `data.frame` or `cbind`. `cbind` creates a matrix or a data.frame object, depending on the types of objects involved. Note that, contrary to column names, both `data.frame` and `cbind` simply take the row names from the first object and ignore row names of further objects. Column names are made unique by `data.frame` but not by `cbind`.
+
+```{r cbind}
+rownames(D1) <- c("one", "two")
+rownames(D2) <- c("eins", "zwei")
+(D12 <- cbind(D1, D2))  ## column names not unique
+str(D12)
+data.frame(D1, D2)  ## column names made unique
+```
+
+If a scalar or vector is included in the list of objects to be bound together, it is generally recycled as needed for `rbind`, while `cbind` (only) does so in case the number of rows is an integer multiple of the number of vector elements. Keep this in mind for potential error risks. On the other hand, this behavior can e.g. be used to add a constant column to a matrix. 
+
+
+### Join operations (`merge`)
+The default `merge` method coerces its arguments to data.frame objects and applies the data.frame method.
+
+`merge` applies to two data.frame objects `x` and `y`. Per default, merging is on the set of common column names; if there are none, or if `by=character(0)` (or `by.x` and `by.y` are), `merge` creates a Cartesian product, i.e. joins each row of `x` with each row of `y`.
+
+Otherwise, merging is based on comparing columns specified in `by` or `by.x` and `by.y`; one can decide on keeping unmatched rows in general (`all=TRUE`), for `x` only (`all.x=TRUE`, with `all` or `all.y` set to `FALSE`), for `y` only (the other way round), or not at all (the default). 
+
+If both `x` and `y` contain duplicates, all possible combinations are returned. This is often not desired and should be avoided.
+
+```{r merge}
+## merge on all three columns, since common names
+merge(M1, M2)  
+merge(M1, M2, all=TRUE) ## this becomes a sorted rbind
+merge(M1, M2, by="a", all=TRUE)
+merge(M1, M2, by="a", all=TRUE)
+```
+
+## `do.call`
+Function `do.call` can be used for applying a function (the `what` argument), providing the function's arguments in list form (argument `args`). The most important application is with functions that take an ellipsis as their first argument, and are to be handed all elements of the list, for example `rbind`, `cbind` or `data.frame`. For example, one could create a list of `data.frame` objects by reading some files from a directory, and then combine all the files in the list using function `rbind`. A very small `cbind` / `data.frame` example is shown below.
+
+```{r abc}
+ll <- list(a=1:4, b=LETTERS[7:10], c=letters[22:25])
+do.call(cbind, ll)
+do.call(data.frame, ll)
+```
+
+## apply variants and outer {#sec:apply}
+It is not advisable to use too many loops, and the functions of this section can help avoid loops.
+
+### `lapply`, `sapply` and `vapply`
+Function `lapply` applies the specified  function `FUN` to all elements of the vector `X`, returning the results as a list; further arguments to `FUN` can be given in the `...` argument. Function `sapply` does the same, except that its default is to simplify the result to become a vector or a matrix, if possible (using function `simplify2array`). Function `vapply` differs from these two by providing an argument `FUN.VALUE` for specifying the return value to be expected from `FUN` (thus safer and sometimes faster than sapply, according to documentation).
+
+### `mapply`
+Function `mapply` applies a function to multiple vectors of arguments: the function `FUN` is its first argument, followed by an unspecified number of vectors symbolized by `...`, and possibly a named list of further single arguments to `FUN`.
+
+```{r mapply}
+mapply(`:`, 1, 1:4)  ## 1 is recycled
+mapply(seq, from=10*(1:5)+1, to=10*(1:5)+6)
+mapply(seq, from=10*(1:5)+1, to=c(13,27,34,44,56))
+mapply(seq, from=10*(1:5)+1, to=10*(1:5)+6, SIMPLIFY = FALSE)
+
+```
+
+### `outer`
+When applied to vectors `X` and `Y`, the `outer` function creates an outer product matrix with `length(X)` rows and `length(Y)` columns, with the ij-th element calculated as `FUN(X[i], Y[j], ...)`. Generally, `outer` can cross an *array* `X` with an *array* `Y`, yielding a crossed array with dimensions `c(dim(X), dim(Y))`. 
+
+```{r outer}
+tens <- 0:4; names(tens) <- 0:4
+ones <- 0:9; names(ones) <- 0:9
+outer(tens, ones, function(X, Y) 10*X + Y)
+```
+
+### `tapply`
+Function `tapply` calculates summaries on a variable `X`, separated out by an `INDEX` list of factors, applying a function `FUN`. 
+
+??? bring the ragged array aspect to this section !!! ???
+
+A few examples for the `swiss` data are shown below:
+
+```{r meantimes}
+## categories of catholic percentages
+Cath_cat <- cut(swiss$Catholic, c(0,30,70,100))
+
+## a simple tapply for Fertility
+tapply(swiss$Fertility, list(Cath_cat), mean)
+
+## combine tapply with sapply over the data frame columns
+sapply(swiss, function (obj) tapply(obj,list(Cath_cat), mean))
+## alternative usind stack(swiss)
+with(stack(swiss), tapply(values, list(rep(Cath_cat,6), ind), mean))
+
+## using a vector-valued function 
+describefun <- function(x) c(N=length(x), min=min(x), mean=mean(x), 
+                             median=median(x), max=max(x))
+
+tapply(swiss$Fertility, list(Cath_cat), describefun)
+  ## result becomes a list
+
+## more complexity makes the result an array of mode list
+swissdescr <- sapply(swiss, function (obj) tapply(obj,list(Cath_cat), describefun))
+## Fertility
+swissdescr[,1]
+## (0,30])
+swissdescr[1,]
+## Fertility for Catholic (70,100])
+swissdescr[3,1]
+## the format is not too convenient for direct use
+## see aggregate with formula interface for more convenient uses
+```
+
+## Aggregation {#sec:aggrconv}
+Summary statistics can be calculated with function `aggregate`. The following analysis will be repeated using package **data.table** in Section&nbsp;\@ref(sec:aggrdt).
+
+```{r aggregate}
+Cath_cat <- cut(swiss$Catholic, c(0,30,70,100))
+describefun <- function(x) c(N=length(x), min=min(x), mean=mean(x), 
+                             median=median(x), max=max(x))
+
+(meansdf <- aggregate(. ~ Cath_cat, FUN=mean, data=swiss))
+
+(morestatsdf <-
+aggregate(swiss[,c("Fertility", "Catholic", "Education", "Agriculture")], 
+          by=list(Cath_cat), FUN=describefun))
+```
+
+Alternatively, function `by` can be used.
+
+```{r by}
+lapply(swiss, function(obj) by(obj, Cath_cat, describefun))
+```
+
+Many R packages provide functions for summary descriptions in custom formats (e.g. `summarize` in the **Hmisc** package or `summaryBy` in the **doBy** package). A particularly interesting one that allows beautiful output is **stargazer**.
+
+```{r stargazer, results="asis", warning=FALSE, message=FALSE}
+require(stargazer);
+stargazer(swiss, digits=2, title="Description of the swiss data with stargazer")
+```
+
+
+Alternatively, function `knitr::kable`, possibly combined with layout possibilities from package **kableExtra**, allows beautiful output as well.
+
+```{r knitr, warning=FALSE}
+library(kableExtra)
+colnames(meansdf)[1] <- "Cath_cat"
+kable_styling(knitr::kable(meansdf, 
+   caption="Means of some swiss variables by predominant religion, with knitr::kable", 
+   digits=2, booktabs=TRUE), 
+   position = "center", latex_options="hold_position")
+```
+
+# Data processing, with data.table {#sec:datatableproc}
+`data.table[i, j, by, keyby, further named arguments]` provides a general and flexible syntax for selecting rows (`i` argument), selecting or calculating columns (`j` argument), grouping the results (`by` or `keyby` argument), and generating joins by providing a data.table object as the `i` argument. The documentation on how the subscripting square brackets work for data.table objects can be called with `?"[.data.table"`.
+
+High flexibility makes it somewhat difficult to understand the full scope of possibilities available for processing data of class `data.table`. Some pointers can be found in DataCamp's cheat sheet for simpler applications ([R For Data Science Cheat Sheet **data.table**](https://paulvanderlaken.files.wordpress.com/2017/08/datatable_cheat_sheet_r.pdf)), our material on reshaping data for reshaping between wide and long formats, and ??? for more advanced applications, as well as several tutorials that come with the **data.table** package. Furthermore, with the help of package **dtdplyr**, the **dplyr** syntax can also be applied to data.table objects (but is not covered here).
+
+## Combination and merging
+Vertical combination of data.table objects can be done using function `rbind`, which calls the `data.table` method for the `rbind` function (`?rbind.data.table`).
+In addition, there is an `rbindlist` function: `rbindlist(ll)` does the same as `do.call(rbind, ll)` with `ll` a list of data.frame or data.table objects; it also works on data.frame objects, by first coercing them to data.table objects. 
+
+Simple horizonal combination of data.table objects can be handled by the `cbind` or the `data.table` function. The result of `cbind` also is a data.table object, whenever any of the arguments to `cbind` is a data.table object.
+
+There is also a `data.table` method of function `merge` (`?merge.data.table`) which has different defaults from the `data.frame` method (it uses existing keys of the data.table objects), but acts comparably, when used with the `by` arguments of `merge.data.frame`.
+
+Besides those approaches which use the functions known from `data.frame` processing, `data.table[i, j, by, keyby, further named arguments]` with `i` chosen as a data.table object does join operations, as was mentioned before. These are demonstrated using a simple example, adapted from the documentation of `merge.data.frame`.
+
+```{r exmergedat}
+(authors <- data.table(
+    surname = I(c("Ligges", "Tukey", "Venables", "Tierney", "Ripley", "McNeil")),
+    nationality = c("Germany", "US", "Australia", "US", "UK", "Australia"),
+    deceased = c("no", "yes", rep("no", 4))))
+(books <- data.table(
+    first.author = I(c("Ripley", "Tukey", "Venables", "Tierney",
+             "Ripley", "McNeil", "R Core")),
+    title = c("Spatial Statistics", 
+              "Exploratory Data Analysis",
+              "Modern Applied Statistics ...",
+              "LISP-STAT",
+              "Stochastic Simulation",
+              "Interactive Data Analysis",
+              "An Introduction to R"),
+    other.author = c(NA, NA, "Ripley", NA, NA, NA, 
+                     "Venables & Smith")))
+```
+
+Let us first look at merging using the `merge` function or the `[.data.table` approach. Here, the difference is the default sorting and keeping behavior: `merge` per default sorts by the `by` variables and only keeps observations present in both data.table objects. `[.data.table` per default performs right joins, i.e. it uses the variables from `x` (the left data.table object) first and then those from `i` (the right data.table object), and arranges the rows in the order encountered in `i`, keeping all rows of `i` and dropping rows that are present in `x` but not in `i`. 
+
+```{r mergeDT}
+## using merge.data.table
+merge(books, authors, by.x="first.author", by.y="surname")
+## using the on argument of [.data.table
+   ## if the merge variable names are the same for both, 
+   ## on = "vname" would be sufficient
+books[authors, on = c(first.author = "surname")]
+authors[books, on = c(surname = "first.author")]
+## using ! on i chooses the rows from x that are unmatched in i
+authors[!books, on = c(surname = "first.author")]
+```
+
+```{r DTmorecomplex}
+## it is also possible to restrict the choice of columns 
+   ## to be kept in the result
+
+## explicit listing of desired column names from both data.tables works
+books[authors, .(first.author, title, nationality), on = c(first.author = "surname")]
+## dropping column names in the `j` argument apparently doesn't work
+##   in combination with a data.table `i` and `on`
+##   can be dropped before in the `i` argument or the `x` argument
+## but this approach is slower than dealing with it in `j`
+books[,1:2][authors[,1:2], on = c(first.author = "surname")]
+
+```
+
+## Aggregation {#sec:aggrdt}
+This section gives a few examples, in order to provide ideas about what is possible. Initially, the aggregation results from Section&nbsp;\@ref(sec:aggrconv) are replicated, using the variable `Cath_cat` and the function `describefun` defined there on the data.table object `dt.swiss` defined in Section&nbsp;\@ref(sec:dtaccess).
+
+```{r dtaggr1}
+## aggregating a function with only a single result
+#kable_styling(
+#    knitr::kable(
+    dt.swiss[,lapply(.SD, mean), keyby=Cath_cat, .SDcols=-"rn"]
+#,
+#    digits=2, booktabs=TRUE, caption="Group wise means obtained with data.table"),
+#    latex_options="hold_position")
+
+## provide all statistics from describefun in very wide format
+## key to understanding this code: 
+   ## the j argument must contain a list 
+   ## of what are to become the result columns
+dt.swiss[,as.list(c(.N, unlist(lapply(.SD, describefun)))), 
+         keyby = .(Cath_cat=Cath_cat), 
+         .SDcols=c("Fertility", "Catholic", "Education", "Agriculture")]
+```
+
+```{r dtaggrnext, warning=FALSE}
+## describefun produces N, min, mean, median, max
+## metric labelling can be handled using the 
+##    keep.rownames argument of as.data.table.data.frame
+
+#kable_styling(
+#    knitr::kable(
+dt.swiss[,as.list(as.data.table(as.data.frame(lapply(.SD, describefun)), 
+                                keep.rownames=TRUE)), keyby = .(Cath_cat=Cath_cat),
+         .SDcols=c("Fertility", "Catholic", "Education", "Agriculture")]
+#,
+#    digits=2, booktabs=TRUE, 
+#    caption="Multiple group wise metrics obtained with data.table"),
+#    latex_options="hold_position")
+
+## using sapply returns everything in a single unlabelled vector
+## chance of arranging in exactly the desired format
+dtdescrv <- dt.swiss[,sapply(.SD, describefun), keyby=Cath_cat, .SDcols=-"rn"]
+names(dtdescrv)
+data.table(dtdescrv[seq(1,86,5),1], 
+           data.table(matrix(dtdescrv[,V1], 18, 5, byrow=TRUE, 
+                             dimnames=list(variable=rep(names(dt.swiss)[-1],3),
+                                           metric=c("N","min","mean","median","max"))),
+                      keep.rownames = TRUE))
+```
+
+The first code block arranges means of various columns, separately by groups of predominantly protestant, mixed, or predominantly catholic counties; these groups are created on the fly, using function `cut` on the values of the `Catholic` variable. Specification of the grouping variable using `keyby` (instead of `by`) ensures sorting by the levels of the variable instead of order of occurrence in the data.
+
+```{r datatable3}
+## provide means for several variables, ## arranged in wide format as columns next to each other
+dt.swiss[,c(.N, lapply(.SD, mean)), keyby = .(Cath_cat=Cath_cat), 
+         .SDcols=c("Fertility", "Catholic", "Education", "Agriculture")]
+```
+
+With the next code block, the means are arranged in long format. This is achieved by including vector-valued elements in the list of columns provided for argument `j`.
+
+```{r datatablelong}
+## provide means for several variables, 
+## arranged in long format underneath each other
+dt.swiss[,
+         list(.N, mean=sapply(.SD, mean), variable=names(.SD)),
+         keyby = .(Cath_cat=Cath_cat), 
+         .SDcols=c("Fertility", "Catholic", "Education", "Agriculture")]
+```
+
+Below, we see a similar analysis to the one done with `aggregate` in the previous section. 
+
+```{r datatablemorelong}
+## provide more metrics for several variables, 
+## metrics next to each other, variables underneath each other
+dt.swiss[, list(variable=names(.SD), .N, min=sapply(.SD, min), mean=sapply(.SD, mean), 
+                median=sapply(.SD, median), max=sapply(.SD, max)), keyby = .(Cath_cat=Cath_cat), .SDcols=-c("rn")]
+```
+
+
+It is also possible to arrange the data themselves as vectors of different lengths within a `data.table` column; this column of the resulting data.table object is itself a list of vectors. Note that the printout below only shows (at most) the first 6 elements of each such vector; if there are further unshown elements, a comma is the last displayed character in the entry.
+
+```{r datatablevec}
+dt.swiss[,list(variable=names(.SD), .N, mean=sapply(.SD, mean), values=c(.SD)),
+         keyby = .(Cath_cat=cut(Catholic, c(0,30,70,100))), 
+         .SDcols=c("Fertility", "Catholic", "Education", "Agriculture")]
+```
+
+The key idea behind the extraction syntax [i, j, ...] of package **data.table** is 
+
+* to provide an expression for row selection in the first element `i`
+* to provide a list each element of which specifies a column as `j`; this element can use the special symbol `.N` for the group size or number of observations, and the symbol `.SD` for the data.table object of all variables except the group variables, if not restricted by the argument `.SDcols`
+* to optionally provide a grouping variable or a list of grouping variables in the `by` or `keyby` argument; this list may contain single character elements for column selection, or more complicated entries.
+
+# Miscellaneous
+
+## Length zero numeric vectors
+```{r misc}
+sum(numeric(0))   # length 0 vector, sum 0
+mean(numeric(0))   # length 0 vector, mean NaN
+```
+
+## Run length extraction
+Run length extraction is relevant, e.g., in transactional data or for random sequences of discrete events. For example, imagine a series of sleep stages per 30&nbsp;seconds during a night (Wake, REM, light, deep). Function `rle` creates an object of class `rle`, from which the original series can be reconstructed using function `inverse.rle`.
+```{r rle}
+(sleep <- rep(c("W","R","L","D", "L", "D", "W", "R", "L", "D", "L", "R", "L", "W"), 
+              c(15, 10, 20, 50, 10, 30, 2, 10, 20, 20, 25, 15, 20, 10)))
+rle(sleep)
+```
+
+## Dates and times
+Handling dates and times can be somewhat tricky. Help on R's formatting of dates and times can be found using `?strptime`. Dates and times can be handled 
+
+* by character strings, which can be converted to a proper R date by `as.Date`, 
+* by number of days or seconds since a particular origin (usually the beginning of year 1970 in GMT), which is the `Date` class for dates only or the `POSIXct` class for date/time values
+* or by a list of components storing aspects of the values (the `POSIXlt` class for date/time values).
+
+When handling dates / times from international contexts, time zones may complicate things; when handling dates / times over longer periods of times, things like daylight saving time or leap seconds may complicate things. 
+R package **lubridate** (a very useful package from the tidyverse) may make it easier to work with dates and times (see Grolemund and Wickham 2011 for detail on that package).
+
+```{R dates}
+d <- as.Date("1970-01-20")
+as.numeric(d)
+as.POSIXct(d)
+lubridate::week(d)     ## Jan 20 is in the 3rd week of the year
+lubridate::isoweek(d)  ## The ISO week number of that week is 4.
+```
+
+
+# References {#sec:ref}
+## Cheat sheets and brief intros
+Colton, A. and Chen, S. (2016). [Advanced R Cheat Sheet](https://www.rstudio.com/wp-content/uploads/2016/02/advancedR.pdf). Accessed August 23, 2018.
+
+Cook, J.D. (without date). [R Language for Programmers](https://www.johndcook.com/blog/r_language_for_programmers/). Blog post. Accessed August 23, 2018
+
+DataCamp (without date). [R For Data Science Cheat Sheet **data.table**](https://paulvanderlaken.files.wordpress.com/2017/08/datatable_cheat_sheet_r.pdf). Accessed August 23, 2018.
+
+Grömping, U. (2018). A Visual Guide to Manipulating Data in R (in moodle). Cheat Sheet based on Adrogué Calveras, E. (2016). [A Visual Guide to Split-Apply-Combine in R](https://github.com/nfdisco/rsheet) (Accessed August 24, 2018). 
+
+## Longer texts
+Buttrey, S.E. and Whitaker, L.R. (2018). A Data Scientist's Guide to Acquiring, Cleaning and Managing Data in R. Wiley, New York. [www.wiley.com/go/buttrey/datascientistsguide](www.wiley.com/go/buttrey/datascientistsguide)<br>
+Paper only book that is strongly focussed on the data management side of things; mainly base R. Authors have a lot of experience from "the old days", but have neglected some recent developments.
+
+Chambers, J. (2014). Object-Oriented Programming, Functional
+Programming and R. *Statistical Science* **29**, 167-180. [https://projecteuclid.org/download/pdfview_1/euclid.ss/1408368569](https://projecteuclid.org/download/pdfview_1/euclid.ss/1408368569)
+
+Grolemund, G. and Wickham, H. (2011). Dates and Times Made Easy with **lubridate**. *Journal of Statistical Software* **40**(3), 1-25 [https://www.jstatsoft.org/v040/i03](https://www.jstatsoft.org/v040/i03).
+
+Grolemund, G. and Wickham, H. (2017). *R for Data Science*. O'Reilly. [http://r4ds.had.co.nz/](http://r4ds.had.co.nz/). Accessed September 19, 2018.
+
+Sanchez, G. (2014). Handling and Processing Strings in R. 
+[https://www.gastonsanchez.com/Handling_and_Processing_Strings_in_R.pdf](https://www.gastonsanchez.com/Handling_and_Processing_Strings_in_R.pdf). Accessed September 16 2018.
+
+Venables, W.N., Smith, D.M. and the R Core Team (2018). <a href="https://cran.r-project.org/doc/manuals/r-release/R-intro.pdf">An introduction to R</a>. Accessed July 18th 2018, file date July 2dn 2018.
+
+Wickham, H. (2015). *Advanced R*<a href="https://adv-r.hadley.nz/">https://adv-r.hadley.nz/</a>. Accessed September 2nd 2018.

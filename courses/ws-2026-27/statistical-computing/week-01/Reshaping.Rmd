@@ -1,0 +1,456 @@
+---
+title: "Reshaping data"
+author: "Ulrike Grömping"
+date: "16 December 2021"
+params:
+  html: TRUE
+output: 
+  bookdown::pdf_document2:
+    toc: no
+    fig_height: 3.5
+    fig_width: 7
+  bookdown::html_document2:
+    code_folding: hide
+    toc: yes
+    fig_height: 3.5
+    fig_width: 7
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+require(dplyr)
+require(data.table)
+require(tidyr)
+require(microbenchmark)
+options(width=96)
+set.seed(4982)
+```
+
+Requires loading packages **dplyr**, **data.table**, **tidyr**, **microbenchmark**
+
+# Introductory remarks
+``Data wrangling" or "data munging" are the modern expressions for the process of preparing data for being used in other activities, like data analysis. Of course, data wrangling is essential for data science, and much of the material covered in the R introduction served this purpose.
+
+The specific task of reshaping data discussed in this small text refers to switching between "long format" and "wide format". What does that mean?
+
+```{r longwidemini}
+## a small wide data set
+(widemini <- cbind(expand.grid(Person = 1:2, Group = 1:3)[,2:1], 
+                              D1Morn = runif(6), D1Eve = runif(6) + 0.2, 
+                              D2Morn = runif(6) + 0.1, D2Eve = runif(6) + 0.3))
+DTwidemini <- as.data.table(widemini)
+
+## a small long data set (obtained by reshaping with package tidyr)
+(longmini <- gather(widemini, key = "Occasion", value = "Outcome",
+                    D1Morn, D1Eve, D2Morn, D2Eve))
+DTlongmini <- as.data.table(longmini)
+
+```
+
+Unfortunately, all the tools for reshaping the data arrange them in an order that - to me - appears to be not the natural one. The more natural order can be achieved by sorting after creating the file, or by non-standard manual processing. See below what I would consider the natural order.
+
+```{r rearrange}
+## order I would prefer for the long data
+   ## function arrange of package dplyr sorts data
+arrange(longmini, Group, Person)   
+   ## conventional alternative
+   ## longmini[with(longmini, order(Group, Person)),]
+```
+
+Reshaping between long and wide format is relevant, whenever the same kind of data (e.g. a lung function measurement on several occasions) can be of interest as separate rows within a single column (long version) or as separate columns within a single row (the wide version). It is also not rare that one has several *groups of columns* in wide format that correspond to several individual colums in long format. For example, in the mini example, one might want to create a column with morning outcomes and a column with evening outcomes. This cannot be handled by function `gather` from **tidyr**, but by the conventional function **reshape**, as follows (again with the resulting less natural order which could be rearranged):
+
+```{r semilong}
+## a small semi long data set 
+    ## (obtained by reshaping with reshape)
+(semilongmini <- reshape(widemini, idvar = c("Group", "Person"), 
+                         varying = list(Morning = c("D1Morn", "D2Morn"), 
+                                             Evening = c("D1Eve", "D2Eve")),
+                         v.names = c("Outcome.Morning", "Outcome.Evening"), 
+                         timevar = "Day", direction = "long"))
+DTsemilongmini <- as.data.table(semilongmini)
+## order I would usually prefer for the long data
+   ## function arrange of package dplyr sorts data
+# arrange(semilongmini, Group, Person)   
+   ## conventional alternative
+   ## semilongmini[with(semilongmini, order(Group, Person),]
+```
+
+In the following, we consider different reshaping tasks, and benchmark their convenience and speed. 
+The speed benchmarks will be done with R package **microbenchmark**; the measured speeds provide a good example for data that benefit from a logarithmic transform. This little benchmark exercise was inspired by [this stackoverflow question](https://stackoverflow.com/questions/24319747/how-to-use-or-and-in-dplyr-to-subset-a-data-frame).
+
+
+
+# Ways for reshaping
+## Wide to long format
+This is the simpler case. For reshaping a single group of columns in the wide format into a single column in the long format, we compare the following competitors: 
+
+1. function `reshape` from package **stats** (available in base R), 
+2. function `gather` from package **tidyr** (this is the successor of package **reshape2**, which used function `melt` for this purpose), 
+3. function `melt` from package **data.table**,
+4. manual processing using functions `stack`, `rep` and `cbind`,
+5. manual processing using functions `lapply`, `do.call`, `rbind`, `rep` and `cbind`,
+6. manual processing using functions `lapply`, `bind_rows` and `select`, with naming preparations (using package **dplyr**),
+7. manual processing using functions `as.matrix`, `t`, `c`, `rep` and `cbind` for producing the outcome described as "more natural" in the introduction.
+
+If multiple groups of columns are to be reshaped into multiple columns in the long format, `gather` from **tidyr** (i.e. variant 2) cannot be used.
+
+### Implementations of standard case
+The following code implements all seven variants for reshaping from wide to long: the results are comparable, except for the intentionally modified row order in the last case. 
+
+```{r wide2longSingleAll}
+## Variant 1
+f1 <- function() reshape(widemini, varying = c("D1Morn", "D1Eve", "D2Morn", "D2Eve"), 
+        v.names = "Outcome", time = c("D1Morn", "D1Eve", "D2Morn", "D2Eve"),
+        timevar = "Occasion", idvar = c("Group", "Person"), 
+        new.row.names = 1:(4*nrow(widemini)),
+        direction = "long")
+
+
+## Variant 2
+f2 <- function() gather(widemini, key = "Occasion", value = "Outcome", 
+                        D1Morn, D1Eve, D2Morn, D2Eve)
+
+## Variant 3
+f3 <- function() melt(DTwidemini, id.vars = c("Group", "Person"), 
+     measure.vars = c("D1Morn", "D1Eve", "D2Morn", "D2Eve"), 
+     variable.name = "Occasion", value.name = "Outcome")
+
+## Variant 4
+f4 <- function(){
+  cols <- 3:6
+  Group <- rep(widemini$Group, length(cols))
+  Person <- rep(widemini$Person, length(cols))
+  dfv <- stack(widemini[, cols]) 
+  names(dfv) <- c("Outcome", "Occasion")
+  cbind(Group, Person, dfv[,2:1])
+}
+
+## Variant 5
+f5 <- function() {
+  cols <- 3:6
+  dlist <- lapply(cols, function(obj) {
+    hilf <- widemini[c(1:2, obj)]
+    names(hilf)[3] <- "Outcome"
+    hilf})
+  onames <- names(widemini)[cols]
+  Occasion <- factor(rep(onames, each = nrow(widemini)), 
+                   levels=onames)
+  cbind(do.call(rbind, dlist), Occasion)[c(1:2,4,3)]
+}
+
+## Variant 6
+f6 <- function() {
+  onames <- names(widemini[3:6])
+  dlist <- lapply(1:length(onames), function(obj) 
+    dplyr::select(widemini, Group, Person, Outcome = onames[obj]))
+  names(dlist) <- onames
+  bind_rows(dlist, .id="Occasion")[c(2:3,1,4)]
+}
+
+## Variant 7
+f7 <- function(){
+  cols <- 3:6
+  Group <- rep(widemini$Group, each=length(cols))
+  Person <- rep(widemini$Person, each=length(cols))
+  onames <- names(widemini)[cols]
+  Occasion <- factor(rep(onames, nrow(widemini)), levels=onames)
+  Outcome <- c(t(as.matrix(widemini[,cols])))
+  data.frame(Group, Person, Occasion, Outcome)
+}
+
+```
+
+### Small benchmark of standard case
+```{r w2lbenchmarkprep}
+mb <- microbenchmark(
+  reshape=f1(), tidyr=f2(), data.table=f3(),
+  stack=f4(), rbind=f5(), bind_rows=f6(),
+  otherorder=f7())
+```
+
+For reshaping the small 6&nbsp;run data with four value columns from wide to long (of course not something that really needs attention to speediness), Figure&nbsp;\@ref(fig:w2lbenchmark) shows that the median time for the slowest method (`bind_row` based, as implemented in `f6`; `r round(median(with(mb, time[expr=="bind_rows"]))/1000000, 2)`&nbsp;ms) is more than 20 times the median time for the fastest method (data.table, as implemented in `f3`; `r round(median(with(mb, time[expr=="data.table"]))/1000000,4)`&nbsp;ms). The **data.table** approach retains its large advantage over all other approaches also in the larger case with 6000&nbsp;observations (Figure&nbsp;\@ref(fig:w2lchecklarger)), but `reshape` becomes slowest there.
+
+```{r w2lbenchmark, fig.cap="Benchmark times for standard wide to long reshaping (a single group of columns shaped into a single column)"}
+par(mar=c(5.1, 9.1, 1.1, 2.1))
+boxplot(mb, horizontal = TRUE, las = 1, xlab = "", unit = "ms", 
+        ylab = "time [ms] (log scale)", at = 7:1)
+```
+
+### Implementations of case with several groups of columns
+The following code implements the six variants that also work on several column groups simultaneously.
+```{r wide2longGroups}
+## Variant 1
+f1g <- function() reshape(widemini, varying = list(c("D1Morn", "D2Morn"), c("D1Eve", "D2Eve")), 
+        v.names = c("Outcome.Morn", "Outcome.Eve"), timevar = "Day", 
+        idvar = c("Group", "Person"), new.row.names = 1:(2*nrow(widemini)),
+        direction = "long")
+
+## Variant 2
+## there is no solution
+
+## Variant 3
+f3g <- function() melt(DTwidemini, id.vars = c("Group", "Person"), 
+     measure.vars = list(c("D1Morn", "D2Morn"), c("D1Eve", "D2Eve")), 
+     variable.name = "Day", value.name = c("Outcome.Morn", "Outcome.Eve"))
+
+## Variant 4
+f4g <- function() {
+  Group <- rep(widemini$Group, 2)
+  Person <- rep(widemini$Person, 2)
+  ## could be done with lapply for producing a list of stacked entries
+  ## if there were many groups
+  dfvM <- stack(widemini[,c(3,5)]); names(dfvM) <- c("Outcome.Morn", "Day") 
+      dfvM$Day <- as.numeric(dfvM$Day)
+  dfvE <- stack(widemini[,c(4,6)]); names(dfvE) <- c("Outcome.Eve", "Day")
+      dfvE$Day <- as.numeric(dfvE$Day)
+  cbind(Group, Person, dfvM[,2:1], dfvE[,1, drop=FALSE])
+}
+
+## Variant 5
+f5g <- function() {
+  dlist <- lapply(1:2, function(obj) {
+    hilf <- widemini[c(1:2, obj + c(2,4))]
+    names(hilf)[3:4] <- c("Outcome.Morn", "Outcome.Eve")
+    hilf})
+  Day <- rep(1:2, each = nrow(widemini))
+  cbind(do.call(rbind, dlist), Day)[c(1:2,5,3:4)]
+  }
+
+## Variant 6
+f6g <- function() {
+  dlist <- lapply(1:2, function(obj) 
+    dplyr::select(widemini, Group, Person, Outcome.Morn = 3 + obj, 
+                  Outcome.Eve = 4 + obj))
+  names(dlist) <- c(1, 1)
+  bind_rows(dlist, .id="Day")[c(2:3,1,4:5)]
+}
+  ## the Day is character at the moment, 
+  ##    would have to be converted to numeric or factor, 
+  ##    depending on preference
+
+## Variant 7
+f7g <- function() {
+collist <- list(Outcome.Morn = c(3,5), 
+                Outcome.Eve  = c(4,6)) 
+           ## all elements must have the same length
+  nrep <- length(collist[[1]])
+  Group <- rep(widemini$Group, each = nrep)
+  Person <- rep(widemini$Person, each = nrep)
+  Day <- rep(1:nrep, nrow(widemini))
+  dlist <- lapply(collist, function(obj) c(t(as.matrix(widemini[,obj]))))
+  data.frame(Group, Person, Day, do.call(cbind, dlist))
+}
+```
+
+### Small benchmark for case with several groups of columns
+
+```{r w2lbenchmarkgprep}
+mbg <- microbenchmark(
+  reshape=f1g(), data.table=f3g(), stack=f4g(),
+  rbind=f5g(), bind_rows=f6g(), otherorder=f7g())
+```
+
+For reshaping the small 6&nbsp;run data with two groups of two value columns from wide to long (again not something that really needs attention to speediness), Figure&nbsp;\@ref(fig:w2lbenchmarkg) shows that the median time for the slowest method (`bind_row` based, as implemented in `f6g`; `r round(median(with(mbg, time[expr=="bind_rows"]))/1000000, 2)`&nbsp;ms) is almost 20 times the median time for the fastest method (data.table, as implemented in `f3g`; `r round(median(with(mbg, time[expr=="data.table"]))/1000000,4)`&nbsp;ms). Again, the **data.table** approach retains its large advantage over all other approaches also in the larger case with 6000&nbsp;observations (see Section&nbsp;3), but the `bind_row` based approach becomes faster than approaches based on `reshape` (`f1g`) or `stack` (`f4g`) for the larger case (Figure&nbsp;\@ref(fig:w2lgchecklarger)).
+
+
+```{r w2lbenchmarkg, fig.cap="Benchmark times for wide to long reshaping with several groups of columns shaped into several columns)"}
+par(mar=c(5.1, 9.1, 1.1, 2.1))
+boxplot(mbg, horizontal=TRUE, las=1, xlab="", unit = "ms", 
+        ylab = "time [ms] (log scale)", 
+        at = 6:1)
+```
+
+
+## Long to wide format
+
+### Implementation of standard case
+If there is only a single long variable to be made wide, the following alternatives exist: 
+
+1. function `reshape` from package **stats** (available in base R), 
+2. function `spread` from package **tidyr** (this is the successor of package **reshape2**, which used function `dcast` for this purpose), 
+3. function `dcast` from package **data.table**,
+4. manual processing using functions `unstack` and `unique` (works for regular case only, i.e. no missing rows from regular pattern),
+5. manual processing using functions `unique`, `lapply` and a loop with `merge` commands (seems to work for irregular patterns, but looks ugly and takes long)
+
+```{r long2wideSingleAll}
+## Variant 1
+f1w <- function() reshape(longmini, 
+        v.names = "Outcome", 
+        timevar = "Occasion", idvar = c("Group", "Person"), 
+        direction = "wide")
+
+## Variant 2
+f2w <- function() spread(longmini, key = "Occasion", value = "Outcome")
+
+## Variant 3
+f3w <- function() dcast(DTlongmini, Group + Person ~ Occasion, value.var = "Outcome")
+
+## Variant 4
+f4w <- function() cbind(unique(longmini[,1:2]), unstack(longmini, Outcome ~ Occasion))
+
+## Variant 5
+f5w <- function() {
+  cases <- unique(longmini$Occasion)
+  ncol <- length(cases)
+  dlist <- lapply(cases, function(obj) longmini[longmini$Occasion==obj, ])
+  for (i in 1:ncol) {
+    colnames(dlist[[i]])[4] <- dlist[[i]][[3]][1]
+    dlist[[i]] <- dlist[[i]][-3]
+  }
+  hilf <- dlist[[1]]
+  for (dd in dlist[2:ncol])
+    hilf <- merge(hilf, dd, 
+                  by=c("Group", "Person"), all=TRUE)
+  hilf
+}
+
+```
+
+### Small benchmark of standard case
+
+```{r l2wbenchmarkprep, fig.cap="Benchmark times for standard long to wide reshaping (a single column shaped into a single group of columns)"}
+mbw <- microbenchmark(
+  reshape=f1w(), tidyr=f2w(), data.table=f3w(),
+  unstack=f4w(), manual=f5w())
+```
+
+For reshaping the small 24&nbsp;run data with one value column from long to wide (into four value columns), Figure&nbsp;\@ref(fig:l2wbenchmark) shows that the median time for most methods are comparable, while the method based on `unstack` is fastest (implemented in `f4w`; `r round(median(with(mbg, time[expr=="unstack"]))/1000000, 2)`&nbsp;ms). The larger case considered in Section&nbsp;3 (24000&nbsp;observations in the long shape) shows a very different picture, however, with **data.table** clearly fastest (Figure&nbsp;\@ref(fig:l2wchecklarger)), followed by **tidyr**. 
+
+```{r l2wbenchmark, fig.cap="Benchmark times for standard long to wide reshaping (a single column shaped into a single group of columns)"}
+par(mar=c(5.1, 9.1, 1.1, 2.1))
+boxplot(mbw, horizontal = TRUE, las = 1, xlab = "", unit = "ms", 
+        ylab = "time [ms] (log scale)", at = 5:1)
+```
+
+### Implementation of case with multiple columns
+If there is more than one long variable to be made wide, the following alternatives exist: 
+
+1. function `reshape` from package **stats** (available in base R), 
+2. function `spread` from package **tidyr** does *not* work here, 
+3. function `dcast` from package **data.table**,
+4. manual processing using functions `unstack` and `unique` requires subsequent merging,
+5. manual processing using functions `unique`, `lapply` and a loop with `merge` commands
+
+```{r long2wideSeveralAll}
+## Variant 1
+f1w2 <- function() reshape(semilongmini, 
+        v.names = c("Outcome.Morning", "Outcome.Evening"), 
+        timevar = "Day", idvar = c("Group", "Person"), 
+        direction = "wide")
+
+## Variant 2
+## does not apply
+
+## Variant 3
+f3w2 <- function() dcast(DTsemilongmini, Group + Person ~ Day, 
+                         value.var = c("Outcome.Morning", "Outcome.Evening"))
+
+## Variant 4
+# semilongmini$Day <- paste0("Day", semilongmini$Day)
+# var names are nasty, because Day is numeric
+# works for regular case only
+f4w2 <- function() merge(
+  cbind(unique(semilongmini[,1:2]), unstack(semilongmini, Outcome.Morning ~ Day)),
+  cbind(unique(semilongmini[,1:2]), unstack(semilongmini, Outcome.Evening ~ Day)), 
+  by=c("Group", "Person"), all=TRUE, suffixes = c(".Morn", ".Eve")
+        )
+
+## Variant 5
+f5w2 <- function() {
+  cases <- unique(semilongmini$Day)
+  ncol <- length(cases)
+  ## list of data frames for each day
+  dlist <- lapply(cases, function(obj) semilongmini[semilongmini$Day==obj, ][-3])
+  hilf <- dlist[[1]]
+  ## loop is unnecessary here, but could be applied for more than two columns
+  for (dd in dlist[2:ncol])
+    hilf <- merge(hilf, dd, 
+                  by=c("Group", "Person"), all=TRUE, suffixes=c(".1", ".2"))
+  hilf
+}
+
+```
+
+### Small benchmark of general case
+
+```{r l2w2benchmarkprep, fig.cap="Benchmark times for wide to long reshaping (two columns shaped into two groups of columns)"}
+mbw2 <- microbenchmark(
+  reshape=f1w2(), data.table=f3w2(), 
+  unstack=f4w2(), manual=f5w2())
+```
+
+For reshaping the small 12&nbsp;run data with two value columns from long to wide (into four value columns), Figure&nbsp;\@ref(fig:l2w2benchmark) shows that the median time for three of the four methods are comparable, while method labeled `manual` is fastest (implemented in `f5w2`; `r round(median(with(mbg, time[expr=="manual"]))/1000000, 2)`&nbsp;ms). The larger case considered in Section&nbsp;3 (12000&nbsp;observations in the long shape) again shows a very different picture, with **data.table** clearly fastest (Figure&nbsp;\@ref(fig:l2w2checklarger)) and the two manual methods (`f4w2` and `f5w2`) clearly slowest. 
+
+
+```{r l2w2benchmark, fig.cap="Benchmark times for standard long to wide reshaping (a single column shaped into a single group of columns)"}
+par(mar=c(5.1, 9.1, 1.1, 2.1))
+boxplot(mbw2, horizontal = TRUE, las = 1, xlab = "", unit = "ms", 
+        ylab = "time [ms] (log scale)", at = 4:1)
+```
+
+# Speed benchmarks for a larger case
+The benchmarks in this section use a data set with 6000&nbsp;observations in the wide version (which is not really large, of course), and otherwise structured like the small data set we used before. Boxplots are displayed on the log scale (this is the default in package microbenchmark and was also the case in previous sections); boxplots on the original scale would be dominated by outliers.
+
+```{r largerdata}
+## a larger wide data set
+## names with "mini" kept for using unchanged functions
+widemini <- cbind(expand.grid(Person = 1:2000, Group = 1:3)[,2:1], 
+                              D1Morn = runif(6000), D1Eve = runif(6000) + 0.2, 
+                              D2Morn = runif(6000) + 0.1, D2Eve = runif(6000) + 0.3)
+DTwidemini <- as.data.table(widemini)
+
+## a larger long data set (obtained by reshaping with package tidyr)
+longmini <- gather(widemini, key = "Occasion", value = "Outcome",
+                    D1Morn, D1Eve, D2Morn, D2Eve)
+DTlongmini <- as.data.table(longmini)
+
+## a larger semi long data set (obtained by reshaping with reshape)
+semilongmini <- reshape(widemini, idvar = c("Group", "Person"), 
+           varying = list(Morning = c("D1Morn", "D2Morn"), 
+                           Evening = c("D1Eve", "D2Eve")),
+                         v.names = c("Outcome.Morning", "Outcome.Evening"), 
+                         timevar = "Day", direction = "long")
+DTsemilongmini <- as.data.table(semilongmini)
+```
+
+
+```{r w2lchecklarger, fig.cap="Benchmark times for standard wide to long reshaping (a single group of columns shaped into a single column)", echo=params$html}
+par(mar=c(5.1, 9.1, 1.1, 2.1))
+mbreshape <- microbenchmark(
+  reshape=f1(), tidyr=f2(), data.table=f3(),
+  stack=f4(), rbind=f5(), bind_rows=f6(),
+  otherorder=f7())
+
+boxplot(mbreshape, horizontal=TRUE, xlab="", las=1, at=7:1, unit = "ms", 
+        ylab = "time [ms] (log scale)") 
+```
+
+```{r w2lgchecklarger, fig.cap="Benchmark times for wide to long reshaping with several groups of columns shaped into several columns)", echo=params$html}
+par(mar=c(5.1, 9.1, 1.1, 2.1))
+mbreshape <- microbenchmark(
+  reshape=f1g(), data.table=f3g(), stack=f4g(),
+  rbind=f5g(), bind_rows=f6g(), otherorder=f7g())
+
+boxplot(mbreshape, horizontal=TRUE, xlab="", las=1, at=6:1, unit = "ms", 
+        ylab = "time [ms] (log scale)") 
+```
+
+```{r l2wchecklarger, fig.cap="Benchmark times for standard long to wide reshaping (a single column shaped into a single group of columns)", echo=params$html}
+par(mar=c(5.1, 9.1, 1.1, 2.1))
+mbreshapew <- microbenchmark(
+  reshape=f1w(), tidyr=f2w(), data.table=f3w(),
+  unstack=f4w(), manual=f5w())
+
+boxplot(mbreshapew, horizontal=TRUE, xlab="", las=1, at=5:1, unit = "ms", 
+        ylab = "time [ms] (log scale)") 
+```
+
+```{r l2w2checklarger, fig.cap="Benchmark times for wide to long reshaping (two columns shaped into two groups of columns)", echo=params$html}
+par(mar=c(5.1, 9.1, 1.1, 2.1))
+mbreshapew2 <- microbenchmark(
+  reshape=f1w2(), data.table=f3w2(), 
+  unstack=f4w2(), manual=f5w2())
+
+boxplot(mbreshapew2, horizontal=TRUE, xlab="", las=1, at=4:1, unit = "ms", 
+        ylab = "time [ms] (log scale)") 
+```
