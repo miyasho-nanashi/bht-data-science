@@ -1,0 +1,231 @@
+Data Science Platforms
+Data Science, WiSe 26/27 Prof. Dr. P. Erdelt, L. Liu
+
+=== HANDOUT: PROBABILITY ===
+
+Definition 1 (Outcome) An Outcome is a possible result of an experiment. Let Ω be the set of outcomes.
+Definition 2 (Random Variable) A Random Variable is a (measurable) function X : Ω → R
+Definition 3 (Event) An Event is a set of outcomes of an experiment.
+We assume Σ ⊆ P(Ω) to be the set of events.
+Definition 4 (Probability Measure) A Probability Measure is a function P : Σ → [0,1], such that
+  P(Ω) = 1
+  P(∅) = 0
+  P(A1 ∪ ... ∪ An) = P(A1) + ... + P(An)  for pairwise disjoint Ai ∈ Σ
+Definition 5 (Expected Value) The Expected Value (Expectation) of a random variable X is
+  E(X) := Σ_x  x · P(X = x)
+Definition 6 (Independent Events) Two events A and B are said to be independent, iff
+  P(A ∩ B) = P(A)·P(B)
+Definition 7 (Conditional Probability) The Conditional Probability of the event B given event A is:
+  P(B | A) := P(A ∩ B) / P(A)
+Theorem 1 (Bayes Theorem) For two events A and B with P(B) > 0:
+  P(A|B) = P(B|A)·P(A) / P(B)
+
+=== HANDOUT: INFORMATION THEORY ===
+
+Definition 1 (Information of an outcome) I(A) := log(1/P(A)) = -log(P(A))
+Definition 2 (Information of a random variable) I(x) := log(1/P(x)) = -log(P(x))
+Lemma 1: I(x) = -log P(x) ∈ [0,∞) is nonnegative
+  - Perfectly sure outcome x has I(x) = 0 (no surprise)
+  - Impossible outcome x has I(x) = ∞ (very surprising)
+  - Base 2 for log: Unit is bit
+Definition 3 (Joint Information) I(x,y) := log(1/P(x,y)) = -log(P(x,y))
+Definition 4 (Conditional Information) I(x | y) := log(1/p(x | y))
+Definition 5 (Entropy) H(X) := E(I(X)) = Σ_{x∈Ω} I(x)·P(x)
+Definition 6 (Joint Entropy) H(X,Y) := Σ_x Σ_y I(x,y)·p(x,y)
+Lemma 2: If X and Y are independent: H(X,Y) = H(X) + H(Y)
+Definition 7 (Conditional Entropy) H(X|Y) := Σ_y P(y) · H(X|y)
+Lemma 3 (Chain rule): H(X|Y) = H(X,Y) - H(Y)
+Definition 8 (Transinformation / Mutual Information) I(X,Y) := H(X) - H(X|Y)
+Definition 9 (Information Gain) ig(X,Y) := I(X,Y)
+Definition 10 (Information Gain Ratio) igr(X;Y) := I(X,Y) / H(Y)
+
+=== COURSE INFO ===
+
+Module: Data Science Platforms (combined with Business Intelligence)
+Credits: 5 ECTS = 150h total (68h seminars + 82h self-study, 17 weeks)
+Grade: One final combined grade for BI + Data Science Platforms
+Exam: Project work in groups of 2 — implement a data science project on a platform
+Exercises: Recommended but not graded
+
+=== LECTURE NOTES: PART I — DATA SCIENCE WORKFLOW ===
+
+--- What is Data Science? ---
+Definition: Data Science is about computer-based data analysis and generation of knowledge.
+Includes: Business Intelligence, Business Analytics, Information Retrieval, Information Theory,
+          Knowledge Discovery, Data Mining, Statistics, Machine Learning
+
+--- Terminology ---
+
+Business Intelligence:
+  - Using IT + in-house data to turn data into information
+  - Keywords: ETL, Data Warehouse, OLAP, Charts
+  - Goal: What happened, when, how many?
+
+Business Analytics:
+  - Enhances BI with Statistical Analysis, Data Mining, Predictive Modeling
+  - Goal: Why did it happen? What will happen?
+
+Information Retrieval (IR):
+  - Finding documents of unstructured nature satisfying an information need
+  - Goal: Find and rank relevant information
+
+Information Theory:
+  - Studies quantification, storage, communication of information
+  - Goal: Quantify portion of information in data
+
+Knowledge Discovery in Databases (KDD):
+  - Process of discovering new, useful, valid knowledge from data
+  - Steps: Preparation → Data Selection → Preprocessing → Transformation → Data Mining → Interpretation
+
+Data Mining:
+  - Efficient methods for (mostly automated) detection of non-trivial patterns
+  - Includes: Explorative Analysis, Descriptive Statistics, Visualisation
+  - Goal: Find and explain relations and patterns
+
+Statistics:
+  - Descriptive: summarizes features of data
+  - Inferential: deduces properties of unseen data (hypothesis → collect data → validate)
+
+Data Mining vs Statistics:
+  - Statistics: start from theory, small clean data, validate hypotheses
+  - Data Mining: large unclean data already exists, try → validate → try → validate
+
+CRISP-DM (Cross-Industry Standard Process for Data Mining):
+  1. Business Understanding — know keywords, concepts, goals
+  2. Data Understanding — know schema, explore data
+  3. Data Preparation — transform and clean
+  4. Modeling — apply algorithm
+  5. Evaluation — validate if goal is reached
+  6. Deployment — reporting for customer
+
+Data Mining Areas:
+  - Regression: predict real values (f: X → R)
+  - Classification: predict category (f: X → C, C finite)
+  - Cluster Analysis: find natural groups in data
+  - Association Analysis: identify rules from transaction data
+
+Machine Learning:
+  - About progressively improving performance on a specific task based on data
+  - Traditional: write explicit rules → ML: train algorithm to learn from data
+  - Supervised Learning: build f: {input} → {output} from labeled data
+  - Unsupervised Learning: find hidden structure in unlabeled data
+  - Reinforcement Learning: agent maximizes reward via actions
+
+Data Science = Domain Knowledge + Statistics + Data Mining + Machine Learning + Computer Science
+
+Modern CS for Data Science: Big Data (3V-5V), NoSQL, Distributed systems, SQL/R/Python,
+Docker, Kubernetes, Clouds
+
+=== PART II — BASIC WORKFLOW ===
+
+--- Data Exploration Roadmap [KD14] ---
+1. Organize data: table with rows=instances, columns=attributes, label attributes
+2. Get to know data types: Nominal/Categorical (binominal, polynominal), Metric/Numeric (integer, continuous), Ordinal
+3. Get to know values: Mean, Median, Mode; Range, Standard Deviation
+4. Visualize distributions: Bar charts (categorical), Histograms (continuous), Box/Whisker plots
+5. Watch for: Outliers, Missing Values, Skew
+6. Understand relationships: Correlation matrix, Covariance matrix, Scatter plot, Scatter matrix
+
+Pearson's Correlation Coefficient:
+  ρ(X,Y) = cov(X,Y) / (σ_X · σ_Y)
+
+--- Data Preparation ---
+Wrangling: transforming raw data to format usable for analytics (= ETL in big data)
+Blending: combining/transforming datasets (SQL-like, Relational Algebra, Aggregation, Sampling, Feature engineering)
+Cleansing: improving data quality for better modeling results
+
+--- Modeling ---
+Model: simplified representation of a system using mathematical concepts
+Variables: placeholder for given data
+Parameters: to be learned (e.g. centroids in k-means)
+Hyperparameters: set externally (e.g. k in k-means)
+
+Supervised Algorithms:
+  kNN, Naive Bayes, Decision Tree (CART), Linear/Logistic/Polynomial Regression,
+  Random Forest, Neural Nets (Perceptron, MLP, CNN, RNN), SVM
+
+Unsupervised Algorithms:
+  k-Means, DBSCAN, SVM, Rule Induction, Apriori, FP-Growth
+
+Hard vs Soft Classification:
+  - Hard: each x mapped to one most likely class
+  - Soft: each x mapped to probability distribution over all classes
+
+kNN: lazy classifier, k-nearest neighbors vote on class; hyperparameter k
+Naive Bayes: soft classifier, model is a probability table
+Decision Tree (CART): soft classifier, model is a tree; splitting criterion = Information Gain
+
+No Free Lunch theorem [Wolpert 1996]: if an algorithm performs well on some problems, it performs badly on others
+
+Cluster Analysis: partition data so within-cluster similarity is high, between-cluster similarity is low
+Association Analysis: identify relationships and their significance within an item set
+Anomaly Detection: find observations that don't conform to expected patterns
+Dimension Reduction: reduce number of attributes
+
+Reinforcement Learning: agent learns to maximize reward based on actions in an environment
+
+--- Evaluation ---
+Evaluation: generate a measure for how good the model meets the data
+
+For supervised learning: compare prediction to given label
+
+Accuracy = correct predictions / all predictions
+
+RMSE (Root-Mean-Square Error) = sqrt(Σ(ŷ_t - y_t)² / T)
+
+Confusion Matrix (binary):
+              observed yes | observed no
+predicted yes     TP      |     FP       → Precision = TP/(TP+FP)
+predicted no      FN      |     TN
+                 Recall        Accuracy
+
+Accuracy   = (TP+TN) / (TP+FP+TN+FN)
+Precision  = TP / (TP+FP)       — when predicted yes, how often correct?
+Recall     = TP / (TP+FN)       — when yes is correct, how often predicted?
+Fall-out   = FP / (FP+TN)       — when no is correct, how often predicted yes?
+Specificity = TN / (TN+FP)
+
+=== PART III — SAMPLING AND VALIDATION ===
+
+Overfitting: model memorizes training set, generalizes poorly
+
+Best practice: use 3 disjoint sets:
+  1. Training set — learn model parameters
+  2. Validation set — tune hyperparameters
+  3. Test set — final evaluation on unseen data
+
+Holdout method: split data upfront, hold back test set until the end
+  - Linear split: keep order
+  - Shuffled: completely random
+  - Stratified: class distribution preserved
+
+=== SOFTWARE PLATFORMS ===
+
+RapidMiner Studio:
+  - Visual Workflow Designer, Java-based, 1500+ operators
+  - Origin: TU Dortmund, owned by Altair since 2022
+  - Windows/Mac/Linux, Educational License available
+  - Deployment: Kubernetes Cluster
+  - Gartner Magic Quadrant: Visionary
+
+KNIME Analytics Platform:
+  - Visual Workflow Designer, Java-based
+  - Origin: Universität Konstanz
+  - Open-Source, Gartner: Visionary
+
+Orange:
+  - Visual Workflow Designer, C++/Python
+  - Origin: University of Ljubljana, part of Anaconda
+
+Alteryx Designer:
+  - Visual Workflow Designer, cloud-based
+  - Gartner: Challenger
+
+Dataiku:
+  - End-to-End AI Platform, Visual Workflow Designer
+  - Cloud-based, Gartner: Leader
+  - Deployment: Spark/Kubernetes
+
+Azure Machine Learning:
+  - Microsoft, cloud-based, Visual Designer
+  - Gartner: Visionary
