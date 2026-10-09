@@ -186,6 +186,34 @@ Run from Jupyter: `!python some_file.py` or `%run some_file.py`
 
 ---
 
+---
+
+## Setup Done on My Laptop (Week 1)
+
+Conda blocked (HTTP 403 — Anaconda requires account for free tier). Used plain venv instead.
+
+**One-time setup (already done):**
+```bash
+python3 -m venv ~/venvs/ds-python
+source ~/venvs/ds-python/bin/activate
+pip install matplotlib numpy jupyter
+```
+
+**Every time you want to use Jupyter:**
+```bash
+source ~/venvs/ds-python/bin/activate
+jupyter lab
+```
+Opens at http://localhost:8888/lab in your browser.
+
+**To stop Jupyter:** press `Control-C` in the terminal
+
+**To deactivate the environment:** type `deactivate`
+
+The `(ds-python)` at the start of the terminal prompt means the virtual environment is active — pip and python point to this environment, not the system Python.
+
+---
+
 ## Files in This Folder
 - `intro.ipynb` — main lecture notebook
 - `intro.slides.html` — slides version
