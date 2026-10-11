@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Data Science Platforms — Week 1</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css/github-markdown.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Data Science Platforms — Week 1</h1>
+</header>
+<h1 id="data-science-platforms-week-1-lecture-notes">Data Science
+Platforms — Week 1 Lecture Notes</h1>
+<p><strong>Course:</strong> Data Science Platforms (combined module with
+Business Intelligence) <strong>Instructors:</strong> Prof. Dr. P.
+Erdelt, L. Liu <strong>Institution:</strong> BHT Berlin, WiSe 26/27</p>
+<hr />
+<h2 id="course-info">Course Info</h2>
+<ul>
+<li><strong>Credits:</strong> 5 ECTS = 150h (68h seminars + 82h
+self-study, 17 weeks)</li>
+<li><strong>Grade:</strong> One combined final grade for BI + Data
+Science Platforms</li>
+<li><strong>Exam:</strong> Group project (2 people) — implement a data
+science project on a platform</li>
+<li><strong>Exercises:</strong> Recommended, not graded</li>
+</ul>
+<hr />
+<h2 id="key-math-probability-information-theory">Key Math: Probability
+&amp; Information Theory</h2>
+<h3 id="probability-handout">Probability (Handout)</h3>
+<ul>
+<li><strong>Probability Measure</strong> P: Σ → [0,1] — P(Ω)=1, P(∅)=0,
+additive for disjoint events</li>
+<li><strong>Expected Value:</strong> E(X) = Σ x·P(X=x)</li>
+<li><strong>Independent Events:</strong> P(A∩B) = P(A)·P(B)</li>
+<li><strong>Conditional Probability:</strong> P(B|A) = P(A∩B) /
+P(A)</li>
+<li><strong>Bayes Theorem:</strong> P(A|B) = P(B|A)·P(A) / P(B)</li>
+</ul>
+<h3 id="information-theory-handout">Information Theory (Handout)</h3>
+<ul>
+<li><strong>Information of outcome:</strong> I(x) = -log P(x) — certain
+event = 0 bits, impossible = ∞ bits</li>
+<li><strong>Entropy:</strong> H(X) = E(I(X)) = Σ I(x)·P(x) — average
+surprise/disorder</li>
+<li><strong>Conditional Entropy:</strong> H(X|Y) = H(X,Y) - H(Y) ← chain
+rule</li>
+<li><strong>Mutual Information (Transinformation):</strong> I(X,Y) =
+H(X) - H(X|Y)</li>
+<li><strong>Information Gain:</strong> ig(X,Y) = I(X,Y) ← used in
+Decision Trees</li>
+<li><strong>Information Gain Ratio:</strong> igr(X;Y) = I(X,Y) /
+H(Y)</li>
+</ul>
+<hr />
+<h2 id="terminology-map">Terminology Map</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Focus</th>
+<th>Goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Business Intelligence</td>
+<td>IT + in-house data → decisions</td>
+<td>What happened?</td>
+</tr>
+<tr>
+<td>Business Analytics</td>
+<td>BI + stats + predictive modeling</td>
+<td>Why? What will happen?</td>
+</tr>
+<tr>
+<td>Information Retrieval</td>
+<td>Find/rank documents</td>
+<td>Find relevant info</td>
+</tr>
+<tr>
+<td>Information Theory</td>
+<td>Quantify information</td>
+<td>Measure information content</td>
+</tr>
+<tr>
+<td>KDD</td>
+<td>Discover knowledge from data</td>
+<td>New valid knowledge</td>
+</tr>
+<tr>
+<td>Data Mining</td>
+<td>Automated pattern detection</td>
+<td>Find/explain patterns</td>
+</tr>
+<tr>
+<td>Machine Learning</td>
+<td>Learn from data without explicit programming</td>
+<td>New abilities for machines</td>
+</tr>
+<tr>
+<td>Data Science</td>
+<td><strong>All of the above combined</strong></td>
+<td>Everything</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="crisp-dm-process">CRISP-DM Process</h2>
+<pre><code>Business Understanding → Data Understanding → Data Preparation
+        ↑                                              ↓
+   Deployment    ←    Evaluation    ←       Modeling</code></pre>
+<ol type="1">
+<li><strong>Business Understanding</strong> — know the terms, KPIs,
+objectives</li>
+<li><strong>Data Understanding</strong> — explore schema, statistics,
+distributions</li>
+<li><strong>Data Preparation</strong> — wrangle, blend, cleanse</li>
+<li><strong>Modeling</strong> — apply ML algorithm</li>
+<li><strong>Evaluation</strong> — validate if goal is reached</li>
+<li><strong>Deployment</strong> — report to customer</li>
+</ol>
+<hr />
+<h2 id="data-exploration-roadmap">Data Exploration Roadmap</h2>
+<ol type="1">
+<li>Structure data as table (rows = instances, columns =
+attributes)</li>
+<li>Know data types: Nominal (binominal/polynominal), Numeric
+(integer/continuous), Ordinal</li>
+<li>Central points: <strong>Mean</strong>, <strong>Median</strong>,
+<strong>Mode</strong> — Spread: <strong>Range</strong>, <strong>Std
+Dev</strong></li>
+<li>Visualize: Bar charts (categorical), Histograms (continuous), Box
+plots</li>
+<li>Watch for: Outliers, Missing values, Skew</li>
+<li>Relationships: Correlation matrix, Covariance matrix, Scatter
+plots</li>
+</ol>
+<p><strong>Pearson’s Correlation:</strong> ρ(X,Y) = cov(X,Y) / (σ_X ·
+σ_Y)</p>
+<hr />
+<h2 id="machine-learning-overview">Machine Learning Overview</h2>
+<h3 id="supervised-learning-labeled-data">Supervised Learning (labeled
+data)</h3>
+<p>Learn f: {input} → {output}</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Type</th>
+<th>Goal</th>
+<th>Example algorithms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regression</td>
+<td>Predict real value</td>
+<td>Linear/Logistic/Polynomial Regression</td>
+</tr>
+<tr>
+<td>Classification</td>
+<td>Predict category</td>
+<td>kNN, Naive Bayes, Decision Tree, SVM, Neural Nets, Random
+Forest</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Hard vs Soft classification:</strong> - Hard: assign one
+class - Soft: output probability distribution over all classes</p>
+<p><strong>Key algorithms:</strong> - <strong>kNN</strong> — lazy, no
+model built; k-nearest neighbors vote; hyperparameter = k -
+<strong>Naive Bayes</strong> — soft classifier; model = probability
+table - <strong>Decision Tree (CART)</strong> — soft classifier; model =
+tree; split by Information Gain</p>
+<h3 id="unsupervised-learning-unlabeled-data">Unsupervised Learning
+(unlabeled data)</h3>
+<p>Find hidden structure. - <strong>Cluster Analysis</strong> — group
+data (k-Means, DBSCAN) - <strong>Association Analysis</strong> — find
+rules (Apriori, FP-Growth) - <strong>Anomaly Detection</strong> — find
+outliers - <strong>Dimension Reduction</strong> — reduce attributes</p>
+<h3 id="reinforcement-learning">Reinforcement Learning</h3>
+<p>Agent learns to maximize reward by taking actions in an
+environment.</p>
+<p><strong>No Free Lunch theorem:</strong> no algorithm is best for all
+problems.</p>
+<hr />
+<h2 id="evaluation">Evaluation</h2>
+<p><strong>Overfitting:</strong> model memorizes training data,
+generalizes poorly.</p>
+<p><strong>3 datasets:</strong> - <strong>Training set</strong> — learn
+parameters - <strong>Validation set</strong> — tune hyperparameters -
+<strong>Test set</strong> — final evaluation on unseen data (hold back
+until end)</p>
+<p><strong>Holdout splits:</strong> Linear / Shuffled /
+<strong>Stratified</strong> (preserves class distribution)</p>
+<p><strong>Metrics:</strong> - <strong>Accuracy</strong> = correct / all
+- <strong>RMSE</strong> = sqrt(Σ(predicted - actual)² / n)</p>
+<p><strong>Confusion Matrix (binary):</strong></p>
+<pre><code>                  observed yes | observed no
+  predicted yes       TP       |     FP       → Precision = TP/(TP+FP)
+  predicted no        FN       |     TN
+                    Recall             Accuracy</code></pre>
+<ul>
+<li><strong>Accuracy</strong> = (TP+TN)/(TP+FP+TN+FN)</li>
+<li><strong>Precision</strong> = TP/(TP+FP) — of predicted positives,
+how many correct?</li>
+<li><strong>Recall</strong> = TP/(TP+FN) — of actual positives, how many
+caught?</li>
+</ul>
+<hr />
+<h2 id="software-platforms-gartner-magic-quadrant">Software Platforms
+(Gartner Magic Quadrant)</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RapidMiner Studio</strong></td>
+<td>Visionary</td>
+<td>Java, 1500+ operators, TU Dortmund origin, Altair since 2022 —
+<strong>used in this course</strong></td>
+</tr>
+<tr>
+<td>KNIME</td>
+<td>Visionary</td>
+<td>Java, open-source, Uni Konstanz</td>
+</tr>
+<tr>
+<td>Orange</td>
+<td>—</td>
+<td>Python/C++, Uni Ljubljana, part of Anaconda</td>
+</tr>
+<tr>
+<td>Alteryx</td>
+<td>Challenger</td>
+<td>Cloud-based</td>
+</tr>
+<tr>
+<td>Dataiku</td>
+<td>Leader</td>
+<td>End-to-end, cloud + Kubernetes</td>
+</tr>
+<tr>
+<td>Azure ML</td>
+<td>Visionary</td>
+<td>Microsoft, cloud</td>
+</tr>
+</tbody>
+</table>
+<p><strong>RapidMiner license:</strong>
+https://my.rapidminer.com/nexus/account/index.html#licenses/request</p>
+<hr />
+<h2 id="raw-slides-text-saved-in-raw-slides-text.txt">Raw slides text
+saved in: raw-slides-text.txt</h2>
+</body>
+</html>
