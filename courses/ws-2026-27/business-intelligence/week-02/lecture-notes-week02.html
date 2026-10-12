@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Intelligence — Week 2 Lecture Notes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f4f0;
+    color: #1a1a1a;
+    line-height: 1.65;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 840px; margin: 0 auto; }
+
+  .header {
+    background: #1a2a4a;
+    color: white;
+    border-radius: 12px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.75rem;
+  }
+  .header h1 { font-size: 1.5rem; font-weight: 700; }
+  .header .sub { font-size: 1rem; font-weight: 400; opacity: 0.8; margin-top: 0.2rem; }
+  .header .meta { font-size: 0.82rem; opacity: 0.6; margin-top: 0.5rem; }
+
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1a2a4a;
+    border-left: 4px solid #2962ff;
+    padding-left: 0.75rem;
+    margin: 1.75rem 0 0.75rem;
+  }
+  h3 {
+    font-size: 0.93rem;
+    font-weight: 700;
+    color: #333;
+    margin: 1rem 0 0.4rem;
+  }
+
+  .card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .card p { font-size: 0.92rem; margin-bottom: 0.5rem; }
+  .card p:last-child { margin-bottom: 0; }
+
+  .def {
+    border-left: 3px solid #2962ff;
+    background: #f0f4ff;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    margin: 0.5rem 0;
+    font-size: 0.91rem;
+  }
+  .def strong { color: #1a2a4a; }
+
+  .highlight {
+    border-left: 3px solid #e53935;
+    background: #fff5f5;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    margin: 0.5rem 0;
+    font-size: 0.91rem;
+  }
+
+  .note {
+    border-left: 3px solid #43a047;
+    background: #f1f8f2;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    margin: 0.5rem 0;
+    font-size: 0.91rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+    margin: 0.75rem 0;
+  }
+  th {
+    background: #1a2a4a;
+    color: white;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+  }
+  td { padding: 0.4rem 0.75rem; border-bottom: 1px solid #eee; }
+  tr:nth-child(even) td { background: #f8f9fc; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin: 0.5rem 0;
+  }
+  .box {
+    background: #f0f4ff;
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.88rem;
+  }
+  .box h4 { font-size: 0.85rem; font-weight: 700; color: #1a2a4a; margin-bottom: 0.4rem; }
+  .box ul { padding-left: 1.1rem; }
+  .box li { margin-bottom: 0.2rem; }
+
+  .box-green { background: #f1f8f2; }
+  .box-red { background: #fff5f5; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; }
+  .pill {
+    background: #1a2a4a;
+    color: white;
+    border-radius: 20px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .pill-blue { background: #1565c0; }
+  .pill-green { background: #2e7d32; }
+  .pill-red { background: #c62828; }
+
+  .step-row {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+    align-items: flex-start;
+  }
+  .step-num {
+    background: #2962ff;
+    color: white;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-top: 0.1rem;
+  }
+  .step-body { font-size: 0.91rem; }
+  .step-body strong { color: #1a2a4a; }
+
+  .arch-diagram {
+    background: #1a1a2e;
+    color: #90caf9;
+    font-family: 'Menlo', monospace;
+    font-size: 0.8rem;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    margin: 0.75rem 0;
+    line-height: 1.8;
+  }
+
+  ul.bullets { padding-left: 1.25rem; margin: 0.4rem 0; }
+  ul.bullets li { font-size: 0.91rem; margin-bottom: 0.25rem; }
+
+  .tag { display: inline-block; background: #e8eaf6; color: #3949ab; border-radius: 4px; padding: 0.1rem 0.4rem; font-size: 0.77rem; font-weight: 700; margin-right: 0.2rem; }
+  .tag-red { background: #fce4ec; color: #c62828; }
+  .tag-green { background: #e8f5e9; color: #1b5e20; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Business Intelligence — Week 2</h1>
+    <div class="sub">Data Warehouse, ETL &amp; Data Integration</div>
+    <div class="meta">Prof. Dr. habil. Alexander Löser · BHT Berlin · WS 2026/27 · Oct 12, 2026</div>
+  </div>
+
+  <!-- SECTION 1: DWH -->
+  <h2>1. What Is a Data Warehouse?</h2>
+  <div class="card">
+    <p>A <strong>Data Warehouse (DWH)</strong> is a specialized database built for analytical queries — not day-to-day operations. It collects and integrates data from many source systems (CRM, ERP, web logs, external feeds) into a single consistent store.</p>
+    <div class="def">
+      <strong>Inmon's 1996 Definition — the 4 pillars:</strong><br>
+      <strong>Subject-Oriented</strong> — organized around a business topic (e.g. Sales), not around an application<br>
+      <strong>Integrated</strong> — one consistent way to identify entities across all sources (same currency, same date format, same product ID)<br>
+      <strong>Non-Volatile</strong> — data is written once and never altered; history is preserved<br>
+      <strong>Time-Variant</strong> — stores historical snapshots, not just the current state
+    </div>
+    <p><strong>Why it matters:</strong> a transactional DB (OLTP) only keeps the current state — when a customer changes address, the old one is gone. A DWH keeps every version, letting you ask "what was the average order value in Q3 2022?"</p>
+  </div>
+
+  <!-- SECTION 2: OLTP vs OLAP -->
+  <h2>2. OLTP vs. OLAP</h2>
+  <div class="card">
+    <p>These are the two fundamental modes of database operation. Most organizations need both.</p>
+    <table>
+      <tr><th>Property</th><th>OLTP (operational)</th><th>OLAP (analytical)</th></tr>
+      <tr><td>Operations</td><td>INSERT, UPDATE, DELETE</td><td>SELECT with aggregates</td></tr>
+      <tr><td>Typical query</td><td>"Update order #12345 status"</td><td>"Revenue by region, last 3 years"</td></tr>
+      <tr><td>Data volume per query</td><td>Few rows</td><td>Mega- to gigabytes</td></tr>
+      <tr><td>Response time</td><td>Milliseconds (real-time)</td><td>Seconds to minutes</td></tr>
+      <tr><td>Users</td><td>Clerks, applications</td><td>Analysts, management</td></tr>
+      <tr><td>Failure impact</td><td>Costs millions (lost transactions)</td><td>Delay, not loss</td></tr>
+      <tr><td>Concurrency</td><td>Thousands of concurrent users</td><td>Tens of analysts</td></tr>
+    </table>
+    <div class="note">
+      <strong>Modern blur:</strong> In-memory column-store databases like <strong>Exasol</strong>, SAP HANA, and MonetDB no longer cleanly separate OLAP from OLTP. Analytical queries run directly on freshly-inserted operational data with near-zero latency. This is why this course uses Exasol — it demonstrates the modern unified approach.
+    </div>
+  </div>
+
+  <!-- SECTION 3: Data Cube -->
+  <h2>3. The Data Cube</h2>
+  <div class="card">
+    <p>The Data Cube is the mental model for how DWH data is organized. Think of a 3D spreadsheet where each axis is a <strong>dimension</strong> and each cell holds a <strong>measure</strong>.</p>
+    <div class="def">
+      <strong>Dimensions</strong> — the axes you slice along: Time, Product, Region<br>
+      <strong>Measures</strong> — the numeric values in each cell: Revenue, Units Sold, Margin<br>
+      <strong>Grain</strong> — the finest level of detail stored (e.g. one row per day per product per store)
+    </div>
+    <h3>Cube Operations</h3>
+    <ul class="bullets">
+      <li><strong>Roll-up</strong> — aggregate to a coarser level (days → months → years)</li>
+      <li><strong>Drill-down</strong> — go to finer detail (year → quarter → month)</li>
+      <li><strong>Slice</strong> — fix one dimension (show only Q3 data)</li>
+      <li><strong>Dice</strong> — filter on multiple dimensions (Q3, Germany, Electronics)</li>
+      <li><strong>Pivot</strong> — rotate the cube — swap which dimension is rows vs columns</li>
+    </ul>
+  </div>
+
+  <!-- SECTION 4: Schema Designs -->
+  <h2>4. Star, Snowflake &amp; FullFact Schemas</h2>
+  <div class="card">
+    <p>These are three ways to physically organize the same data cube in a relational database. All use a central <strong>Fact Table</strong> (one row per business event) and <strong>Dimension Tables</strong> (one row per entity).</p>
+
+    <h3>Snowflake Schema</h3>
+    <p>Dimension tables are fully <strong>normalized</strong> — e.g. the Time dimension is split into Day → Month → Year tables. Very space-efficient, but requires many joins.</p>
+    <div class="def">6 joins to answer: "Revenue by year" (Day→Month→Year → Fact + Product + Region)</div>
+
+    <h3>Star Schema ★ (most common)</h3>
+    <p>Each dimension is <strong>denormalized</strong> into one flat table. Day, Month, and Year are all columns in a single DimTime table. Faster queries, some data redundancy.</p>
+    <div class="def">3 joins: Fact + DimTime + DimProduct + DimRegion</div>
+
+    <h3>FullFact Schema</h3>
+    <p>All dimension keys at every level of granularity are stored <strong>directly in the fact table</strong>. The biggest fact table, but the fastest queries — can often skip dimension joins entirely.</p>
+    <div class="def">Joins drop to 1 for pre-aggregated queries; fact table is much wider</div>
+
+    <table>
+      <tr><th>Schema</th><th>Joins needed</th><th>Storage</th><th>Query speed</th></tr>
+      <tr><td>Snowflake</td><td>Many (6+)</td><td>Smallest</td><td>Slowest</td></tr>
+      <tr><td>Star</td><td>Moderate (3)</td><td>Medium</td><td>Fast</td></tr>
+      <tr><td>FullFact</td><td>Few (1–3)</td><td>Largest</td><td>Fastest</td></tr>
+    </table>
+    <div class="highlight">
+      <strong>Exam hint:</strong> Star schema is the industry default. Know the trade-off: fewer joins = faster queries = more storage. Snowflake normalizes at the cost of joins. FullFact pushes everything into the fact table.
+    </div>
+  </div>
+
+  <!-- SECTION 5: Architecture -->
+  <h2>5. DWH Architecture</h2>
+  <div class="card">
+    <div class="arch-diagram">
+Sources (CRM, ERP, Logs, External)
+    │
+    ▼
+Staging Area  ←→  DWH Manager
+    │                  │
+    ▼                  ▼
+  Cube (Exasol)   Metadata Catalog
+    │
+    ▼
+Data Marts / Materialized Views
+    │
+    ▼
+Analysis Tools (Reports, Dashboards, ML)
+    </div>
+
+    <div class="step-row">
+      <div class="step-num">1</div>
+      <div class="step-body"><strong>Sources</strong> — heterogeneous internal and external systems (CRM, ERP, clickstream, third-party data). Each uses its own schema, format, and encoding.</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">2</div>
+      <div class="step-body"><strong>Staging Area</strong> — temporary buffer where raw extracts land before transformation. Isolates the DWH from source systems — sources push to staging, not directly to the Cube.</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">3</div>
+      <div class="step-body"><strong>Cube</strong> — the central DWH database (in this course: Exasol). Stores the finest-grain historical data. Data written here is never altered — only appended.</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">4</div>
+      <div class="step-body"><strong>Data Marts</strong> — pre-aggregated, topic-specific views or materialized tables derived from the Cube. Analysts query marts rather than the raw Cube for performance.</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">5</div>
+      <div class="step-body"><strong>Metadata Catalog</strong> — records the meaning and lineage of every column, table, and transformation. Enables traceability: "where did this revenue figure come from?"</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">6</div>
+      <div class="step-body"><strong>DWH Manager</strong> — the orchestration layer that schedules and monitors ETL jobs, handles failures, and coordinates refreshes.</div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: ETL -->
+  <h2>6. The ETL Process</h2>
+  <div class="card">
+    <p>ETL = <strong>Extract → Transform → Load</strong>. This is how data moves from heterogeneous sources into the clean, integrated DWH.</p>
+
+    <div class="grid-2">
+      <div class="box">
+        <h4>Extract</h4>
+        <ul>
+          <li>Pull data from source systems into the staging area</li>
+          <li>Triggered: periodically, event-driven, or on demand</li>
+          <li>Capture both full snapshots and incremental deltas</li>
+          <li>Log every extraction timestamp</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>Transform</h4>
+        <ul>
+          <li>Cleanse: fix nulls, wrong types, out-of-range values</li>
+          <li>Integrate: unify schemas across sources</li>
+          <li>Homogenize: same currency, date format, country codes</li>
+          <li>De-duplicate: resolve multiple records for same entity</li>
+        </ul>
+      </div>
+    </div>
+    <div class="box" style="margin-top:0.5rem;">
+      <h4>Load</h4>
+      <ul>
+        <li><strong>Online load</strong> — DWH stays up, data appended incrementally</li>
+        <li><strong>Offline load</strong> — maintenance window, bulk load, faster but causes downtime</li>
+      </ul>
+    </div>
+
+    <div class="note" style="margin-top:0.75rem;">
+      <strong>ELT vs ETL:</strong> Modern cloud DWHs (Snowflake, BigQuery) often do <strong>ELT</strong> — load raw data first, then transform inside the warehouse using SQL. This works because compute inside the DWH is now cheap enough. Traditional ETL does transformation before loading.
+    </div>
+  </div>
+
+  <!-- SECTION 7: Source Heterogeneity -->
+  <h2>7. Source Heterogeneities</h2>
+  <div class="card">
+    <p>The main challenge of ETL is that different sources represent the same real-world things differently. There are 6 categories of heterogeneity:</p>
+    <table>
+      <tr><th>Type</th><th>Example</th></tr>
+      <tr><td><strong>Technical</strong></td><td>Source A uses XML, source B uses CSV, source C is a REST API</td></tr>
+      <tr><td><strong>Logical</strong></td><td>Source A has a "Customer" table, source B calls it "Client", source C uses "Buyer"</td></tr>
+      <tr><td><strong>Syntactical</strong></td><td>Dates as YYYY-MM-DD vs MM/DD/YYYY vs epoch timestamp</td></tr>
+      <tr><td><strong>Availability</strong></td><td>Source A sends a nightly batch; source B is real-time; source C is offline on weekends</td></tr>
+      <tr><td><strong>Quality</strong></td><td>Source A has 5% null values; source B has duplicate entries; data freshness varies</td></tr>
+      <tr><td><strong>Legal / Privacy</strong></td><td>GDPR: some columns can't be stored centrally; retention periods differ by source</td></tr>
+    </table>
+
+    <h3>Object Resolution &amp; De-duplication</h3>
+    <p>The same real-world entity often appears under multiple names across sources:</p>
+    <ul class="bullets">
+      <li>"Alexander Löser" / "Alexander Stephan Loeser" / "Prof. Loeser" — same person, 3 records</li>
+      <li>"Berlin" / "Berlin, DE" / "10115" — same city, different representations</li>
+    </ul>
+    <p>The ETL transform step must resolve these to a single canonical record using matching heuristics (name similarity, address matching, shared identifiers).</p>
+
+    <div class="note">
+      <strong>Data Freshness</strong> — also a quality dimension. A source that updates once per week delivers "stale" data for real-time analytics. Freshness requirements must be part of the ETL design contract with each source owner.
+    </div>
+  </div>
+
+  <!-- SECTION 8: DWH Application Areas -->
+  <h2>8. DWH Application Areas</h2>
+  <div class="card">
+    <div class="grid-2">
+      <div class="box box-green">
+        <h4>Business Analytics / BI</h4>
+        <ul>
+          <li>Sales reporting</li>
+          <li>Customer segmentation</li>
+          <li>Financial consolidation</li>
+          <li>KPI dashboards</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>Ad Campaign Management</h4>
+        <ul>
+          <li>Click-through and conversion tracking</li>
+          <li>Attribution modeling</li>
+          <li>A/B test analysis</li>
+          <li>Real-time bidding data</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>Scientific Data</h4>
+        <ul>
+          <li>Climate research (sensor time series)</li>
+          <li>Genomics (multi-dimensional measurements)</li>
+          <li>Particle physics event logs</li>
+        </ul>
+      </div>
+      <div class="box box-red">
+        <h4>Risk &amp; Fraud (eBay/AWS context)</h4>
+        <ul>
+          <li>Seller behavior history for risk scoring</li>
+          <li>Account event logs for anomaly detection</li>
+          <li>Cross-source entity linking (fraud rings)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 9: Exam Checkpoints -->
+  <h2>9. Exam Checkpoint Questions</h2>
+  <div class="card">
+    <p>Prof. Löser's slides explicitly list these — treat as high-probability exam material:</p>
+    <div class="highlight">
+      <strong>Q1:</strong> Name three DWH application scenarios.<br>
+      → Business analytics, ad campaign management, scientific data (climate research)
+    </div>
+    <div class="highlight" style="margin-top:0.5rem;">
+      <strong>Q2:</strong> Name six source heterogeneities.<br>
+      → Technical, Logical, Syntactical, Availability, Quality, Legal/Privacy
+    </div>
+    <div class="highlight" style="margin-top:0.5rem;">
+      <strong>Q3:</strong> What is ELT vs ETL?<br>
+      → ETL transforms before loading (traditional). ELT loads raw data first, then transforms inside the target DWH using SQL (modern cloud approach).
+    </div>
+    <div class="highlight" style="margin-top:0.5rem;">
+      <strong>Q4:</strong> What are the four pillars of Inmon's DWH definition?<br>
+      → Subject-Oriented, Integrated, Non-Volatile, Time-Variant
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
