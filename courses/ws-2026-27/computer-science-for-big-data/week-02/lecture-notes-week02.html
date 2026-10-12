@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS for Big Data — Week 2: Frontiers in Computing</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    line-height: 1.65;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  .header {
+    background: #1a3a2a;
+    color: white;
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .header h1 { font-size: 1.5rem; font-weight: 700; }
+  .header .meta { font-size: 0.85rem; opacity: 0.75; margin-top: 0.25rem; }
+
+  .card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1a3a2a;
+    border-bottom: 2px solid #d4ede0;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .card h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #2d5a3d;
+    margin: 1rem 0 0.4rem;
+  }
+  p { margin-bottom: 0.75rem; font-size: 0.93rem; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+    margin: 0.75rem 0;
+  }
+  th {
+    background: #d4ede0;
+    color: #1a3a2a;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+  }
+  td { padding: 0.45rem 0.75rem; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #fafafa; }
+
+  code {
+    background: #edf7f1;
+    color: #1a5c35;
+    font-family: 'Menlo', 'Monaco', monospace;
+    font-size: 0.82rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+  }
+  pre {
+    background: #1a1a2e;
+    color: #e0e0ff;
+    font-family: 'Menlo', 'Monaco', monospace;
+    font-size: 0.81rem;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    margin: 0.75rem 0;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+
+  .callout {
+    background: #fffbe6;
+    border-left: 4px solid #f5a623;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+    color: #5a3e00;
+  }
+  .callout strong { color: #8a5000; }
+
+  .insight {
+    background: #e8f5e9;
+    border-left: 4px solid #43a047;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+    color: #1b5e20;
+  }
+  .insight strong { color: #2e7d32; }
+
+  .scale-bar {
+    display: flex;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+    margin: 0.75rem 0;
+  }
+  .scale-chip {
+    background: #d4ede0;
+    color: #1a3a2a;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.3rem 0.6rem;
+    border-radius: 12px;
+    border: 1px solid #a8d5ba;
+  }
+  .scale-chip.quantum { background: #e8f4fd; border-color: #90caf9; color: #0d47a1; }
+  .scale-chip.macro { background: #fff8e1; border-color: #ffe082; color: #7a5800; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+  }
+  .summary-item {
+    background: #f0f8f3;
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.85rem;
+    border-left: 3px solid #43a047;
+  }
+  .summary-item strong { color: #1a3a2a; display: block; margin-bottom: 0.15rem; }
+
+  .arrow-box {
+    background: #1a1a2e;
+    color: #90ee90;
+    font-family: 'Menlo', 'Monaco', monospace;
+    font-size: 0.88rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    margin: 0.75rem 0;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+
+  .bit-diagram {
+    display: flex;
+    gap: 2px;
+    margin: 0.75rem 0;
+    font-family: 'Menlo', monospace;
+    font-size: 0.78rem;
+  }
+  .bit {
+    width: 2rem; height: 2rem;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .bit.sign { background: #fdecea; color: #c62828; border: 1px solid #ef9a9a; }
+  .bit.exp { background: #e8f0fe; color: #1565c0; border: 1px solid #90caf9; }
+  .bit.mant { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+  .bit-label { font-size: 0.72rem; text-align: center; color: #666; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>CS for Big Data — Week 2: Frontiers in Computing (Part 1)</h1>
+    <div class="meta">BHT Berlin · WS 2026/27 · Prof. Dr.-Ing. Sven Graupner · Oct 12, 2026</div>
+    <div class="meta" style="margin-top:0.3rem;opacity:0.6;">Physical limits · Data encoding · Data growth · Big numbers</div>
+  </div>
+
+  <!-- Why this lecture exists -->
+  <div class="card">
+    <h2>The Big Question</h2>
+    <p>Computers have been getting faster by getting smaller (more transistors per chip). But the physical world has limits. This lecture asks: <strong>where are those limits, and what do they mean for computing?</strong></p>
+    <p>Understanding these limits explains <em>why</em> Big Data requires distributed systems rather than just "bigger computers." When one machine can only hold so much RAM and process so many operations per second, you need many machines working together.</p>
+
+    <div class="scale-bar">
+      <div class="scale-chip">1. Physics &amp; Computing</div>
+      <div class="scale-chip">2. Information, Data, Entropy</div>
+      <div class="scale-chip">3. Data Growth vs. Capacity</div>
+      <div class="scale-chip">4. Limits of Mathematics</div>
+    </div>
+  </div>
+
+  <!-- Section 1: Physics -->
+  <div class="card">
+    <h2>1. Physics and Computing</h2>
+
+    <h3>1.1 Physical Scale Prefixes</h3>
+    <p>These prefixes are the language of Big Data. Know them cold.</p>
+    <table>
+      <tr><th>Prefix</th><th>Symbol</th><th>Power</th><th>Example in computing</th></tr>
+      <tr><td>Kilo</td><td>k</td><td>10³</td><td>KB = kilobyte (1980s RAM)</td></tr>
+      <tr><td>Mega</td><td>M</td><td>10⁶</td><td>MB = megabyte (1990s RAM)</td></tr>
+      <tr><td>Giga</td><td>G</td><td>10⁹</td><td>GB = gigabyte (today's RAM)</td></tr>
+      <tr><td>Tera</td><td>T</td><td>10¹²</td><td>TB = terabyte (disk); YouTube: 23 TB/day</td></tr>
+      <tr><td>Peta</td><td>P</td><td>10¹⁵</td><td>PB = petabyte; Google: ~20 PB/day</td></tr>
+      <tr><td>Exa</td><td>E</td><td>10¹⁸</td><td>EB = exabyte; internet traffic scale</td></tr>
+      <tr><td>Zetta</td><td>Z</td><td>10²¹</td><td>ZB = zettabyte; global data total</td></tr>
+      <tr><td>Nano</td><td>n</td><td>10⁻⁹</td><td>nm = nanometer; transistor scale</td></tr>
+      <tr><td>Pico</td><td>p</td><td>10⁻¹²</td><td>pm = picometer; atom scale</td></tr>
+      <tr><td>Femto</td><td>f</td><td>10⁻¹⁵</td><td>fm = femtometer; proton scale</td></tr>
+    </table>
+
+    <h3>1.2 Smallest and Largest Things We Know</h3>
+    <table>
+      <tr><th>Object</th><th>Size</th><th>World</th></tr>
+      <tr><td>Observable Universe</td><td>8.8 × 10²⁶ m</td><td>Galactic</td></tr>
+      <tr><td>Milky Way</td><td>~1.4 × 10²¹ m</td><td>Galactic</td></tr>
+      <tr><td>Transistor (current)</td><td>3–20 nm (10⁻⁸ m)</td><td>Macro</td></tr>
+      <tr><td>Atom</td><td>~0.1–0.5 nm (10⁻¹⁰ m)</td><td>Small</td></tr>
+      <tr><td>Electron</td><td>~3 pm (10⁻¹² m)</td><td class="quantum-text">Quantum</td></tr>
+      <tr><td>Proton/Neutron</td><td>~1 fm (10⁻¹⁵ m)</td><td class="quantum-text">Quantum</td></tr>
+      <tr><td>Quark</td><td>~10⁻¹⁷ m</td><td>Quantum</td></tr>
+    </table>
+
+    <div class="callout">
+      <strong>Key insight:</strong> Transistors today are ~3 nm. Atoms are ~0.1 nm. We're only ~30× above atomic scale. Quantum effects start dominating at these sizes — this is why Moore's Law is slowing down.
+    </div>
+
+    <h3>1.3 The Silicon Ceiling</h3>
+    <table>
+      <tr><th>Question</th><th>Answer</th></tr>
+      <tr><td>Silicon atoms on Earth</td><td>~1.92 × 10⁴⁹</td></tr>
+      <tr><td>Atoms per transistor (~200)</td><td>~10⁴⁷ possible transistors</td></tr>
+      <tr><td>Transistors per modern CPU</td><td>~10¹¹ (100 billion)</td></tr>
+      <tr><td>CPUs from all Earth's Si</td><td>~10³⁶</td></tr>
+      <tr><td>Transistors per 1 GB RAM</td><td>~10¹⁰ (48 billion)</td></tr>
+      <tr><td>RAM from all Earth's Si</td><td>~10³¹ PB</td></tr>
+    </table>
+
+    <div class="insight">
+      <strong>So what?</strong> A physical ceiling exists. We cannot simply keep building more powerful single machines forever. Distributed systems (many machines, many data centers) are the only path forward for Big Data scale.
+    </div>
+
+    <h3>1.4 Storage Media — How We Store Data</h3>
+    <p>Every storage medium exploits a physical phenomenon:</p>
+    <table>
+      <tr><th>Medium</th><th>Physics used</th></tr>
+      <tr><td>Punch card / tape</td><td>Physical hole = bit</td></tr>
+      <tr><td>Hard disk</td><td>Magnetic domain orientation</td></tr>
+      <tr><td>Blu-ray disc</td><td>Laser-burned pits (~150 nm); blue laser (405 nm)</td></tr>
+      <tr><td>SSD (NAND flash)</td><td>Electrostatic charge in NP-transistor gates</td></tr>
+      <tr><td>5D crystal (experimental)</td><td>Femtosecond laser + birefringence; 8 bits/pit</td></tr>
+    </table>
+    <p>Blu-ray is near its wavelength limit (pit = 150 nm ≈ laser wavelength). Still ~4 orders above atomic scale — theoretical room to grow, but needs new physics (like 5D).</p>
+  </div>
+
+  <!-- Section 2: Information & Encoding -->
+  <div class="card">
+    <h2>2. Information, Data, Entropy</h2>
+
+    <h3>Information vs. Data</h3>
+    <table>
+      <tr><th>Term</th><th>Definition</th><th>Example</th></tr>
+      <tr><td><strong>Information</strong></td><td>A concept that conveys meaning — requires a subject (reader) to exist</td><td>"Account 12345 is fraudulent" — meaningless noise without an analyst</td></tr>
+      <tr><td><strong>Data</strong></td><td>Physical encoding of information on a medium — can be stored and transferred without a subject</td><td><code>01000110 01010010 01000001 01010101 01000100</code></td></tr>
+    </table>
+    <div class="arrow-box">Information → encoding → Data [medium] → decoding → Information</div>
+
+    <h3>Shannon Entropy</h3>
+    <p>Entropy = how densely packed the information is in a coding scheme.</p>
+    <p>A byte has 2⁸ = <strong>256</strong> possible states. Alphanumeric characters (26+26+10 = 62) use only <strong>62/256 = 24.2%</strong> of byte capacity. The rest is "wasted space" — low entropy.</p>
+
+    <h3>2.1 Text Encoding</h3>
+    <table>
+      <tr><th>Standard</th><th>Year</th><th>Size</th><th>Capacity</th></tr>
+      <tr><td>ASCII</td><td>1960</td><td>1 byte</td><td>127 standard + 128 extended = 256 chars</td></tr>
+      <tr><td>Unicode</td><td>1991</td><td>variable</td><td>~155,000 code points (Unicode 16.0, 2024)</td></tr>
+      <tr><td>UTF-8</td><td>1993</td><td>1–4 bytes</td><td>Full Unicode; backward-compatible with ASCII</td></tr>
+      <tr><td>UTF-16</td><td>1996</td><td>2 bytes</td><td>Fixed 2-byte encoding</td></tr>
+      <tr><td>UTF-32</td><td>—</td><td>4 bytes</td><td>Fixed 4-byte encoding, no bit manipulation needed</td></tr>
+    </table>
+
+    <p>Letter <strong>'A'</strong> = <code>0100 0001</code> = <code>0x41</code> = 65 (decimal) in ASCII.</p>
+    <p>Euro sign <strong>€</strong> in UTF-8: <code>0xE2 0x82 0xAC</code> (3 bytes, because it's outside the 1-byte ASCII range).</p>
+
+    <h3>2.2 Integer Encoding</h3>
+    <p>Integers are stored in binary. Size variants: <code>int8</code>, <code>int16</code>, <code>int32</code>, <code>int64</code>.</p>
+    <table>
+      <tr><th>Type</th><th>Bits</th><th>Unsigned range</th><th>Signed range</th></tr>
+      <tr><td>int8</td><td>8</td><td>0 to 255</td><td>−128 to +127</td></tr>
+      <tr><td>int16</td><td>16</td><td>0 to 65,535</td><td>−32,768 to +32,767</td></tr>
+      <tr><td>int32</td><td>32</td><td>0 to ~4.3 billion</td><td>~−2.1B to +2.1B</td></tr>
+      <tr><td>int64</td><td>64</td><td>0 to ~1.8 × 10¹⁹</td><td>~±9.2 × 10¹⁸</td></tr>
+    </table>
+
+    <p><strong>Binary 1100 0110</strong> — what is it?</p>
+    <table>
+      <tr><th>Interpretation</th><th>Value</th><th>How</th></tr>
+      <tr><td>Unsigned</td><td><strong>198</strong></td><td>128 + 64 + 4 + 2 = 198</td></tr>
+      <tr><td>Signed (two's complement)</td><td><strong>−58</strong></td><td>MSB=1 → negative; two's complement of 1100 0110</td></tr>
+    </table>
+
+    <div class="callout">
+      <strong>Endianness:</strong> In multi-byte integers, byte ordering matters.
+      Big endian (most significant byte first) — used by Motorola, IBM mainframes.
+      Little endian (least significant byte first) — used by Intel x86, ARM, most modern CPUs.
+    </div>
+
+    <h3>2.3 Floating Point (IEEE 754)</h3>
+    <p>Real numbers cannot be stored exactly in binary — they're approximated using a sign, exponent, and mantissa.</p>
+
+    <p><strong>32-bit float:</strong></p>
+    <div class="bit-diagram">
+      <div>
+        <div class="bit sign">S</div>
+        <div class="bit-label">sign<br>1 bit</div>
+      </div>
+      <div style="display:flex;gap:2px;">
+        <div>
+          <div class="bit exp">E</div>
+          <div class="bit-label">&nbsp;</div>
+        </div>
+        <div>
+          <div class="bit exp">E</div>
+          <div class="bit-label">&nbsp;</div>
+        </div>
+        <div>
+          <div class="bit exp">E</div>
+          <div class="bit-label">&nbsp;</div>
+        </div>
+        <div>
+          <div class="bit exp">E</div>
+          <div class="bit-label">&nbsp;</div>
+        </div>
+        <div>
+          <div class="bit exp">E</div>
+          <div class="bit-label">&nbsp;</div>
+        </div>
+        <div>
+          <div class="bit exp">E</div>
+          <div class="bit-label">&nbsp;</div>
+        </div>
+        <div>
+          <div class="bit exp">E</div>
+          <div class="bit-label">&nbsp;</div>
+        </div>
+        <div>
+          <div class="bit exp">E</div>
+          <div class="bit-label">exponent<br>8 bits</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:2px;flex-wrap:wrap;max-width:12rem;">
+        <div><div class="bit mant">M</div><div class="bit-label">&nbsp;</div></div>
+        <div><div class="bit mant">M</div><div class="bit-label">&nbsp;</div></div>
+        <div><div class="bit mant">M</div><div class="bit-label">mantissa<br>23 bits</div></div>
+      </div>
+    </div>
+
+    <table>
+      <tr><th>Type</th><th>Total bits</th><th>Mantissa</th><th>Exponent</th><th>Range</th></tr>
+      <tr><td>float32</td><td>32</td><td>23 bits</td><td>8 bits</td><td>~±3.4 × 10³⁸</td></tr>
+      <tr><td>float64</td><td>64</td><td>52 bits</td><td>11 bits</td><td>~±1.8 × 10³⁰⁸</td></tr>
+    </table>
+
+    <h3>2.4 Quantum Encoding — Qubits</h3>
+    <table>
+      <tr><th></th><th>Classical bit</th><th>Qubit</th></tr>
+      <tr><td><strong>State</strong></td><td>0 or 1 (one at a time)</td><td>Probability 0–1 (superposition)</td></tr>
+      <tr><td><strong>n bits/qubits</strong></td><td>Represents ONE of 2ⁿ states</td><td>Represents ALL 2ⁿ states simultaneously</td></tr>
+      <tr><td><strong>Processing</strong></td><td>Sequential enumeration</td><td>Parallel computation over all states at once</td></tr>
+    </table>
+    <div class="callout">
+      <strong>Example:</strong> A 3 GHz 64-bit CPU takes ~400 years to enumerate all 2⁶⁴ states. A quantum computer with 64 qubits evaluates all of them simultaneously. This is why quantum computing matters for cryptography and optimization problems.
+    </div>
+  </div>
+
+  <!-- Section 3: Data Growth -->
+  <div class="card">
+    <h2>3. Dimensions of Data and Processing</h2>
+
+    <h3>3.1 Compute Capacity Growth</h3>
+    <table>
+      <tr><th>Year</th><th>Cores</th><th>RAM</th><th>"Big" threshold</th></tr>
+      <tr><td>1980</td><td>1</td><td>16 KB</td><td>256 KB+</td></tr>
+      <tr><td>1990</td><td>1</td><td>640 KB</td><td>10 MB+</td></tr>
+      <tr><td>2000</td><td>1</td><td>64 MB</td><td>1 GB+</td></tr>
+      <tr><td>2010</td><td>4</td><td>4 GB</td><td>10 GB+</td></tr>
+      <tr><td>2020</td><td>16</td><td>16 GB</td><td>256 GB+</td></tr>
+      <tr><td>2030 (est.)</td><td>64</td><td>64 GB</td><td>10 TB+</td></tr>
+    </table>
+
+    <p>LAN bandwidth: 10 Mbps (1987) → 100 Gbps (2020) = <strong>10,000× increase in 33 years</strong>.</p>
+
+    <h3>3.2 Data Growth — Why "Big Data" Exists</h3>
+    <table>
+      <tr><th>Era</th><th>Data type</th><th>Technology</th><th>Data Science role</th></tr>
+      <tr><td>Pre-2000</td><td>Structured (tables, records)</td><td>RDBMS, SQL, Data Warehouses</td><td>Business Intelligence ("data mining")</td></tr>
+      <tr><td>Post-2000</td><td>Unstructured (images, video, logs, text, sensor data)</td><td>NoSQL, Hadoop, Spark, object stores</td><td>ML, NLP, image analysis</td></tr>
+    </table>
+
+    <p><strong>Real data volumes:</strong></p>
+    <table>
+      <tr><th>Source</th><th>Volume</th></tr>
+      <tr><td>YouTube uploads</td><td>~23 TB/day</td></tr>
+      <tr><td>Google processing</td><td>~20 PB/day</td></tr>
+      <tr><td>Walmart POS transactions</td><td>~2.2 PB/day</td></tr>
+      <tr><td>All recorded video on Earth</td><td>~420 PB/day</td></tr>
+    </table>
+
+    <div class="insight">
+      <strong>The mismatch:</strong> A single server in 2020 had ~16 GB RAM. Google processes 20 PB per day — that's 1,250,000 times more than one server's RAM. No single machine can handle this. Distributed computing is not optional, it's the only solution.
+    </div>
+  </div>
+
+  <!-- Section 4: Big Numbers -->
+  <div class="card">
+    <h2>4. Limits of Mathematics — Biggest Numbers</h2>
+
+    <h3>4.1 The Arrow Operator (Knuth's ↑)</h3>
+    <p>Normal arithmetic operations are each "one level up" from the previous:</p>
+    <table>
+      <tr><th>Operation</th><th>Notation</th><th>Meaning</th><th>Example</th></tr>
+      <tr><td>Addition</td><td>a + b</td><td>—</td><td>3 + 4 = 7</td></tr>
+      <tr><td>Multiplication</td><td>a × b</td><td>Repeated addition</td><td>3 × 4 = 3+3+3+3 = 12</td></tr>
+      <tr><td>Exponentiation</td><td>a ↑ b = aᵇ</td><td>Repeated multiplication</td><td>3↑4 = 3⁴ = 81</td></tr>
+      <tr><td>Tetration</td><td>a ↑↑ b</td><td>Repeated exponentiation</td><td>3↑↑4 = 3^(3^(3^3)) = 7,625,597,484,987</td></tr>
+      <tr><td>Pentation</td><td>a ↑↑↑ b</td><td>Repeated tetration</td><td>3↑↑↑3 = incomprehensibly large</td></tr>
+    </table>
+
+    <h3>4.2 Landmark Numbers</h3>
+    <table>
+      <tr><th>Number</th><th>Value</th><th>Context</th></tr>
+      <tr><td>Atoms in universe</td><td>10⁷⁸ – 10⁸²</td><td>Largest physically meaningful number</td></tr>
+      <tr><td><strong>Googol</strong></td><td>10¹⁰⁰</td><td>"Big enough for physics" — coined 1920 by a 9-year-old</td></tr>
+      <tr><td>Googolplex</td><td>10^(10¹⁰⁰)</td><td>Cannot be written out — more digits than atoms in universe</td></tr>
+      <tr><td>Largest prime</td><td>2⁷⁴·²⁰⁷·²⁸¹ − 1</td><td>Fills four printed volumes</td></tr>
+      <tr><td><strong>Graham's number</strong></td><td>g63 = 3↑↑↑...↑↑↑3 (62 arrows)</td><td>Largest number used in a published math proof (Guinness 1980)</td></tr>
+      <tr><td><strong>TREE(3)</strong></td><td>>>> Graham's number</td><td>From combinatorics; incomprehensibly larger than Graham's</td></tr>
+    </table>
+
+    <div class="callout">
+      <strong>TREE(n):</strong> Maximum number of trees that can be built from n seed types, where no tree contains any previous tree as a subtree. TREE(1)=1, TREE(2)=3, TREE(3) > Graham's number.
+    </div>
+
+    <h3>4.3 Infinity</h3>
+    <p>The physical universe is <strong>finite</strong> — observable from ~10⁻¹⁵ m to ~10⁸⁰ m. Infinity only exists as a mathematical concept.</p>
+    <p>If you pick a random number, the probability that it is larger than any specific known "big number" is 100% — because BNN << ∞.</p>
+  </div>
+
+  <!-- Summary -->
+  <div class="card">
+    <h2>Summary</h2>
+    <div class="summary-grid">
+      <div class="summary-item"><strong>Transistor size</strong>~3 nm today; atoms are ~0.1 nm — near the physical limit</div>
+      <div class="summary-item"><strong>Silicon ceiling</strong>All Earth's Si → finite compute cap; explains why distributed systems exist</div>
+      <div class="summary-item"><strong>Information vs Data</strong>Info requires a subject; data is a physical encoding</div>
+      <div class="summary-item"><strong>ASCII / Unicode</strong>ASCII = 256 chars (1 byte); Unicode = ~155,000 code points; UTF-8 = 1–4 bytes</div>
+      <div class="summary-item"><strong>Binary integers</strong>int8: 0–255 unsigned, −128–+127 signed; MSB=1 means negative</div>
+      <div class="summary-item"><strong>IEEE 754</strong>float32: 1 sign + 8 exp + 23 mantissa; range ≈ ±3.4×10³⁸</div>
+      <div class="summary-item"><strong>Qubits</strong>n qubits = all 2ⁿ states simultaneously (vs classical: one state at a time)</div>
+      <div class="summary-item"><strong>Data explosion</strong>Unstructured data post-2000 far outpaces single-machine capacity</div>
+      <div class="summary-item"><strong>Googol</strong>10¹⁰⁰ — bigger than atoms in universe</div>
+      <div class="summary-item"><strong>Graham's number / TREE(3)</strong>Beyond human intuition; larger than any physically meaningful number</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS for Big Data — Week 2 Review Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 820px; margin: 0 auto; }
+
+  .header {
+    background: #1a3a2a;
+    color: white;
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .header h1 { font-size: 1.4rem; font-weight: 700; }
+  .header .meta { font-size: 0.85rem; opacity: 0.75; margin-top: 0.25rem; }
+
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #2d5a3d;
+    text-transform: uppercase;
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  .q-card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 0.8rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    border-left: 4px solid #43a047;
+  }
+  .q-num {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #2d5a3d;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.4rem;
+  }
+  .q-text {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: #1a1a1a;
+  }
+  .options { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; }
+  .options li {
+    font-size: 0.88rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    background: #f8f8f8;
+    border: 1px solid #e8e8e8;
+    cursor: default;
+  }
+  .options li span { font-weight: 700; color: #2d5a3d; margin-right: 0.5rem; }
+
+  .answer-block {
+    margin-top: 1rem;
+    border-top: 1px dashed #ccc;
+    padding-top: 0.75rem;
+  }
+  .answer-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #2d5a3d;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.3rem;
+  }
+  .answer-text {
+    font-size: 0.88rem;
+    color: #1b5e20;
+    background: #e8f5e9;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    line-height: 1.5;
+  }
+  .answer-text strong { color: #1a3a2a; }
+
+  code {
+    background: #edf7f1;
+    color: #1a5c35;
+    font-family: 'Menlo', monospace;
+    font-size: 0.82rem;
+    padding: 0.05rem 0.3rem;
+    border-radius: 3px;
+  }
+  pre {
+    background: #1a1a2e;
+    color: #90ee90;
+    font-family: 'Menlo', monospace;
+    font-size: 0.80rem;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin: 0.4rem 0;
+    overflow-x: auto;
+  }
+
+  .open-q {
+    border-left-color: #0288d1;
+  }
+  .open-q .q-num { color: #0277bd; }
+  .open-q .answer-label { color: #0277bd; }
+  .open-q .answer-text { background: #e1f5fe; color: #01579b; }
+
+  .calc-q { border-left-color: #7b1fa2; }
+  .calc-q .q-num { color: #6a1b9a; }
+  .calc-q .answer-label { color: #6a1b9a; }
+  .calc-q .answer-text { background: #f3e5f5; color: #4a148c; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin: 0.5rem 0;
+  }
+  th { background: #d4ede0; color: #1a3a2a; padding: 0.4rem 0.6rem; text-align: left; font-weight: 600; }
+  td { padding: 0.35rem 0.6rem; border-bottom: 1px solid #f0f0f0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>CS for Big Data — Week 2 Review Quiz</h1>
+    <div class="meta">Frontiers in Computing · BHT Berlin · WS 2026/27 · Oct 12, 2026</div>
+    <div class="meta" style="margin-top:0.3rem;opacity:0.6;">Answers included at end of each question</div>
+  </div>
+
+  <!-- PART 1: Scale & Physics -->
+  <div class="section-label">Part 1 — Physical Scales &amp; Limits</div>
+
+  <div class="q-card">
+    <div class="q-num">Question 1 · Multiple choice</div>
+    <div class="q-text">A modern CPU transistor is approximately 3 nm. An atom is approximately 0.1 nm. How many times larger is the transistor than an atom?</div>
+    <ul class="options">
+      <li><span>A</span> 3 times</li>
+      <li><span>B</span> 30 times</li>
+      <li><span>C</span> 300 times</li>
+      <li><span>D</span> 3,000 times</li>
+    </ul>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text"><strong>B — 30 times.</strong> 3 nm ÷ 0.1 nm = 30. This is why quantum effects are starting to interfere with transistor operation — we're very close to atomic scale.</div>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-num">Question 2 · Multiple choice</div>
+    <div class="q-text">YouTube uploads approximately 23 TB of data per day. Google processes approximately 20 PB per day. How many times more data does Google process than YouTube uploads?</div>
+    <ul class="options">
+      <li><span>A</span> ~87 times</li>
+      <li><span>B</span> ~870 times</li>
+      <li><span>C</span> ~8,700 times</li>
+      <li><span>D</span> ~87,000 times</li>
+    </ul>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text"><strong>B — ~870 times.</strong> 20 PB = 20,000 TB. 20,000 ÷ 23 ≈ 870. One petabyte = 1,000 terabytes.</div>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-num">Question 3 · Multiple choice</div>
+    <div class="q-text">Which of the following correctly orders these prefixes from smallest to largest?</div>
+    <ul class="options">
+      <li><span>A</span> Kilo → Mega → Tera → Giga → Peta</li>
+      <li><span>B</span> Kilo → Mega → Giga → Tera → Peta</li>
+      <li><span>C</span> Mega → Kilo → Giga → Peta → Tera</li>
+      <li><span>D</span> Kilo → Giga → Mega → Tera → Peta</li>
+    </ul>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text"><strong>B — Kilo (10³) → Mega (10⁶) → Giga (10⁹) → Tera (10¹²) → Peta (10¹⁵).</strong> Each step is 1,000× the previous.</div>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-num">Question 4 · Multiple choice</div>
+    <div class="q-text">Why can't we just build an infinitely powerful single computer to handle all Big Data workloads?</div>
+    <ul class="options">
+      <li><span>A</span> Software can't scale to a single machine</li>
+      <li><span>B</span> There are physical limits: transistors can't be smaller than atoms, and Earth's silicon supply is finite</li>
+      <li><span>C</span> Single machines are too expensive</li>
+      <li><span>D</span> Operating systems don't support large memory</li>
+    </ul>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text"><strong>B.</strong> The physical ceiling: ~10⁴⁷ possible transistors from all Earth's silicon. A modern server has ~10¹¹ transistors per CPU. Beyond this, distributed systems are the only path forward.</div>
+    </div>
+  </div>
+
+  <!-- PART 2: Information & Encoding -->
+  <div class="section-label">Part 2 — Information, Data, Encoding</div>
+
+  <div class="q-card">
+    <div class="q-num">Question 5 · Multiple choice</div>
+    <div class="q-text">What is the key difference between "information" and "data"?</div>
+    <ul class="options">
+      <li><span>A</span> Data is always digital; information can be analog</li>
+      <li><span>B</span> Information requires a subject to interpret it; data is a physical encoding that can be stored without a reader</li>
+      <li><span>C</span> Data is more precise than information</li>
+      <li><span>D</span> Information is stored in databases; data is not</li>
+    </ul>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text"><strong>B.</strong> Information requires a subject (a reader, analyst) to exist. Data is just encoded bits on a medium. The same data can carry information to one person and be meaningless noise to another (e.g. raw binary to someone without the codec).</div>
+    </div>
+  </div>
+
+  <div class="q-card calc-q">
+    <div class="q-num">Question 6 · Calculation — Binary to Decimal</div>
+    <div class="q-text">The slides asked: what is the numeric value of binary <code>1100 0110</code>?<br>Give both the unsigned and signed (8-bit two's complement) values. Show your working.</div>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <strong>Unsigned:</strong><br>
+        Bit positions (right to left): 2⁷ 2⁶ 2⁵ 2⁴ 2³ 2² 2¹ 2⁰ = 128 64 32 16 8 4 2 1<br>
+        1   1   0   0   0   1   1   0<br>
+        = 128 + 64 + 4 + 2 = <strong>198</strong><br><br>
+        <strong>Signed (two's complement):</strong><br>
+        MSB = 1, so the number is negative. To find the value:<br>
+        1. Flip all bits: 1100 0110 → 0011 1001<br>
+        2. Add 1: 0011 1001 + 1 = 0011 1010 = 58<br>
+        3. Result: <strong>−58</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="q-card calc-q">
+    <div class="q-num">Question 7 · Calculation — Decimal to Binary</div>
+    <div class="q-text">The slides listed these as practice problems. Give the 8-bit binary encoding of:<br>(a) 0 &nbsp; (b) −1 &nbsp; (c) 127 &nbsp; (d) 128 &nbsp; (e) −128</div>
+    <div class="answer-block">
+      <div class="answer-label">Answers</div>
+      <div class="answer-text">
+        <strong>(a) 0</strong> = <code>0000 0000</code><br><br>
+        <strong>(b) −1</strong> = <code>1111 1111</code> (two's complement: flip 0000 0001 → 1111 1110, add 1 → 1111 1111)<br><br>
+        <strong>(c) 127</strong> = <code>0111 1111</code> (max positive for int8)<br><br>
+        <strong>(d) 128</strong> — cannot be represented in signed int8! Max is 127. In unsigned int8 = <code>1000 0000</code>. In signed int8 it would read as −128.<br><br>
+        <strong>(e) −128</strong> = <code>1000 0000</code> (min signed int8 value)
+      </div>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-num">Question 8 · Multiple choice</div>
+    <div class="q-text">ASCII uses 1 byte per character and can represent 256 possible characters. Only 62 are alphanumeric (a-z, A-Z, 0-9). What is the Shannon entropy utilization for alphanumeric characters in 1 byte?</div>
+    <ul class="options">
+      <li><span>A</span> 62%</li>
+      <li><span>B</span> 48.8%</li>
+      <li><span>C</span> 24.2%</li>
+      <li><span>D</span> 100%</li>
+    </ul>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text"><strong>C — 24.2%.</strong> 62 ÷ 256 = 0.242 = 24.2%. The remaining 75.8% of the byte's capacity is unused when storing only alphanumeric characters. This inefficiency is why specialized encodings (like compressed formats) exist.</div>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-num">Question 9 · Multiple choice</div>
+    <div class="q-text">The Euro sign € is encoded in UTF-8 as <code>0xE2 0x82 0xAC</code> (3 bytes). Why does it take 3 bytes when ASCII only uses 1 byte per character?</div>
+    <ul class="options">
+      <li><span>A</span> The € symbol is a special character that always requires more space</li>
+      <li><span>B</span> UTF-8 is always 3 bytes per character</li>
+      <li><span>C</span> € is outside the 1-byte ASCII range (0–127); UTF-8 uses a multi-byte scheme for characters above U+007F, with a lead byte starting with 1110 indicating 3 bytes follow</li>
+      <li><span>D</span> Monetary symbols are defined to be 3 bytes by law</li>
+    </ul>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text"><strong>C.</strong> UTF-8 is variable-width. Lead byte starting with <code>1110</code> means "3-byte character." ASCII range (U+0000–U+007F) uses 1 byte. UTF-8 is backward-compatible with ASCII — the first 127 characters are identical.</div>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-num">Question 10 · Multiple choice</div>
+    <div class="q-text">A 32-bit IEEE 754 floating-point number has three fields. What are they, and how many bits does each use?</div>
+    <ul class="options">
+      <li><span>A</span> Sign (1 bit), Exponent (15 bits), Mantissa (16 bits)</li>
+      <li><span>B</span> Sign (1 bit), Exponent (8 bits), Mantissa (23 bits)</li>
+      <li><span>C</span> Sign (2 bits), Exponent (10 bits), Mantissa (20 bits)</li>
+      <li><span>D</span> Sign (1 bit), Exponent (11 bits), Mantissa (20 bits)</li>
+    </ul>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text"><strong>B — Sign (1) + Exponent (8) + Mantissa (23) = 32 bits total.</strong> The 64-bit double uses Sign (1) + Exponent (11) + Mantissa (52) = 64 bits. More mantissa bits = higher precision; more exponent bits = wider range.</div>
+    </div>
+  </div>
+
+  <!-- PART 3: Qubits & Data Growth -->
+  <div class="section-label">Part 3 — Quantum Bits &amp; Data Growth</div>
+
+  <div class="q-card">
+    <div class="q-num">Question 11 · Multiple choice</div>
+    <div class="q-text">What is the key advantage of n qubits over n classical bits?</div>
+    <ul class="options">
+      <li><span>A</span> Qubits are faster to read and write</li>
+      <li><span>B</span> n classical bits represent ONE of 2ⁿ states; n qubits represent ALL 2ⁿ states simultaneously due to superposition</li>
+      <li><span>C</span> Qubits use less electricity</li>
+      <li><span>D</span> Qubits are more reliable than classical bits</li>
+    </ul>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text"><strong>B.</strong> Superposition allows n qubits to exist in all 2ⁿ states at once. A quantum computation then applies simultaneously to all these states, avoiding sequential enumeration. A 3 GHz 64-bit CPU would need ~400 years to enumerate 2⁶⁴ states; a quantum computer with 64 qubits evaluates all of them in one operation.</div>
+    </div>
+  </div>
+
+  <div class="q-card open-q">
+    <div class="q-num">Question 12 · Open answer</div>
+    <div class="q-text">A single server in 2020 typically has 16 GB of RAM. Google processes ~20 PB of data per day. In simple terms, why is it physically impossible for one server to handle Google's workload, and what does this imply for system design?</div>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <strong>The gap:</strong> 20 PB = 20,000,000 GB. That's 1,250,000× more than one server's 16 GB RAM.<br><br>
+        Even if you could read and write 16 GB per second (unrealistic), processing 20 PB would take 20,000,000 ÷ 16 ≈ 1.25 million seconds (~14 days) — for one day's worth of data.<br><br>
+        <strong>Implication:</strong> You must distribute the workload across thousands of machines (distributed computing). This is the foundational motivation for Big Data infrastructure: Hadoop, Spark, distributed file systems (HDFS), cloud object stores (S3), etc. No matter how fast a single machine gets, data growth has outpaced it.
+      </div>
+    </div>
+  </div>
+
+  <!-- PART 4: Big Numbers -->
+  <div class="section-label">Part 4 — Limits of Mathematics</div>
+
+  <div class="q-card">
+    <div class="q-num">Question 13 · Multiple choice</div>
+    <div class="q-text">Tetration (↑↑) is defined as repeated exponentiation. What is 3 ↑↑ 4?</div>
+    <ul class="options">
+      <li><span>A</span> 3⁴ = 81</li>
+      <li><span>B</span> 3 × 4 = 12</li>
+      <li><span>C</span> 3^(3^(3^3)) = 7,625,597,484,987</li>
+      <li><span>D</span> 4^(4^(4^4))</li>
+    </ul>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text"><strong>C.</strong> 3↑↑4 = 3^(3^(3^3)) = 3^(3^27) = 3^7,625,597,484,987 ≈ 7.6 trillion digits. Note: 3↑4 = 3⁴ = 81 (just exponentiation). ↑↑ is one level above.</div>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-num">Question 14 · Multiple choice</div>
+    <div class="q-text">Rank these numbers from smallest to largest: TREE(3), Graham's number (g63), Googolplex, Googol, atoms in universe (10⁸²).</div>
+    <ul class="options">
+      <li><span>A</span> TREE(3) &lt; Graham's &lt; Googolplex &lt; Googol &lt; 10⁸²</li>
+      <li><span>B</span> 10⁸² &lt; Googol &lt; Googolplex &lt; Graham's &lt; TREE(3)</td></li>
+      <li><span>C</span> Googol &lt; Graham's &lt; TREE(3) &lt; 10⁸² &lt; Googolplex</li>
+      <li><span>D</span> 10⁸² &lt; Graham's &lt; Googol &lt; Googolplex &lt; TREE(3)</li>
+    </ul>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text"><strong>B — smallest to largest: 10⁸² &lt; Googol (10¹⁰⁰) &lt; Googolplex (10^10¹⁰⁰) &lt; Graham's number (g63) &lt; TREE(3).</strong><br>
+      Remember: Googol > atoms in universe. Googolplex is already incomprehensibly larger than Googol. Graham's number dwarfs Googolplex. TREE(3) dwarfs Graham's number.</div>
+    </div>
+  </div>
+
+  <div class="q-card open-q">
+    <div class="q-num">Question 15 · Open answer</div>
+    <div class="q-text">The lecture argues that "infinity only exists as a concept, not in the physical world." Explain this in 2–3 sentences using what you learned about the size of the universe.</div>
+    <div class="answer-block">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        The observable universe spans from ~10⁻¹⁵ m (nuclear scale) to ~10⁸⁰ m³ (volume), containing a finite number of atoms (~10⁷⁸–10⁸²). Every measurable physical quantity — atoms, particles, possible states — is bounded by these finite numbers. Infinity exists only as a mathematical abstraction: a concept that is useful for describing limits and sequences (like limits in calculus), but no physical object or measurable quantity actually equals infinity.
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
