@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Business Intelligence — Week 1</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css/github-markdown.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Business Intelligence — Week 1</h1>
+</header>
+<h1 id="business-intelligence-week-1-lecture-notes">Business
+Intelligence — Week 1 Lecture Notes</h1>
+<p><strong>Course:</strong> Business Intelligence, 1st Semester Data
+Science Master <strong>Instructor:</strong> Prof. Dr. habil. Alexander
+Löser <strong>Institution:</strong> Berlin University of Applied
+Sciences (BHT) <strong>Semester:</strong> WS 2026/27</p>
+<hr />
+<h2 id="course-overview">Course Overview</h2>
+<p>Two major tasks over the semester, each worth 50 points:</p>
+<ul>
+<li><strong>Task 1:</strong> ROLAP/SQL analysis of 2006 AOL search logs
+→ team presentation (15 min)</li>
+<li><strong>Task 2:</strong> Data Product Canvas analysis of a real
+platform company → team presentation (15 min)</li>
+</ul>
+<p>Strong emphasis on <strong>team building</strong>,
+<strong>GenAI-assisted work</strong>, and getting things done fast.</p>
+<hr />
+<h2 id="technical-setup">Technical Setup</h2>
+<h3 id="database">Database</h3>
+<ul>
+<li><strong>Exasol</strong> — in-memory columnar RDBMS
+(OLAP-focused)</li>
+<li>Distributed as <code>vm_exasol_community.ova</code> (VirtualBox,
+x86-64)</li>
+<li>Connects on port <strong>8563</strong></li>
+</ul>
+<h3 id="client">Client</h3>
+<ul>
+<li><strong>DataGrip</strong> — SQL client, connects to Exasol via JDBC
+on port 8563</li>
+</ul>
+<h3 id="apple-silicon-note">Apple Silicon Note</h3>
+<ul>
+<li>VirtualBox OVA is x86-64; ARM64 Macs cannot run it natively</li>
+<li>UTM/QEMU emulation: Ubuntu boots but Exasol DB fails to start (data
+volume stays locked)</li>
+<li><strong>Pending:</strong> Instructor response on remote server
+access or ARM-compatible image</li>
+</ul>
+<hr />
+<h2 id="task-1-insights-about-events-from-fellows-in-2006-50-pts">Task
+1: Insights about Events from Fellows in 2006 (50 pts)</h2>
+<h3 id="dataset">Dataset</h3>
+<ul>
+<li><strong>AOL query logs:</strong> &gt;36 million queries from mostly
+US users, March–June 2006
+<ul>
+<li>Columns: UserID, Query, QueryTime, ItemRank (0 = no click),
+ClickURL</li>
+<li>Google provided the search technology at the time</li>
+</ul></li>
+<li><strong>DMOZ:</strong> hundreds of thousands of open directory
+categories</li>
+<li><strong>IMDB:</strong> movies and actors data</li>
+<li>All pre-loaded in Exasol</li>
+</ul>
+<h3 id="search-behavior-model-figure-1">Search Behavior Model (Figure
+1)</h3>
+<p>Searchers follow three broad stages: 1. <strong>Lookup</strong> —
+find a known item 2. <strong>Learn</strong> — explore a topic 3.
+<strong>Investigate</strong> — deep research</p>
+<p>Each stage contains events: typing a query, browsing results,
+refining, clicking, staying/leaving a page.</p>
+<h3 id="subtasks">Subtasks</h3>
+<ol type="1">
+<li>Define 5+ interesting analysis questions (not all may be
+answerable)</li>
+<li>Import one additional external data source (ETL via JDBC; check
+legal issues)</li>
+<li>Write 5+ SQL/OLAP queries using: <code>CUBE</code>,
+<code>ROLLUP</code>, <code>PARTITION BY</code>,
+<code>GROUPING SETS</code>, window functions (<code>PRECEDING</code>,
+<code>CURRENT ROW</code>, etc.)</li>
+<li>Visualize results as charts</li>
+<li>1–2 slides on GenAI tool usage: what worked, what failed (with
+examples)</li>
+<li>15-min presentation: analysis goal, datasets, cool queries +
+insights, schema, workload</li>
+<li>Appendix: ROLAP query screenshots + table/schema screenshots</li>
+<li>Upload to Moodle as <code>&lt;your name&gt;.pdf/.ppt</code></li>
+</ol>
+<h3 id="topic-inspiration-from-past-years">Topic Inspiration (from past
+years)</h3>
+<ul>
+<li>Impact of Oscars 2006 on actor search traffic</li>
+<li>Popularity of online retailers, social media, car brands, sports
+teams</li>
+<li>H5N1 bird flu, hurricanes, airplane crashes</li>
+<li>Iran war: troop events vs. news query correlation</li>
+<li><strong>Prof. especially interested in:</strong> user session
+analysis — how users search, when they abandon, typical
+intentions/journeys</li>
+</ul>
+<h3 id="useful-external-data-sources">Useful External Data Sources</h3>
+<ul>
+<li>https://query.wikidata.org</li>
+<li>https://archive.org</li>
+</ul>
+<h3 id="evaluation-50-pts">Evaluation (50 pts)</h3>
+<ul>
+<li>Novelty / wow-factor</li>
+<li>Data import and cleansing effort</li>
+<li>Variety and soundness of SQL/OLAP queries</li>
+<li>Analytical insights</li>
+<li>Talk and slides quality</li>
+<li>Optional bonus: AI applied to data (e.g., classifying search intent,
+session analysis)</li>
+</ul>
+<hr />
+<h2 id="task-2-data-product-canvas-50-pts">Task 2: Data Product Canvas
+(50 pts)</h2>
+<h3 id="platform-choices-pick-one-company-one-data-product">Platform
+Choices (pick one company, one data product)</h3>
+<ul>
+<li>Idealo.de, Immoscout.de, DuoLingo.com, Mobile.de, Babbel.com,
+Zalando.de</li>
+<li>AI platform companies: OpenAI, Anthropic, Poolside, etc.</li>
+<li>Own suggestion: email Prof. Löser first</li>
+</ul>
+<h3 id="subtasks-1">Subtasks</h3>
+<ol type="1">
+<li>Introduce the company (size, revenue, founding, location,
+ownership)</li>
+<li>Select and explain one data product/service + business model</li>
+<li>Fill out the <strong>Data Product Canvas</strong> (use Miro or
+similar)
+<ul>
+<li>Reference: https://medium.com/<span class="citation"
+data-cites="leandroscarvalho/data-product-canvas-a-practical-framework-for-building-high-performance-data-products-7a1717f79f0">@leandroscarvalho/data-product-canvas-a-practical-framework-for-building-high-performance-data-products-7a1717f79f0</span></li>
+</ul></li>
+<li>Estimate potential feedback loops that could enhance the
+product</li>
+<li>(see 4)</li>
+<li>1–2 slides on GenAI tool usage: successes and failures</li>
+</ol>
+<h3 id="evaluation-50-pts-1">Evaluation (50 pts)</h3>
+<ol type="1">
+<li>Company presentation</li>
+<li>Data product/service presentation</li>
+<li>Business model</li>
+<li>Data Product Canvas</li>
+<li>Market and scaling analysis (use credible sources + AI)</li>
+<li>Credible references</li>
+</ol>
+<hr />
+<h2 id="key-literature">Key Literature</h2>
+<ol type="1">
+<li>Greg Pass, Abdur Chowdhury, Cayley Torgeson: <em>A picture of
+search.</em> Infoscale 2006</li>
+<li>Wikipedia: AOL search data leak</li>
+<li>Daniel E. Rose, Danny Levinson: <em>Understanding user goals in web
+search.</em> WWW 2004</li>
+<li>David J. Brenes et al.: <em>Stratified analysis of AOL query
+log.</em> Inf. Sci. 179(12): 1844–1858 (2009)</li>
+<li>G. Marchionini: <em>Exploratory search: from searching to
+understanding.</em> CACM, 49:41–46, 2006</li>
+<li>Internet Archive: http://archive.org/web/web.php</li>
+<li>Alexander Osterwalder: <em>Business Model Canvas</em></li>
+<li>Halevy, Norvig, Pereira: <em>The Unreasonable Effectiveness of
+Data.</em> IEEE Intelligent Systems 2009</li>
+</ol>
+<hr />
+<h2 id="action-items">Action Items</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Form a team</label></li>
+<li><label><input type="checkbox" />Gain Exasol access (resolve VM issue
+or get remote server credentials)</label></li>
+<li><label><input type="checkbox" />Connect DataGrip to Exasol (port
+8563)</label></li>
+<li><label><input type="checkbox" />Explore the AOL, DMOZ, and IMDB
+tables</label></li>
+<li><label><input type="checkbox" />Define 5 analysis questions as a
+team</label></li>
+<li><label><input type="checkbox" />Choose a company for Task 2 and
+email Prof. if it’s not on the list</label></li>
+</ul>
+</body>
+</html>

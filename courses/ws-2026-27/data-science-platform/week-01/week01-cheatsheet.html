@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Data Science Platforms — Week 1 Cheat Sheet</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css/github-markdown.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Data Science Platforms — Week 1 Cheat Sheet</h1>
+</header>
+<h1 id="data-science-platforms-week-1-cheat-sheet">Data Science
+Platforms — Week 1 Cheat Sheet</h1>
+<p><strong>Course:</strong> Data Science Platforms | BHT Berlin WiSe
+2026/27</p>
+<hr />
+<h2 id="what-is-data-science">1. What is Data Science?</h2>
+<p>Data Science = BI + Business Analytics + IR + Information Theory +
+KDD + Data Mining + ML + CS</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Term</th>
+<th>Question it answers</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Business Intelligence</td>
+<td>What happened?</td>
+<td>Sales dropped 20% in Q3</td>
+</tr>
+<tr>
+<td>Business Analytics</td>
+<td>Why? What will happen?</td>
+<td>Predicted churn rate next quarter</td>
+</tr>
+<tr>
+<td>Information Retrieval</td>
+<td>Find relevant info?</td>
+<td>Search engine ranking</td>
+</tr>
+<tr>
+<td>Data Mining</td>
+<td>What patterns exist?</td>
+<td>Fraudsters tend to list in bulk at night</td>
+</tr>
+<tr>
+<td>Machine Learning</td>
+<td>Can we learn it automatically?</td>
+<td>Train a model on past fraud cases</td>
+</tr>
+<tr>
+<td>Data Science</td>
+<td>All of the above</td>
+<td>End-to-end fraud detection pipeline</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="crisp-dm-process-standard-ds-workflow">2. CRISP-DM Process
+(standard DS workflow)</h2>
+<pre><code>1. Business Understanding  → define KPIs, goals, what does &quot;fraud&quot; mean?
+2. Data Understanding      → explore data, distributions, missing values
+3. Data Preparation        → clean, normalize, engineer features
+4. Modeling                → train algorithm (Decision Tree, kNN, etc.)
+5. Evaluation              → check precision/recall against test set
+6. Deployment              → push model to production, dashboard for ops team</code></pre>
+<p>It is a <strong>cycle</strong> — evaluation may send you back to data
+preparation or even business understanding.</p>
+<hr />
+<h2 id="three-types-of-machine-learning">3. Three Types of Machine
+Learning</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Type</th>
+<th>Data needed</th>
+<th>What it does</th>
+<th>Fraud example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Supervised</strong></td>
+<td>Labeled (fraud/legit known)</td>
+<td>Learn f: input → output</td>
+<td>Train on historical labeled fraud cases</td>
+</tr>
+<tr>
+<td><strong>Unsupervised</strong></td>
+<td>No labels</td>
+<td>Find hidden structure</td>
+<td>Group sellers into risk tiers with no prior labels</td>
+</tr>
+<tr>
+<td><strong>Reinforcement</strong></td>
+<td>Reward signal</td>
+<td>Agent learns by trial/error</td>
+<td>Automated fraud response agent that learns from outcomes</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="key-algorithms-week-1-level">4. Key Algorithms (Week 1
+level)</h2>
+<h3 id="knn-k-nearest-neighbors">kNN — k-Nearest Neighbors</h3>
+<ul>
+<li><strong>Strategy:</strong> “Who does this look like?”</li>
+<li>Find the k most similar historical cases, let them vote</li>
+<li>No model built — stores all data, computes distance at prediction
+time</li>
+<li><strong>k = hyperparameter</strong> you choose (too small = noisy,
+too large = too broad)</li>
+<li><strong>Fraud example:</strong> New seller comes in → find 10 most
+similar sellers by features (account age, price, device, location) → if
+7/10 were fraudsters, flag it</li>
+<li><strong>Weakness:</strong> Slow at scale, can’t explain <em>why</em>
+it flagged someone</li>
+</ul>
+<h3 id="decision-tree-cart">Decision Tree (CART)</h3>
+<ul>
+<li><strong>Strategy:</strong> “Run them through a learned ruleset”</li>
+<li>Splits data on whichever feature gives the best <strong>Information
+Gain</strong> at each step</li>
+<li>Output = a tree of if/else rules you can read and audit</li>
+<li><strong>Fraud example:</strong> You’ve written rules like “age &lt;
+7 days AND price 70% below market → flag” — Decision Tree learns those
+rules automatically from labeled data</li>
+<li><strong>Weakness:</strong> Overfits easily (memorizes training data)
+→ solved by Random Forest (ensemble of trees)</li>
+</ul>
+<h3 id="naive-bayes">Naive Bayes</h3>
+<ul>
+<li><strong>Strategy:</strong> “Score them probabilistically”</li>
+<li>Uses Bayes’ theorem to combine signals into a fraud probability
+score</li>
+<li>“Naive” = assumes features are independent (not true in reality, but
+works well in practice)</li>
+<li><strong>Fraud example:</strong> Your underpricing model outputs a
+probability score (0.87 = likely fraud) — Naive Bayes is the simplest
+version of that</li>
+<li>Output = probability distribution → you pick a threshold to make a
+hard decision</li>
+</ul>
+<h3 id="hard-vs-soft-classification">Hard vs Soft Classification</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Hard</th>
+<th>Soft</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output</td>
+<td>Single class (“fraud”)</td>
+<td>Probability (“87% fraud”)</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>kNN</td>
+<td>Naive Bayes</td>
+</tr>
+<tr>
+<td>Use case</td>
+<td>When you need a binary decision</td>
+<td>When you need a risk score</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="entropy-information-gain">5. Entropy &amp; Information Gain</h2>
+<p><strong>Entropy</strong> = measure of disorder/uncertainty in a
+dataset</p>
+<ul>
+<li>High entropy = mixed dataset (50% fraud, 50% legit) → hard to
+decide</li>
+<li>Low entropy = mostly one thing (95% legit) → easy to decide</li>
+<li>Formula: H(X) = -Σ P(x) · log P(x)</li>
+</ul>
+<p><strong>Information Gain</strong> = how much does splitting on a
+feature reduce entropy?</p>
+<ul>
+<li>Used in Decision Trees to choose which feature to split on
+first</li>
+<li>Feature with highest Information Gain = best split = goes at the top
+of the tree</li>
+<li><strong>Fraud example:</strong> Does splitting on “account age &lt;
+7 days” clean up the data better than splitting on “listing count &gt;
+50”? Whichever gives purer groups = higher IG = used first</li>
+</ul>
+<hr />
+<h2 id="evaluation-metrics">6. Evaluation Metrics</h2>
+<h3 id="confusion-matrix">Confusion Matrix</h3>
+<pre><code>                  Predicted YES    Predicted NO
+  Actual YES          TP               FN        ← missed fraud = FN
+  Actual NO           FP               TN        ← false alarm = FP</code></pre>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Formula</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Accuracy</strong></td>
+<td>(TP + TN) / all</td>
+<td>How often correct overall?</td>
+</tr>
+<tr>
+<td><strong>Precision</strong></td>
+<td>TP / (TP + FP)</td>
+<td>When flagged, how often actually fraud?</td>
+</tr>
+<tr>
+<td><strong>Recall</strong></td>
+<td>TP / (TP + FN)</td>
+<td>Of all real fraud, how much did we catch?</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-precision-recall-tradeoff">The Precision-Recall
+Tradeoff</h3>
+<ul>
+<li>Tighten threshold → higher precision, lower recall (fewer flags,
+more misses)</li>
+<li>Loosen threshold → higher recall, lower precision (catch more fraud,
+more false alarms)</li>
+<li><strong>In fraud:</strong> usually prioritize recall (catch fraud)
+but not at the cost of blocking huge numbers of legit users</li>
+</ul>
+<h3 id="why-accuracy-alone-is-misleading">Why accuracy alone is
+misleading</h3>
+<p>If 1% of transactions are fraud, a model that always predicts “legit”
+gets <strong>99% accuracy</strong> but catches <strong>zero
+fraud</strong>. Always check precision and recall when classes are
+imbalanced — which they always are in fraud.</p>
+<hr />
+<h2 id="three-datasets">7. Three Datasets</h2>
+<table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Training set</strong></td>
+<td>Learn model parameters</td>
+</tr>
+<tr>
+<td><strong>Validation set</strong></td>
+<td>Tune hyperparameters (e.g. choose k in kNN)</td>
+</tr>
+<tr>
+<td><strong>Test set</strong></td>
+<td>Final evaluation only — locked away until the end</td>
+</tr>
+</tbody>
+</table>
+<p>Using the test set during tuning = data leakage = results look better
+than real-world performance.</p>
+<hr />
+<h2 id="overfitting">8. Overfitting</h2>
+<p>Model memorizes training data → performs perfectly on training,
+poorly on new data.</p>
+<p><strong>Fraud analogy:</strong> You write a rule that catches every
+fraud case in last month’s data perfectly, but next month fraudsters
+change their pattern and the rule misses everything. The rule was
+overfit to old patterns.</p>
+<hr />
+<h2 id="software-platforms-this-course-uses-rapidminer">9. Software
+Platforms (this course uses RapidMiner)</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RapidMiner</strong></td>
+<td>Visual workflow, 1500+ operators — used in this course</td>
+</tr>
+<tr>
+<td>KNIME</td>
+<td>Open-source alternative</td>
+</tr>
+<tr>
+<td>Dataiku</td>
+<td>Industry leader, cloud</td>
+</tr>
+<tr>
+<td>Azure ML</td>
+<td>Microsoft cloud</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

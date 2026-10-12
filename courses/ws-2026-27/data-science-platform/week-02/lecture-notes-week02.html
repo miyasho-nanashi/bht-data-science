@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Science Platforms — Week 2</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    background: #1e3a5f;
+    color: white;
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .header h1 { font-size: 1.6rem; font-weight: 700; }
+  .header .meta { font-size: 0.85rem; opacity: 0.75; margin-top: 0.25rem; }
+
+  /* Section cards */
+  .card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e3a5f;
+    border-bottom: 2px solid #e8f0fe;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .card h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #333;
+    margin: 1rem 0 0.5rem;
+  }
+  p { margin-bottom: 0.75rem; font-size: 0.95rem; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin: 0.75rem 0;
+  }
+  th {
+    background: #e8f0fe;
+    color: #1e3a5f;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+  }
+  td { padding: 0.45rem 0.75rem; border-bottom: 1px solid #f0f0f0; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #fafafa; }
+
+  /* Code / mono */
+  code {
+    background: #f0f4ff;
+    color: #2244aa;
+    font-family: 'Menlo', 'Monaco', monospace;
+    font-size: 0.83rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+  }
+  pre {
+    background: #1a1a2e;
+    color: #e0e0ff;
+    font-family: 'Menlo', 'Monaco', monospace;
+    font-size: 0.82rem;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    margin: 0.75rem 0;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+
+  /* Callout box */
+  .callout {
+    background: #fffbe6;
+    border-left: 4px solid #f5a623;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+    color: #5a3e00;
+  }
+  .callout strong { color: #8a5000; }
+
+  /* CRISP-DM flow */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0.75rem 0;
+    align-items: flex-start;
+  }
+  .flow-step {
+    background: #e8f0fe;
+    color: #1e3a5f;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    border: 2px solid #b0c8f8;
+  }
+  .flow-arrow {
+    color: #aaa;
+    font-size: 1rem;
+    padding-left: 1.1rem;
+  }
+
+  /* Summary tag strip */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+  }
+  .summary-item {
+    background: #f0f4ff;
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.85rem;
+  }
+  .summary-item strong { color: #1e3a5f; display: block; margin-bottom: 0.2rem; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Data Science Platforms — Week 2</h1>
+    <div class="meta">BHT Berlin · WS 2026/27 · Prof. Dr. P. Erdelt · Oct 12, 2026</div>
+    <div class="meta" style="margin-top:0.4rem; opacity:0.6;">CRISP-DM · ML Taxonomy · kNN · Confusion Matrix · RapidMiner</div>
+  </div>
+
+  <!-- CRISP-DM -->
+  <div class="card">
+    <h2>1. The Data Science Workflow — CRISP-DM</h2>
+    <p>CRISP-DM is the industry-standard lifecycle for ML projects. 6 phases, and <strong>the arrows go both ways</strong> — real projects loop back constantly.</p>
+
+    <div class="flow">
+      <div class="flow-step">① Business Understanding — What problem are we solving?</div>
+      <div class="flow-arrow">↕</div>
+      <div class="flow-step">② Data Understanding — What data do we have? Is it usable?</div>
+      <div class="flow-arrow">↕</div>
+      <div class="flow-step">③ Data Preparation — Clean, transform, feature engineer</div>
+      <div class="flow-arrow">↕</div>
+      <div class="flow-step">④ Modeling — Train algorithm(s)</div>
+      <div class="flow-arrow">↕</div>
+      <div class="flow-step">⑤ Evaluation — Does the model solve the business problem?</div>
+      <div class="flow-arrow">↕</div>
+      <div class="flow-step">⑥ Deployment — Ship it</div>
+    </div>
+
+    <table>
+      <tr><th>Phase</th><th>Question</th><th>Fraud example</th></tr>
+      <tr><td>Business Understanding</td><td>What are we solving?</td><td>"Reduce account abuse rate by 10%"</td></tr>
+      <tr><td>Data Understanding</td><td>What signals do we have?</td><td>IP, device, email domain, behavior logs</td></tr>
+      <tr><td>Data Preparation</td><td>Is it clean and ready?</td><td>Normalize spend velocity, encode signals</td></tr>
+      <tr><td>Modeling</td><td>Which algorithm fits?</td><td>Train abuse scorer on labeled accounts</td></tr>
+      <tr><td>Evaluation</td><td>Does it work for the business?</td><td>Precision/recall on abuse labels</td></tr>
+      <tr><td>Deployment</td><td>How do we run it in prod?</td><td>Push scorer into rule/model pipeline</td></tr>
+    </table>
+
+    <div class="callout">
+      <strong>AWS context:</strong> The fraud/abuse detection pipeline at AWS follows CRISP-DM almost exactly — Business Understanding (abuse KPIs), Data Preparation (feature pipelines), Modeling (abuse scorers), Deployment (rule/model stack).
+    </div>
+  </div>
+
+  <!-- ML Taxonomy -->
+  <div class="card">
+    <h2>2. ML Taxonomy</h2>
+
+    <h3>By learning style</h3>
+    <table>
+      <tr><th>Type</th><th>What it needs</th><th>Example</th></tr>
+      <tr><td><strong>Supervised</strong></td><td>Labeled training data (input → correct output)</td><td>Classify iris species, predict fraud</td></tr>
+      <tr><td><strong>Unsupervised</strong></td><td>No labels — find structure in data</td><td>Cluster sellers by behavior</td></tr>
+      <tr><td><strong>Reinforcement</strong></td><td>Agent learns by reward/penalty</td><td>Game-playing bots, dynamic pricing</td></tr>
+    </table>
+
+    <h3>By output type (supervised only)</h3>
+    <table>
+      <tr><th>Task</th><th>Output</th><th>Example</th></tr>
+      <tr><td><strong>Classification</strong></td><td>Discrete class label</td><td>Fraud / Not fraud, Iris species</td></tr>
+      <tr><td><strong>Regression</strong></td><td>Continuous number</td><td>Predicted transaction amount</td></tr>
+    </table>
+
+    <div class="callout">
+      Today's iris exercise is <strong>multiclass classification</strong> — 3 classes (Setosa, Versicolor, Virginica), not binary.
+    </div>
+  </div>
+
+  <!-- kNN -->
+  <div class="card">
+    <h2>3. kNN — k-Nearest Neighbors</h2>
+    <p>The simplest classification algorithm. No "training" phase — it memorizes the data and classifies by voting among neighbors.</p>
+
+    <h3>Algorithm</h3>
+    <pre>1. New data point arrives (unknown label)
+2. Find the k closest training examples (by distance)
+3. Take a majority vote of their labels
+4. Assign that label to the new point</pre>
+
+    <h3>Effect of k</h3>
+    <table>
+      <tr><th>k</th><th>Behaviour</th><th>Risk</th></tr>
+      <tr><td><strong>k=1</strong></td><td>Nearest single neighbor wins</td><td>Sensitive to noise / outliers</td></tr>
+      <tr><td><strong>k=5</strong></td><td>Vote across 5 neighbors</td><td>May smooth out real boundaries</td></tr>
+    </table>
+
+    <h3>Variables, Parameters, Hyperparameters</h3>
+    <table>
+      <tr><th>Term</th><th>What it is</th><th>In kNN (iris)</th></tr>
+      <tr><td><strong>Variable</strong></td><td>Input data features</td><td>Sepal length, petal width, etc.</td></tr>
+      <tr><td><strong>Parameter</strong></td><td>Learned from data</td><td>The stored training examples</td></tr>
+      <tr><td><strong>Hyperparameter</strong></td><td>Set by you before training</td><td><code>k</code> — number of neighbors</td></tr>
+    </table>
+
+    <h3>Distance</h3>
+    <p>Usually Euclidean distance in feature space:</p>
+    <pre>distance = √((x₁-x₂)² + (y₁-y₂)² + ...)</pre>
+    <p><strong>Important:</strong> All features must be on similar scales — normalization matters for kNN.</p>
+
+    <div class="callout">
+      <strong>eBay context:</strong> Linked-account detection works on a similar principle — a new seller "close to" known fraud ring members in feature space (shared device, IP, email pattern) gets flagged. kNN thinking applied to graph neighbors.
+    </div>
+  </div>
+
+  <!-- Confusion Matrix -->
+  <div class="card">
+    <h2>4. Evaluation — Confusion Matrix</h2>
+    <p>Shows where the model is right and where it makes mistakes. Row = actual class, column = predicted class. <strong>Diagonal = correct predictions.</strong></p>
+
+    <h3>Binary case</h3>
+    <table>
+      <tr><th></th><th>Predicted: Positive</th><th>Predicted: Negative</th></tr>
+      <tr><td><strong>Actual: Positive</strong></td><td>TP — True Positive ✓</td><td>FN — False Negative (missed)</td></tr>
+      <tr><td><strong>Actual: Negative</strong></td><td>FP — False Positive (false alarm)</td><td>TN — True Negative ✓</td></tr>
+    </table>
+
+    <h3>Key metrics</h3>
+    <table>
+      <tr><th>Metric</th><th>Formula</th><th>What it tells you</th></tr>
+      <tr><td><strong>Accuracy</strong></td><td>(TP + TN) / total</td><td>Overall correctness</td></tr>
+      <tr><td><strong>Precision</strong></td><td>TP / (TP + FP)</td><td>Of predicted positives, how many were right?</td></tr>
+      <tr><td><strong>Recall</strong></td><td>TP / (TP + FN)</td><td>Of all actual positives, how many did we catch?</td></tr>
+    </table>
+
+    <div class="callout">
+      <strong>Fraud context:</strong> Precision = "are our fraud flags accurate?" Recall = "are we catching all fraudsters?" Always a tradeoff — tune the threshold based on business cost of FP vs FN.
+    </div>
+  </div>
+
+  <!-- RapidMiner -->
+  <div class="card">
+    <h2>5. RapidMiner — Core Operators</h2>
+    <p>Visual workflow platform — build pipelines by connecting operators (blocks).</p>
+
+    <table>
+      <tr><th>Operator</th><th>What it does</th></tr>
+      <tr><td><code>Retrieve</code> / <code>Read CSV</code></td><td>Load a dataset</td></tr>
+      <tr><td><code>Statistics</code></td><td>Summary stats: min, max, mean, std dev per attribute</td></tr>
+      <tr><td><code>k-NN</code></td><td>Train and apply kNN classifier</td></tr>
+      <tr><td><code>Apply Model</code></td><td>Apply a trained model to data</td></tr>
+      <tr><td><code>Performance</code></td><td>Compute accuracy, confusion matrix</td></tr>
+      <tr><td><code>Generate Attributes</code></td><td>Create new computed columns (e.g. misclassified flag)</td></tr>
+      <tr><td><code>Filter Examples</code></td><td>Subset rows by condition</td></tr>
+    </table>
+
+    <h3>Typical workflow</h3>
+    <pre>Load Data → Split Data → Train Model → Apply Model → Evaluate Performance</pre>
+  </div>
+
+  <!-- Summary -->
+  <div class="card">
+    <h2>Summary</h2>
+    <div class="summary-grid">
+      <div class="summary-item"><strong>CRISP-DM</strong>6-phase workflow; loops are normal and expected</div>
+      <div class="summary-item"><strong>Supervised learning</strong>Learn from labeled examples → predict on new data</div>
+      <div class="summary-item"><strong>Classification vs Regression</strong>Discrete label (class) vs continuous number</div>
+      <div class="summary-item"><strong>kNN</strong>Classify by majority vote of k nearest neighbors</div>
+      <div class="summary-item"><strong>k (hyperparameter)</strong>Small k = sensitive; large k = smoother boundaries</div>
+      <div class="summary-item"><strong>Confusion matrix</strong>Grid of actual vs predicted — diagonal = correct</div>
+      <div class="summary-item"><strong>Accuracy</strong>Simple correctness metric; misleading if classes are imbalanced</div>
+      <div class="summary-item"><strong>Precision / Recall</strong>Tradeoff: catching everything vs being accurate about what you flag</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

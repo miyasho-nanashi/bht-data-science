@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Mathematical Models — Week 1</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css/github-markdown.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Mathematical Models — Week 1</h1>
+</header>
+<h1 id="mathematical-models-week-1-lecture-notes">Mathematical Models —
+Week 1 Lecture Notes</h1>
+<p><strong>Course:</strong> Mathematical Models
+<strong>Instructor:</strong> Prof. Dr. Marlene Müller (Room A126)
+<strong>Email:</strong> marlene.mueller@bht-berlin.de
+<strong>Institution:</strong> BHT Berlin, Master Data Science, Winter
+2026/27 <strong>Moodle:</strong>
+https://lms.bht-berlin.de/course/view.php?id=38604</p>
+<hr />
+<h2 id="assessment">Assessment</h2>
+<ul>
+<li><strong>Written exam</strong> at end of semester (see Moodle for
+dates)</li>
+<li>Up to <strong>6 pts</strong> from online quizzes during
+semester</li>
+<li>Up to <strong>94 pts</strong> from written exam</li>
+<li><strong>50 pts needed to pass</strong>, but at least <strong>45 must
+come from the written exam</strong></li>
+</ul>
+<p><strong>Allowed in exam:</strong> - Printed “Formulae, R Reference
+and Tables” (color marking OK, no extra text/formulas) - One A4 page
+(both sides) <strong>hand-written personal notes</strong> - Scientific
+calculator (not programmable, no graphics)</p>
+<p><strong>Literature:</strong> Schaum’s Outlines — Probability
+(Lipschutz), Calculus (Ayres), Linear Algebra (Lipschutz)</p>
+<hr />
+<h2 id="course-topics-overview">Course Topics Overview</h2>
+<ol type="1">
+<li><strong>Introduction &amp; Basic Maths</strong> — logic, sets,
+combinatorics ← <em>Week 1</em></li>
+<li><strong>Elementary Probability</strong> — Laplace, Kolmogorov,
+Bayes</li>
+<li><strong>Random Variables &amp; Vectors</strong> — distributions,
+expectation, variance</li>
+<li><strong>Linear Algebra</strong> — vectors, matrices, eigenvalues,
+SVD</li>
+<li><strong>Calculus</strong> — derivatives, integrals, multidimensional
+functions</li>
+</ol>
+<hr />
+<h2 id="week-1-content-basic-maths-probability-foundations">Week 1
+Content: Basic Maths &amp; Probability Foundations</h2>
+<h3 id="propositional-calculus">Propositional Calculus</h3>
+<p>Logical operations on propositions (true/false statements):</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Operation</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>¬</td>
+<td>NOT</td>
+<td>¬a</td>
+</tr>
+<tr>
+<td>∧</td>
+<td>AND</td>
+<td>a ∧ b</td>
+</tr>
+<tr>
+<td>∨</td>
+<td>OR</td>
+<td>a ∨ b</td>
+</tr>
+<tr>
+<td>→</td>
+<td>implication (if…then)</td>
+<td>a → b</td>
+</tr>
+<tr>
+<td>↔︎</td>
+<td>equivalence (XNOR)</td>
+<td>a ↔︎ b</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Truth table key facts:</strong> - a ∧ b = 1 only when both
+are 1 - a ∨ b = 0 only when both are 0 - a → b = 0 only when a=1 and b=0
+(true implies false = false)</p>
+<p><strong>De Morgan’s Laws:</strong> - ¬(a ∨ b) ⟺ ¬a ∧ ¬b - ¬(a ∧ b) ⟺
+¬a ∨ ¬b</p>
+<hr />
+<h3 id="sets">Sets</h3>
+<p>A set is a collection of objects (elements).</p>
+<p><strong>Key operations:</strong> | Operation | Symbol | Meaning |
+|—|—|—| | Intersection | A ∩ B | elements in both A and B | | Union | A
+∪ B | elements in A or B (or both) | | Difference | A  B | elements in A
+but not B | | Complement | A^C | elements not in A (= Ω  A) |</p>
+<p><strong>Subset:</strong> A ⊆ B means every element of A is in B
+<strong>Disjoint:</strong> A ∩ B = ∅ (no common elements)</p>
+<p><strong>Algebra of Sets (same structure as propositional
+calculus):</strong> - Commutative, Associative, Distributive,
+Absorption, Complement, Identity, Idempotent laws - <strong>De
+Morgan’s:</strong> (A ∪ B)^C = A^C ∩ B^C</p>
+<hr />
+<h3 id="quantifiers">Quantifiers</h3>
+<ul>
+<li><strong>∀x:</strong> “for all x” — universal quantifier</li>
+<li><strong>∃x:</strong> “there exists at least one x” — existential
+quantifier</li>
+</ul>
+<p>Example: ∀n ∈ ℕ: n &gt; 0 = “all natural numbers are positive”</p>
+<hr />
+<h3 id="counting-principles">Counting Principles</h3>
+<p><strong>Inclusion-Exclusion:</strong> |A ∪ B| = |A| + |B| - |A ∩
+B|</p>
+<p><strong>Power Set</strong> P(Ω): the set of all subsets of Ω - If |Ω|
+= n, then |P(Ω)| = 2^n</p>
+<p><strong>Cartesian Product:</strong> A × B = {(a,b) | a ∈ A, b ∈ B} -
+|A × B| = |A| · |B|</p>
+<hr />
+<h3 id="combinatorics">Combinatorics</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Without repetition</th>
+<th>With repetition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>k-permutation (ordered)</td>
+<td>P(n,k) = n!/(n-k)!</td>
+<td>n^k</td>
+</tr>
+<tr>
+<td>k-combination (unordered)</td>
+<td>C(n,k) = n!/(k!·(n-k)!)</td>
+<td>C(n+k-1, k)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Factorial:</strong> n! = n · (n-1) · … · 1, with 0! = 1</p>
+<p><strong>Binomial coefficient:</strong> C(n,k) = n! / (k! · (n-k)!) -
+Pascal’s triangle: C(n,k) + C(n,k-1) = C(n+1,k)</p>
+<p><strong>Binomial theorem:</strong> (a+b)^n = Σ C(n,k) · a^k ·
+b^(n-k)</p>
+<hr />
+<h3 id="probability-foundations">Probability — Foundations</h3>
+<p><strong>Random experiment:</strong> repeatable, at least 2 possible
+outcomes <strong>Sample space Ω:</strong> set of all elementary outcomes
+<strong>Event:</strong> any subset of Ω</p>
+<p><strong>Classical (Laplace) Definition:</strong> P(A) = |A| / |Ω| —
+assumes all outcomes equally likely</p>
+<p><strong>Kolmogorov Axioms:</strong> 1. P(A) ≥ 0 for any event A 2.
+P(Ω) = 1 3. P(A ∪ B) = P(A) + P(B) for disjoint A, B</p>
+<p><strong>Derived properties:</strong> - P(A^C) = 1 - P(A) - P(∅) = 0 -
+A ⊆ B ⟹ P(A) ≤ P(B) - P(A ∪ B) = P(A) + P(B) - P(A ∩ B) ←
+inclusion-exclusion</p>
+<hr />
+<h3 id="conditional-probability-independence">Conditional Probability
+&amp; Independence</h3>
+<p><strong>Conditional probability:</strong> P(B|A) = P(A ∩ B) / P(A),
+if P(A) &gt; 0</p>
+<p><strong>Independence:</strong> A and B are independent iff P(A ∩ B) =
+P(A) · P(B) - Equivalently: P(B|A) = P(B)</p>
+<p><strong>2×2 Table:</strong></p>
+<pre><code>        B       B^C
+A    P(A∩B)  P(A∩B^C)  | P(A)
+A^C  P(A^C∩B) P(A^C∩B^C) | P(A^C)
+     P(B)    P(B^C)      1</code></pre>
+<p><strong>Law of Total Probability:</strong> P(B) = Σ P(B|Ai) · P(Ai)
+(where A1,…,An partition Ω)</p>
+<p><strong>Bayes’ Theorem:</strong> P(Ak|B) = P(B|Ak) · P(Ak) / Σ
+P(B|Ai) · P(Ai)</p>
+<hr />
+<h2 id="week-1-exercises-sheet-1">Week 1 Exercises (Sheet 1)</h2>
+<p><strong>Exercise 1</strong> — Set operations on A={1,4,5},
+B={1,2,3,4,5,7,8,9,10}, Ω={1,…,10} Compute: A∪B, A∩B, A, B, (A∩B)^C,
+A^C, (B∩A<sup>C)</sup>C∪A + Venn diagrams</p>
+<p><strong>Exercise 2</strong> — Check set relations (=, ⊆, ⊂) for
+integer sets defined by conditions</p>
+<p><strong>Exercise 3</strong> — Check set relations for sets defined
+over ℝ and ℕ</p>
+<p><strong>Exercise 4</strong> — Real intervals: A=(-∞,2), B=[-4,5],
+C=(0,∞) — compute unions, intersections, complements</p>
+<p><strong>Exercise 5</strong> — Cartesian product of A and B^C from
+Exercise 1</p>
+<p><strong>Exercise 6</strong> — Power sets and Cartesian products for
+A={u,v,w}, B={u,v,w,x}</p>
+<p><strong>Exercise 7</strong> — Survey problem: 85 use R, 68 use
+Python, 49 use both out of 100. Is this possible? (Use
+inclusion-exclusion: 85 + 68 - 49 = 104 &gt; 100 → <strong>Not
+possible</strong>)</p>
+</body>
+</html>

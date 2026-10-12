@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>CS for Big Data — Week 1 Review Quiz</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css/github-markdown.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">CS for Big Data — Week 1 Review Quiz</h1>
+</header>
+<h1 id="cs-for-big-data-week-1-review-quiz">CS for Big Data — Week 1
+Review Quiz</h1>
+<p><strong>Course:</strong> Computer Science for Big Data | BHT Berlin
+WiSe 2026/27</p>
+<hr />
+<h2 id="q1-terminal-vs-shell-vs-bash">Q1 — Terminal vs Shell vs
+Bash</h2>
+<p>What is the difference between Terminal, Shell, and Bash?</p>
+<p><strong>Answer:</strong> - <strong>Terminal</strong> — the window/app
+you type into. Just displays text. Examples: macOS Terminal, iTerm2.
+Like the screen on an ATM. - <strong>Shell</strong> — the program
+running inside the terminal that reads and executes your commands.
+Examples: bash, zsh. - <strong>Bash</strong> — one specific shell
+(Bourne Again Shell). The Linux standard. This course uses it so
+commands match real server behavior.</p>
+<hr />
+<h2 id="q2-command-meanings">Q2 — Command meanings</h2>
+<p>What does each command do?</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-la</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">whoami</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">uname</span> <span class="at">-a</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$HOME</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">realpath</span> .</span></code></pre></div>
+<p><strong>Answers:</strong> - <code>ls -la</code> — list all files
+including hidden (<code>.</code> files), long format showing
+permissions, size, date - <code>pwd</code> — print current working
+directory (where you are) - <code>whoami</code> — print your username -
+<code>uname -a</code> — OS and kernel info (name, version, architecture
+— not hardware specs) - <code>echo $HOME</code> — print your home
+directory path - <code>realpath .</code> — print the full absolute path
+of your current location</p>
+<hr />
+<h2 id="q3-pipes">Q3 — Pipes</h2>
+<p>What does this do step by step?</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-la</span> <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span></span></code></pre></div>
+<p><strong>Answer:</strong> - <code>ls -la</code> lists all files (one
+per line) - <code>|</code> pipes that output into the next command -
+<code>wc -l</code> counts the lines - Result = number of files in the
+directory (including <code>.</code> and <code>..</code> entries)</p>
+<p><code>wc</code> = word count. <code>-l</code> = count lines only.</p>
+<hr />
+<h2 id="q4-single-vs-double-quotes">Q4 — Single vs Double Quotes</h2>
+<p>What is the output of each?</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;my shell is </span><span class="va">$SHELL</span><span class="st">&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&#39;my shell is $SHELL&#39;</span></span></code></pre></div>
+<p><strong>Answer:</strong></p>
+<pre><code>my shell is /opt/homebrew/bin/bash    ← double quotes: variables expand
+my shell is $SHELL                    ← single quotes: everything literal, no expansion</code></pre>
+<p><strong>Rule:</strong> Single quotes = what you see is what you get,
+no magic. Double quotes allow variable substitution.</p>
+<hr />
+<h2 id="q5-grep-and-sed">Q5 — grep and sed</h2>
+<p>You have <code>log.txt</code> with 1000 lines.</p>
+<ol type="a">
+<li>Count how many lines contain the word “error”</li>
+<li>Replace every “error” with “warning” and print the result</li>
+</ol>
+<p><strong>Answers:</strong></p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># a)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="st">&quot;error&quot;</span> log.txt <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># b)</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">&#39;s/error/warning/&#39;</span> log.txt</span></code></pre></div>
+<ul>
+<li><code>grep "word" file</code> — finds and prints all lines
+containing “word”</li>
+<li><code>sed 's/old/new/' file</code> — substitutes text and prints
+result (does not modify the file unless you add <code>-i</code>)</li>
+</ul>
+<hr />
+<h2 id="q6-file-permissions">Q6 — File Permissions</h2>
+<p>What do these mean?</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> 755</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> 644</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> 777</span></code></pre></div>
+<p><strong>Answer:</strong></p>
+<p>Digits = owner / group / everyone. Each digit is a sum:
+<code>4</code>=read, <code>2</code>=write, <code>1</code>=execute.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>chmod</th>
+<th>Owner</th>
+<th>Group</th>
+<th>Everyone</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>755</code></td>
+<td>7=rwx (all)</td>
+<td>5=r-x (read+execute)</td>
+<td>5=r-x</td>
+<td>Scripts — owner edits, others can run</td>
+</tr>
+<tr>
+<td><code>644</code></td>
+<td>6=rw- (read+write)</td>
+<td>4=r– (read only)</td>
+<td>4=r–</td>
+<td>Files — owner edits, others read only</td>
+</tr>
+<tr>
+<td><code>777</code></td>
+<td>7=rwx</td>
+<td>7=rwx</td>
+<td>7=rwx</td>
+<td>Everyone can do everything — security risk, avoid</td>
+</tr>
+</tbody>
+</table>
+<p>Key difference between 755 and 777: <code>777</code> gives
+<strong>write</strong> to group and everyone. <code>755</code> does
+not.</p>
+<hr />
+<h2 id="q7-append-vs-overwrite">Q7 — Append vs Overwrite</h2>
+<p>What is the difference?</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;line 1&quot;</span> <span class="op">&gt;</span> file.txt</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;line 2&quot;</span> <span class="op">&gt;&gt;</span> file.txt</span></code></pre></div>
+<p><strong>Answer:</strong> - <code>&gt;</code>
+<strong>overwrites</strong> — replaces all existing content. Old content
+is gone. - <code>&gt;&gt;</code> <strong>appends</strong> — adds to the
+end, existing content stays.</p>
+<p>Getting these mixed up is how files get accidentally destroyed.</p>
+<hr />
+<h2 id="q8-cd-navigation">Q8 — cd navigation</h2>
+<p>You are in <code>/Users/shmiyazaki/Downloads</code>. Where does each
+take you?</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /Users/shmiyazaki/BHT\ Master</span></code></pre></div>
+<p><strong>Answer:</strong> - <code>cd ..</code> →
+<code>/Users/shmiyazaki</code> (up one level) - <code>cd ~</code> →
+<code>/Users/shmiyazaki</code> (~ = your home directory, not /Users) -
+<code>cd /Users/shmiyazaki/BHT\ Master</code> →
+<code>/Users/shmiyazaki/BHT Master</code> (backslash escapes the
+space)</p>
+<hr />
+<h2 id="q9-command-substitution">Q9 — Command Substitution $( )</h2>
+<p>What does <code>$( )</code> do? What is the output?</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;Today I am logged in as </span><span class="va">$(</span><span class="fu">whoami</span><span class="va">)</span><span class="st">&quot;</span></span></code></pre></div>
+<p><strong>Answer:</strong> <code>$( )</code> runs a command and inserts
+its output as a value inline. Not declaring a variable — executing a
+command and substituting the result.</p>
+<p>Output: <code>Today I am logged in as shmiyazaki</code></p>
+<p>Bash runs <code>whoami</code> first → gets <code>shmiyazaki</code> →
+substitutes it into the string.</p>
+<hr />
+<h2 id="q10-putting-it-together">Q10 — Putting it together</h2>
+<p>Write commands to:</p>
+<ol type="a">
+<li>Create folder <code>week-02</code> in current directory</li>
+<li>Create empty file <code>notes.txt</code> inside
+<code>week-02</code></li>
+<li>Write <code>"week 2 started"</code> into <code>notes.txt</code></li>
+<li>Print the contents of <code>notes.txt</code></li>
+</ol>
+<p><strong>Answers:</strong></p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> week-02</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">touch</span> week-02/notes.txt</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;week 2 started&quot;</span> <span class="op">&gt;</span> week-02/notes.txt</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> week-02/notes.txt</span></code></pre></div>
+<hr />
+<h2 id="q11-rm--rf">Q11 — rm -rf</h2>
+<p>What does <code>rm -rf</code> do and why is it dangerous?</p>
+<p><strong>Answer:</strong> - <code>rm</code> = remove, <code>-r</code>
+= recursive (into all subfolders), <code>-f</code> = force (no
+confirmation, no errors) - Deletes everything silently — no undo, no
+recycle bin - <code>rm -rf /</code> would attempt to delete the entire
+system - Never run without being absolutely certain of the path</p>
+<hr />
+<h2 id="commands-to-drill-come-up-constantly">Commands to drill (come up
+constantly)</h2>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="st">&quot;word&quot;</span> file.txt <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span>    <span class="co"># count matching lines</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">&#39;s/old/new/&#39;</span> file.txt       <span class="co"># substitute text</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;text&quot;</span> <span class="op">&gt;&gt;</span> file.txt         <span class="co"># append to file</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">whoami</span><span class="va">)</span><span class="st">&quot;</span>                <span class="co"># command substitution</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">touch</span> filename                  <span class="co"># create empty file</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> filename                    <span class="co"># print file contents</span></span></code></pre></div>
+</body>
+</html>

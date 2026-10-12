@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Statistical Computing — Week 1</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css/github-markdown.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Statistical Computing — Week 1</h1>
+</header>
+<h1 id="statistical-computing-week-1-lecture-notes">Statistical
+Computing — Week 1 Lecture Notes</h1>
+<p><strong>Course:</strong> Statistical Computing
+<strong>Lecturer:</strong> Ulrike Grömping, Room A234
+<strong>Schedule:</strong> Lectures Wed 14:15, Exercises Wed 16:00
+(every other week, even weeks) <strong>Institution:</strong> BHT Berlin,
+Master Data Science, WiSe 2026/27 <strong>Online:</strong> Big Blue
+Button (discouraged except if abroad)</p>
+<hr />
+<h2 id="assessment">Assessment</h2>
+<ul>
+<li><strong>90-minute written exam</strong> (in-person only)</li>
+<li><strong>Up to 8 bonus points</strong> from other activities — valid
+for either exam period, not future semesters</li>
+<li><strong>First exam period:</strong> Feb 3rd, 14:15</li>
+<li><strong>Second exam period:</strong> 16–31 March (tbd)</li>
+<li>Prerequisite for exam participation (students admitted in past
+semesters are exempt)</li>
+<li>A passed exam cannot be repeated; if you fail period 1 you can retry
+in period 2 (counts as 2nd attempt)</li>
+</ul>
+<hr />
+<h2 id="course-goals">Course Goals</h2>
+<ul>
+<li>Introduction to <strong>statistics</strong> (core focus of
+lectures)</li>
+<li>Familiarization with <strong>R</strong> as a tool for statistical
+computing (focus of exercises)</li>
+<li>Exercises encourage self-study of R beyond what’s covered in
+lecture</li>
+</ul>
+<p><strong>Reading:</strong> Hands-On Programming with R —
+https://rstudio-education.github.io/hopr/</p>
+<hr />
+<h2 id="tools">Tools</h2>
+<ul>
+<li><strong>R + RStudio</strong> — already installed (also used in
+Mathematical Models)</li>
+<li>R package used in Week 1: <code>Ternary</code></li>
+</ul>
+<hr />
+<h2 id="week-1-content">Week 1 Content</h2>
+<p>Week 1 was mostly an orientation session. The main activity was a
+<strong>class survey</strong> visualized as ternary (triangle) plots
+using R.</p>
+<h3 id="class-survey-three-ternary-plots">Class Survey — Three Ternary
+Plots</h3>
+<p>The lecturer collected data from students on: 1. <strong>Focus of
+your interests</strong> — Job / Math-Stats / Computing triangle 2.
+<strong>Your relative competencies</strong> — same three axes 3.
+<strong>Your relative R/Python/Other skills</strong> — R / Python /
+Other-None triangle</p>
+<p>Results visualized in <code>Triangles2026.pdf</code> using the
+<code>Ternary</code> R package.</p>
+<h3 id="r-code-shown-in-class">R Code Shown in Class</h3>
+<p><code>CodeForCreatingTernaryPlotFromData.R</code> — full script used
+to generate the plots: - Reads 3 CSV files (survey data) - Handles NA
+values (treated as 0 for ternary plots) - Produces a PDF with all 3
+triangle plots</p>
+<p>Key R concepts demonstrated: - <code>require(Ternary)</code> — load a
+package - <code>read.csv("filename.csv")</code> — read data from CSV -
+<code>summary(dat)</code> — inspect data -
+<code>which(is.na(...))</code> — find NA values -
+<code>dat$col[which(...)] &lt;- 0</code> — replace NAs with 0 -
+<code>cairo_pdf(filename="output.pdf")</code> / <code>dev.off()</code> —
+save plot to PDF - Custom function definition with
+<code>function(dat, pick, ...)</code></p>
+<hr />
+<h2 id="files-in-this-folder">Files in This Folder</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CodeForCreatingTernaryPlotFromData.R</code></td>
+<td>R script for ternary plots from survey data</td>
+</tr>
+<tr>
+<td><code>Triangles2026.pdf</code></td>
+<td>Output: class survey ternary plots</td>
+</tr>
+<tr>
+<td><code>Focus of your interests_.csv</code></td>
+<td>Survey data</td>
+</tr>
+<tr>
+<td><code>Your relative competencies.csv</code></td>
+<td>Survey data</td>
+</tr>
+<tr>
+<td><code>Your relative R  Python  Other-none skills.csv</code></td>
+<td>Survey data</td>
+</tr>
+<tr>
+<td><code>RIntro_withMarkdown.Rmd</code></td>
+<td>R intro reference material (from prior years)</td>
+</tr>
+<tr>
+<td><code>RIntro_withMarkdown_*.pdf</code></td>
+<td>PDF versions of R intro (2021 editions)</td>
+</tr>
+<tr>
+<td><code>Reshaping.Rmd</code> / <code>Reshaping.pdf</code></td>
+<td>Data reshaping in R reference</td>
+</tr>
+<tr>
+<td><code>CategoricalDescribe.pdf</code></td>
+<td>Reference: describing categorical data</td>
+</tr>
+<tr>
+<td><code>CategoricalEstimateAndTest.pdf</code></td>
+<td>Reference: estimation and testing for categorical data</td>
+</tr>
+<tr>
+<td><code>EstimationAndTesting.pdf</code></td>
+<td>Reference: estimation and testing (general)</td>
+</tr>
+<tr>
+<td><code>base-r-data-manip_Cheat_Sheet.pdf</code></td>
+<td>Base R data manipulation cheat sheet</td>
+</tr>
+<tr>
+<td><code>Fuel.Rda</code> / <code>MeasurePD_VI.RData</code></td>
+<td>R data files (datasets for exercises)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Week 1 was light on new material — real lecture content starts from
+week 2</li>
+<li>R is already installed (RStudio used for Mathematical Models
+too)</li>
+<li>The reference PDFs uploaded are course resources for the whole
+semester, not just week 1</li>
+</ul>
+</body>
+</html>

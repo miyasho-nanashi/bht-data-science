@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercise 2 — RapidMiner Basic Workflow (kNN + Iris)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  .header {
+    background: #1e3a5f;
+    color: white;
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .header h1 { font-size: 1.5rem; font-weight: 700; }
+  .header .meta { font-size: 0.85rem; opacity: 0.75; margin-top: 0.25rem; }
+
+  .card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e3a5f;
+    border-bottom: 2px solid #e8f0fe;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .card h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #333;
+    margin: 1rem 0 0.4rem;
+  }
+  p { margin-bottom: 0.75rem; font-size: 0.93rem; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+    margin: 0.75rem 0;
+  }
+  th {
+    background: #e8f0fe;
+    color: #1e3a5f;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+  }
+  td { padding: 0.45rem 0.75rem; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #fafafa; }
+
+  code {
+    background: #f0f4ff;
+    color: #2244aa;
+    font-family: 'Menlo', 'Monaco', monospace;
+    font-size: 0.82rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+  }
+  pre {
+    background: #1a1a2e;
+    color: #e0e0ff;
+    font-family: 'Menlo', 'Monaco', monospace;
+    font-size: 0.81rem;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    margin: 0.75rem 0;
+    overflow-x: auto;
+    line-height: 1.7;
+    white-space: pre;
+  }
+
+  .callout {
+    background: #fffbe6;
+    border-left: 4px solid #f5a623;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+    color: #5a3e00;
+  }
+  .callout strong { color: #8a5000; }
+
+  .success {
+    background: #e8f5e9;
+    border-left: 4px solid #43a047;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+    color: #1b5e20;
+  }
+  .success strong { color: #2e7d32; }
+
+  .error-box {
+    background: #fdecea;
+    border-left: 4px solid #e53935;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+    color: #5a1a1a;
+  }
+  .error-box strong { color: #c62828; }
+
+  .step {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin-bottom: 0.6rem;
+  }
+  .step-num {
+    background: #1e3a5f;
+    color: white;
+    font-weight: 700;
+    font-size: 0.78rem;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  .step-body { font-size: 0.92rem; }
+
+  .task-badge {
+    display: inline-block;
+    background: #1e3a5f;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+  }
+
+  .result-highlight {
+    background: #f0f4ff;
+    border: 2px solid #b0c8f8;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.9rem;
+    text-align: center;
+    font-weight: 600;
+    color: #1e3a5f;
+  }
+
+  .confusion {
+    font-size: 0.82rem;
+    margin: 0.75rem 0;
+  }
+  .confusion th, .confusion td {
+    text-align: center;
+    padding: 0.4rem 0.6rem;
+  }
+  .confusion .diagonal { background: #e8f5e9; font-weight: 700; color: #2e7d32; }
+  .confusion .offdiag { background: #fdecea; color: #c62828; }
+  .confusion .zero { color: #aaa; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Exercise 2 — RapidMiner: Basic Workflow in Data Science</h1>
+    <div class="meta">Data Science Platforms · BHT Berlin · WS 2026/27 · Oct 12, 2026</div>
+    <div class="meta" style="margin-top:0.3rem;opacity:0.6;">Dataset: Iris (150 rows, 4 features, 3 classes) · Algorithm: kNN</div>
+  </div>
+
+  <!-- Goal -->
+  <div class="card">
+    <h2>Goal</h2>
+    <p>Build a complete supervised machine learning workflow in RapidMiner using the Iris dataset and kNN classifier. Cover the full loop: data exploration → model building → evaluation → error inspection.</p>
+
+    <h3>Dataset: Iris</h3>
+    <table>
+      <tr><th>Attribute</th><th>Meaning</th></tr>
+      <tr><td><code>a1</code> (sepal length)</td><td>Length of sepal in cm</td></tr>
+      <tr><td><code>a2</code> (sepal width)</td><td>Width of sepal in cm</td></tr>
+      <tr><td><code>a3</code> (petal length)</td><td>Length of petal in cm</td></tr>
+      <tr><td><code>a4</code> (petal width)</td><td>Width of petal in cm</td></tr>
+      <tr><td><code>label</code></td><td>Target class: Iris-setosa / Iris-versicolor / Iris-virginica</td></tr>
+    </table>
+    <p>150 rows, balanced (50 per class). Loaded via <code>Retrieve</code> operator from the Samples repository.</p>
+  </div>
+
+  <!-- Task 1 -->
+  <div class="card">
+    <h2>Task 1 — Data Exploration</h2>
+    <div class="task-badge">TASK 1</div>
+
+    <h3>Workflow</h3>
+    <pre>Retrieve (Iris) ──[out]──► Statistics ──[sta]──► Results</pre>
+
+    <h3>Steps</h3>
+    <div class="step"><div class="step-num">1</div><div class="step-body">Drag <strong>Retrieve</strong> from Samples → find Iris dataset</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-body">Drag <strong>Statistics</strong> operator</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-body">Connect: <code>Retrieve [out]</code> → <code>Statistics [exa]</code></div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-body">Connect: <code>Statistics [sta]</code> → result port</div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-body">Run → inspect summary statistics per attribute</div></div>
+
+    <div class="success"><strong>Result:</strong> Statistics table showing min, max, mean, std dev for all 4 numeric attributes across 150 rows. Setosa is the most distinct class (smaller petals).</div>
+  </div>
+
+  <!-- Task 2 -->
+  <div class="card">
+    <h2>Task 2 — kNN Modeling &amp; Evaluation</h2>
+    <div class="task-badge">TASK 2</div>
+
+    <h3>Final workflow</h3>
+    <pre>Retrieve (Iris) ──[out]──► Multiply ──[out 1]──► k-NN [tra]
+                                     └──[out 2]──► Apply Model [unl]
+
+k-NN [mod] ──────────────────────────► Apply Model [mod]
+
+Apply Model [lab] ──────────────────► Performance (Classification) [lab]
+Performance [per] ──────────────────► Results</pre>
+
+    <div class="callout"><strong>Why Multiply?</strong> The Iris data needs to go to two places — k-NN (for training) and Apply Model (for prediction). RapidMiner automatically inserts a <strong>Multiply</strong> operator to split one output stream to two inputs.</div>
+
+    <h3>Operator roles</h3>
+    <table>
+      <tr><th>Operator</th><th>Port used</th><th>Purpose</th></tr>
+      <tr><td><code>k-NN</code></td><td>[tra] = training data in<br>[mod] = trained model out<br>[exa] = scored data out</td><td>Trains kNN on labeled data</td></tr>
+      <tr><td><code>Apply Model</code></td><td>[mod] = model in<br>[unl] = unlabeled data in<br>[lab] = labeled data out</td><td>Applies the model to produce predictions</td></tr>
+      <tr><td><code>Performance</code></td><td>[lab] = labeled data in<br>[per] = metrics out</td><td>Calculates accuracy &amp; confusion matrix</td></tr>
+    </table>
+
+    <div class="error-box">
+      <strong>Common mistake:</strong> Connecting k-NN [exa] directly to Performance [lab] — this fails because the raw k-NN output doesn't include predicted labels. You must route through <strong>Apply Model</strong> first to add the prediction column.
+    </div>
+
+    <h3>Results: k=5 (recommended)</h3>
+    <div class="result-highlight">Accuracy: 96.67% &nbsp;|&nbsp; 5 misclassifications out of 150</div>
+
+    <table class="confusion">
+      <tr>
+        <th></th>
+        <th>pred. Iris-setosa</th>
+        <th>pred. Iris-versicolor</th>
+        <th>pred. Iris-virginica</th>
+        <th>Recall</th>
+      </tr>
+      <tr>
+        <td><strong>true Iris-setosa</strong></td>
+        <td class="diagonal">50</td>
+        <td class="zero">0</td>
+        <td class="zero">0</td>
+        <td>100%</td>
+      </tr>
+      <tr>
+        <td><strong>true Iris-versicolor</strong></td>
+        <td class="zero">0</td>
+        <td class="diagonal">47</td>
+        <td class="offdiag">3</td>
+        <td>94%</td>
+      </tr>
+      <tr>
+        <td><strong>true Iris-virginica</strong></td>
+        <td class="zero">0</td>
+        <td class="offdiag">2</td>
+        <td class="diagonal">48</td>
+        <td>96%</td>
+      </tr>
+      <tr>
+        <td><strong>Precision</strong></td>
+        <td>100%</td>
+        <td>95.92%</td>
+        <td>94.12%</td>
+        <td></td>
+      </tr>
+    </table>
+
+    <h3>Results: k=1 (overfitting demo)</h3>
+    <div class="result-highlight">Accuracy: 100% — but this is <em>overfitting</em></div>
+
+    <div class="callout">
+      <strong>Why k=1 achieves 100%:</strong> When k=1, the model classifies each training point by its own nearest neighbor — itself. It perfectly memorizes all 150 training examples. On new unseen data it would perform much worse. This is the definition of overfitting.<br><br>
+      <strong>Analogy:</strong> Like a fraud rule that was tuned to exactly match last month's fraud cases — it looks perfect on that data but fails on tomorrow's new fraud patterns.
+    </div>
+  </div>
+
+  <!-- Task 3 -->
+  <div class="card">
+    <h2>Task 3 — Inspect Misclassified Examples</h2>
+    <div class="task-badge">TASK 3</div>
+
+    <h3>Extended workflow (adds to Task 2)</h3>
+    <pre>Apply Model [lab] ──► Generate Attributes [tab] ──► Filter Examples [exa] ──► Results
+                                                     Filter Examples [ori] ──► Performance [lab]
+                                                     Performance [per] ──────► Results</pre>
+
+    <h3>Generate Attributes — creating the misclassified flag</h3>
+    <table>
+      <tr><th>Field</th><th>Value</th></tr>
+      <tr><td>Attribute name</td><td><code>misclassified</code></td></tr>
+      <tr><td>Expression</td><td><code>if([label] != [prediction(label)], 1, 0)</code></td></tr>
+      <tr><td>Output type</td><td>Integer (numeric 1 or 0)</td></tr>
+    </table>
+
+    <div class="callout">
+      <strong>Syntax note:</strong> In this version of RapidMiner, column names must be in <strong>square brackets</strong> — <code>[label]</code> not <code>label()</code>. The predicted label column is literally named <code>prediction(label)</code> so it becomes <code>[prediction(label)]</code>.<br><br>
+      Use <code>if(..., 1, 0)</code> to produce a <strong>numeric</strong> output — needed because Filter Examples requires numeric comparators.
+    </div>
+
+    <h3>Filter Examples — keeping only errors</h3>
+    <table>
+      <tr><th>Field</th><th>Value</th></tr>
+      <tr><td>Attribute</td><td><code>misclassified</code></td></tr>
+      <tr><td>Comparator</td><td><code>=</code> (equals, numeric)</td></tr>
+      <tr><td>Value</td><td><code>1</code></td></tr>
+    </table>
+
+    <div class="error-box">
+      <strong>Troubleshooting — Filter returns 0 rows:</strong> This happens when k=1 is still set (100% accuracy = no misclassifications = nothing to filter). Switch k back to 5 and re-run.
+    </div>
+
+    <h3>Result: 5 misclassified examples</h3>
+    <table>
+      <tr><th>ID</th><th>True label</th><th>Predicted as</th><th>Pattern</th></tr>
+      <tr><td>id_71</td><td>Iris-versicolor</td><td>Iris-virginica</td><td rowspan="3" style="vertical-align:middle;">Borderline versicolor — measurements overlap with virginica range</td></tr>
+      <tr><td>id_73</td><td>Iris-versicolor</td><td>Iris-virginica</td></tr>
+      <tr><td>id_84</td><td>Iris-versicolor</td><td>Iris-virginica</td></tr>
+      <tr><td>id_107</td><td>Iris-virginica</td><td>Iris-versicolor</td><td rowspan="2" style="vertical-align:middle;">Borderline virginica — closer to versicolor cluster</td></tr>
+      <tr><td>id_120</td><td>Iris-virginica</td><td>Iris-versicolor</td></tr>
+    </table>
+
+    <div class="success">
+      <strong>Key insight:</strong> All confusion is between versicolor and virginica — never with setosa. These two classes have overlapping measurements in feature space. Setosa is completely separable and never misclassified.
+    </div>
+  </div>
+
+  <!-- Errors encountered -->
+  <div class="card">
+    <h2>Errors Encountered &amp; Fixes</h2>
+    <table>
+      <tr><th>Error</th><th>Cause</th><th>Fix</th></tr>
+      <tr>
+        <td>Wrong connection (type mismatch)</td>
+        <td>k-NN [mod] connected to Performance [lab] — model ≠ example set</td>
+        <td>Route through Apply Model first; connect Apply Model [lab] → Performance [lab]</td>
+      </tr>
+      <tr>
+        <td>Missing predicted label</td>
+        <td>k-NN [exa] output has raw data, no predictions yet</td>
+        <td>Add Apply Model; feed k-NN [mod] + data into it; use Apply Model [lab] output</td>
+      </tr>
+      <tr>
+        <td>Expression: function 'label' unknown</td>
+        <td>Used <code>label()</code> function syntax — not supported here</td>
+        <td>Use square bracket syntax: <code>[label]</code></td>
+      </tr>
+      <tr>
+        <td>Incompatible filter comparator</td>
+        <td>Generate Attributes produced text "true"/"false" but filter used numeric =</td>
+        <td>Change expression to <code>if(..., 1, 0)</code> to produce 0/1 integers</td>
+      </tr>
+      <tr>
+        <td>Filter value 'true' not valid format</td>
+        <td>Filter value was still "true" string after fixing expression to numeric</td>
+        <td>Change filter value to <code>1</code></td>
+      </tr>
+      <tr>
+        <td>Filter returns 0 rows</td>
+        <td>k was set to 1 → 100% accuracy → no misclassifications to show</td>
+        <td>Set k back to 5 and re-run</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Key learnings -->
+  <div class="card">
+    <h2>Key Takeaways</h2>
+    <table>
+      <tr><th>Concept</th><th>What this exercise showed</th></tr>
+      <tr><td><strong>CRISP-DM in practice</strong></td><td>Tasks 1→2→3 follow Data Understanding → Modeling → Evaluation naturally</td></tr>
+      <tr><td><strong>Supervised learning</strong></td><td>Labeled Iris data → train kNN → predict species on same data</td></tr>
+      <tr><td><strong>Hyperparameter k</strong></td><td>k=5 gives 96.67%; k=1 gives 100% (but it's overfitting)</td></tr>
+      <tr><td><strong>Apply Model is required</strong></td><td>Training and applying are separate steps; never skip Apply Model</td></tr>
+      <tr><td><strong>Confusion matrix</strong></td><td>Diagonal = correct; off-diagonal = where errors happen and why</td></tr>
+      <tr><td><strong>Class separability</strong></td><td>Setosa = always correct; versicolor/virginica = boundary confusion</td></tr>
+      <tr><td><strong>Debugging workflows</strong></td><td>Port colors and types matter; mismatch = error before running</td></tr>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

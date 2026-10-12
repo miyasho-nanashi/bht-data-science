@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Advanced Software Engineering — Week 1</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css/github-markdown.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Advanced Software Engineering — Week 1</h1>
+</header>
+<h1 id="advanced-software-engineering-week-1-lecture-notes">Advanced
+Software Engineering — Week 1 Lecture Notes</h1>
+<p><strong>Course:</strong> Advanced Software Engineering (M02)
+<strong>Instructors:</strong> Prof. Dr. Selcan Ipek-Ugay, Dr. Harald
+Stein <strong>Institution:</strong> BHT Berlin, WiSe 2026/27
+<strong>Schedule:</strong> Tuesdays 8:30–10:00, Room B444
+<strong>GitHub:</strong>
+https://github.com/TreeDucate/BHT_advanced_software_engineering_WiSe202627</p>
+<hr />
+<h2 id="course-structure">Course Structure</h2>
+<p><strong>Part I (Dr. Stein, weeks 1–8):</strong> ML theory -
+Reinforcement Learning (weeks 1–2) - NLP &amp; LLMs (weeks 3–5) - MLOps
+(week 6) - Data Mesh / Decentralized Data Governance (week 7)</p>
+<p><strong>Part II (Prof. Ipek-Ugay, weeks 9–16):</strong> Professional
+software development - Transform ML prototype → production software -
+Architecture, testing, documentation</p>
+<h3 id="assessment">Assessment</h3>
+<ul>
+<li><strong>4 Moodle tests (on-site, mandatory):</strong> 70% — average
+4.0+ required</li>
+<li><strong>Project presentation + submission:</strong> 30%</li>
+<li>No final exam — one continuous project throughout the semester</li>
+</ul>
+<h3 id="grading-scale">Grading Scale</h3>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+</colgroup>
+<thead>
+<tr>
+<th>%</th>
+<th>95</th>
+<th>90</th>
+<th>85</th>
+<th>80</th>
+<th>75</th>
+<th>70</th>
+<th>65</th>
+<th>60</th>
+<th>55</th>
+<th>50</th>
+<th>&lt;50</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grade</td>
+<td>1.0</td>
+<td>1.3</td>
+<td>1.7</td>
+<td>2.0</td>
+<td>2.3</td>
+<td>2.7</td>
+<td>3.0</td>
+<td>3.3</td>
+<td>3.7</td>
+<td>4.0</td>
+<td>5.0</td>
+</tr>
+</tbody>
+</table>
+<h3 id="project">Project</h3>
+<ul>
+<li>Team of <strong>3 students</strong></li>
+<li>Part I: Build a <strong>working ML prototype</strong></li>
+<li>Part II: Transform into <strong>professional application</strong>
+(same team, same codebase)</li>
+<li>Submissions via <strong>public Git repo</strong></li>
+<li>Language: <strong>Python</strong> (VSCode / PyCharm / Spyder)</li>
+</ul>
+<hr />
+<h2 id="lecture-1-reinforcement-learning-q-learning">Lecture 1:
+Reinforcement Learning &amp; Q-Learning</h2>
+<h3 id="what-is-reinforcement-learning">What is Reinforcement
+Learning?</h3>
+<ul>
+<li>Type of ML where an <strong>agent</strong> learns to behave in an
+<strong>environment</strong></li>
+<li>Agent takes actions → impacts environment → reaches new states →
+receives reward/penalty</li>
+<li>Goal: <strong>maximize cumulative reward</strong> over time</li>
+<li>Agent develops a <strong>policy</strong> — a guideline on which
+action to take in a given state</li>
+</ul>
+<h3 id="rl-vs-supervised-vs-unsupervised">RL vs Supervised vs
+Unsupervised</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Supervised</th>
+<th>Unsupervised</th>
+<th>Reinforcement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input</td>
+<td>Labeled data</td>
+<td>Unlabeled data</td>
+<td>Collected via trial &amp; error</td>
+</tr>
+<tr>
+<td>Task</td>
+<td>Classification, regression</td>
+<td>Clustering, patterns</td>
+<td>Reward-based exploration</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>Maps input → output</td>
+<td>Finds similarities</td>
+<td>Maximizes cumulative reward</td>
+</tr>
+</tbody>
+</table>
+<h3 id="applications">Applications</h3>
+<ul>
+<li>Game playing, Grid world navigation</li>
+<li>Multi-armed bandit problems (A/B testing, advertising)</li>
+<li>Dynamic pricing, Customer service automation</li>
+</ul>
+<hr />
+<h2 id="core-rl-concepts">Core RL Concepts</h2>
+<h3 id="markov-decision-process-mdp">Markov Decision Process (MDP)</h3>
+<ul>
+<li>Mathematical framework for decision-making with partial
+randomness</li>
+<li><strong>Markov Property:</strong> agent only needs current state to
+decide — no history needed</li>
+</ul>
+<h3 id="key-components">Key Components</h3>
+<ul>
+<li><strong>State (S):</strong> complete description of the world
+(e.g. board game positions)</li>
+<li><strong>Observation:</strong> partial description (e.g. video game
+screenshot, trading data)</li>
+<li><strong>Action Space:</strong> set of all possible actions
+<ul>
+<li>Discrete: finite actions (board game moves)</li>
+<li>Continuous: infinite actions (steering angle)</li>
+</ul></li>
+<li><strong>Reward:</strong> feedback signal after each action — the
+only feedback for the agent</li>
+<li><strong>Policy π(a|s):</strong> probability of taking action
+<code>a</code> in state <code>s</code> — the agent’s “brain”
+<ul>
+<li>Deterministic: always same action for a state</li>
+<li>Stochastic: probability distribution over actions</li>
+</ul></li>
+</ul>
+<h3 id="reward-discounting">Reward &amp; Discounting</h3>
+<ul>
+<li><strong>Discount rate γ</strong> (gamma) between 0 and 1 (typically
+0.95–0.99)</li>
+<li>Higher γ = agent cares more about long-term reward</li>
+<li>Future rewards discounted by γ^t (time step)</li>
+</ul>
+<h3 id="tasks">Tasks</h3>
+<ul>
+<li><strong>Episodic:</strong> has start + end (terminal state) —
+e.g. game</li>
+<li><strong>Continuous:</strong> no terminal state — agent interacts
+forever</li>
+</ul>
+<h3 id="exploration-vs-exploitation">Exploration vs Exploitation</h3>
+<ul>
+<li><strong>Exploration:</strong> try new actions to discover
+outcomes</li>
+<li><strong>Exploitation:</strong> use known good actions to maximise
+reward</li>
+<li><strong>ε-greedy strategy:</strong> with probability ε take random
+action, otherwise take best known action</li>
+</ul>
+<hr />
+<h2 id="theoretical-foundations">Theoretical Foundations</h2>
+<h3 id="policy">Policy</h3>
+<ul>
+<li>Finding optimal policy π* by iterating between <strong>policy
+evaluation</strong> and <strong>policy improvement</strong></li>
+<li>Converges to optimal policy π* and optimal value function V*</li>
+</ul>
+<h3 id="bellman-equation">Bellman Equation</h3>
+<ul>
+<li>Instead of calculating value as sum of all future rewards
+(expensive):</li>
+<li>Value = immediate reward + discounted value of next state</li>
+<li>Foundation of all RL value-based methods</li>
+</ul>
+<h3 id="temporal-difference-td-learning">Temporal Difference (TD)
+Learning</h3>
+<ul>
+<li>Updates value estimates <strong>after each step</strong> (not at end
+of episode)</li>
+<li>Advantages over alternatives:
+<ul>
+<li>vs Exhaustive search: no need to evaluate all paths</li>
+<li>vs Dynamic Programming: doesn’t require complete environment
+model</li>
+<li>vs Monte Carlo: updates every step, not just at episode end</li>
+</ul></li>
+</ul>
+<hr />
+<h2 id="q-learning">Q-Learning</h2>
+<h3 id="what-is-it">What is it?</h3>
+<ul>
+<li><strong>Off-policy</strong>, value-based method using TD
+approach</li>
+<li>Trains an <strong>action-value function Q(s,a)</strong></li>
+<li>Q(s,a) = expected return of taking action <code>a</code> in state
+<code>s</code></li>
+</ul>
+<h3 id="on-policy-vs-off-policy">On-policy vs Off-policy</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>On-policy (SARSA)</th>
+<th>Off-policy (Q-Learning)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Updates</td>
+<td>Same policy used for acting + updating</td>
+<td>Different policy for acting vs updating</td>
+</tr>
+<tr>
+<td>Behaviour</td>
+<td>“Play best move from existing policy”</td>
+<td>“Play best short-term move, update if better”</td>
+</tr>
+<tr>
+<td>Stability</td>
+<td>More stable</td>
+<td>Less stable</td>
+</tr>
+<tr>
+<td>Exploration</td>
+<td>Less explorative</td>
+<td>More explorative</td>
+</tr>
+</tbody>
+</table>
+<h3 id="q-table">Q-Table</h3>
+<ul>
+<li>Table where rows = states, columns = actions, entries =
+Q-values</li>
+<li>Agent picks action with highest Q-value in current state</li>
+<li>Updated iteratively via ε-greedy: mostly exploit, occasionally
+explore randomly</li>
+</ul>
+<h3 id="q-table-training-loop">Q-Table Training Loop</h3>
+<ol type="1">
+<li>Initialize Q-table (all zeros)</li>
+<li>Select action using ε-greedy (exploit Q-table or random)</li>
+<li>Perform action in environment</li>
+<li>Measure reward</li>
+<li>Update Q(s,a) using Bellman equation</li>
+<li>Repeat until convergence</li>
+</ol>
+<h3 id="q-learning-update-formula">Q-Learning Update Formula</h3>
+<pre><code>Q(s,a) ← Q(s,a) + α · [R + γ · max_a&#39;(Q(s&#39;,a&#39;)) - Q(s,a)]</code></pre>
+<p>where α = learning rate, γ = discount factor, R = reward received</p>
+<hr />
+<h2 id="tutorial-use-case-taxi-driver">Tutorial Use Case: Taxi
+Driver</h2>
+<ul>
+<li><strong>Task:</strong> taxi picks up passengers and drops them at
+destination on a 5×5 grid</li>
+<li><strong>State space:</strong> 25 grid positions × 5 pickup locations
+× 4 destinations = <strong>500 states</strong></li>
+<li><strong>Action space:</strong> Down, Up, Left, Right, Pick up, Drop
+off (6 actions)</li>
+<li><strong>Rewards:</strong> Move = -1, Failed drop-off = -10,
+Successful drop-off = +10</li>
+<li>Goal: train Q-table so taxi learns optimal pickup/dropoff
+strategy</li>
+</ul>
+<hr />
+<h2 id="key-references">Key References</h2>
+<ul>
+<li>Sutton &amp; Barto: <em>Reinforcement Learning: An Introduction</em>
+— http://incompleteideas.net/book/bookdraft2017nov5.pdf</li>
+<li>TD Learning:
+https://towardsdatascience.com/introduction-to-reinforcement-learning-rl-part-6-temporal-difference-td-learning-2a12f0aba9f9</li>
+<li>Taxi tutorial:
+https://towardsdatascience.com/solving-the-taxi-environment-with-q-learning-a-tutorial-c76c22fc5d8f</li>
+</ul>
+</body>
+</html>

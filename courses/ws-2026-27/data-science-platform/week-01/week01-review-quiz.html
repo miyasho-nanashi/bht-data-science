@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Data Science Platforms — Week 1 Review Quiz</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css/github-markdown.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Data Science Platforms — Week 1 Review Quiz</h1>
+</header>
+<h1 id="data-science-platforms-week-1-review-quiz">Data Science
+Platforms — Week 1 Review Quiz</h1>
+<p><strong>Course:</strong> Data Science Platforms | BHT Berlin WiSe
+2026/27</p>
+<hr />
+<h2 id="q1-confusion-matrix">Q1 — Confusion Matrix</h2>
+<p>A fraud model is tested on 100 transactions. 30 are actually fraud.
+The model correctly catches 20 fraud cases, misses 10, and wrongly flags
+5 legit transactions as fraud.</p>
+<p>Fill in the confusion matrix and calculate Accuracy, Precision, and
+Recall.</p>
+<p><strong>Answer:</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Predicted FRAUD</th>
+<th>Predicted LEGIT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Actually FRAUD</strong></td>
+<td>TP = 20</td>
+<td>FN = 10</td>
+</tr>
+<tr>
+<td><strong>Actually LEGIT</strong></td>
+<td>FP = 5</td>
+<td>TN = 65</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>TN = 65 because: 70 legit transactions total, 5 wrongly flagged → 70
+- 5 = 65 correctly left alone</li>
+<li><strong>Accuracy</strong> = (20 + 65) / 100 =
+<strong>85%</strong></li>
+<li><strong>Precision</strong> = 20 / (20 + 5) = 20/25 =
+<strong>80%</strong> → of everything flagged, 80% was real fraud</li>
+<li><strong>Recall</strong> = 20 / (20 + 10) = 20/30 =
+<strong>67%</strong> → of all real fraud, we only caught 67%</li>
+</ul>
+<p><strong>Key insight:</strong> 85% accuracy sounds good, but we missed
+33% of fraud. In a real fraud system that’s 10 fraudsters slipping
+through per 100 cases — unacceptable. Always look at recall in fraud,
+not just accuracy.</p>
+<hr />
+<h2 id="q2-ml-type-classification">Q2 — ML Type Classification</h2>
+<p>Match each to: Supervised / Unsupervised / Reinforcement</p>
+<ol type="a">
+<li>A system groups eBay sellers into risk tiers based on behavior — no
+predefined labels</li>
+<li>An automated fraud response agent learns which actions reduce fraud
+losses over time</li>
+<li>A model predicts whether a new listing is underpriced, trained on
+historical labeled data</li>
+<li>A system finds clusters of linked accounts with no prior fraud
+labels</li>
+</ol>
+<p><strong>Answers:</strong> - a) <strong>Unsupervised</strong> — no
+labels, finding natural groups (you’ve done seller segmentation) - b)
+<strong>Reinforcement</strong> — learns from outcome/reward signal (was
+fraud stopped or not?) - c) <strong>Supervised</strong> — labeled
+training data, predict output (your underpricing model at eBay) - d)
+<strong>Unsupervised</strong> — no labels, finding structure (linked
+account graph clustering)</p>
+<hr />
+<h2 id="q3-crisp-dm-order">Q3 — CRISP-DM Order</h2>
+<p>Put in correct order for building a seller risk model:</p>
+<ul>
+<li>Deploy risk scores to ops team dashboard</li>
+<li>Clean missing values, normalize price features</li>
+<li>Define what “high risk seller” means and what the model should
+output</li>
+<li>Train a Decision Tree on labeled seller data</li>
+<li>Explore distributions of seller age, listing count, price
+deviation</li>
+<li>Evaluate precision and recall on the test set</li>
+</ul>
+<p><strong>Correct order:</strong> 1. Define what “high risk seller”
+means ← <strong>Business Understanding</strong> 2. Explore distributions
+← <strong>Data Understanding</strong> 3. Clean missing values, normalize
+← <strong>Data Preparation</strong> 4. Train a Decision Tree ←
+<strong>Modeling</strong> 5. Evaluate precision and recall ←
+<strong>Evaluation</strong> 6. Deploy to ops dashboard ←
+<strong>Deployment</strong></p>
+<hr />
+<h2 id="q4-true-or-false">Q4 — True or False</h2>
+<p><strong>a) Entropy is highest when all outcomes are equally likely —
+TRUE</strong></p>
+<p>A dataset that is 50% fraud / 50% legit has maximum entropy — you
+have no idea what to expect. A dataset that is 99% legit has very low
+entropy — you can already guess before seeing any features. Fraud
+analogy: a brand new market with no history = high entropy. A
+well-understood fraud pattern = low entropy.</p>
+<p><strong>b) Information Gain is used in kNN to decide how to split —
+FALSE</strong></p>
+<p>Information Gain is used in <strong>Decision Trees</strong> to pick
+which feature to split on. kNN builds no model at all — it just stores
+training data and at prediction time finds the k nearest neighbors and
+lets them vote. There is no splitting step.</p>
+<p><strong>c) A soft classifier always outputs a single class —
+FALSE</strong></p>
+<p>Soft = probability distribution (“87% fraud, 13% legit”). Hard =
+single class (“fraud”). Naive Bayes is soft. Your underpricing model at
+eBay outputs a score — that’s soft classification. You then apply a
+threshold to make it hard (“above 0.7 = flag”).</p>
+<p><strong>d) The test set should be used to tune hyperparameters —
+FALSE</strong></p>
+<p>The <strong>validation set</strong> is for tuning (e.g. finding the
+best k in kNN, or the best tree depth). The test set is locked away
+until the very end — only touched once to report final performance.
+Using the test set during tuning is data leakage: your model has
+indirectly “seen” the test data and the results are optimistically
+biased.</p>
+<hr />
+<h2 id="q5-bonus-algorithm-matching">Q5 (Bonus) — Algorithm
+Matching</h2>
+<p>Match the algorithm to its best description:</p>
+<ol type="a">
+<li>Finds similar historical cases and lets them vote</li>
+<li>Learns a tree of if/else rules from labeled data</li>
+<li>Combines feature signals into a fraud probability using Bayes’
+theorem</li>
+<li>Groups sellers into natural clusters without labels</li>
+</ol>
+<p>Algorithms: kNN / Decision Tree / Naive Bayes / k-Means</p>
+<p><strong>Answers:</strong> - a) <strong>kNN</strong> —
+similarity-based, no model built - b) <strong>Decision Tree</strong> —
+learned ruleset, auditable output - c) <strong>Naive Bayes</strong> —
+probabilistic scoring model - d) <strong>k-Means</strong> — unsupervised
+clustering</p>
+</body>
+</html>

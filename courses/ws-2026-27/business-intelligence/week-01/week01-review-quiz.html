@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Business Intelligence — Week 1 Review Quiz</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css/github-markdown.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Business Intelligence — Week 1 Review Quiz</h1>
+</header>
+<h1 id="business-intelligence-week-1-review-quiz">Business Intelligence
+— Week 1 Review Quiz</h1>
+<p><strong>Course:</strong> Business Intelligence | BHT Berlin WiSe
+2026/27 <strong>Instructor:</strong> Prof. Dr. habil. Alexander
+Löser</p>
+<hr />
+<h2 id="q1-aol-dataset-itemrank-0">Q1 — AOL Dataset: ItemRank = 0</h2>
+<p>The AOL dataset has columns: UserID, Query, QueryTime, ItemRank,
+ClickURL. What does ItemRank = 0 mean, and what could you detect with
+it?</p>
+<p><strong>Answer:</strong> ItemRank = position of the result the user
+clicked (1 = first result). <strong>ItemRank = 0 = no click</strong> —
+user searched but left without clicking anything.</p>
+<p><strong>Analysis uses:</strong> - High query volume + near-zero click
+rate = likely bot/price scraper (no human clicks, just querying) -
+Session abandonment patterns — users who never find what they want -
+Prof. Löser’s interest: user session analysis, search intent, when users
+give up</p>
+<p><strong>Fraud parallel:</strong> A buyer who files an immediate
+chargeback on an item they never previously searched for — no
+exploration phase, straight to purchase and dispute — is a strong fraud
+signal. Same behavioral pattern logic.</p>
+<hr />
+<h2 id="q2-olap-sql-extensions">Q2 — OLAP SQL Extensions</h2>
+<p>What does each do?</p>
+<ul>
+<li><code>ROLLUP</code></li>
+<li><code>CUBE</code></li>
+<li><code>PARTITION BY</code></li>
+</ul>
+<p><strong>Answers:</strong></p>
+<p><strong>ROLLUP</strong> — subtotals along a hierarchy</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> <span class="kw">ROLLUP</span>(<span class="dt">year</span>, <span class="dt">month</span>, <span class="dt">day</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- gives totals per day → per month → per year → grand total</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">-- like Excel pivot that auto-sums at each level</span></span></code></pre></div>
+<p>Fraud example: fraud cases by day, rolled up to month, rolled up to
+quarter — one query.</p>
+<p><strong>CUBE</strong> — every possible combination of subtotals</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> <span class="kw">CUBE</span>(country, <span class="kw">category</span>, seller_tier)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- gives: country+category, country+tier, category+tier, each alone, grand total</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">-- more powerful than ROLLUP, more rows</span></span></code></pre></div>
+<p><strong>PARTITION BY</strong> — calculate within a group without
+collapsing rows</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION</span> <span class="kw">BY</span> user_id <span class="kw">ORDER</span> <span class="kw">BY</span> query_time)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">-- numbers each query per user in time order, rows stay intact</span></span></code></pre></div>
+<p>Fraud example: rank each listing by a seller ordered by time → find
+sellers who listed 50+ items in their first hour.</p>
+<p><strong>Your existing SQL knowledge:</strong> CTEs, JOINs, GROUP BY,
+UNION, WHERE — standard SQL. ROLLUP/CUBE are extensions on top of GROUP
+BY that most warehouses support (Redshift, BigQuery, Exasol) but rarely
+used because most analysts don’t know they exist.</p>
+<hr />
+<h2 id="q3-search-behavior-model">Q3 — Search Behavior Model</h2>
+<p>Three stages: Lookup / Learn / Investigate. Give a real example of
+each.</p>
+<p><strong>Answer (eBay buyer example):</strong> -
+<strong>Lookup</strong> — searches “iPhone 13 128GB unlocked space grey”
+— knows exactly what they want - <strong>Learn</strong> — searches
+“iPhone 13 vs 14 difference” — exploring, not ready to buy -
+<strong>Investigate</strong> — searches “iPhone 13 refurbished reliable
+sellers reviews” — deep research before committing</p>
+<p><strong>Fraud signal:</strong> Fraudulent buyer skips Learn and
+Investigate entirely → straight to Lookup → immediate purchase →
+immediate dispute/chargeback. No exploration phase = behavioral red
+flag.</p>
+<hr />
+<h2 id="q4-data-product-canvas">Q4 — Data Product Canvas</h2>
+<p>What is it and what does it cover?</p>
+<p><strong>Answer:</strong> A strategic framework for documenting a
+data-driven product — what data goes in, what comes out, who uses it,
+what value it creates, and what feedback loops improve it over time.</p>
+<p><strong>eBay seller risk system as example:</strong> -
+<strong>Inputs:</strong> listing data, transaction history, device
+fingerprint, account age, behavioral signals -
+<strong>Checkpoints:</strong> onboarding → listing → selling →
+transaction → shipment (risk scored at each) - <strong>Output:</strong>
+risk score per seller per stage → decision (block / review / allow) -
+<strong>Consumers:</strong> Trust &amp; Safety ops, automated
+enforcement systems - <strong>Feedback loop:</strong> flagged seller
+outcomes → retraining model → better future scores</p>
+<p>This is a textbook data product. The Tableau dashboard showing the
+score is just the delivery layer — the Canvas documents the whole system
+above it.</p>
+<hr />
+<h2 id="q5-rolap-and-olap-vs-oltp">Q5 — ROLAP and OLAP vs OLTP</h2>
+<p><strong>OLAP = Online Analytical Processing</strong> <strong>OLTP =
+Online Transaction Processing</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>OLTP</th>
+<th>OLAP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Record transactions</td>
+<td>Analyze data</td>
+</tr>
+<tr>
+<td>Query type</td>
+<td>Insert/update single rows fast</td>
+<td>Aggregate millions of rows</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>eBay order written to DB</td>
+<td>“Fraud losses by country by month”</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>MySQL, PostgreSQL</td>
+<td>Exasol, Redshift, BigQuery</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ROLAP = Relational OLAP</strong> — doing analytical queries
+on a relational DB using SQL extensions (ROLLUP, CUBE, window
+functions).</p>
+<p>Your Hermes/SparkSQL at eBay = OLAP layer. Your production order DB =
+OLTP layer.</p>
+<hr />
+<h2 id="bonus-data-warehouse-comparison">Bonus — Data Warehouse
+Comparison</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>System</th>
+<th>What it is</th>
+<th>Key trait</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Redshift</strong></td>
+<td>AWS columnar data warehouse</td>
+<td>AWS ecosystem, standard OLAP</td>
+</tr>
+<tr>
+<td><strong>SparkSQL</strong></td>
+<td>SQL on Apache Spark</td>
+<td>Distributed processing of data in motion, not just stored data</td>
+</tr>
+<tr>
+<td><strong>BigQuery</strong></td>
+<td>Google cloud data warehouse</td>
+<td>Serverless, pay-per-query</td>
+</tr>
+<tr>
+<td><strong>Exasol</strong></td>
+<td>In-memory columnar DB</td>
+<td>Fastest for OLAP — everything in RAM, no disk I/O</td>
+</tr>
+</tbody>
+</table>
+<p><strong>eBay pipeline in academic terms:</strong></p>
+<pre><code>Apollo (raw JSON) → ETL/Spark jobs (Airflow DAGs) → Hermes (clean tables) → SparkSQL queries
+     data lake              transform                    data warehouse          analysis</code></pre>
+<p>This is a Lakehouse architecture. Exasol in this course = the Hermes
+equivalent — data is already loaded and clean, you just query it.</p>
+<hr />
+<h2 id="action-items-still-pending">Action Items (still pending)</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Resolve Exasol VM issue (email
+Prof. Löser, wait for response)</label></li>
+<li><label><input type="checkbox" />Form a team for both
+tasks</label></li>
+<li><label><input type="checkbox" />Choose a company for Task
+2</label></li>
+<li><label><input type="checkbox" />Once Exasol works: connect DataGrip
+on port 8563 and explore AOL/DMOZ/IMDB tables</label></li>
+</ul>
+</body>
+</html>
