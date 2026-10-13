@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Set Theory Cheatsheet — Mathematical Models</title>
+<title>Set Theory & Propositional Calculus — Mathematical Models</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -159,7 +159,7 @@
 
   <div class="header">
     <div>
-      <h1>Set Theory — Complete Cheatsheet</h1>
+      <h1>Set Theory &amp; Propositional Calculus — Cheatsheet</h1>
       <div class="meta">Mathematical Models · BHT Berlin · WS 2026/27 · Exercises 1–7</div>
     </div>
     <div class="meta" style="text-align:right;">Prof. Müller<br>Oct 13, 2026</div>
@@ -463,6 +463,146 @@ Shade: everything EXCEPT A</div>
       </div>
     </div>
     <div style="font-size:0.77rem;color:#555;margin-top:0.4rem;">Rule: brackets first → innermost to outermost → then ∪ / \ at the end.</div>
+  </div>
+
+
+  <!-- PROPOSITIONAL CALCULUS -->
+  <div class="section-title">Propositional Calculus — Connectives</div>
+  <table class="sym-table">
+    <tr><th>Symbol</th><th>Name</th><th>Plain English</th><th>True when...</th><th>False when...</th></tr>
+    <tr><td><span class="sym">¬</span></td><td>NOT</td><td>Negation — flips the value</td><td>p = 0</td><td>p = 1</td></tr>
+    <tr><td><span class="sym">∧</span></td><td>AND</td><td>Conjunction — both must be true</td><td>p=1 AND q=1</td><td>any is 0</td></tr>
+    <tr><td><span class="sym">∨</span></td><td>OR</td><td>Disjunction — at least one true</td><td>any is 1</td><td>p=0 AND q=0</td></tr>
+    <tr><td><span class="sym">→</span></td><td>Implication</td><td>"if p then q" — only fails if you promised but broke it</td><td>p=0 (any q), or p=1,q=1</td><td><strong>p=1 AND q=0 only</strong></td></tr>
+    <tr><td><span class="sym">↔</span></td><td>Biconditional</td><td>"p if and only if q" — both sides must match</td><td>p=q (both 0 or both 1)</td><td>p ≠ q</td></tr>
+  </table>
+
+  <!-- TRUTH TABLES -->
+  <div class="section-title">Full Truth Tables</div>
+  <div class="grid grid-2">
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.4rem;">All combinations of p and q:</div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.8rem;text-align:center;">
+        <tr style="background:#1a2a4a;color:white;">
+          <th style="padding:0.3rem 0.5rem;">p</th>
+          <th style="padding:0.3rem 0.5rem;">q</th>
+          <th style="padding:0.3rem 0.5rem;">¬p</th>
+          <th style="padding:0.3rem 0.5rem;">¬q</th>
+          <th style="padding:0.3rem 0.5rem;">p∧q</th>
+          <th style="padding:0.3rem 0.5rem;">p∨q</th>
+          <th style="padding:0.3rem 0.5rem;background:#c62828;">p→q</th>
+          <th style="padding:0.3rem 0.5rem;">p↔q</th>
+        </tr>
+        <tr style="background:#f8f9fc;">
+          <td style="padding:0.25rem;">0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td style="font-weight:700;color:#2e7d32;">1</td><td>1</td>
+        </tr>
+        <tr>
+          <td style="padding:0.25rem;">0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td style="font-weight:700;color:#2e7d32;">1</td><td>0</td>
+        </tr>
+        <tr style="background:#f8f9fc;">
+          <td style="padding:0.25rem;">1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td style="font-weight:700;color:#c62828;">0</td><td>0</td>
+        </tr>
+        <tr>
+          <td style="padding:0.25rem;">1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td style="font-weight:700;color:#2e7d32;">1</td><td>1</td>
+        </tr>
+      </table>
+      <div style="font-size:0.75rem;color:#c62828;font-weight:700;margin-top:0.35rem;">⚠ p→q is the only one with a surprising false: 1→0 = 0</div>
+    </div>
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">Memory tricks:</div>
+      <ul class="rule-list">
+        <li><span class="r">¬</span> Just flip: 0→1, 1→0</li>
+        <li><span class="r">∧ (AND)</span> Both must be 1. One 0 kills it.</li>
+        <li><span class="r">∨ (OR)</span> One 1 is enough. Both 0 kills it.</li>
+        <li><span class="r">→ (IF)</span> Think "broken promise": I said IF p THEN q. I only lied if p happened (1) but q didn't (0). Otherwise = 1.</li>
+        <li><span class="r">↔ (IFF)</span> Same = 1, Different = 0. Like an equals sign.</li>
+      </ul>
+      <div style="background:#fff8e1;border:1px solid #f9a825;border-radius:6px;padding:0.4rem 0.6rem;margin-top:0.4rem;font-size:0.78rem;">
+        <strong>The one to memorise:</strong><br>
+        p→q is <strong>false ONLY when p=1 and q=0</strong>.<br>
+        All three other combinations give true.
+      </div>
+    </div>
+  </div>
+
+  <!-- EVALUATION METHOD -->
+  <div class="section-title">How to Evaluate a Complex Expression — Step by Step</div>
+  <div class="formula-box">
+    <div style="font-size:0.82rem;font-weight:700;color:#1a2a4a;margin-bottom:0.4rem;">Rule: work inside brackets first, then left to right. Apply ¬ before anything else.</div>
+    <div style="font-size:0.8rem;color:#333;margin-bottom:0.4rem;"><strong>Given:</strong> p=0, q=1 → ¬p=1, ¬q=0</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+
+      <div style="background:#e8f5e9;border-radius:6px;padding:0.5rem 0.6rem;font-size:0.79rem;">
+        <strong style="color:#2e7d32;">b. (¬p → ¬q) ↔ q</strong><br>
+        Step 1: ¬p=1, ¬q=0<br>
+        Step 2: 1 → 0 = <strong>0</strong> &nbsp;(true→false = false)<br>
+        Step 3: 0 ↔ q = 0 ↔ 1 = <strong>0</strong>
+      </div>
+
+      <div style="background:#e3f2fd;border-radius:6px;padding:0.5rem 0.6rem;font-size:0.79rem;">
+        <strong style="color:#1565c0;">d. (p ↔ ¬q) ↔ (p ∨ q)</strong><br>
+        Step 1: ¬q=0<br>
+        Step 2: p ↔ ¬q = 0 ↔ 0 = <strong>1</strong><br>
+        Step 3: p ∨ q = 0 ∨ 1 = <strong>1</strong><br>
+        Step 4: 1 ↔ 1 = <strong>1</strong>
+      </div>
+
+      <div style="background:#f3e5f5;border-radius:6px;padding:0.5rem 0.6rem;font-size:0.79rem;">
+        <strong style="color:#6a1b9a;">e. ¬q → (p → ¬q)</strong><br>
+        Step 1: ¬q=0<br>
+        Step 2: inner: p→¬q = 0→0 = <strong>1</strong><br>
+        Step 3: outer: 0 → 1 = <strong>1</strong>
+      </div>
+
+      <div style="background:#fff3e0;border-radius:6px;padding:0.5rem 0.6rem;font-size:0.79rem;">
+        <strong style="color:#e65100;">f. (p ↔ q) ↔ ¬p</strong><br>
+        Step 1: ¬p=1<br>
+        Step 2: p ↔ q = 0 ↔ 1 = <strong>0</strong><br>
+        Step 3: 0 ↔ ¬p = 0 ↔ 1 = <strong>0</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ ANSWERS -->
+  <div class="section-title">Quiz 1 Reference (p=0, q=1)</div>
+  <div class="formula-box">
+    <table style="width:100%;border-collapse:collapse;font-size:0.81rem;text-align:center;">
+      <tr style="background:#1a2a4a;color:white;">
+        <th style="padding:0.3rem 0.6rem;text-align:left;">Expression</th>
+        <th style="padding:0.3rem 0.6rem;">Key step</th>
+        <th style="padding:0.3rem 0.6rem;">Answer</th>
+      </tr>
+      <tr style="background:#f8f9fc;">
+        <td style="padding:0.25rem 0.6rem;text-align:left;">a. ¬p → q</td>
+        <td style="padding:0.25rem 0.6rem;">1 → 1</td>
+        <td style="padding:0.25rem 0.6rem;font-weight:700;color:#2e7d32;">1</td>
+      </tr>
+      <tr>
+        <td style="padding:0.25rem 0.6rem;text-align:left;">b. (¬p → ¬q) ↔ q</td>
+        <td style="padding:0.25rem 0.6rem;">1→0=0, then 0↔1</td>
+        <td style="padding:0.25rem 0.6rem;font-weight:700;color:#c62828;">0</td>
+      </tr>
+      <tr style="background:#f8f9fc;">
+        <td style="padding:0.25rem 0.6rem;text-align:left;">c. p ↔ (p → q)</td>
+        <td style="padding:0.25rem 0.6rem;">0→1=1, then 0↔1</td>
+        <td style="padding:0.25rem 0.6rem;font-weight:700;color:#c62828;">0</td>
+      </tr>
+      <tr>
+        <td style="padding:0.25rem 0.6rem;text-align:left;">d. (p ↔ ¬q) ↔ (p ∨ q)</td>
+        <td style="padding:0.25rem 0.6rem;">0↔0=1, then 1↔1</td>
+        <td style="padding:0.25rem 0.6rem;font-weight:700;color:#2e7d32;">1</td>
+      </tr>
+      <tr style="background:#f8f9fc;">
+        <td style="padding:0.25rem 0.6rem;text-align:left;">e. ¬q → (p → ¬q)</td>
+        <td style="padding:0.25rem 0.6rem;">0→0=1, then 0→1</td>
+        <td style="padding:0.25rem 0.6rem;font-weight:700;color:#2e7d32;">1</td>
+      </tr>
+      <tr>
+        <td style="padding:0.25rem 0.6rem;text-align:left;">f. (p ↔ q) ↔ ¬p</td>
+        <td style="padding:0.25rem 0.6rem;">0↔1=0, then 0↔1</td>
+        <td style="padding:0.25rem 0.6rem;font-weight:700;color:#c62828;">0</td>
+      </tr>
+    </table>
   </div>
 
 </div>
