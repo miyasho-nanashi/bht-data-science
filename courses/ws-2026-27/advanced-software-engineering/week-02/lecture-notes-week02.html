@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASE Week 2 — Reinforcement Learning</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #1a1a2e;
+    background: #f5f5f0;
+    padding: 24px 16px;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #fff;
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .header .subtitle { font-size: 13px; color: #a8b4c8; }
+  .header .meta { font-size: 12px; color: #6b7fa3; margin-top: 8px; }
+  .badge {
+    display: inline-block;
+    background: #e76f51;
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-top: 8px;
+  }
+
+  /* Key Concepts */
+  .concepts-box {
+    background: #e8f4f8;
+    border-left: 4px solid #2196F3;
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+  }
+  .concepts-box h3 { color: #1565C0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .concepts-box ul { list-style: none; }
+  .concepts-box ul li::before { content: "▸ "; color: #2196F3; }
+  .concepts-box ul li { font-size: 13px; margin-bottom: 2px; }
+
+  /* Section headers */
+  h2 {
+    font-size: 16px;
+    color: #16213e;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 6px;
+    margin: 28px 0 14px;
+  }
+  h2 .num {
+    background: #2196F3;
+    color: #fff;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    margin-right: 8px;
+  }
+
+  /* Cards */
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    border: 1px solid #e8e8e8;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .card h3 { font-size: 14px; color: #333; margin-bottom: 10px; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  th {
+    background: #16213e;
+    color: #fff;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 600;
+  }
+  td { padding: 7px 12px; border-bottom: 1px solid #f0f0f0; }
+  tr:nth-child(even) td { background: #f9f9f9; }
+  tr:hover td { background: #f0f7ff; }
+
+  /* Code blocks */
+  pre {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-x: auto;
+    margin: 10px 0;
+  }
+  code {
+    background: #f0f0f0;
+    color: #c0392b;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  /* Formula highlight */
+  .formula {
+    background: #fff8e1;
+    border: 1px solid #ffd54f;
+    border-left: 4px solid #f9a825;
+    border-radius: 4px;
+    padding: 12px 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    margin: 10px 0;
+    color: #2c1810;
+  }
+
+  /* Analogy boxes */
+  .analogy {
+    background: #f3e5f5;
+    border-left: 4px solid #9c27b0;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .analogy strong { color: #6a1b9a; }
+
+  /* Comparison grid */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  .col-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+  .col-card h4 { font-size: 13px; color: #555; margin-bottom: 6px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+  .col-card p { font-size: 12px; line-height: 1.5; }
+
+  /* Tag */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .tag-class { background: #c8e6c9; color: #1b5e20; }
+  .tag-supp { background: #ffe0b2; color: #e65100; }
+
+  /* Key formulas summary */
+  .formula-table td:first-child { font-family: 'Courier New', monospace; font-size: 12px; color: #1565C0; }
+
+  /* Diagram box */
+  .diagram {
+    background: #f8f9ff;
+    border: 1px solid #c5cae9;
+    border-radius: 6px;
+    padding: 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    text-align: center;
+    color: #283593;
+    margin: 10px 0;
+    white-space: pre;
+  }
+
+  p { margin: 8px 0; font-size: 13px; }
+  ul, ol { margin: 8px 0 8px 20px; font-size: 13px; }
+  li { margin-bottom: 3px; }
+  strong { color: #111; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>Advanced Software Engineering — Week 2</h1>
+    <div class="subtitle">Reinforcement Learning &amp; Q-Learning</div>
+    <div class="meta">Dr. Harald Stein / Prof. Dr. Selcan Ipek-Ugay &nbsp;|&nbsp; BHT Berlin &nbsp;|&nbsp; Oct 13, 2026 (Tuesday)</div>
+    <div class="badge">Week 2 of 14</div>
+  </div>
+
+  <!-- Key Concepts -->
+  <div class="concepts-box">
+    <h3>Key Concepts This Week</h3>
+    <ul>
+      <li>The 3 types of ML and where RL fits</li>
+      <li>The agent–environment loop: learn by doing</li>
+      <li>MDP (Markov Decision Process): the formal framework for RL</li>
+      <li>Rewards, discounting — why the future matters</li>
+      <li>State vs observation, action space types, episodic vs continuous tasks</li>
+      <li>Exploration vs exploitation dilemma + ε-greedy</li>
+      <li>Policy π and what "optimal" means</li>
+      <li>Bellman Equation — the core RL formula</li>
+      <li>Temporal Difference (TD) Learning <span class="tag tag-class">in class</span></li>
+      <li>Q-Learning, Q-tables, SARSA <span class="tag tag-supp">supplementary</span></li>
+    </ul>
+  </div>
+
+  <!-- Section 1: 3 Types of ML -->
+  <h2><span class="num">1</span>The 3 Types of Machine Learning</h2>
+  <div class="card">
+    <table>
+      <tr><th>Type</th><th>How it learns</th><th>Labels?</th><th>Example</th></tr>
+      <tr><td><strong>Supervised</strong></td><td>From labeled examples</td><td>Yes</td><td>Fraud classifier with known fraud/legit labels</td></tr>
+      <tr><td><strong>Unsupervised</strong></td><td>From patterns in data</td><td>No</td><td>Clustering sellers by behavior (risk tiering)</td></tr>
+      <tr><td><strong>Reinforcement</strong></td><td>Trial-and-error + rewards</td><td>No — learns from environment</td><td>Agent learns to route fraud cases optimally</td></tr>
+    </table>
+    <p><strong>RL is different:</strong> the agent is not given right answers — it discovers them by trying actions and seeing what reward (or penalty) comes back.</p>
+  </div>
+
+  <!-- Section 2: Agent-Environment Loop -->
+  <h2><span class="num">2</span>The Agent–Environment Loop</h2>
+  <div class="card">
+    <div class="diagram">┌─────────────────────────────────┐
+│           ENVIRONMENT           │
+│  (the world the agent lives in) │
+└────────────┬──────────┬─────────┘
+             │ State Sₜ │ Reward Rₜ
+             ▼          ▼
+        ┌──────────────────┐
+        │      AGENT       │
+        │ (takes actions)  │
+        └────────┬─────────┘
+                 │ Action Aₜ
+                 ▼
+       back to Environment</div>
+    <p><strong>Each step:</strong></p>
+    <ol>
+      <li>Agent observes current <strong>state</strong> S_t</li>
+      <li>Agent chooses an <strong>action</strong> A_t</li>
+      <li>Environment gives back <strong>reward</strong> R_{t+1} and new <strong>state</strong> S_{t+1}</li>
+      <li>Repeat</li>
+    </ol>
+    <div class="analogy">
+      <strong>eBay analogy:</strong> Think of your risk scoring system. The "agent" is the decision engine. The "state" is the seller's current features (underpricing ratio, account age, item count). The "action" is: approve / flag / ban. The "reward" is: +10 if action was correct, -10 if you missed a fraudster.
+    </div>
+  </div>
+
+  <!-- Section 3: MDP -->
+  <h2><span class="num">3</span>MDP — Markov Decision Process</h2>
+  <div class="card">
+    <p>RL problems are formally defined as an MDP — a 5-tuple:</p>
+    <div class="formula">MDP = (S, A, T, R, γ)</div>
+    <table>
+      <tr><th>Symbol</th><th>Meaning</th><th>Example</th></tr>
+      <tr><td><strong>S</strong></td><td>Set of all possible states</td><td>All possible seller risk profiles</td></tr>
+      <tr><td><strong>A</strong></td><td>Set of all possible actions</td><td>{approve, flag, ban}</td></tr>
+      <tr><td><strong>T</strong></td><td>Transition function — P(s'|s,a)</td><td>P(seller banned → new account created)</td></tr>
+      <tr><td><strong>R</strong></td><td>Reward function R(s,a)</td><td>+10 for catching fraud, -1 for false positive</td></tr>
+      <tr><td><strong>γ</strong></td><td>Discount factor (0 &lt; γ &lt; 1)</td><td>0.99 — future rewards matter almost as much</td></tr>
+    </table>
+    <h3 style="margin-top:14px;">The Markov Property</h3>
+    <div class="formula">P(S_{t+1} | S_t) = P(S_{t+1} | S_1, S_2, ..., S_t)</div>
+    <p><strong>"Only the current state matters. History is irrelevant."</strong></p>
+    <p>In practice: your full account history is compressed into features (state). The model sees the current state vector — not every raw event.</p>
+  </div>
+
+  <!-- Section 4: Rewards & Discounting -->
+  <h2><span class="num">4</span>Rewards &amp; Discounting</h2>
+  <div class="card">
+    <p>The agent's goal: <strong>maximize total future reward</strong>, not just immediate reward.</p>
+    <h3>Cumulative Return</h3>
+    <div class="formula">R(τ) = r_{t+1} + r_{t+2} + ... = Σ_{k=0}^{∞} γᵏ · r_{t+k+1}</div>
+    <h3 style="margin-top:12px;">Why discount? (γ &lt; 1)</h3>
+    <ul>
+      <li>A reward now is worth more than the same reward later</li>
+      <li>Prevents infinite sums in ongoing tasks</li>
+      <li><strong>γ = 0.99</strong> → future rewards decay slowly (long-term thinking)</li>
+      <li><strong>γ = 0.5</strong> → future rewards decay fast (short-term thinking)</li>
+      <li>Typical range: <strong>γ = 0.95 to 0.99</strong></li>
+    </ul>
+  </div>
+
+  <!-- Section 5: State vs Observation -->
+  <h2><span class="num">5</span>State vs Observation &amp; Action Spaces</h2>
+  <div class="two-col">
+    <div class="col-card">
+      <h4>State (S) vs Observation (O)</h4>
+      <table>
+        <tr><th></th><th>State</th><th>Observation</th></tr>
+        <tr><td>Info</td><td>Complete</td><td>Partial</td></tr>
+        <tr><td>Poker</td><td>All cards</td><td>Your hand only</td></tr>
+        <tr><td>eBay</td><td>All linked accounts</td><td>Only visible signals</td></tr>
+      </table>
+    </div>
+    <div class="col-card">
+      <h4>Action Space Types</h4>
+      <table>
+        <tr><th>Type</th><th>Example</th></tr>
+        <tr><td><strong>Discrete</strong></td><td>{approve, flag, ban}</td></tr>
+        <tr><td><strong>Continuous</strong></td><td>Threshold ∈ [0.0, 1.0]</td></tr>
+      </table>
+      <p style="margin-top:8px; font-size:12px;">Discrete → Q-tables work well<br>Continuous → need neural networks</p>
+    </div>
+  </div>
+
+  <!-- Section 6: Task Types -->
+  <h2><span class="num">6</span>Task Types &amp; Exploration vs Exploitation</h2>
+  <div class="two-col">
+    <div class="col-card">
+      <h4>Task Types</h4>
+      <p><strong>Episodic:</strong> Has a clear end (terminal state)<br>
+      e.g. Chess game, fraud case that resolves</p>
+      <br>
+      <p><strong>Continuous:</strong> Never ends, ongoing<br>
+      e.g. Fraud monitoring running 24/7</p>
+    </div>
+    <div class="col-card">
+      <h4>Exploration vs Exploitation (ε-greedy)</h4>
+      <pre style="font-size:11px; margin:0;">With prob ε:    RANDOM action (explore)
+With prob 1-ε:  BEST action   (exploit)</pre>
+      <p style="margin-top:8px; font-size:12px;">ε starts high, decays over training</p>
+      <div class="analogy" style="margin-top:8px; font-size:11px;">
+        <strong>eBay:</strong> Your model always flags the same pattern (exploit). Occasionally checking random unusual accounts (explore) reveals new fraud ring patterns.
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 7: Policy -->
+  <h2><span class="num">7</span>Policy π — What the Agent Does</h2>
+  <div class="card">
+    <p>A <strong>policy</strong> maps states to actions — it's the agent's "strategy."</p>
+    <div class="formula">π(s) → a &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (deterministic)
+π(a|s) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (stochastic: probability over actions)</div>
+    <p><strong>Goal:</strong> Find the <strong>optimal policy π*</strong> that maximizes expected cumulative reward.</p>
+    <h3 style="margin-top:12px;">Value Function V_π(s)</h3>
+    <p>How good is it to be in state <code>s</code> under policy π?</p>
+    <div class="formula">V_π(s) = E_π[R(τ) | S_t = s]</div>
+    <p>Expected total return starting from state <code>s</code>, following policy π.</p>
+  </div>
+
+  <!-- Section 8: Bellman Equation -->
+  <h2><span class="num">8</span>Bellman Equation</h2>
+  <div class="card">
+    <p>The core formula in RL:</p>
+    <p><strong>"Value of a state = immediate reward + discounted value of next state"</strong></p>
+    <div class="formula">V_π(s) = E_π[ R_{t+1} + γ · V_π(S_{t+1}) | S_t = s ]</div>
+    <p>This is <strong>recursive</strong> — you express the value of NOW in terms of the value of the FUTURE.</p>
+    <div class="analogy">
+      <strong>Intuition:</strong> Your current seller risk score should reflect today's signals PLUS the discounted expected future risk of this seller.
+    </div>
+  </div>
+
+  <!-- Section 9: TD Learning -->
+  <h2><span class="num">9</span>Temporal Difference (TD) Learning</h2>
+  <div class="card">
+    <p><strong>Problem:</strong> We can't compute V_π(s) exactly (we don't know transition probabilities T).<br>
+    <strong>Solution:</strong> Learn from experience, updating after each step.</p>
+    <h3>TD(0) Update Rule</h3>
+    <div class="formula">V(S_t) ← V(S_t) + α [ R_{t+1} + γ·V(S_{t+1}) - V(S_t) ]</div>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td><code>V(S_t)</code></td><td>Current estimate of value at state S_t</td></tr>
+      <tr><td><code>α</code></td><td>Learning rate (how much we update per step)</td></tr>
+      <tr><td><code>R_{t+1}</code></td><td>Reward we just got</td></tr>
+      <tr><td><code>γ·V(S_{t+1})</code></td><td>Discounted estimate of next state's value</td></tr>
+      <tr><td><code>R_{t+1} + γ·V(S_{t+1}) - V(S_t)</code></td><td><strong>TD error</strong> — how wrong our current estimate was</td></tr>
+    </table>
+    <h3 style="margin-top:14px;">TD vs Monte Carlo vs Dynamic Programming</h3>
+    <table>
+      <tr><th>Method</th><th>When it updates</th><th>Needs full model?</th></tr>
+      <tr><td>Dynamic Programming</td><td>Requires knowing T and R exactly</td><td>Yes</td></tr>
+      <tr><td>Monte Carlo</td><td>Only at end of episode</td><td>No</td></tr>
+      <tr><td><strong>TD Learning</strong></td><td>After every step ← best for online learning</td><td>No</td></tr>
+    </table>
+  </div>
+
+  <!-- Section 10: Q-Learning (supplementary) -->
+  <h2><span class="num">10</span>Q-Learning <span class="tag tag-supp">supplementary — slides 27+</span></h2>
+  <div class="card">
+    <h3>Q-Function (Action-Value Function)</h3>
+    <p>Instead of valuing states, we value <strong>state-action pairs</strong>:</p>
+    <div class="formula">Q(s,a) = expected total reward from state s, taking action a, then following optimal policy</div>
+    <div class="formula">V*(s) = max_a Q*(s, a)
+π*(s) = argmax_a Q*(s, a)</div>
+    <p>Once you know Q, the optimal action is always the one with the highest Q-value.</p>
+
+    <h3 style="margin-top:14px;">Q-Learning Update Rule</h3>
+    <div class="formula">Q(s,a) ← Q(s,a) + α [ R(s,a) + γ · max_a' Q(s', a') - Q(s,a) ]</div>
+    <p><strong>Off-policy:</strong> learns the optimal Q-function regardless of which policy is used during training.</p>
+
+    <h3 style="margin-top:14px;">Q-Table Structure</h3>
+    <pre>         | Action 0 | Action 1 | Action 2 | ...
+State 0  |   Q(0,0) |   Q(0,1) |   Q(0,2) |
+State 1  |   Q(1,0) |   Q(1,1) |   Q(1,2) |
+State 2  |   Q(2,0) |   Q(2,1) |   Q(2,2) |
+...      |          |          |          |</pre>
+
+    <h3 style="margin-top:14px;">Q-Table Training Loop</h3>
+    <pre>1. Initialize Q-table with zeros (or random values)
+2. For each episode:
+   a. Reset environment → get initial state S
+   b. For each step:
+      i.   Choose action A using ε-greedy (explore or exploit)
+      ii.  Perform action A → get reward R and next state S'
+      iii. Update Q: Q(S,A) ← Q(S,A) + α[R + γ·max_a'Q(S',a') - Q(S,A)]
+      iv.  S ← S'
+   c. Until terminal state or step limit</pre>
+
+    <h3 style="margin-top:14px;">SARSA vs Q-Learning</h3>
+    <table>
+      <tr><th></th><th>SARSA (on-policy)</th><th>Q-Learning (off-policy)</th></tr>
+      <tr><td>Update uses</td><td>Next action <em>actually taken</em></td><td>Best possible next action</td></tr>
+      <tr><td>Formula</td><td>Q(S,A) + α[R + γ·Q(S',A') - Q(S,A)]</td><td>Q(S,A) + α[R + γ·max Q(S',a') - Q(S,A)]</td></tr>
+      <tr><td>Behavior</td><td>Safer, avoids risky paths</td><td>Finds optimal, may be riskier</td></tr>
+      <tr><td>Cliff walking</td><td>Takes safe path away from cliff</td><td>Takes shortest path near cliff edge</td></tr>
+    </table>
+
+    <h3 style="margin-top:14px;">Taxi Driver Use Case</h3>
+    <table>
+      <tr><th>Property</th><th>Value</th></tr>
+      <tr><td>Grid</td><td>5×5 = 25 cells</td></tr>
+      <tr><td>States</td><td>25 positions × 5 passenger locations × 4 destinations = <strong>500 states</strong></td></tr>
+      <tr><td>Actions</td><td>6 (N, S, E, W, pickup, dropoff)</td></tr>
+      <tr><td>Move reward</td><td>-1</td></tr>
+      <tr><td>Wrong pickup/dropoff</td><td>-10</td></tr>
+      <tr><td>Successful delivery</td><td>+20</td></tr>
+    </table>
+  </div>
+
+  <!-- Key Formulas Summary -->
+  <h2><span class="num">★</span>Key Formulas Summary</h2>
+  <div class="card">
+    <table class="formula-table">
+      <tr><th>Formula</th><th>What it is</th></tr>
+      <tr><td>R(τ) = Σ γᵏ r_{t+k+1}</td><td>Discounted cumulative return</td></tr>
+      <tr><td>MDP = (S, A, T, R, γ)</td><td>Formal RL problem definition</td></tr>
+      <tr><td>V_π(s) = E[R_{t+1} + γ·V_π(S_{t+1})]</td><td>Bellman equation for state value</td></tr>
+      <tr><td>V(Sₜ) ← V(Sₜ) + α[R_{t+1} + γV(S_{t+1}) - V(Sₜ)]</td><td>TD(0) update rule</td></tr>
+      <tr><td>Q(s,a) ← Q(s,a) + α[R + γ·max_a' Q(s',a') - Q(s,a)]</td><td>Q-Learning update</td></tr>
+      <tr><td>π*(s) = argmax_a Q*(s,a)</td><td>Optimal policy from Q-function</td></tr>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

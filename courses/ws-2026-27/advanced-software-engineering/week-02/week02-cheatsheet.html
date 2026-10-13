@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ASE Week 2 Cheatsheet — Reinforcement Learning</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #111;
+    background: #fff;
+    padding: 10px;
+  }
+  .page-header {
+    background: #1a1a2e;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .page-header h1 { font-size: 14px; }
+  .page-header span { font-size: 10px; color: #a0b0c8; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 8px 10px;
+    break-inside: avoid;
+  }
+  .card.full { grid-column: 1 / -1; }
+  .card h2 {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #fff;
+    background: #16213e;
+    margin: -8px -10px 8px;
+    padding: 4px 10px;
+    border-radius: 4px 4px 0 0;
+  }
+  .card h2.blue { background: #1565C0; }
+  .card h2.purple { background: #6a1b9a; }
+  .card h2.green { background: #1b5e20; }
+  .card h2.orange { background: #bf360c; }
+  .card h2.teal { background: #006064; }
+
+  table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+  th { background: #f0f0f0; font-size: 10px; padding: 3px 6px; text-align: left; border: 1px solid #ddd; }
+  td { padding: 3px 6px; border: 1px solid #eee; font-size: 10px; vertical-align: top; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+
+  .formula {
+    background: #fff8e1;
+    border: 1px solid #ffc107;
+    border-radius: 3px;
+    padding: 5px 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    margin: 4px 0;
+    color: #1a1a1a;
+  }
+  pre {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    line-height: 1.4;
+    overflow: hidden;
+    white-space: pre-wrap;
+    margin: 4px 0;
+  }
+  .kv { display: flex; gap: 4px; margin: 2px 0; font-size: 10px; }
+  .kv .k { font-weight: 700; min-width: 80px; color: #333; }
+  .kv .v { color: #555; }
+  .highlight { background: #e8f5e9; padding: 4px 8px; border-radius: 3px; font-size: 10px; border-left: 3px solid #4caf50; margin: 4px 0; }
+  .warn { background: #fff3e0; padding: 4px 8px; border-radius: 3px; font-size: 10px; border-left: 3px solid #ff9800; margin: 4px 0; }
+  ul { list-style: none; margin: 4px 0; }
+  ul li::before { content: "• "; color: #666; }
+  ul li { margin-bottom: 1px; font-size: 10px; }
+  .badge { display: inline-block; background: #e3f2fd; color: #0d47a1; font-size: 9px; padding: 1px 5px; border-radius: 3px; }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 4px 0; }
+  .vs-col { background: #f9f9f9; border: 1px solid #eee; border-radius: 3px; padding: 4px 6px; font-size: 10px; }
+  .vs-col strong { display: block; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>ASE Week 2 — Reinforcement Learning Cheatsheet</h1>
+  <span>Advanced Software Engineering | BHT Berlin | Oct 13, 2026</span>
+</div>
+
+<div class="grid">
+
+  <!-- Card: 3 types of ML -->
+  <div class="card">
+    <h2 class="blue">3 Types of Machine Learning</h2>
+    <table>
+      <tr><th>Type</th><th>Learns from</th><th>Labels?</th></tr>
+      <tr><td>Supervised</td><td>Labeled examples</td><td>Yes</td></tr>
+      <tr><td>Unsupervised</td><td>Data patterns</td><td>No</td></tr>
+      <tr><td><strong>Reinforcement</strong></td><td>Trial + reward</td><td>No (env)</td></tr>
+    </table>
+    <div class="highlight">RL: agent learns by doing — not told the right answer</div>
+  </div>
+
+  <!-- Card: MDP -->
+  <div class="card">
+    <h2 class="blue">MDP = (S, A, T, R, γ)</h2>
+    <div class="kv"><span class="k">S</span><span class="v">State space — all possible situations</span></div>
+    <div class="kv"><span class="k">A</span><span class="v">Action space — all possible actions</span></div>
+    <div class="kv"><span class="k">T(s,a,s')</span><span class="v">Transition probability</span></div>
+    <div class="kv"><span class="k">R(s,a)</span><span class="v">Reward function</span></div>
+    <div class="kv"><span class="k">γ</span><span class="v">Discount factor (0 &lt; γ &lt; 1) — typ. 0.95–0.99</span></div>
+    <div class="warn"><strong>Markov Property:</strong> only current state matters, not history</div>
+  </div>
+
+  <!-- Card: Agent-Environment -->
+  <div class="card">
+    <h2>Agent–Environment Loop</h2>
+    <pre>State S_t → Agent → Action A_t
+              ↓
+         Environment
+              ↓
+  Reward R_{t+1}, New State S_{t+1}</pre>
+    <ul>
+      <li><strong>State:</strong> complete info about env</li>
+      <li><strong>Observation:</strong> partial info (what agent sees)</li>
+    </ul>
+  </div>
+
+  <!-- Card: Action & Task Types -->
+  <div class="card">
+    <h2>Action Space &amp; Task Types</h2>
+    <div class="vs">
+      <div class="vs-col">
+        <strong>Discrete Actions</strong>
+        Finite choices<br>
+        e.g. {N, S, E, W}<br>
+        → Q-tables work well
+      </div>
+      <div class="vs-col">
+        <strong>Continuous Actions</strong>
+        Infinite range<br>
+        e.g. threshold ∈ [0,1]<br>
+        → need neural nets
+      </div>
+    </div>
+    <div class="vs" style="margin-top:4px;">
+      <div class="vs-col">
+        <strong>Episodic</strong>
+        Has terminal state<br>
+        e.g. chess game
+      </div>
+      <div class="vs-col">
+        <strong>Continuous</strong>
+        Never ends<br>
+        e.g. fraud monitoring
+      </div>
+    </div>
+  </div>
+
+  <!-- Card: Rewards & Discounting -->
+  <div class="card">
+    <h2 class="orange">Rewards &amp; Discounting</h2>
+    <div class="formula">R(τ) = Σ_{k=0}^{∞} γᵏ · r_{t+k+1}</div>
+    <ul>
+      <li>γ close to 1 → long-term thinker</li>
+      <li>γ close to 0 → short-term greedy</li>
+      <li>Typical: γ = 0.95 to 0.99</li>
+    </ul>
+    <div class="highlight">Goal: maximize total discounted future reward</div>
+  </div>
+
+  <!-- Card: Exploration vs Exploitation -->
+  <div class="card">
+    <h2 class="purple">ε-greedy: Explore vs Exploit</h2>
+    <pre>With prob ε:    random action  (EXPLORE)
+With prob 1-ε:  best action    (EXPLOIT)</pre>
+    <ul>
+      <li>ε starts high → decays over training</li>
+      <li>Too much exploit → stuck in local optima</li>
+      <li>Too much explore → never converges</li>
+    </ul>
+  </div>
+
+  <!-- Card: Policy -->
+  <div class="card">
+    <h2>Policy π &amp; Value Function</h2>
+    <div class="kv"><span class="k">π(s) → a</span><span class="v">Deterministic policy</span></div>
+    <div class="kv"><span class="k">π(a|s)</span><span class="v">Stochastic policy (probability)</span></div>
+    <div class="kv"><span class="k">π*</span><span class="v">Optimal policy — maximizes reward</span></div>
+    <div class="formula">V_π(s) = E_π[R(τ) | S_t = s]</div>
+    <p style="font-size:10px; color:#555;">Value = expected total return from state s following π</p>
+  </div>
+
+  <!-- Card: Bellman Equation -->
+  <div class="card">
+    <h2 class="blue">Bellman Equation</h2>
+    <div class="formula">V_π(s) = E_π[ R_{t+1} + γ · V_π(S_{t+1}) | S_t = s ]</div>
+    <div class="highlight">Value NOW = immediate reward + discounted value of NEXT state</div>
+    <p style="font-size:10px; margin-top:4px; color:#555;">Recursive: expresses current value in terms of future value</p>
+  </div>
+
+  <!-- Card: TD Learning -->
+  <div class="card full">
+    <h2 class="teal">Temporal Difference (TD) Learning</h2>
+    <div class="formula">V(S_t) ← V(S_t) + α [ R_{t+1} + γ·V(S_{t+1}) - V(S_t) ]</div>
+    <table>
+      <tr><th>Term</th><th>Meaning</th><th>Note</th></tr>
+      <tr><td>α</td><td>Learning rate</td><td>How much to update each step</td></tr>
+      <tr><td>R_{t+1}</td><td>Actual reward received</td><td>From environment</td></tr>
+      <tr><td>γ·V(S_{t+1})</td><td>Discounted next-state value</td><td>Estimated, not exact</td></tr>
+      <tr><td>TD error = [...]</td><td>How wrong was our estimate?</td><td>The correction term</td></tr>
+    </table>
+    <div class="vs" style="margin-top:6px;">
+      <div class="vs-col">
+        <strong>Dynamic Programming</strong>
+        Needs full model (T and R known)
+      </div>
+      <div class="vs-col">
+        <strong>Monte Carlo</strong>
+        Updates at end of episode only
+      </div>
+      <div class="vs-col" style="background:#e8f5e9; border-color:#a5d6a7;">
+        <strong>TD Learning ← USE THIS</strong>
+        Updates after every step, no full model needed
+      </div>
+    </div>
+  </div>
+
+  <!-- Card: Q-Learning -->
+  <div class="card">
+    <h2 class="orange">Q-Function &amp; Q-Learning</h2>
+    <div class="formula">Q(s,a) = value of taking action a in state s,
+         then following optimal policy</div>
+    <div class="formula">Q(s,a) ← Q(s,a) + α[R + γ·max_a' Q(s',a') - Q(s,a)]</div>
+    <div class="formula">π*(s) = argmax_a Q*(s,a)</div>
+    <div class="highlight"><strong>Off-policy:</strong> learns optimal Q regardless of exploration policy</div>
+  </div>
+
+  <!-- Card: SARSA vs Q-Learning -->
+  <div class="card">
+    <h2 class="purple">SARSA vs Q-Learning</h2>
+    <table>
+      <tr><th></th><th>SARSA</th><th>Q-Learning</th></tr>
+      <tr><td>Type</td><td>On-policy</td><td>Off-policy</td></tr>
+      <tr><td>Next action</td><td>Actual A'</td><td>Best max Q</td></tr>
+      <tr><td>Cliff walk</td><td>Safe path</td><td>Optimal path</td></tr>
+      <tr><td>Risk</td><td>Conservative</td><td>Optimal but riskier</td></tr>
+    </table>
+    <div class="warn">SARSA considers exploration risk; Q-Learning assumes optimal future</div>
+  </div>
+
+  <!-- Card: Q-Table Training Loop -->
+  <div class="card">
+    <h2 class="green">Q-Table Training Loop</h2>
+    <pre>1. Initialize Q[states × actions] = 0
+2. For each episode:
+   a. Reset → initial state S
+   b. For each step:
+      i.   ε-greedy: explore or exploit
+      ii.  Take action A → reward R, state S'
+      iii. Update Q(S,A)
+      iv.  S ← S'
+   c. Until terminal or max steps</pre>
+  </div>
+
+  <!-- Card: Taxi Driver -->
+  <div class="card">
+    <h2>Taxi Driver Use Case</h2>
+    <div class="kv"><span class="k">Grid</span><span class="v">5×5 = 25 cells</span></div>
+    <div class="kv"><span class="k">States</span><span class="v">25 × 5 passengers × 4 destinations = 500</span></div>
+    <div class="kv"><span class="k">Actions</span><span class="v">6 (N, S, E, W, pickup, dropoff)</span></div>
+    <div class="kv"><span class="k">Move</span><span class="v">-1 per step</span></div>
+    <div class="kv"><span class="k">Wrong drop</span><span class="v">-10</span></div>
+    <div class="kv"><span class="k">Success</span><span class="v">+20</span></div>
+  </div>
+
+  <!-- Card: All Key Formulas -->
+  <div class="card full">
+    <h2 class="blue">All Key Formulas</h2>
+    <table>
+      <tr><th style="width:55%">Formula</th><th>What it is</th></tr>
+      <tr><td><code>R(τ) = Σ γᵏ r_{t+k+1}</code></td><td>Discounted cumulative return</td></tr>
+      <tr><td><code>MDP = (S, A, T, R, γ)</code></td><td>Formal RL problem definition</td></tr>
+      <tr><td><code>V_π(s) = E[R_{t+1} + γ·V_π(S_{t+1})]</code></td><td>Bellman equation (state value)</td></tr>
+      <tr><td><code>V(Sₜ) ← V(Sₜ) + α[R_{t+1} + γV(S_{t+1}) - V(Sₜ)]</code></td><td>TD(0) update rule</td></tr>
+      <tr><td><code>Q(s,a) ← Q(s,a) + α[R + γ·max_a' Q(s',a') - Q(s,a)]</code></td><td>Q-Learning update</td></tr>
+      <tr><td><code>π*(s) = argmax_a Q*(s,a)</code></td><td>Optimal policy from Q-function</td></tr>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

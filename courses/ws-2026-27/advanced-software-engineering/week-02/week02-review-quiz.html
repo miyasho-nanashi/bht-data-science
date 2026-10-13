@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ASE Week 2 Review Quiz — Reinforcement Learning</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #1a1a2e;
+    background: #f5f5f0;
+    padding: 24px 16px;
+  }
+  .page { max-width: 800px; margin: 0 auto; }
+
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #fff;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .header h1 { font-size: 20px; margin-bottom: 4px; }
+  .header p { font-size: 12px; color: #a0b0c8; }
+
+  /* Recap */
+  .recap {
+    background: #e8f4f8;
+    border-left: 4px solid #2196F3;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+  }
+  .recap h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: #1565C0; margin-bottom: 8px; }
+  .recap ul { list-style: none; }
+  .recap ul li { font-size: 12px; margin-bottom: 3px; }
+  .recap ul li::before { content: "✓ "; color: #2196F3; font-weight: bold; }
+
+  /* Questions */
+  h2.section { font-size: 15px; color: #16213e; border-bottom: 2px solid #ddd; padding-bottom: 6px; margin: 20px 0 14px; }
+
+  .question {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    border: 1px solid #e8e8e8;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .question .qnum {
+    background: #2196F3;
+    color: #fff;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .question .qhead { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 8px; }
+  .question .qtext { font-size: 13px; font-weight: 600; flex: 1; }
+  .question .qbody { font-size: 12px; color: #444; margin-left: 32px; }
+  .question .qtype { font-size: 10px; color: #888; margin-left: auto; white-space: nowrap; border: 1px solid #ddd; border-radius: 3px; padding: 1px 5px; }
+
+  /* Answer key */
+  .answer-key {
+    background: #1e1e2e;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-top: 30px;
+  }
+  .answer-key h2 { color: #89dceb; font-size: 14px; margin-bottom: 14px; border-bottom: 1px solid #444; padding-bottom: 6px; }
+  .answer {
+    margin-bottom: 14px;
+    border-left: 3px solid #4caf50;
+    padding-left: 12px;
+  }
+  .answer .anum { color: #a6e3a1; font-weight: 700; font-size: 12px; }
+  .answer .atext { color: #cdd6f4; font-size: 12px; line-height: 1.5; }
+  .answer .aformula {
+    background: #313244;
+    border-radius: 3px;
+    padding: 5px 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: #f9e2af;
+    margin: 4px 0;
+  }
+  .answer .aexplain { color: #a6adc8; font-size: 11px; margin-top: 4px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 12px; }
+  th { background: #f0f0f0; padding: 5px 8px; text-align: left; border: 1px solid #ddd; }
+  td { padding: 5px 8px; border: 1px solid #eee; }
+
+  .formula-q {
+    background: #fff8e1;
+    border: 1px solid #ffd54f;
+    border-left: 3px solid #f9a825;
+    border-radius: 3px;
+    padding: 6px 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    margin: 6px 0 0 32px;
+    color: #1a1a1a;
+  }
+  ul, ol { margin: 4px 0 4px 16px; font-size: 12px; }
+  li { margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>ASE Week 2 — Review Quiz</h1>
+    <p>Advanced Software Engineering | Reinforcement Learning &amp; Q-Learning | BHT Berlin | Oct 2026</p>
+  </div>
+
+  <!-- Recap -->
+  <div class="recap">
+    <h2>What We Covered This Week</h2>
+    <ul>
+      <li>RL is a third type of ML — the agent learns by trial and error, not from labels</li>
+      <li>The agent–environment loop: state → action → reward → new state, repeating</li>
+      <li>MDP (S, A, T, R, γ) is the formal framework for RL problems</li>
+      <li>The Markov property: only the current state matters, not the history</li>
+      <li>Discounting γ controls how much the agent values future vs immediate rewards</li>
+      <li>ε-greedy balances exploring new actions vs exploiting known good ones</li>
+      <li>The Bellman equation: value of a state = immediate reward + discounted next-state value</li>
+      <li>TD Learning updates after every step (better than waiting until episode end)</li>
+      <li>Q-Learning learns state-action values; Q-table stores them for discrete spaces</li>
+      <li>SARSA (on-policy, safer) vs Q-Learning (off-policy, finds optimal but riskier path)</li>
+    </ul>
+  </div>
+
+  <!-- Questions -->
+  <h2 class="section">Questions</h2>
+
+  <!-- Q1 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">1</span>
+      <span class="qtext">What are the 3 types of machine learning? Briefly describe how each one learns and give one real example for each.</span>
+      <span class="qtype">definition</span>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">2</span>
+      <span class="qtext">What does MDP stand for? Write out the 5-tuple and explain what each component means.</span>
+      <span class="qtype">definition</span>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">3</span>
+      <span class="qtext">What is the Markov property? Why does it matter for RL systems?</span>
+      <span class="qtype">explain</span>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">4</span>
+      <span class="qtext">Discounting calculation: An agent gets rewards r₁ = 10, r₂ = 5, r₃ = 8. With γ = 0.9, what is the total discounted return R(τ) starting at t=0?</span>
+      <span class="qtype">calculation</span>
+    </div>
+    <div class="formula-q">R(τ) = r₁ + γ·r₂ + γ²·r₃ + ...</div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">5</span>
+      <span class="qtext">What is the exploration vs exploitation dilemma? Describe the ε-greedy strategy and explain what happens when ε is very high vs very low.</span>
+      <span class="qtype">explain</span>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">6</span>
+      <span class="qtext">Write out the Bellman equation for V_π(s) and explain in plain language what it means.</span>
+      <span class="qtype">formula + explain</span>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">7</span>
+      <span class="qtext">TD Learning update: An agent is in state S_t. It takes an action and gets reward R_{t+1} = 3. The current value estimate is V(S_t) = 5, V(S_{t+1}) = 8. With α = 0.1 and γ = 0.9, what is the new V(S_t)?</span>
+      <span class="qtype">calculation</span>
+    </div>
+    <div class="formula-q">V(S_t) ← V(S_t) + α [ R_{t+1} + γ·V(S_{t+1}) - V(S_t) ]</div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">8</span>
+      <span class="qtext">What is the difference between a Q-function and a V-function? Why is the Q-function more useful for an agent trying to choose actions?</span>
+      <span class="qtype">explain</span>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">9</span>
+      <span class="qtext">Q-Learning update calculation: Q(S, A) = 2.0. After taking action A, the agent gets reward R = 10, and the next state S' has Q-values [4.0, 7.0, 3.0] for its 3 possible actions. With α = 0.1 and γ = 0.95, calculate the new Q(S, A).</span>
+      <span class="qtype">calculation</span>
+    </div>
+    <div class="formula-q">Q(s,a) ← Q(s,a) + α [ R + γ · max_a' Q(s', a') - Q(s,a) ]</div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">10</span>
+      <span class="qtext">SARSA vs Q-Learning: In the cliff-walking problem, why does SARSA take a safer path away from the cliff edge, while Q-Learning takes the shortest path right along it? Which is "better"?</span>
+      <span class="qtype">synthesis</span>
+    </div>
+  </div>
+
+  <!-- Answer Key -->
+  <div class="answer-key">
+    <h2>Answer Key</h2>
+
+    <div class="answer">
+      <div class="anum">Q1 — 3 Types of ML</div>
+      <div class="atext">
+        <strong>Supervised:</strong> Learns from labeled examples (input → known output). Example: fraud classifier trained on labeled transactions (fraud/legit).<br>
+        <strong>Unsupervised:</strong> Finds patterns in data with no labels. Example: clustering sellers into risk tiers by behavior — no ground truth needed.<br>
+        <strong>Reinforcement:</strong> Agent interacts with environment, learns from trial-and-error via rewards. Example: RL agent learns which fraud-review actions maximize catch rate over time.
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q2 — MDP = (S, A, T, R, γ)</div>
+      <div class="atext">
+        <strong>S</strong> — State space (all possible situations the agent can be in)<br>
+        <strong>A</strong> — Action space (all actions the agent can take)<br>
+        <strong>T(s,a,s')</strong> — Transition function: probability of reaching s' from s by taking action a<br>
+        <strong>R(s,a)</strong> — Reward function: reward received for taking action a in state s<br>
+        <strong>γ</strong> — Discount factor (0 &lt; γ &lt; 1): how much future rewards are worth vs immediate
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q3 — Markov Property</div>
+      <div class="atext">
+        The Markov property says: the probability of the next state depends only on the current state, not on the history of past states.<br>
+        <span class="aexplain">Why it matters: it means we can compress all history into a state vector. The agent doesn't need to remember everything that happened — it just needs to know where it is now. This makes the problem computationally tractable.</span>
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q4 — Discounting Calculation</div>
+      <div class="aformula">R(τ) = r₁ + γ·r₂ + γ²·r₃
+     = 10 + 0.9 × 5 + 0.9² × 8
+     = 10 + 4.5 + 0.81 × 8
+     = 10 + 4.5 + 6.48
+     = 20.98</div>
+      <div class="aexplain">The r₃ = 8 reward is discounted by γ² = 0.81 because it's 2 steps in the future. Further future rewards are worth less.</div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q5 — Exploration vs Exploitation</div>
+      <div class="atext">
+        <strong>Problem:</strong> If the agent always takes the action it thinks is best (exploit), it might miss better options. If it always tries random things (explore), it never learns to perform well.<br>
+        <strong>ε-greedy:</strong> With probability ε → random action (explore). With probability 1-ε → best known action (exploit).<br>
+        <strong>ε high (close to 1):</strong> mostly random exploration — good early in training, bad when you need performance.<br>
+        <strong>ε low (close to 0):</strong> mostly exploitation — fast but may converge to suboptimal policy.
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q6 — Bellman Equation</div>
+      <div class="aformula">V_π(s) = E_π[ R_{t+1} + γ · V_π(S_{t+1}) | S_t = s ]</div>
+      <div class="aexplain">In plain language: "The value of being in state s = the reward I expect to get right now PLUS the discounted value of wherever I end up next." It's recursive — you express today's value in terms of tomorrow's value, all the way to the end of time. This is what makes RL computationally elegant: you don't need to look ahead infinitely — you just need an estimate of the next state.</div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q7 — TD Update Calculation</div>
+      <div class="aformula">TD target = R_{t+1} + γ·V(S_{t+1}) = 3 + 0.9 × 8 = 3 + 7.2 = 10.2
+TD error  = 10.2 - V(S_t) = 10.2 - 5 = 5.2
+New V(S_t) = 5 + 0.1 × 5.2 = 5 + 0.52 = 5.52</div>
+      <div class="aexplain">The TD error (5.2) tells us our current estimate (5) was too low — the observed reward + estimated future value (10.2) is higher. We nudge V(S_t) up by α × error = 0.1 × 5.2 = 0.52.</div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q8 — Q-Function vs V-Function</div>
+      <div class="atext">
+        <strong>V(s):</strong> Value of being in state s — tells us how good a state is.<br>
+        <strong>Q(s,a):</strong> Value of taking action a in state s — tells us how good a specific action is from a given state.<br>
+        <strong>Why Q is more useful:</strong> To choose an action, the agent needs to compare options. With V(s), you'd also need the transition model T to figure out which action leads to the best next state. With Q(s,a), you just pick argmax_a Q(s,a) — no transition model needed.
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q9 — Q-Learning Update Calculation</div>
+      <div class="aformula">max_a' Q(S', a') = max(4.0, 7.0, 3.0) = 7.0
+TD target = R + γ · max Q = 10 + 0.95 × 7.0 = 10 + 6.65 = 16.65
+TD error  = 16.65 - Q(S,A) = 16.65 - 2.0 = 14.65
+New Q(S,A) = 2.0 + 0.1 × 14.65 = 2.0 + 1.465 = 3.465</div>
+      <div class="aexplain">Q-Learning uses the BEST possible next Q-value (7.0), not whatever action the agent will actually take. That's what makes it "off-policy" — it learns as if you'll always pick the best action next time.</div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q10 — SARSA vs Q-Learning (Cliff Walking)</div>
+      <div class="atext">
+        <strong>Q-Learning (off-policy):</strong> Assumes optimal future behavior — always picks max Q(s',a'). So it learns the shortest path, right along the cliff edge, because in theory you'd never fall. But during training with ε-greedy, you actually take random steps sometimes → and you fall.<br>
+        <strong>SARSA (on-policy):</strong> Updates using the action you actually took (A'), including random exploratory steps. It "feels" the risk of the cliff because random steps near it cause actual falls and -100 rewards. So it learns to stay away from the cliff.<br>
+        <strong>Which is better?</strong> Depends. Q-Learning finds the theoretically optimal path. SARSA is more robust during training when you're still exploring. In practice with ε-decay, both converge to the optimal path eventually.
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>
