@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DSP Week 3 Review Quiz — From Mean to Correlation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #1a1a2e;
+    background: #f5f5f0;
+    padding: 24px 16px;
+  }
+  .page { max-width: 800px; margin: 0 auto; }
+
+  .header {
+    background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+    color: #fff;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .header h1 { font-size: 20px; margin-bottom: 4px; }
+  .header p { font-size: 12px; color: #9fa8da; }
+
+  .recap {
+    background: #e8eaf6;
+    border-left: 4px solid #3949ab;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+  }
+  .recap h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: #283593; margin-bottom: 8px; }
+  .recap ul { list-style: none; }
+  .recap ul li { font-size: 12px; margin-bottom: 3px; }
+  .recap ul li::before { content: "✓ "; color: #3949ab; font-weight: bold; }
+
+  h2.section { font-size: 15px; color: #1a237e; border-bottom: 2px solid #ddd; padding-bottom: 6px; margin: 20px 0 14px; }
+
+  .question {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    border: 1px solid #e8e8e8;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .question .qnum {
+    background: #3949ab;
+    color: #fff;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .question .qhead { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 8px; }
+  .question .qtext { font-size: 13px; font-weight: 600; flex: 1; }
+  .question .qbody { font-size: 12px; color: #444; margin-left: 32px; }
+  .question .qtype { font-size: 10px; color: #888; margin-left: auto; white-space: nowrap; border: 1px solid #ddd; border-radius: 3px; padding: 1px 5px; }
+
+  .formula-q {
+    background: #fff8e1;
+    border: 1px solid #ffd54f;
+    border-left: 3px solid #f9a825;
+    border-radius: 3px;
+    padding: 6px 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    margin: 6px 0 0 32px;
+    color: #1a1a1a;
+    white-space: pre-wrap;
+  }
+
+  .answer-key {
+    background: #1e1e2e;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-top: 30px;
+  }
+  .answer-key h2 { color: #89dceb; font-size: 14px; margin-bottom: 14px; border-bottom: 1px solid #444; padding-bottom: 6px; }
+  .answer {
+    margin-bottom: 16px;
+    border-left: 3px solid #4caf50;
+    padding-left: 12px;
+  }
+  .answer .anum { color: #a6e3a1; font-weight: 700; font-size: 12px; }
+  .answer .atext { color: #cdd6f4; font-size: 12px; line-height: 1.5; }
+  .answer .aformula {
+    background: #313244;
+    border-radius: 3px;
+    padding: 6px 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: #f9e2af;
+    margin: 4px 0;
+    white-space: pre-wrap;
+  }
+  .answer .aexplain { color: #a6adc8; font-size: 11px; margin-top: 4px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 12px; }
+  th { background: #f0f0f0; padding: 5px 8px; text-align: left; border: 1px solid #ddd; }
+  td { padding: 5px 8px; border: 1px solid #eee; }
+  ul, ol { margin: 4px 0 4px 16px; font-size: 12px; }
+  li { margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>DSP Week 3 — Review Quiz</h1>
+    <p>Data Science Platform | From Mean to Correlation | BHT Berlin | Oct 2026</p>
+  </div>
+
+  <!-- Recap -->
+  <div class="recap">
+    <h2>What We Covered This Week</h2>
+    <ul>
+      <li>Expectation E(X) is the long-run average / balance point of a distribution</li>
+      <li>Variance measures spread as average squared deviation; population uses ÷n, sample uses ÷n−1</li>
+      <li>Standard deviation brings variance back to data units; z-scores standardise to mean=0, std=1</li>
+      <li>Covariance measures direction of co-movement; units depend on the data scale, so only the sign is trustworthy</li>
+      <li>Pearson's r normalises covariance to [−1,1]; same result whether you use population or sample formulas</li>
+      <li>Regression slope = cov/σ_X²; r² tells you how much variance the line explains</li>
+      <li>Pitfalls: r misses curves, outliers manipulate it, Anscombe's quartet shows identical stats ≠ same data, Simpson's paradox reverses direction when stratifying</li>
+    </ul>
+  </div>
+
+  <h2 class="section">Questions</h2>
+
+  <!-- Q1 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">1</span>
+      <span class="qtext">What is the difference between the population variance formula and the sample variance formula? When should you use each?</span>
+      <span class="qtype">definition</span>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">2</span>
+      <span class="qtext">Calculate variance and standard deviation: Given x = [1, 3, 5, 7, 9], compute (a) the population variance and standard deviation, and (b) the sample variance and standard deviation.</span>
+      <span class="qtype">calculation</span>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">3</span>
+      <span class="qtext">Compute covariance: A seller's underpricing ratio x and return rate y are measured across 4 weeks: x = [0.2, 0.5, 0.8, 0.5], y = [0.1, 0.4, 0.7, 0.4]. Compute (a) x̄ and ȳ, (b) the deviations and their products, (c) the population covariance. What does the sign tell you?</span>
+      <span class="qtype">calculation</span>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">4</span>
+      <span class="qtext">Compute Pearson's r: Using the 5-student dataset from the lecture (hours: 2,4,6,8,10 — points: 50,80,60,70,90), calculate r using the normalised covariance formula. Show your working. The values you need: x̄=6, ȳ=70, σ_X=√8, σ_Y=√200, cov=28.</span>
+      <span class="qtype">calculation</span>
+    </div>
+    <div class="formula-q">r = cov(X, Y) / (σ_X · σ_Y)</div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">5</span>
+      <span class="qtext">Given r = 0.7 between hours studied (X) and points scored (Y), with x̄=6, ȳ=70, σ_X²=8, cov=28 — compute (a) the regression slope b, (b) the intercept a, (c) the predicted score for 5 hours of study, (d) r².</span>
+      <span class="qtype">calculation</span>
+    </div>
+    <div class="formula-q">b = cov / σ_X²     a = ȳ − b·x̄</div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">6</span>
+      <span class="qtext">Explain in plain language: what does it mean that r is computed as the "mean product of z-scores"? Why does this guarantee r is in [−1, 1]?</span>
+      <span class="qtype">explain</span>
+    </div>
+    <div class="formula-q">r = (1/n) Σ z_xᵢ · z_yᵢ</div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">7</span>
+      <span class="qtext">numpy vs pandas variance: Write the Python one-liners for (a) population variance, (b) sample variance using numpy, (c) the default .var() call in pandas. For x = [4, 8, 12], what does each return?</span>
+      <span class="qtype">code</span>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">8</span>
+      <span class="qtext">Pitfall identification: A data scientist reports r = 0.82 between two features in a fraud dataset and concludes "strong positive linear relationship." What three things should they check before trusting this number?</span>
+      <span class="qtype">synthesis</span>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">9</span>
+      <span class="qtext">Simpson's paradox: In the Iris dataset, the pooled correlation between sepal length and sepal width is approximately −0.118. But within each species it's +0.74, +0.53, +0.46. (a) Why does the pooled correlation flip sign? (b) Give a fraud/risk example where a similar paradox could mislead a data scientist.</span>
+      <span class="qtype">explain + synthesis</span>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="question">
+    <div class="qhead">
+      <span class="qnum">10</span>
+      <span class="qtext">Covariance and units: A seller's underpricing ratio is measured in percentage points (0–100) instead of fractions (0–1). If cov(fraction, return_rate) = 0.05, what happens to the covariance when you switch to percentage points? Does Pearson's r change?</span>
+      <span class="qtype">concept</span>
+    </div>
+  </div>
+
+
+  <!-- Answer Key -->
+  <div class="answer-key">
+    <h2>Answer Key</h2>
+
+    <div class="answer">
+      <div class="anum">Q1 — Population vs Sample Variance</div>
+      <div class="atext">
+        <strong>Population variance (÷n):</strong> use when your dataset is the entire population — every seller, every transaction, every element you care about. Formula: σ² = (1/n)Σ(xᵢ−x̄)²<br><br>
+        <strong>Sample variance (÷n−1):</strong> use when your dataset is a sample drawn from a larger population and you want to estimate the true population variance. Formula: s² = (1/n−1)Σ(xᵢ−x̄)²<br><br>
+        The n−1 denominator (Bessel's correction) compensates for the fact that a sample's mean is closer to its own data than to the true population mean — so squared deviations from the sample mean would otherwise systematically underestimate the population variance.
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q2 — Variance and Standard Deviation for [1, 3, 5, 7, 9]</div>
+      <div class="aformula">x̄ = (1+3+5+7+9)/5 = 25/5 = 5
+
+Deviations: -4, -2, 0, +2, +4
+Squared:     16,  4,  0,   4, 16
+Sum = 40
+
+(a) Population variance:  σ² = 40/5  = 8.0
+    Population std:        σ  = √8    ≈ 2.83
+
+(b) Sample variance:      s² = 40/4  = 10.0
+    Sample std:            s  = √10   ≈ 3.16</div>
+      <div class="aexplain">Note: numpy.var([1,3,5,7,9]) → 8.0; pd.Series([1,3,5,7,9]).var() → 10.0</div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q3 — Covariance (underpricing vs return rate)</div>
+      <div class="aformula">x = [0.2, 0.5, 0.8, 0.5],  y = [0.1, 0.4, 0.7, 0.4]
+
+(a) x̄ = (0.2+0.5+0.8+0.5)/4 = 2.0/4 = 0.5
+    ȳ = (0.1+0.4+0.7+0.4)/4 = 1.6/4 = 0.4
+
+(b) Deviations:
+    x−x̄: -0.3,  0.0, +0.3,  0.0
+    y−ȳ: -0.3,  0.0, +0.3,  0.0
+    Products: 0.09, 0.0, 0.09, 0.0 → sum = 0.18
+
+(c) cov = 0.18/4 = 0.045</div>
+      <div class="aexplain">Positive covariance → sellers with higher underpricing ratios also tend to have higher return rates. The direction makes sense: artificially low prices may attract problematic transactions. (We can say direction, not magnitude, since units matter.)</div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q4 — Pearson's r (5-student dataset)</div>
+      <div class="aformula">r = cov(X, Y) / (σ_X · σ_Y)
+
+σ_X = √8  ≈ 2.828
+σ_Y = √200 ≈ 14.142
+
+r = 28 / (2.828 × 14.142)
+  = 28 / 40
+  = 0.700</div>
+      <div class="aexplain">r = 0.7 is a strong positive correlation (Cohen: |r| > 0.5 = strong). More hours studied tends to predict higher scores. The ÷n in cov and the ÷n in σ_X and σ_Y cancel — so population and sample give the same r.</div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q5 — Regression Line</div>
+      <div class="aformula">(a) slope:     b = cov / σ_X² = 28 / 8 = 3.5 pts/h
+
+(b) intercept: a = ȳ − b·x̄ = 70 − 3.5×6 = 70 − 21 = 49
+
+    regression line: ŷ = 49 + 3.5x
+
+(c) Predicted score for 5 hours:
+    ŷ = 49 + 3.5 × 5 = 49 + 17.5 = 66.5 pts
+
+(d) r² = 0.7² = 0.49  → 49% of variance in scores explained by hours studied</div>
+      <div class="aexplain">The intercept 49 means "a student who studied 0 hours is predicted to score 49." Each extra hour adds 3.5 points. r² = 0.49 means 51% of variation in scores is due to factors other than hours studied.</div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q6 — r as Mean Z-score Product</div>
+      <div class="atext">
+        When you multiply z-scores for each data point:
+        <ul>
+          <li>A point that is <em>above average in both X and Y</em> gives z_x &gt; 0 and z_y &gt; 0 → positive product</li>
+          <li>A point <em>below average in both</em> gives z_x &lt; 0 and z_y &lt; 0 → also positive product</li>
+          <li>A point that is high in X but low in Y → negative product</li>
+        </ul>
+        The mean of these products is r. If most points follow the same direction → r close to ±1. If mixed → products cancel → r ≈ 0.
+      </div>
+      <div class="aexplain">The range guarantee [−1, 1] comes from the Cauchy–Schwarz inequality: the dot product of two unit vectors is bounded by ±1. After z-scoring, both deviation vectors have unit norm, so their cosine (= r) must lie in [−1, 1].</div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q7 — numpy vs pandas variance</div>
+      <div class="aformula">x = [4, 8, 12]  →  x̄ = 8
+
+Population variance (÷n):
+  np.var(x)           # = 10.667   (deviations: -4, 0, +4; sum sq = 32; 32/3)
+
+Wait — let me redo: sum sq = 16+0+16 = 32; 32/3 ≈ 10.667
+  np.var(x)           # 10.666...
+
+Sample variance (÷n-1):
+  np.var(x, ddof=1)   # 32/2 = 16.0
+  pd.Series(x).var()  # 16.0  (pandas default = sample)</div>
+      <div class="aexplain">Key takeaway: numpy.var defaults to population (÷n); pandas .var() defaults to sample (÷n−1). When comparing with RapidMiner's covariance matrix, use pandas (both use ÷n−1).</div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q8 — Three Things to Check Before Trusting r = 0.82</div>
+      <div class="atext">
+        1. <strong>Plot the scatter plot.</strong> Anscombe's quartet shows 4 datasets with r = 0.816 that look completely different. r = 0.82 could come from a curved relationship, a single outlier, or a vertical cluster with one influential point.<br><br>
+        2. <strong>Check for outliers.</strong> One extreme point out of 30 can manufacture |r| > 0.5 from otherwise uncorrelated data. Remove or investigate extreme values and recompute.<br><br>
+        3. <strong>Check for subgroup confounding (Simpson's paradox).</strong> Stratify by relevant grouping variables (e.g. fraud category, seller tier, country). A pooled r can mask or reverse the true relationship within each subgroup.
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q9 — Simpson's Paradox</div>
+      <div class="atext">
+        (a) The pooled negative correlation is an artefact of species-level size differences. Setosa flowers are small in both dimensions; virginica are large. When species are mixed without labelling, the size gap between species (bigger species have longer AND wider sepals) creates an apparent positive trend — but the small-vs-large species difference also creates a cross-species "negative" because setosa clusters in one direction and virginica in another relative to the overall mean. The within-species positive correlation (longer sepal → wider sepal) is overwhelmed by the between-species structural difference when pooled.<br><br>
+        (b) <strong>eBay fraud example:</strong> You analyse overall: "high-activity sellers have lower fraud rates" — looks like active selling reduces risk. But within each seller tier (new / established / power seller), the relationship reverses: within each tier, higher activity correlates with higher fraud risk. The pooled result is confounded by the fact that power sellers dominate high-activity AND have lower fraud rates (because they're established). Always stratify before drawing causal conclusions.
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="anum">Q10 — Covariance and Units</div>
+      <div class="aformula">Original: cov(fraction, return_rate) = 0.05
+Switching fraction to percentage (multiply by 100):
+  cov(percentage, return_rate) = 100 × 0.05 = 5.0
+
+Covariance scales with the variable's unit change.
+
+Does Pearson's r change?
+  r = cov / (σ_X · σ_Y)
+  New σ_X also ×100 (percentage), σ_Y unchanged
+  New r = 5.0 / (100·σ_X_original · σ_Y) = 5.0 / (100 × σ_X_old × σ_Y)
+        = 0.05 / (σ_X_old × σ_Y) = original r</div>
+      <div class="aexplain">Pearson's r is invariant under positive linear scaling. Multiplying a variable by 100 multiplies both the covariance (by 100) and the standard deviation (by 100), so r stays exactly the same. This is why r is the preferred measure — covariance is scale-dependent, r is not.</div>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

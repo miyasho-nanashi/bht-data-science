@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSP Week 3 — From Mean to Correlation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #1a1a2e;
+    background: #f5f5f0;
+    padding: 24px 16px;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  .header {
+    background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+    color: #fff;
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .header .subtitle { font-size: 14px; color: #b3c0e8; }
+  .header .meta { font-size: 12px; color: #7986cb; margin-top: 6px; }
+  .badge {
+    display: inline-block;
+    background: #e53935;
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-top: 8px;
+  }
+
+  .concepts-box {
+    background: #e8eaf6;
+    border-left: 4px solid #3949ab;
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+  }
+  .concepts-box h3 { color: #283593; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .concepts-box ul { list-style: none; }
+  .concepts-box ul li::before { content: "▸ "; color: #3949ab; }
+  .concepts-box ul li { font-size: 13px; margin-bottom: 3px; }
+
+  .example-banner {
+    background: #fff8e1;
+    border: 1px solid #ffc107;
+    border-left: 4px solid #f9a825;
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin-bottom: 24px;
+    font-size: 12px;
+    color: #5d4037;
+  }
+  .example-banner strong { color: #e65100; }
+
+  h2 {
+    font-size: 16px;
+    color: #1a237e;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 6px;
+    margin: 28px 0 14px;
+  }
+  h2 .num {
+    background: #3949ab;
+    color: #fff;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    margin-right: 8px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    border: 1px solid #e8e8e8;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .card h3 { font-size: 14px; color: #333; margin-bottom: 10px; font-weight: 600; }
+  .card h4 { font-size: 13px; color: #444; margin: 12px 0 6px; }
+
+  .formula {
+    background: #fff8e1;
+    border: 1px solid #ffd54f;
+    border-left: 4px solid #f9a825;
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    margin: 10px 0;
+    color: #2c1810;
+    white-space: pre-wrap;
+  }
+
+  .analogy {
+    background: #f9fbe7;
+    border-left: 4px solid #827717;
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+    color: #33691e;
+  }
+  .analogy strong { color: #558b2f; }
+
+  .warn-box {
+    background: #fce4ec;
+    border-left: 4px solid #c62828;
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+    color: #b71c1c;
+  }
+  .warn-box strong { color: #b71c1c; }
+
+  pre {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-x: auto;
+    margin: 10px 0;
+    white-space: pre-wrap;
+  }
+  code {
+    background: #f0f0f0;
+    color: #c0392b;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  th {
+    background: #1a237e;
+    color: #fff;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 600;
+  }
+  td { padding: 7px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f9f9f9; }
+  tr:hover td { background: #f0f3ff; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  .col-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+  .col-card h4 { font-size: 13px; color: #444; margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+
+  p { margin: 8px 0; font-size: 13px; }
+  ul, ol { margin: 8px 0 8px 20px; font-size: 13px; }
+  li { margin-bottom: 3px; }
+  strong { color: #111; }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .tag-formula { background: #e8eaf6; color: #283593; }
+  .tag-pitfall { background: #fce4ec; color: #880e4f; }
+
+  .summary-card {
+    background: #e8eaf6;
+    border: 1px solid #3949ab;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 20px;
+  }
+  .summary-card h2 { border-bottom-color: #3949ab; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>Data Science Platform — Week 3</h1>
+    <div class="subtitle">From Mean to Correlation</div>
+    <div class="meta">Prof. Dr. Peter Erdelt &nbsp;|&nbsp; BHT Berlin &nbsp;|&nbsp; Oct 19, 2026 (Monday) &nbsp;|&nbsp; Slides 75–80</div>
+    <div class="badge">Week 3 of 14</div>
+  </div>
+
+  <!-- Key Concepts -->
+  <div class="concepts-box">
+    <h3>Key Concepts This Week</h3>
+    <ul>
+      <li>Expectation E(X) — the balance point / long-run average</li>
+      <li>Variance — average squared distance from the mean; population (÷n) vs sample (÷n−1)</li>
+      <li>Standard deviation σ — back to original units; z-scores for standardisation</li>
+      <li>Covariance — direction of co-movement; units-dependent, sign is what matters</li>
+      <li>Pearson's r — normalised covariance; unitless; three equivalent formulations</li>
+      <li>Regression line — slope and intercept from cov and variance; r² = variance explained</li>
+      <li>Pitfalls — curved relationships, outliers, Anscombe's quartet, Simpson's paradox</li>
+    </ul>
+  </div>
+
+  <!-- Running example banner -->
+  <div class="example-banner">
+    <strong>Running example throughout:</strong> 5 students —
+    Anna (2h, 50pts), Ben (4h, 80pts), Clara (6h, 60pts), David (8h, 70pts), Emma (10h, 90pts) |
+    x̄ = 6h &nbsp; ȳ = 70pts
+  </div>
+
+
+  <!-- Section 1: Expectation -->
+  <h2><span class="num">1</span>Expectation E(X)</h2>
+  <div class="card">
+    <p>E(X) is the <strong>long-run average</strong> — the balance point of a distribution. Place weights proportional to probabilities on a seesaw: E(X) is where it balances.</p>
+
+    <h3>Formula</h3>
+    <div class="formula">Discrete random variable:  E(X) = Σ x · P(X = x)
+Data sample (all equally likely):  E(X) = (1/n) Σ xᵢ  =  x̄</div>
+
+    <h3>Rules</h3>
+    <table>
+      <tr><th>Rule</th><th>Formula</th><th>Note</th></tr>
+      <tr><td>Linear shift</td><td>E(aX + b) = a·E(X) + b</td><td>scale and shift the mean</td></tr>
+      <tr><td>Additivity</td><td>E(X + Y) = E(X) + E(Y)</td><td>always holds — no independence needed</td></tr>
+    </table>
+
+    <div class="analogy">
+      <strong>Fraud example:</strong> Expected loss per alert = 50 × P(£50 loss) + 200 × P(£200 loss) + 0 × P(no loss)
+      = 50 × 0.3 + 200 × 0.1 = £35. This drives "expected annual loss" metrics in risk scoring.
+    </div>
+
+    <h3>Running example</h3>
+    <p>x̄ = (2+4+6+8+10)/5 = <strong>6h</strong> &nbsp; ȳ = (50+80+60+70+90)/5 = <strong>70pts</strong></p>
+  </div>
+
+
+  <!-- Section 2: Variance -->
+  <h2><span class="num">2</span>Variance</h2>
+  <div class="card">
+    <p>Variance measures <strong>spread</strong> — how far data points typically lie from the mean. It's the average squared deviation.</p>
+
+    <div class="formula">Population:  σ² = (1/n)   Σ (xᵢ − x̄)²   ← use when data IS the full population
+Sample:      s² = (1/n−1) Σ (xᵢ − x̄)²   ← use when data is a sample (Bessel's correction)
+
+Shortcut:    Var(X) = E(X²) − (E(X))²</div>
+
+    <h4>Why ÷n−1 for samples?</h4>
+    <p>A sample's mean is closer to the sample than to the true population mean — so squared deviations from the sample mean are systematically smaller than from the true mean. Dividing by n−1 corrects this bias. Rule: n−1 when estimating, n when you have the whole population.</p>
+
+    <h4>Python: who uses which?</h4>
+    <pre>import numpy as np, pandas as pd
+x = [2, 4, 6, 8, 10]
+
+np.var(x)           # 8.0  — population ÷n  (numpy default)
+np.var(x, ddof=1)   # 10.0 — sample ÷n-1
+pd.Series(x).var()  # 10.0 — pandas default = SAMPLE ÷n-1
+
+df.cov()   # diagonal = sample variances; off-diagonal = sample cov  (÷n-1)
+           # matches RapidMiner's covariance matrix output</pre>
+
+    <h4>Running example</h4>
+    <p>Deviations for X: −4, −2, 0, +2, +4 → squares: 16, 4, 0, 4, 16 → sum = 40 → <strong>σ_X² = 40/5 = 8</strong></p>
+    <p>Deviations for Y: −20, +10, −10, 0, +20 → squares: 400, 100, 100, 0, 400 → sum = 1000 → <strong>σ_Y² = 1000/5 = 200</strong></p>
+  </div>
+
+
+  <!-- Section 3: Std Dev + z-scores -->
+  <h2><span class="num">3</span>Standard Deviation &amp; Z-scores</h2>
+  <div class="card">
+    <h3>Standard deviation</h3>
+    <div class="formula">σ = √Var(X)   ← same units as original data</div>
+    <p>Running example: σ_X = √8 ≈ <strong>2.83h</strong> &nbsp; σ_Y = √200 ≈ <strong>14.14pts</strong></p>
+
+    <h3>Z-score — standardising</h3>
+    <div class="formula">z = (x − x̄) / σ</div>
+    <p>After z-scoring: mean = 0, std = 1 — regardless of original units. This makes different variables comparable.</p>
+
+    <div class="analogy">
+      <strong>eBay seller scoring:</strong> Underpricing ratio (e.g. 0.70) and account age (e.g. 45 days) are on incomparable scales. After z-scoring, a z = 2.5 means "2.5 standard deviations above the average seller" for either signal — now you can combine them in a risk score.
+    </div>
+
+    <h3>Chebyshev's inequality</h3>
+    <div class="formula">P(|X − μ| ≥ kσ) ≤ 1/k²   (any distribution — does not assume normality)</div>
+    <table>
+      <tr><th>k</th><th>Guarantee</th><th>Normal distribution (actual)</th></tr>
+      <tr><td>k = 2</td><td>≥ 75% within 2σ</td><td>95.4%</td></tr>
+      <tr><td>k = 3</td><td>≥ 89% within 3σ</td><td>99.7%</td></tr>
+      <tr><td>k = 4</td><td>≥ 94% within 4σ</td><td>99.994%</td></tr>
+    </table>
+    <p style="font-size:12px; margin-top:6px;">Chebyshev is weaker but universal. Particle physics uses 5σ as the discovery threshold.</p>
+  </div>
+
+
+  <!-- Section 4: Covariance -->
+  <h2><span class="num">4</span>Covariance</h2>
+  <div class="card">
+    <h3>Formula</h3>
+    <div class="formula">cov(X, Y) = (1/n) Σ (xᵢ − x̄)(yᵢ − ȳ)
+
+Shortcut:   cov(X, Y) = E(XY) − E(X)·E(Y)</div>
+
+    <h3>Rectangle intuition</h3>
+    <p>Split the scatter plot at (x̄, ȳ). Each point produces a signed rectangle:</p>
+    <ul>
+      <li><strong>Top-right</strong> (x&gt;x̄, y&gt;ȳ): both deviations positive → <span style="color:#1565C0">positive</span></li>
+      <li><strong>Bottom-left</strong> (x&lt;x̄, y&lt;ȳ): both negative → product <span style="color:#1565C0">positive</span></li>
+      <li><strong>Top-left or Bottom-right:</strong> mixed signs → <span style="color:#c62828">negative</span></li>
+    </ul>
+    <p>Covariance = average signed area. Mostly positive (upper-right + lower-left) → cov &gt; 0.</p>
+
+    <div class="warn-box">
+      <strong>Units problem:</strong> cov(hours, points) has units h·pts. Switch hours to minutes → covariance ×60. The number changes; the sign doesn't. Trust only the <strong>sign</strong>, not the magnitude.
+    </div>
+
+    <h3>Special cases</h3>
+    <div class="formula">cov(X, X) = Var(X)
+Var(X + Y) = Var(X) + Var(Y) + 2·cov(X, Y)</div>
+
+    <h3>Running example</h3>
+    <table>
+      <tr><th>Student</th><th>x−x̄</th><th>y−ȳ</th><th>product</th></tr>
+      <tr><td>Anna</td><td>−4</td><td>−20</td><td><strong>+80</strong></td></tr>
+      <tr><td>Ben</td><td>−2</td><td>+10</td><td>−20</td></tr>
+      <tr><td>Clara</td><td>0</td><td>−10</td><td>0</td></tr>
+      <tr><td>David</td><td>+2</td><td>0</td><td>0</td></tr>
+      <tr><td>Emma</td><td>+4</td><td>+20</td><td><strong>+80</strong></td></tr>
+    </table>
+    <p>Sum = 140 &nbsp;→&nbsp; <strong>cov = 140/5 = 28 h·pts</strong> (population) &nbsp;|&nbsp; 140/4 = 35 (sample)</p>
+  </div>
+
+
+  <!-- Section 5: Pearson's r -->
+  <h2><span class="num">5</span>Pearson's r — Correlation Coefficient</h2>
+  <div class="card">
+    <p>r solves the units problem: divide covariance by both standard deviations to get a unitless number in <strong>[−1, 1]</strong>.</p>
+
+    <h3>Three equivalent formulations</h3>
+    <div class="formula">1. Normalised covariance:       r = cov(X, Y) / (σ_X · σ_Y)
+
+2. Mean z-score product:        r = (1/n) Σ z_xᵢ · z_yᵢ
+
+3. Cosine of angle (geometric): r = cos(θ)
+   where ū = (x₁−x̄, …, xₙ−x̄)
+         v̄ = (y₁−ȳ, …, yₙ−ȳ)</div>
+
+    <p>All three produce the same number. The ÷n cancels top and bottom in formula 1, so population and sample r are identical.</p>
+
+    <h3>Running example</h3>
+    <div class="formula">r = 28 / (√8 × √200) = 28 / (2.83 × 14.14) = 28 / 40 = 0.700</div>
+
+    <h3>Interpreting r (Cohen 1988)</h3>
+    <table>
+      <tr><th>|r|</th><th>Strength</th></tr>
+      <tr><td>&lt; 0.1</td><td>Negligible</td></tr>
+      <tr><td>0.1 – 0.3</td><td>Weak</td></tr>
+      <tr><td>0.3 – 0.5</td><td>Moderate</td></tr>
+      <tr><td>&gt; 0.5</td><td>Strong</td></tr>
+    </table>
+
+    <h3>Regression line from r</h3>
+    <div class="formula">slope:      b = cov / σ_X²    = 28 / 8   = 3.5 pts/h
+intercept:  a = ȳ − b·x̄     = 70 − 3.5×6 = 49
+prediction: ŷ = 49 + 3.5x
+
+r² = 0.49  → regression line explains 49% of variance in Y</div>
+
+    <h3>Properties</h3>
+    <ul>
+      <li>r is invariant under positive linear scaling: r(aX+b, cY+d) = r(X,Y) for a,c &gt; 0</li>
+      <li>Negating one variable flips sign: r(−X, Y) = −r(X, Y)</li>
+      <li>r only measures <strong>linear</strong> association</li>
+    </ul>
+  </div>
+
+
+  <!-- Section 6: Pitfalls -->
+  <h2><span class="num">6</span>Pitfalls — When r Misleads <span class="tag tag-pitfall">exam-critical</span></h2>
+
+  <div class="card">
+    <h3>1. Curved relationships</h3>
+    <p>r ≈ 0 for y = x² centred at zero — yet a perfect functional relationship exists. r only captures linearity.</p>
+    <p><strong>Fix:</strong> Use Spearman's ρ (correlation of ranks) for monotone non-linear relationships.</p>
+    <div class="analogy">
+      <strong>Fraud example:</strong> Fraud rate vs account age may be U-shaped — new accounts risky, established accounts safe, very-old accounts with sudden activity spikes risky again. Pearson r ≈ 0 would completely miss this.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2. Outliers</h3>
+    <p>One extreme point can manufacture a strong r from otherwise uncorrelated data — or destroy a genuine one. <em>Always plot your data.</em></p>
+  </div>
+
+  <div class="card">
+    <h3>3. Anscombe's Quartet (1973)</h3>
+    <p>Four datasets with <strong>identical</strong> summary statistics (x̄=9, ȳ=7.5, r=0.816, same regression line) but completely different scatter plots:</p>
+    <table>
+      <tr><th>#</th><th>What it looks like</th><th>Conclusion</th></tr>
+      <tr><td>I</td><td>Clean linear scatter with noise</td><td>r = 0.816 is appropriate</td></tr>
+      <tr><td>II</td><td>Perfect parabola</td><td>r is meaningless; should fit a curve</td></tr>
+      <tr><td>III</td><td>Near-perfect line + one outlier</td><td>Outlier inflates r; remove and re-check</td></tr>
+      <tr><td>IV</td><td>Vertical cluster + one horizontal outlier</td><td>All of r is from that one point</td></tr>
+    </table>
+    <div class="warn-box"><strong>Lesson: Always visualise before trusting summary statistics.</strong></div>
+  </div>
+
+  <div class="card">
+    <h3>4. Simpson's Paradox</h3>
+    <p>Aggregated correlation can reverse sign when you account for a grouping variable.</p>
+    <h4>Iris example (slides 75–77)</h4>
+    <table>
+      <tr><th>Group</th><th>r(sepal_length, sepal_width)</th></tr>
+      <tr><td>All 150 flowers (pooled)</td><td>−0.118</td></tr>
+      <tr><td>Setosa only</td><td>+0.74</td></tr>
+      <tr><td>Versicolor only</td><td>+0.53</td></tr>
+      <tr><td>Virginica only</td><td>+0.46</td></tr>
+    </table>
+    <p>All three species are positively correlated internally. The pooled negative is a statistical artefact of species-level size differences.</p>
+    <div class="analogy">
+      <strong>eBay example:</strong> Overall, item price might correlate negatively with fraud rate. Within each product category, the relationship reverses — luxury items are more targeted. Pooled stats mislead; stratify by subgroup.
+    </div>
+    <div class="warn-box"><strong>Rule: Whenever you see a correlation, ask "does it hold within subgroups?"</strong></div>
+  </div>
+
+
+  <!-- Section 7: Python -->
+  <h2><span class="num">7</span>Python Code</h2>
+  <div class="card">
+    <pre>import numpy as np
+import pandas as pd
+from sklearn.datasets import load_iris
+
+# ── Variance ──────────────────────────────────────────────────
+x = [2, 4, 6, 8, 10]
+y = [50, 80, 60, 70, 90]
+
+np.var(x)            # 8.0  — population ÷n  (numpy default)
+np.var(x, ddof=1)    # 10.0 — sample ÷n-1
+pd.Series(x).var()   # 10.0 — pandas default is SAMPLE
+
+# ── Covariance matrix (sample) ────────────────────────────────
+df = pd.DataFrame({'hours': x, 'points': y})
+df.cov()
+#         hours  points
+# hours    10.0    35.0
+# points   35.0   250.0
+
+# ── Correlation ───────────────────────────────────────────────
+df.corr()           # [[1.0, 0.7], [0.7, 1.0]]
+np.corrcoef(x, y)   # same result
+
+# ── z-score formula for r ─────────────────────────────────────
+zx = (np.array(x) - np.mean(x)) / np.std(x)
+zy = (np.array(y) - np.mean(y)) / np.std(y)
+np.mean(zx * zy)    # 0.700
+
+# ── Simpson's Paradox (Iris) ──────────────────────────────────
+iris = load_iris(as_frame=True)
+df_iris = iris.frame
+df_iris.columns = ['sl', 'sw', 'pl', 'pw', 'target']
+
+df_iris[['sl', 'sw']].corr().iloc[0, 1]   # -0.109  (pooled)
+
+for t in [0, 1, 2]:
+    r = df_iris[df_iris.target == t][['sl', 'sw']].corr().iloc[0, 1]
+    print(f"Species {t}: r = {r:.3f}")
+# Species 0 (setosa):     r = 0.743
+# Species 1 (versicolor): r = 0.526
+# Species 2 (virginica):  r = 0.457</pre>
+  </div>
+
+
+  <!-- Summary -->
+  <div class="summary-card">
+    <h2><span class="num">★</span>Key Formulas &amp; Running Example Results</h2>
+    <table>
+      <tr><th>Statistic</th><th>Population formula</th><th>Units</th><th>Range</th></tr>
+      <tr><td>E(X)</td><td>(1/n) Σ xᵢ</td><td>like X</td><td>any</td></tr>
+      <tr><td>Var(X)</td><td>(1/n) Σ (xᵢ−x̄)²</td><td>X²</td><td>≥ 0</td></tr>
+      <tr><td>σ</td><td>√Var(X)</td><td>like X</td><td>≥ 0</td></tr>
+      <tr><td>cov(X,Y)</td><td>(1/n) Σ (xᵢ−x̄)(yᵢ−ȳ)</td><td>X·Y</td><td>any</td></tr>
+      <tr><td>r</td><td>cov / (σ_X·σ_Y)</td><td>none</td><td>[−1, 1]</td></tr>
+    </table>
+
+    <div class="formula" style="margin-top:12px;">Running example results:
+  x̄ = 6h,  ȳ = 70pts
+  σ_X = √8 ≈ 2.83h,  σ_Y = √200 ≈ 14.14pts
+  cov = 28 h·pts (pop) / 35 h·pts (sample)
+  r = 0.700
+  Regression: ŷ = 49 + 3.5x,  r² = 0.49</div>
+  </div>
+
+</div>
+</body>
+</html>

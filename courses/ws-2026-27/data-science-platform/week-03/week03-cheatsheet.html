@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DSP Week 3 Cheatsheet — From Mean to Correlation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #111;
+    background: #fff;
+    padding: 10px;
+  }
+  .page-header {
+    background: #1a237e;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .page-header h1 { font-size: 14px; }
+  .page-header span { font-size: 10px; color: #9fa8da; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 8px 10px;
+    break-inside: avoid;
+  }
+  .card.full { grid-column: 1 / -1; }
+  .card h2 {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #fff;
+    background: #1a237e;
+    margin: -8px -10px 8px;
+    padding: 4px 10px;
+    border-radius: 4px 4px 0 0;
+  }
+  .card h2.blue   { background: #1565C0; }
+  .card h2.green  { background: #1b5e20; }
+  .card h2.orange { background: #bf360c; }
+  .card h2.purple { background: #6a1b9a; }
+  .card h2.red    { background: #b71c1c; }
+  .card h2.teal   { background: #006064; }
+
+  table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+  th { background: #f0f0f0; font-size: 10px; padding: 3px 6px; text-align: left; border: 1px solid #ddd; }
+  td { padding: 3px 6px; border: 1px solid #eee; font-size: 10px; vertical-align: top; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+
+  .formula {
+    background: #fff8e1;
+    border: 1px solid #ffc107;
+    border-radius: 3px;
+    padding: 4px 7px;
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    margin: 4px 0;
+    color: #1a1a1a;
+    white-space: pre-wrap;
+  }
+  pre {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border-radius: 4px;
+    padding: 5px 7px;
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    margin: 4px 0;
+  }
+  .kv { display: flex; gap: 4px; margin: 2px 0; font-size: 10px; }
+  .kv .k { font-weight: 700; min-width: 90px; color: #333; }
+  .kv .v { color: #555; }
+  .highlight { background: #e8f5e9; padding: 3px 7px; border-radius: 3px; font-size: 10px; border-left: 3px solid #4caf50; margin: 3px 0; }
+  .warn { background: #fce4ec; padding: 3px 7px; border-radius: 3px; font-size: 10px; border-left: 3px solid #e53935; margin: 3px 0; }
+  ul { list-style: none; margin: 3px 0; }
+  ul li::before { content: "• "; color: #555; }
+  ul li { margin-bottom: 1px; font-size: 10px; }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 4px 0; }
+  .vs-col { background: #f9f9f9; border: 1px solid #eee; border-radius: 3px; padding: 3px 5px; font-size: 10px; }
+  .vs-col strong { display: block; margin-bottom: 2px; font-size: 10px; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>DSP Week 3 — From Mean to Correlation Cheatsheet</h1>
+  <span>Data Science Platform | Prof. Dr. Peter Erdelt | BHT Berlin | Oct 19, 2026</span>
+</div>
+
+<div class="grid">
+
+  <!-- Card: Expectation -->
+  <div class="card">
+    <h2 class="blue">Expectation E(X)</h2>
+    <div class="formula">E(X) = Σ x·P(X=x)         ← random variable
+E(X) = (1/n) Σ xᵢ = x̄    ← data sample</div>
+    <table>
+      <tr><th>Rule</th><th>Formula</th></tr>
+      <tr><td>Shift/scale</td><td>E(aX+b) = a·E(X)+b</td></tr>
+      <tr><td>Additivity</td><td>E(X+Y) = E(X)+E(Y) always</td></tr>
+    </table>
+    <div class="highlight">Running example: x̄ = 6h, ȳ = 70pts</div>
+  </div>
+
+  <!-- Card: Variance -->
+  <div class="card">
+    <h2 class="blue">Variance</h2>
+    <div class="formula">Population (÷n):   σ² = (1/n)   Σ (xᵢ−x̄)²
+Sample (÷n−1):     s² = (1/n−1) Σ (xᵢ−x̄)²
+Shortcut:          Var(X) = E(X²) − (E(X))²</div>
+    <div class="vs">
+      <div class="vs-col"><strong>numpy.var(x)</strong> → ÷n (population)</div>
+      <div class="vs-col"><strong>pandas .var()</strong> → ÷n−1 (sample)</div>
+    </div>
+    <div class="highlight">Running: σ_X² = 40/5 = 8 &nbsp;|&nbsp; σ_Y² = 1000/5 = 200</div>
+  </div>
+
+  <!-- Card: σ and z-scores -->
+  <div class="card">
+    <h2>Standard Deviation &amp; Z-score</h2>
+    <div class="formula">σ = √Var(X)            ← same units as data
+z = (x − x̄) / σ      ← dimensionless; mean=0, std=1</div>
+    <div class="highlight">Running: σ_X = √8 ≈ 2.83h &nbsp;|&nbsp; σ_Y = √200 ≈ 14.14pts</div>
+    <p style="font-size:10px; margin-top:4px;"><strong>Chebyshev</strong> (any distribution):</p>
+    <div class="formula">P(|X−μ| ≥ kσ) ≤ 1/k²
+k=2 → ≥75% within 2σ
+k=3 → ≥89% within 3σ</div>
+  </div>
+
+  <!-- Card: Covariance -->
+  <div class="card">
+    <h2 class="orange">Covariance</h2>
+    <div class="formula">cov(X,Y) = (1/n) Σ (xᵢ−x̄)(yᵢ−ȳ)
+Shortcut: E(XY) − E(X)·E(Y)
+Special:  cov(X,X) = Var(X)
+          Var(X+Y) = Var(X)+Var(Y)+2·cov(X,Y)</div>
+    <ul>
+      <li>Top-right + bottom-left quadrants → positive</li>
+      <li>Sign is meaningful; magnitude depends on units</li>
+    </ul>
+    <div class="highlight">Running: cov = 28 h·pts (pop) / 35 (sample)</div>
+    <div class="warn">Units change → covariance changes. Trust the sign only.</div>
+  </div>
+
+  <!-- Card: Pearson's r — 3 formulations -->
+  <div class="card full">
+    <h2 class="teal">Pearson's r — Three Equivalent Formulations</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+      <div>
+        <p style="font-size:10px; font-weight:700; color:#006064; margin-bottom:3px;">1. Normalised covariance</p>
+        <div class="formula">r = cov(X,Y) / (σ_X · σ_Y)</div>
+        <p style="font-size:9px; color:#555;">Most common form</p>
+      </div>
+      <div>
+        <p style="font-size:10px; font-weight:700; color:#006064; margin-bottom:3px;">2. Mean z-score product</p>
+        <div class="formula">r = (1/n) Σ z_xᵢ · z_yᵢ</div>
+        <p style="font-size:9px; color:#555;">What r actually computes</p>
+      </div>
+      <div>
+        <p style="font-size:10px; font-weight:700; color:#006064; margin-bottom:3px;">3. Cosine of angle</p>
+        <div class="formula">r = cos(θ)
+ū = deviations of X
+v̄ = deviations of Y</div>
+        <p style="font-size:9px; color:#555;">Geometric interpretation</p>
+      </div>
+    </div>
+    <div class="highlight">Running: r = 28 / (√8 × √200) = 28/40 = <strong>0.700</strong></div>
+    <table style="margin-top:6px;">
+      <tr><th>|r|</th><th>&lt;0.1</th><th>0.1–0.3</th><th>0.3–0.5</th><th>&gt;0.5</th></tr>
+      <tr><td>Strength</td><td>Negligible</td><td>Weak</td><td>Moderate</td><td>Strong</td></tr>
+    </table>
+    <ul style="margin-top:4px;">
+      <li>r in [−1, 1] always (Cauchy–Schwarz); positive/negative scale doesn't change r</li>
+      <li>÷n cancels in formula 1 → population r = sample r</li>
+    </ul>
+  </div>
+
+  <!-- Card: Regression -->
+  <div class="card">
+    <h2 class="green">Regression Line from r</h2>
+    <div class="formula">slope:     b = cov / σ_X²  = 28/8 = 3.5 pts/h
+intercept: a = ȳ − b·x̄  = 70−21  = 49
+line:      ŷ = 49 + 3.5x
+
+r² = 0.49  → 49% of variance in Y explained</div>
+    <p style="font-size:10px; color:#555; margin-top:4px;">Remaining 51% unexplained by X alone.</p>
+  </div>
+
+  <!-- Card: Pitfalls -->
+  <div class="card">
+    <h2 class="red">Pitfalls</h2>
+    <table>
+      <tr><th>Pitfall</th><th>Problem</th><th>Fix</th></tr>
+      <tr><td>Curved</td><td>r≈0 for y=x²</td><td>Use Spearman ρ</td></tr>
+      <tr><td>Outliers</td><td>One point manufactures r</td><td>Plot first</td></tr>
+      <tr><td>Anscombe</td><td>4 datasets, identical r, different shapes</td><td>Always plot</td></tr>
+      <tr><td>Simpson</td><td>Sign reverses within subgroups</td><td>Stratify</td></tr>
+    </table>
+    <div class="warn">Iris example: pooled r=−0.118; per species: +0.74, +0.53, +0.46</div>
+  </div>
+
+  <!-- Card: Full formula table -->
+  <div class="card full">
+    <h2>Summary Table</h2>
+    <table>
+      <tr><th>Statistic</th><th>Population formula</th><th>Sample</th><th>Units</th><th>Range</th></tr>
+      <tr><td>E(X) / x̄</td><td>(1/n) Σ xᵢ</td><td>same</td><td>like X</td><td>any</td></tr>
+      <tr><td>Var(X)</td><td>(1/n) Σ (xᵢ−x̄)²</td><td>÷n−1</td><td>X²</td><td>≥0</td></tr>
+      <tr><td>σ</td><td>√Var(X)</td><td>√s²</td><td>like X</td><td>≥0</td></tr>
+      <tr><td>z-score</td><td>(x−x̄)/σ</td><td>same</td><td>none</td><td>any</td></tr>
+      <tr><td>cov(X,Y)</td><td>(1/n) Σ (xᵢ−x̄)(yᵢ−ȳ)</td><td>÷n−1</td><td>X·Y</td><td>any</td></tr>
+      <tr><td>r</td><td>cov/(σ_X·σ_Y)</td><td>same (n cancels)</td><td>none</td><td>[−1,1]</td></tr>
+    </table>
+  </div>
+
+  <!-- Card: Python snippets -->
+  <div class="card full">
+    <h2 class="purple">Python Quick Reference</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+      <div>
+        <pre>import numpy as np, pandas as pd
+
+x = [2,4,6,8,10]
+y = [50,80,60,70,90]
+
+# Variance
+np.var(x)           # 8.0  (÷n)
+np.var(x, ddof=1)   # 10.0 (÷n-1)
+pd.Series(x).var()  # 10.0 (pandas default)
+
+# Covariance + correlation
+df = pd.DataFrame({'x':x,'y':y})
+df.cov()    # sample, ÷n-1
+df.corr()   # [[1.0, 0.7],[0.7, 1.0]]
+np.corrcoef(x, y)  # same</pre>
+      </div>
+      <div>
+        <pre># z-score formula for r
+zx = (np.array(x) - np.mean(x)) / np.std(x)
+zy = (np.array(y) - np.mean(y)) / np.std(y)
+np.mean(zx * zy)    # 0.700
+
+# Simpson's paradox (Iris)
+from sklearn.datasets import load_iris
+iris = load_iris(as_frame=True)
+df = iris.frame
+df.columns = ['sl','sw','pl','pw','t']
+df[['sl','sw']].corr()  # pooled: ~-0.109
+for t in [0,1,2]:
+    print(df[df.t==t][['sl','sw']].corr()
+          .iloc[0,1].round(3))
+# 0.743 / 0.526 / 0.457</pre>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
