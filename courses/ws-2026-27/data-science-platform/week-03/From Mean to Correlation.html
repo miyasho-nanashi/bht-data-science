@@ -1,0 +1,1493 @@
+<!doctype html><html><head><!-- frame-runtime --><script>window.__FRAME_PREAMBLE={"v":1,"capabilities":{"artifact":"artifact.C83eZcTi.js","assets":"assets.DOAjpBS9.js","comments":"comments.CFMy0ayq.js","db":"db.zFlAA4qL.js","dictation":"dictation.f3j7VXQ8.js","downloads":"downloads.axDW2QAi.js","embed":"embed.SWCZLzn6.js","endpoints":"endpoints.BPfoKaE1.js","files":"files.IkpCjcgM.js","mcp":"mcp.kl0G36TA.js","network":"network.B5UA9Su4.js","paste":"paste.DeKNLIxx.js","permissions":"permissions.6yWoDecA.js","reads":"reads.Bgov9hIw.js","room":"room.CBw289Md.js","sample":"sample.D5wHJkl_.js","self":"artifact.C83eZcTi.js","tts":"tts.iS74i_mi.js","user":"user.uKicftX-.js"},"transforms":"_transforms.BC793lKi.js","comments":"_comments.D8v6wTdi.js","translate":"_translate.DqxC5ek1.js","ldx":"_ldx.B4FSryPi.js"}                                                                                                                                                                                                                                                                                                                                                                                 </script><script>(function(){"use strict";function dr(t){return t==="cookie"||t==="query"?t:void 0}function hr(t){return typeof t=="number"&&Number.isSafeInteger(t)&&t>0?t:void 0}var to=3e5;function pr(t,e){try{const r=t("navigation")[0],n=[r.responseStart,r.redirectEnd-r.redirectStart,r.domContentLoadedEventStart,e(),r.connectEnd-r.domainLookupStart,r.responseStart-r.requestStart];r.requestStart>0||(n.length=4);for(let a=0;a<n.length;a++)if(n[a]>=0&&n[a]<=3e5)n[a]=n[a]|0;else{if(a<4)return;n.length=4}return n}catch{return}}var mr=["light","dark","system"],vr=/^[A-Za-z0-9_-]{1,64}$/,Mt=/^[a-zA-Z_:][a-zA-Z0-9_:.-]{0,127}$/,_r=new Set(["class","hidden","value","checked","style","title","alt","placeholder","lang","dir","role","tabindex","disabled","readonly","contenteditable","open","colspan","rowspan"]);function yr(t){const e=t.toLowerCase();return e.startsWith("data-")||e.startsWith("aria-")||_r.has(e)}var Pt="data-ldx-props";function gr(t,e){if(e.toLowerCase()===Pt)return!0;const r=t.getAttribute(Pt);if(r===null)return!1;try{const n=JSON.parse(r);if(n===null||typeof n!="object"||Array.isArray(n))return!0;const a=e.toLowerCase();return Object.keys(n).some(s=>s.toLowerCase()===a)}catch{return!0}}var ro="http://www.w3.org/1999/xhtml",wr="http://www.w3.org/2000/svg",br=new Set(["script","style","iframe","noscript","noframes","noembed","xmp","plaintext","template","title","textarea","object","embed"]),Er=new Set(["script","style"]);function Sr(t){const e=t.localName.toLowerCase();return t.namespaceURI==="http://www.w3.org/1999/xhtml"?!br.has(e):t.namespaceURI===wr?!Er.has(e):!1}function ot(t,e){return t===e||(t===160||t===32)&&(e===160||e===32)}function kr(t,e){const r=t.length,n=e.length;let a=0;for(;a<r&&a<n&&ot(t.charCodeAt(a),e.charCodeAt(a));)a++;let s=0;for(;s<r-a&&s<n-a&&ot(t.charCodeAt(r-1-s),e.charCodeAt(n-1-s));)s++;return{p:a,s}}function Ar(t,e){const r=t.firstChild;if(t.childNodes.length!==1||r===null||r.nodeType!==Node.TEXT_NODE){t.textContent=e;return}const n=r.data,a=n.length,s=e.length,{p:l,s:u}=kr(n,e);l===a&&u===0&&a===s||r.replaceData(l,a-l-u,e.slice(l,s-u));const R=r.data,b=t.ownerDocument.getSelection?.()??null,y=b!==null&&b.rangeCount>0&&(b.anchorNode===r||b.focusNode===r)?{anchor:b.anchorNode,anchorOffset:b.anchorOffset,focus:b.focusNode,focusOffset:b.focusOffset}:null;let p=-1,k=-1;for(let m=0;m<R.length&&m<e.length;m++){const j=R.charCodeAt(m),A=e.charCodeAt(m);j!==A&&ot(j,A)&&(p<0&&(p=m),k=m)}const L=p>=0;if(L&&r.replaceData(p,k-p+1,e.slice(p,k+1)),L&&y!==null&&y.anchor!==null&&y.focus!==null)try{b.setBaseAndExtent(y.anchor,y.anchorOffset,y.focus,y.focusOffset)}catch{}}var Rr=new Set(["html","head","body","frameset"]);function Tr(t){return t.namespaceURI==="http://www.w3.org/1999/xhtml"&&Rr.has(t.localName)}function Lr(t){if(t===null||typeof t!="object")return!1;const e=t;if(typeof e.target!="string"||!vr.test(e.target)||e.text!==void 0&&typeof e.text!="string")return!1;if(e.attrsSet!==void 0){if(e.attrsSet===null||typeof e.attrsSet!="object")return!1;for(const[r,n]of Object.entries(e.attrsSet))if(!Mt.test(r)||typeof n!="string")return!1}if(e.attrsRemoved!==void 0){if(!Array.isArray(e.attrsRemoved))return!1;for(const r of e.attrsRemoved)if(typeof r!="string"||!Mt.test(r))return!1}return!0}function Or(t,e){if(t===null||typeof t!="object")return!1;const{seq:r,elements:n}=t;if(typeof r!="number"||!Number.isSafeInteger(r)||!Array.isArray(n)||n.length===0||n.length>64)return!1;for(let a=0;a<n.length;a++)if(!e(n[a]))return!1;return!0}function Mr(t){return t===null||typeof t!="object"?!1:Or(t.__frame_patch,Lr)}function Pr(t){if(t===null||typeof t!="object")return!1;const e=t.__frame_init;return e!==null&&typeof e=="object"}function Nr(t){return t!==null&&typeof t=="object"&&t.__frame_size_poke===!0}function Cr(t){if(t===null||typeof t!="object")return!1;const e=t.__frame_host_visible;return e!==null&&typeof e=="object"&&typeof e.visible=="boolean"}function Fr(t){if(t===null||typeof t!="object")return!1;const e=t.__frame_theme;if(e===null||typeof e!="object")return!1;const r=e.theme;return typeof r=="string"&&mr.includes(r)}var xr=["ok","empty","snapshot_error","snapshot_timeout","unclonable","oversize","unavailable","restore_error","withheld"],jr=["TypeError","RangeError","ReferenceError","SyntaxError","DataCloneError","QuotaExceededError","AbortError","TimeoutError","SecurityError","Error","other"];function Ir(t){return typeof t=="string"&&jr.includes(t)?t:"other"}var Dr=Object.freeze({until:null,now:!1}),Hr="__claude_hot",Br="__claude_hot_in",qr=/^__claude_hot(?:_in)?(?::|$)/,Nt=/^[0-9a-z]{1,32}$/,at=t=>t===void 0?Hr:"__claude_hot:"+t,Oe=t=>t===void 0?Br:"__claude_hot_in:"+t;function Ur(t,e){const r=[];for(let n=0;n<t.length;n++){const a=t.key(n);a!==null&&a!==e&&qr.test(a)&&r.push(a)}for(const n of r)t.removeItem(n)}function Kr(t){let e=null;try{e=U(JSON.parse(t)?.hot)}catch{return null}return e===null||typeof e.k!="string"||!Nt.test(e.k)?null:he(e.g)?{k:e.k,g:e.g}:{k:e.k}}var no=262144,Gr=3e3,$r=5e3,Ct=/^[a-z0-9._:-]{1,64}$/,zr=["none","hot-restart","hard-reload"],Wr=["asset","doc","added","removed"],Vr=1500,Xr=/^[0-9a-f]{64}$/;function U(t){return t!==null&&typeof t=="object"?t:null}function he(t){return typeof t=="number"&&Number.isInteger(t)&&t>=0&&t<2**31}function Ft(t){return t===void 0||typeof t=="number"&&Number.isFinite(t)}function Yr(t){return t===void 0||typeof t=="string"&&Ct.test(t)}function xt(t){const e=U(t);return e!==null&&(e.until===null||typeof e.until=="number"&&Number.isFinite(e.until))&&typeof e.now=="boolean"}function st(t){const e=U(t);return e!==null&&typeof e.ver=="string"&&e.ver.length<=128&&Ft(e.seq)&&typeof e.handoff=="string"&&xr.includes(e.handoff)&&Yr(e.note)}function jt(t){const e=U(t);return e!==null&&he(e.gen)&&(e.phase==="final"||e.phase==="pending")&&(e.from===null||st(e.from))}function Jr(t){const e=U(t);return e!==null&&e.kv===1&&he(e.gen)&&st(e.from)&&Object.hasOwn(e,"data")}function Zr(t){const e=U(t);return e!==null&&e.__frame_hot_snapshot===!0&&he(e.gen)&&typeof e.timeoutMs=="number"&&e.timeoutMs>=0&&e.timeoutMs<=6e4&&(e.handoff===void 0||typeof e.handoff=="boolean")&&(e.deadline===void 0||xt(e.deadline))&&Ft(e.seq)&&(e.note===void 0||typeof e.note=="string")&&(e.key===void 0||typeof e.key=="string")}function Qr(t){const e=U(t);return e!==null&&e.__frame_hot_start===!0&&he(e.gen)&&st(e.from)}function en(t){return typeof t=="string"&&t.length>=1&&t.length<=128}function It(t){return U(t)!==null&&!Array.isArray(t)}function tn(t){const e=U(t);return e!==null&&e.__frame_cap_grant===!0&&typeof e.cap=="string"&&en(e.ver)&&(e.grant===void 0||It(e.grant))&&(e.budgets===void 0||It(e.budgets)&&Object.values(e.budgets).every(Number.isFinite))&&(e.brokerGen===void 0||he(e.brokerGen))}function rn(t){const e=U(t);return e!==null&&e.__frame_cap_rewired===!0&&(e.caps===void 0||Array.isArray(e.caps)&&e.caps.every(r=>typeof r=="string"))&&(e.brokerGen===void 0||he(e.brokerGen))}function Ge(t){const e=U(t);return e!==null&&typeof e.ver=="string"&&e.ver.length<=128&&Number.isFinite(e.seq)}function Dt(t){if(t==null||typeof t=="string")return!0;const e=U(t);return e!==null&&typeof e.doc=="string"&&typeof e.profile=="string"}function nn(t){const e=U(t);return e!==null&&typeof e.path=="string"&&Wr.includes(e.kind)&&Dt(e.from)&&Dt(e.to)}function on(t){return t===null?null:Object.freeze(t.filter(nn))}function an(t){const e=U(t);return e!==null&&e.__frame_hot_update===!0&&Number.isFinite(e.id)&&Ge(e.from)&&Ge(e.to)&&(e.changed===null||Array.isArray(e.changed))&&zr.includes(e.required)&&xt(e.deadline)&&typeof e.verdictTimeoutMs=="number"&&e.verdictTimeoutMs>=0&&e.verdictTimeoutMs<=6e4&&(e.preflight===void 0||typeof e.preflight=="string"&&Xr.test(e.preflight))}function sn(t){const e=U(t);return e!==null&&e.__frame_hot_readdress===!0&&Ge(e.from)&&Ge(e.to)}var pe=/^[\w.-]+\.js$/;function ln(t,e,r){return r?"inert":typeof e=="string"&&pe.test(e)?t?[e]:"inert":t?"inert":"framed"}var Ht=Object.freeze({[Symbol("claude.hot.restart")]:!0});function Bt(t,e){let r;try{r=t??sessionStorage}catch{return null}const n=at(e?.k),a=Oe(e?.k);let s=null;try{s=r.getItem(n)}catch{}try{r.removeItem(n)}catch{}try{Ur(r,a)}catch{}let l=null;if(s!==null&&!(e!==null&&e.g===void 0))try{const u=JSON.parse(s);Jr(u)&&(e===null||u.gen===e.g)&&(l=u)}catch{}if(l===null)try{r.removeItem(a)}catch{}return l}function qt(){const t=/^\/_f\/([^/]{1,128})\//.exec(location.pathname);return t?t[1]:""}var cn=/^[^/\\?#]{1,128}$/,it=t=>cn.test(t)&&t!=="."&&t!=="..";function Ut(t,e,r){const n=new URL(t),a="/_f/"+e+"/";if(!e||!n.pathname.startsWith(a)||!it(r))return null;const s=n.search.slice(1).split("&").filter(l=>!/^__frame_t(?:=|$)/.test(l)).join("&");return n.origin+"/_f/"+r+"/"+n.pathname.slice(a.length)+(s?"?"+s:"")+n.hash}var $e="{}";function Me(t){if(!t)return null;const e={ver:t.ver,handoff:t.handoff};return t.seq!==void 0&&(e.seq=t.seq),t.note!==void 0&&(e.note=t.note),e}function Kt(t,e){return t!==null&&t.note===void 0&&e?.note!==void 0?{...t,note:e.note}:t}function Gt(t){const e=t?.k;return e!==null&&typeof e=="object"?e:void 0}function un(t,e,r,n=null){const a=setTimeout,s=clearTimeout,l=queueMicrotask,u=performance.now.bind(performance),R=new TextEncoder;let b=null,y=null;try{b=history,y=b.replaceState.bind(b)}catch{}const p=(...o)=>{try{console.warn(...o)}catch{}};let k=qt(),L=null;try{L=sessionStorage}catch{}const m={storage:L,fetch:typeof fetch=="function"?fetch.bind(globalThis):null,entry:location.origin+location.pathname+location.search,ver:k,priors:[],key:n?.k};let j=n?.k;const A=typeof requestAnimationFrame=="function"?requestAnimationFrame:o=>a(()=>o(u()),16);let _=e?.data??{},E=Me(e?.from),I=e?.gen??0,D=e!==null,q=!1,$=!1,H=null,xe=!1;const be=new AbortController;let je=null,K=null,Ee=null,Ie=!1,le=()=>{};const te=new Promise(o=>{le=o});let ve=!1,Je=!1,Se=!1,c,h=null,g=!1,C=!1,O=!1,z=!1,B=!1,J=!1;const ce=o=>{for(const f of[at(o),Oe(o)])try{L?.removeItem(f)}catch{}},G=(o,f)=>{try{f!==null&&r.post(o,f)}catch{}},_e=()=>B||=O&&(K===null||z),Q=()=>{const o={__frame_hot:!0,ready:K!==null,accept:Ee!==null,demand:!0};J=!B,J&&(o.booting=!0),ve&&(o.readData=!0),Se&&(o.threw=!0),h?.assess&&(o.preflight=!0),G(o,H)};let De=!1,He=!1,ue=!1,re=!1;const Be=()=>{De||!xe||ue||(De=!0,G({__frame_reveal_hold:!0},"*"))},ke=()=>new Promise(o=>{let f,d=0;const v=P=>{if(f===void 0)f=P;else if(P!==f||++d>=8){o();return}try{A(v)}catch{o()}};try{A(v)}catch{o()}}),Ze=()=>{ue=!0,G({__frame_reveal_ready:!0},"*")},ye=o=>{He||(He=!0,o.then(f=>{if(f===!1)return;let d=null;try{d=h?.settle?.()??null}catch{}return(d===null?ke():new Promise(v=>{a(v,50),Promise.resolve(d).then(v,v)}).then(ke)).then(Ze)}))},Qe=()=>{if(re||!ue)return;re=!0;const o=()=>{try{h?.afterReveal?.()}catch{}};o(),ke().then(()=>{o(),Ze()})},ge=(o=!1)=>{if(Ie||K===null||!D||!$)return;Ie=!0;const f=K,d=_;l(()=>{let v;try{v=f(d)}catch(N){throw le(!1),N}let P=!1;try{P=typeof v?.then=="function"}catch{}if(!P){le(!0);return}Promise.resolve(v).then(()=>le(!0),N=>{le(!1),l(()=>{throw N})})}),ye(o?te:r.dcl.then(()=>te))},Ae=o=>typeof o=="string"&&Ct.test(o)?o:void 0,qe=o=>{const f={__frame_hot_restart:!0},d=Ae(o?.note);d!==void 0&&(f.note=d),o?.required==="hard-reload"&&(f.required="hard-reload"),G(f,H)},fe=Object.freeze({get data(){return $||(Je=!0),!D&&!ve&&(ve=!0,$&&Q()),_},get from(){return E},get gen(){return I},signal:be.signal,snapshot(o){typeof o=="function"&&(je=o)},ready(o){typeof o!="function"||K!==null||(K=o,Be(),Q(),q&&G({__frame_hot_ready:!0,gen:I},H),ge())},accept(o){typeof o=="function"&&(Ee=o,Q())},restart(o){const f={note:o?.note,required:o?.required};if($){qe(f);return}const d=c;c={note:Ae(d?.note)??f.note,required:d?.required==="hard-reload"||f.required==="hard-reload"?"hard-reload":void 0}}});let de=null,Ue=()=>{};const et=new Promise(o=>{Ue=o});let i=null;const S=()=>i??=r.dcl.then(()=>{let o=!1;try{o=de!==null&&de.expect()}catch{}if(!o)return;const f=de.maxMs;return new Promise(d=>{et.then(d),a(d,f)})}),w=()=>{if(!g||C||h===null)return;C=!0;const o=h;S().then(()=>{try{ue||o.afterStart(Gt(e),!1)}catch{}})},M=o=>{e!==null&&Je&&(ve=!0),_={},E=null,I=0;try{L?.removeItem(Oe(n?.k))}catch{}e!==null&&!o&&ye(r.dcl.then(()=>K!==null?te:void 0))},ee=()=>{g=!0,ye(S().then(()=>K!==null?te:void 0)),w()};try{addEventListener("error",()=>{Se||K!==null||(Se=!0,Q())})}catch{}const Z=()=>{a(()=>{!B&&_e()&&J&&Q()},0)};try{O=document.readyState==="complete",O||addEventListener("load",()=>{O=!0,Z()},{once:!0})}catch{O=!0}_e(),te.then(()=>{z=!0,Z()});let W=-1,Et,St,Ke=!0,kt=!1,At,tt=null;const Rt=o=>{const f=tt===null;tt=Ke&&o[0]!=="withheld"?o:["withheld",o[1],$e];let d=o[0];if(Ke&&d!=="withheld"){const P={ver:k,handoff:d};Et!==void 0&&(P.seq=Et),St!==void 0&&(P.note=St);try{if(L===null)throw new Error("no storage");L.setItem(at(j),'{"kv":1,"gen":'+W+',"from":'+JSON.stringify(P)+(At!==void 0?',"k":'+JSON.stringify(At):"")+',"data":'+(d==="ok"?o[2]:$e)+"}")}catch{d="unavailable"}}else{d="withheld",ce(j);try{h?.release?.()}catch{}}const v={__frame_hot_snapshotted:!0,gen:W,handoff:d,bytes:o[1]};o[3]!==void 0&&(v.errName=o[3]),G(v,H),f&&(d==="snapshot_error"||d==="unclonable"||d==="oversize")&&p("claude.hot: snapshot",d,o[3])},Re=o=>{try{return Ir(o?.name)}catch{return"other"}},Te=(o,f,d=0)=>Rt(f===void 0?[o,d,$e]:[o,d,$e,Re(f)]),zn=o=>{if(o.gen<=W)return;const f=W>=0;if(W=o.gen,Et=o.seq,St=Ae(o.note),typeof o.key=="string"&&Nt.test(o.key)&&o.key!==j&&(ce(j),j=o.key),Ke&&=o.handoff!==!1,f){tt!==null?Rt(tt):kt&&G({__frame_hot_held:!0,gen:W},H);return}be.abort();const d=Object.freeze({handoff:Ke,timeoutMs:o.timeoutMs,deadline:o.deadline??Dr}),v=je,P=()=>{if(Ke)try{At=h?.capture()}catch{}if(v===null){Te("empty");return}let T=!1;const V=a(()=>{T||(T=!0,Te("snapshot_timeout"))},Math.max(0,d.timeoutMs));Promise.resolve().then(()=>v(d)).then(Le=>{if(T)return;T=!0,s(V);let ne;try{ne=JSON.stringify(Le)}catch(Tt){Te("unclonable",Tt);return}if(typeof ne!="string"){Te("unclonable");return}let oe=ne.length;try{oe=R.encode(ne).length}catch{}if(oe>262144){Te("oversize",void 0,oe);return}Rt(["ok",oe,ne])},Le=>{T||(T=!0,s(V),Te("snapshot_error",Le))})};let N=null;try{N=h?.holdForIme()??null}catch{}if(N===null)P();else{kt=!0,G({__frame_hot_held:!0,gen:W},H);const T=()=>{kt=!1,P()};N.then(T,T)}},Wn=o=>{if(!q||D||K===null||o.gen!==I)return;let f=null;try{f=Bt(L,n&&{k:n.k,g:o.gen})}catch{}if(f!==null&&f.gen!==o.gen){f=null;try{L?.removeItem(Oe(n?.k))}catch{}}_=f?.data??{},E=Kt(Me(f?.from??o.from),Me(o.from)),f!==null&&(I=f.gen),D=!0,q=!1;const d=Gt(f);te.then(v=>{try{v&&h?.afterStart(d,!0)}catch{}}),ge(!0)},lr=o=>{const f=k,d=m.entry;let v="",P,N=null;try{if(v=location.href,P=b.state,N=Ut(v,f,o),N!==null)if(y(P,"",N),location.pathname.startsWith("/_f/"+o+"/"))N=location.href;else return{failed:"navigate event canceled"}}catch(T){return{failed:Re(T)}}k=m.ver=o,m.priors.push(f)>8&&m.priors.splice(1,1);try{m.entry=Ut(d,f,o)??d}catch{}return[N,f,d,v,P]},Vn=({from:o,to:f})=>{let d,v;if(!it(f.ver))d="adopt_failed",v="not a version path segment";else if(f.ver===k)d="adopted";else if(!k||o.ver!==k)d="stale";else{const N=lr(f.ver);"failed"in N?(d="adopt_failed",v=N.failed):d=N[0]===null?"adopt_skipped":"adopted"}v!==void 0&&p(`claude.hot: could not move this page's URL to its new version folder /_f/${f.ver}/ (${v})`);const P={__frame_hot_readdressed:!0,to:f.ver,at:k,outcome:d};G(P,H)};let rt=0;const Xn=o=>{const f=Ee;if(f===null||o.id<=rt)return;rt=o.id;const d=h?.assess;if(o.preflight===void 0||d===void 0){cr(o,f);return}let v=!1;const P=V=>{v||(v=!0,s(T),o.id===rt&&cr(o,f,V))},N=()=>P(d.timeout(o)),T=a(N,Vr+100);d.run(o,window).then(P,N)},cr=(o,f,d)=>{let v,P=!1,N=!1,T,V,Le=null;const ne=F=>{if(N)return!1;if(T!==void 0&&T!==F)return p(`claude.hot: u.${F}() ignored - u.${T}() was called first`),!1;const ae=T===void 0;return T=F,ae},oe=F=>{T="restart",p(`claude.hot: ${F} - restarting`)},Tt=()=>{if(!ne("adopt")||o.id!==rt)return;const F=o.to.ver;if(nt.required!=="none"){oe(`u.adopt() needs required 'none', it is '${nt.required}'`);return}if(!it(F)){oe("u.adopt() cannot address this version");return}if(!k||F===k)return;const ae=lr(F);if("failed"in ae){V="adopt_failed",oe(`adopt_failed ${ae.failed}; URL not changed`);return}const[Y,Ot,Zn,fr,Qn]=ae;Y===null?(V="adopt_skipped",p(`claude.hot: adopt_skipped - page already left /_f/${Ot}/; URL not changed, update still applied`)):V="adopted",Le=()=>{if(k===F){if(Y!==null)try{if(location.href!==Y)p("claude.hot: adopt_revert_skipped - update not applied; URL left where the page navigated");else{if(y(Qn,"",fr),location.href!==fr){p("claude.hot: adopt_revert_failed navigate event canceled - URL still at the new version");return}V="adopt_reverted",p("claude.hot: adopt_reverted - adopt() was called but the handler threw; URL restored")}}catch(eo){p(`claude.hot: adopt_revert_failed ${Re(eo)} - URL still at the new version`);return}k=m.ver=Ot,m.entry=Zn,m.priors[m.priors.length-1]===Ot&&m.priors.pop(),Y===null&&(V=void 0)}}},nt=Object.freeze({from:{ver:o.from.ver,seq:o.from.seq},to:{ver:o.to.ver,seq:o.to.seq},changed:on(o.changed),required:o.required,deadline:o.deadline,adopt:Tt,defer(){return ne("defer")&&nt.deadline.now&&oe("u.defer() past the deadline"),Ht},restart(F){return ne("restart"),T==="restart"&&!N&&(v??=Ae(F?.note),P||=F?.required==="hard-reload"),Ht},...d?.update}),Yn=(F,ae)=>{N=!0,F==="threw"?(Le?.(),v??=Re(ae).toLowerCase()):T===void 0&&p(F==="timeout"?"claude.hot: accept handler did not answer in time - restarting":"claude.hot: accept handler settled without defer/restart/adopt - restarting");const Y={__frame_hot_verdict:!0,id:o.id};Y.verdict=F==="threw"||T===void 0||T==="restart"?"restart":T==="adopt"?"applied":"deferred",Y.verdict==="restart"&&(P&&(Y.required="hard-reload"),v!==void 0&&(Y.note=v)),V!==void 0&&(Y.verdict==="applied"||V!=="adopted")&&(Y.adopt=V),G(Object.assign(Y,d?.verdict),H)};let ur=!1;const Lt=(F,ae)=>ur?!1:(ur=!0,s(Jn),Yn(F,ae),!0),Jn=a(()=>Lt("timeout"),o.verdictTimeoutMs);Promise.resolve().then(()=>f(nt)).then(()=>Lt("settled"),F=>{!Lt("threw",F)&&T==="adopt"&&qe({note:Re(F).toLowerCase()}),p("claude.hot: accept",Re(F))})};try{t.hot===void 0&&Object.defineProperty(t,"hot",{value:fe,writable:!1,configurable:!1,enumerable:!1})}catch{}return{hot:fe,boot:m,afterConnect(){xe=!0,(e!==null||K!==null)&&Be()},onInit(o,f){H=f,$=!0;const d=jt(o)?o:null;d?.phase==="final"&&e!==null&&e.gen===d.gen?(D=!0,E=Kt(E,Me(d.from)),ee()):(q=d?.phase==="pending",M(q),D=!q,I=d?.gen??0,E=Me(d?.from)),Q(),J&&a(()=>{B||(B=!0,Q())},$r),q&&K!==null&&G({__frame_hot_ready:!0,gen:I},f),c!==void 0&&(qe(c),c=void 0),ge()},onNoInit(){$=!0,M(!1),D=!0,ge()},onShell(o){return o?.__frame_revealed===!0?(Qe(),!1):Zr(o)?(zn(o),!0):Qr(o)?(Wn(o),!0):an(o)?(Xn(o),!0):sn(o)?(Vn(o),!0):!1},attachExtras(o){h=o,w(),o.assess&&Q()},inSlot:()=>Oe(j),hydration(o,f){de??={expect:o,maxMs:f}},hydrated(){Ue()},carried(){return D?_:{}},presented:()=>ue}}var oo="frame_ldx_runtime",fn="frame_ldx_build",ao="script#an-form",dn=256;function lt(t,e,r){for(const n of t)r(n)&&t.delete(n);t.size>=dn&&!t.has(e)&&t.delete(t.values().next().value),t.add(e)}function Pe(t,e,r,n){try{const a=t[e];if(typeof a!="function")return;t[e]=function(...s){if(n){let u;try{u=n(this)}catch{}if(u!==void 0)return u}const l=a.apply(this,s);try{r?.(this)}catch{}return l}}catch{}}var hn=()=>{},ct;function pn(){if(ct)return ct;const t={media:new Set,contexts:new Set,wakeLocks:new Set,gate:null,refuse:null,onStart:null,onStop:null};ct=t;const e=l=>t.gate?.(l),r=l=>{t.onStop?.(l)},n=window.HTMLMediaElement?.prototype;n&&(Pe(n,"play",l=>{lt(t.media,l,u=>u.paused),t.onStart?.(l)},e),Pe(n,"pause",r));const a=window.AudioContext,s=window.AudioNode?.prototype;a&&s&&(Pe(s,"connect",l=>{const u=l.context;u instanceof a&&(lt(t.contexts,u,R=>R.state==="closed"),t.onStart?.(u))}),Pe(a.prototype,"resume",void 0,e),Pe(a.prototype,"suspend",r));try{const l=window.WakeLock?.prototype,u=l?.request;l&&typeof u=="function"&&(l.request=function(...R){if(t.refuse)return t.refuse();const b=u.apply(this,R);return Promise.resolve(b).then(y=>{lt(t.wakeLocks,y,p=>p.released),t.onStart?.(y)},hn),b})}catch{}return t}function mn(t){let e=window;for(let r=0;e.parent&&e.parent!==e&&r<8;r++)if(e=e.parent,t(e))return!0;return!1}function vn(){let t=null;const e=()=>t??parent,r=n=>t?n===t:mn(a=>a===n);return{post(n,a){if(t){e().postMessage(n,a);return}let s=parent;for(let l=0;l<8&&(s.postMessage(n,a),!(!s.parent||s.parent===s));l++)s=s.parent},on(n){const a=s=>{const l=s.source;r(l)&&n(s.data,s.origin,s.isTrusted,()=>{t??=l})};return addEventListener("message",a),()=>removeEventListener("message",a)},port:n=>({post(a,s){if(s?.activation){e().postMessage(a,{targetOrigin:n,includeUserActivation:!0});return}if(s?.transfer){e().postMessage(a,n,s.transfer);return}e().postMessage(a,n)},on(a,s){const l=u=>{r(u.source)&&u.origin===n&&a(u.data,u)};return addEventListener("message",l,s),()=>removeEventListener("message",l,s)}})}}function _n(){const t={post:()=>{},on:()=>()=>{}};return{...t,port:()=>t}}var yn=500,gn=2e4,wn="data-token-reads",bn="data-frame-refused-watch",En="data-frame-unsupported",Sn=/(?:^|\s)stylesheet(?:\s|$)/i;function kn(t,e){let r="";if(t instanceof HTMLScriptElement?r=t.src:t instanceof HTMLLinkElement&&Sn.test(t.rel)&&(r=t.href),!r)return null;try{const n=new URL(r);return n.origin===location.origin&&n.pathname.startsWith(e)?n.origin+n.pathname:null}catch{return null}}function An(t,e,r){if(!t||e!=="query")return;const n="/_f/"+t+"/";document.documentElement.setAttribute(bn,"");const a=location.href,s=fetch,l=setTimeout,u={method:"HEAD",cache:"no-store",credentials:"same-origin"},R=m=>m.ok||m.status===304;let b=!1,y=!1;const p=()=>removeEventListener("error",L,!0),k=async m=>{const j=await s(m,u);if(R(j))y=!0;else if(j.status===403){const A=await s(a,u);if(R(A)){const _=(await s(m,u)).status;_===403?(y=!0,document.documentElement.setAttribute(En,""),r()):_<500&&(y=!0)}else A.status>=400&&A.status<500&&(y=!0)}},L=m=>{if(y||b)return;if(document.documentElement.hasAttribute(wn)){y=!0,p();return}const j=kn(m.target,n);j&&(b=!0,l(()=>{k(j).catch(()=>{}).finally(()=>{b=!1,y&&p()})},yn))};addEventListener("error",L,!0),addEventListener("load",p,{once:!0}),l(p,gn)}var ut="__frame_scroll",Rn=150,Tn=310,Ln=160,On=3e4,$t="p,h1,h2,h3,h4,h5,h6,li,pre,blockquote,tr,dt,dd,figcaption,summary",zt=()=>innerWidth<=Tn&&innerHeight<=Ln,Wt=t=>{const e=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let r="";for(;r.length<600&&e.nextNode();)r+=e.currentNode.nodeValue.slice(0,600-r.length);const n=r.replace(/\s+/g," ").trim().slice(0,120);let a=2166136261;for(let s=0;s<n.length;s++)a=Math.imul(a^n.charCodeAt(s),16777619);return n.length>11?a>>>0||1:0},Vt=t=>{for(let e=t;e&&e!==document.scrollingElement;e=e.parentElement){const r=getComputedStyle(e).position;if(r==="fixed"||r==="sticky"||e!==t&&e.scrollTop)return!1}return!0},Mn=()=>{const t=[],e=[];try{for(let r=0;r<16;r++){const n=document.elementFromPoint(innerWidth/(r%2?4:2),innerHeight*(r>>1)/8+1);let a=n?.closest($t)??n;for(;a&&!a.matches($t)&&![...a.childNodes].some(l=>l.nodeType===3&&l.nodeValue?.trim());)a=a.parentElement;const s=a&&!e.includes(a)?Wt(a):0;s&&!t.some(l=>l[0]===s&&l[2]===a.tagName)&&Vt(a)&&(e.push(a),t.push([s,Math.round(a.getBoundingClientRect().top),a.tagName]))}}catch{}return t.sort((r,n)=>+(r[1]<0)-+(n[1]<0)),t.length?t.slice(0,3):void 0},Pn=t=>{try{for(const[e,r,n]of t.a??[]){const a=document.getElementsByTagName(n);let s;for(let u=0;u<a.length&&a.length<5e3;u++)Wt(a[u])===e&&(s=s===void 0||s?.contains(a[u])?a[u]:null);const l=s?.getBoundingClientRect();if(l?.height&&s.checkVisibility?.()!==!1&&Vt(s)&&isFinite(r))return Math.max(0,Math.round(scrollY+l.top-r))}}catch{}return t.y};function Nn(){let t=0,e=!1,r=!1,n=!1,a={y:0},s=null;const l=E=>{try{sessionStorage.setItem(ut,JSON.stringify(E))}catch{}},u=E=>{if(clearTimeout(t),s===null)return;const I=s;s=null,l({y:I,a:E&&I>0?Mn():void 0})},R=()=>{if(e){e=!1;return}r=!0,s=scrollY,clearTimeout(t),t=setTimeout(u,Rn,!0)};try{addEventListener("scroll",R,{passive:!0}),addEventListener("pagehide",()=>u())}catch{}const b=()=>{let E;try{E=sessionStorage.getItem(ut)}catch{return null}if(E===null)return null;let I;try{I=JSON.parse(E)}catch{I=null}const{y:D,a:q}=I??{};if(!(typeof D=="number"&&Number.isFinite(D)&&D>=0)){try{sessionStorage.removeItem(ut)}catch{}return null}const $=H=>Array.isArray(H)&&typeof H[0]=="number"&&Number.isFinite(H[1])&&typeof H[2]=="string";return{y:D,a:Array.isArray(q)&&q.length<4&&q.every($)?q:void 0}};let y=!1,p=-1;const k=E=>{try{const I=scrollY,D=Pn(E);scrollTo({top:D,left:0,behavior:"instant"}),a=zt()?E:{y:D,a:E.a},n=!0,clearTimeout(t),s=null,l(a),p=scrollY,p!==I&&(e=!0);const q=D!==E.y&&document.readyState!=="complete";(p!==D||q)&&!y&&(y=!0,addEventListener("load",()=>{try{scrollY===p&&k(b()??a)}catch{}},{once:!0}))}catch{}},L=()=>{try{return!!location.hash}catch{return!0}};let m=!1;const j=()=>{try{if(m||!zt())return;m=!0;const E=Date.now(),I=()=>{try{removeEventListener("resize",I)}catch{}Date.now()-E>On||r||L()||k(b()??a)};addEventListener("resize",I)}catch{}};let A=!1,_=!1;return{restore(){if(A||(A=!0,L()))return;const E=b();E!==null&&(k(E),j())},promoted(){if(_||(_=!0,L()))return;const E=b();E!==null?(k(E),j()):n&&k(a)}}}function Cn(t,e,r,n){let a=null;try{a=window.trustedTypes?.createPolicy("frame-runtime",{createScriptURL:R=>R})??null}catch{}const s=window.Worker,l=s?.prototype,u=Object.freeze({Worker:s,workerOn:l?.addEventListener,workerPost:l?.postMessage,workerTerminate:l?.terminate,fetch:window.fetch.bind(window),preventDefault:Event.prototype.preventDefault,now:Date.now,policy:a,origins:e});r(t).then(R=>R?.bootTopLevel?R.bootTopLevel(u,n):n.settle()).catch(()=>n.settle())}var so="modulepreload",io=function(t){return"/"+t},lo={},Fn=function(e,r,n){let a=Promise.resolve();function s(l){const u=new Event("vite:preloadError",{cancelable:!0});if(u.payload=l,window.dispatchEvent(u),!u.defaultPrevented)throw l}return a.then(l=>{for(const u of l||[])u.status==="rejected"&&s(u.reason);return e().catch(s)})},xn=window===top,Xt=Object.getOwnPropertyDescriptor(window,"claude"),ze=ln(xn,window.__FRAME_PREAMBLE?.topLevel,Xt?.writable===!1),ft=typeof ze=="object"&&ze[0],x=ft?_n():vn();(function(){const t=Object.defineProperty,e=globalThis,r=["RTCPeerConnection","webkitRTCPeerConnection","RTCDataChannel","RTCIceCandidate","RTCSessionDescription","RTCRtpSender","RTCRtpReceiver"];let n=0;for(let a=0;a<r.length;a++){const s=r[a];try{t(e,s,{value:void 0,writable:!1,configurable:!1})}catch{try{delete e[s]}catch{}try{t(e,s,{value:void 0,writable:!1,configurable:!0})}catch{}}typeof e[s]=="function"&&n++}if(n&&ze==="framed")try{x.post({__frame_rtc_lockdown_failed:n},"*")}catch{}})();var Yt=1e4,jn=2e3,dt=2e3,ht=Object.freeze([...window.__FRAME_PREAMBLE?.origins??["https://claude.ai","https://preview.claude.ai"]]);function Jt(t){for(const e of ht)if(e.endsWith(":*"))try{const r=new URL(t);if(`${r.protocol}//${r.hostname}:*`===e)return!0}catch{}else if(t===e)return!0;return!1}var Ne=Object.freeze({...window.__FRAME_PREAMBLE?.capabilities}),Ce=window.__FRAME_PREAMBLE?.transforms,pt=window.__FRAME_PREAMBLE?.comments,mt=window.__FRAME_PREAMBLE?.translate,me=window.__FRAME_PREAMBLE?.ldx,We=dr(window.__FRAME_PREAMBLE?.cred),Zt=(()=>{try{const[t]=performance.getEntriesByType("navigation"),e=t?.serverTiming?.find(r=>r.name==="frame-cred-exp");return e!==void 0&&/^\d{1,15}$/.test(e.description)?hr(Number(e.description)):void 0}catch{return}})();function Qt(t){return Fn(()=>import("/_runtime/"+t),void 0)}var Fe=new Set,er=setTimeout,In=fetch,Dn=AbortController,Hn=800+800*Math.random(),Bn=3e3,Ve=null,tr=new Map;function qn(t,e){let r=tr.get(t);return r||tr.set(t,r=Un(t,e)),r}function Un(t,e){if(Ve?.has(t))return Promise.resolve("csp");if(navigator.onLine===!1)return Promise.resolve("offline");const r=new Dn;let n=!1;return er(()=>{n=!0,r.abort()},Bn),In("/_runtime/"+t,{signal:r.signal}).then(a=>(r.abort(),a.ok?/javascript/i.test(a.headers.get("content-type")??"")?e instanceof Error&&/:\d+:\d+\)?$/m.test(e.stack??"")?"eval":"served":"mime":"http"),()=>n?"timeout":Ve?.has(t)?"csp":"net")}function se(t){if(!Ve){const e=Ve=new Set;try{document.addEventListener("securitypolicyviolation",r=>{const n=/\/_runtime\/([^/?#]+)/.exec(r.blockedURI);n&&r.disposition!=="report"&&e.add(n[1])})}catch{}}return Qt(t).catch(()=>new Promise(e=>er(e,Hn)).then(()=>Qt(t+"?r=1")).then(e=>(e!==void 0&&Fe.add(t),e)))}function rr(t,e,r){return{contract:t.contract,changes:new Set(t.changes??[]),flags:new Set(t.flags??[]),capabilities:t.capabilities??{},capBudgets:t.capBudgets??{},brokerGen:t.brokerGen,transforms:new Map,shellOrigin:e,shell:r,mount:bt,hooks:Xe,pipe:()=>({wrap:(n,a)=>(...s)=>{try{return a(...s)}catch(l){return Promise.reject(l)}}})}}var we=null,X=null;function nr(t,e,r){try{Object.defineProperty(t,e,{value:r,writable:!1,configurable:!1,enumerable:!0})}catch{try{Object.defineProperty(t,e,{value:r,writable:!1,configurable:!0,enumerable:!0})}catch{}}}var vt=!1,Xe={editBefore:null,edit:null};function Kn(t,e,r=!1){const n=[];let a;if(r)try{Xe.editBefore?.(t)}catch{}for(const s of t.elements){const l=document.querySelector(`[data-id="${s.target}"]`);if(!l){a=s.target;break}if([...Object.keys(s.attrsSet??{}),...s.attrsRemoved??[]].some(u=>!yr(u)||gr(l,u))){a=s.target;break}if(s.text!==void 0&&(!Sr(l)||Tr(l))){a=s.target;break}for(const[u,R]of Object.entries(s.attrsSet??{}))if(!ar(l,u)){try{l.setAttribute(u,R)}catch{}or(l,u,R)}for(const u of s.attrsRemoved??[])ar(l,u)||(l.removeAttribute(u),or(l,u,null));typeof s.text=="string"&&Ar(l,s.text),n.push(s.target)}if(r)try{Xe.edit?.(t.seq,n,a)}catch{}if(a!==void 0){x.post({__frame_patch_miss:{seq:t.seq}},e);return}try{document.dispatchEvent(new CustomEvent("claude:edit",{detail:{seq:t.seq,targets:n}}))}catch{}}function or(t,e,r){if(!(t instanceof HTMLInputElement))return;const n=e.toLowerCase();n==="checked"?t.checked=r!==null:n==="value"&&t.type!=="file"&&(t.value=r??"")}function ar(t,e){const r=e.toLowerCase(),n=t;return r==="data-id"||(r==="value"||r==="checked")&&(n.__artifactSecret===!0||/^(password|hidden|file)$/.test(n.type??"")||/(^|\s)(cc-|one-time-code|current-password|new-password)/i.test(`${t.getAttribute("autocomplete")??""} ${n.autocomplete??""}`))}function sr(t){const e=document.documentElement;t==="light"||t==="dark"?(e.dataset.theme=t,e.style.colorScheme=t,vt=!0):vt&&(delete e.dataset.theme,e.style.colorScheme="",vt=!1)}var ie=new Map,_t=null;function yt(){let t;const e={u:new Promise(r=>{t=r}),r:r=>{e.done=!0,t(r)},done:!1,nulled:!1};return e}function Ye(t,e){t.nulled=!0,t.ver=e,t.r(null)}function gt(t,e){for(const[r,n]of ie)n.done||(e&&n.asked?e(r,n):Ye(n,t))}function Gn(){for(const t of ie.values())if(t.asked&&!t.done)return!0;return!1}var $n=Object.freeze(Object.assign(Object.create(null),{call:Function.prototype.call,apply:Function.prototype.apply,bind:Function.prototype.bind})),wt=!1,bt=(t,e)=>{let r=ie.get(t);if(r?.nulled&&wt)r=yt(),ie.set(t,r);else if(!r||r.done){r?.nulled&&X&&x.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:t,phase:"install"}},X);return}const n=typeof e=="function"?Object.setPrototypeOf(e,$n):Object.assign(Object.create(null),e);typeof n.then=="function"&&delete n.then,r.want=void 0,r.r(Object.freeze(n))};function ir(){const t=Xt?.value??{};nr(window,"claude",t);for(const e of Object.keys(Ne)){if(t[e]!==void 0){nr(t,e,t[e]);continue}ie.set(e,yt())}if(t.use===void 0){const e=r=>{if(typeof r!="string"||!Object.hasOwn(Ne,r))return Promise.resolve(null);let n=ie.get(r);return n?(_t&&(n.nulled||n.want!==void 0)&&(n=_t(r,n)),n.asked=!0,n.u):Promise.resolve(t[r]??null)};try{Object.defineProperty(t,"use",{value:e,writable:!0,configurable:!0,enumerable:!1})}catch{}}return t}if(ze==="framed"){let t;const e=Ce&&pe.test(Ce)?se(Ce).catch(c=>{t={f:Ce,e:c}}):Promise.resolve(void 0),r=c=>{if(c.type==="auxclick"&&c.button!==1)return;const h=c.target,g=h&&h.closest?h.closest("a[href],area[href]"):null;if(!g)return;const C=g.getAttribute("href");if(!C)return;let O;try{O=new URL(C,document.baseURI)}catch{return}if((O.protocol==="http:"||O.protocol==="https:")&&O.origin!==location.origin){c.preventDefault();const z=(g.getAttribute("target")??"").toLowerCase(),B=c.type==="auxclick"||c.metaKey||c.ctrlKey||c.shiftKey||c.altKey||!["","_self","_top","_parent"].includes(z);x.post({__frame_nav:!0,url:O.href,newTab:B},"*")}};addEventListener("click",r,!0),addEventListener("auxclick",r,!0);const n={},a=c=>{c.isTrusted&&(n.pointer=!0)},s=c=>{c.isTrusted&&(n.click=!0)};addEventListener("pointermove",a,{capture:!0,passive:!0}),addEventListener("click",s,{capture:!0,passive:!0});const l={cb:null};addEventListener("keydown",c=>l.cb?.(c),!0);const u={cb:null};addEventListener("keydown",c=>u.cb?.(c));const R=pn();e.then(c=>c?.installEscapeForward?.(l,h=>{X&&x.post(h,X)})),e.then(c=>{try{c?.installFocusKeep?.()}catch{}}),e.then(c=>{if(!c?.wireNav)return;const h=x.port("*");c.wireNav(h),removeEventListener("click",r,!0),removeEventListener("auxclick",r,!0),removeEventListener("pointermove",a,!0),removeEventListener("click",s,!0),c.wireEngagement?.(n,h,R)});let b=null;try{b=Nn()}catch{}const y=document.readyState==="loading"?new Promise(c=>document.addEventListener("DOMContentLoaded",()=>c(),{once:!0})):Promise.resolve();let p="dcl",k=!1;y.then(()=>{k=!0});let L=null,m=null;try{m=Kr(window.name),L=Bt(null,m)}catch{}const j=ir();let A=null;try{A=un(j,L,{post:(c,h)=>x.post(c,h),dcl:y},m)}catch{}e.then(c=>{try{A&&c?.installHotExtras?.(A)}catch{}});let _=null;const E=()=>Array.isArray(_?.flags)&&_.flags.includes("frame_ldx_runtime")&&!!me&&pe.test(me)&&document.querySelector("script#an-form")!==null;try{A?.hydration(E,Gr)}catch{}let I=null,D=0;const q=x.on((c,h,g,C)=>{Jt(h)&&Pr(c)&&(C(),_=c.__frame_init,X=h,q(),clearTimeout(D),I?.())});if(We){const c=Zt===void 0?{__frame_cred:We}:{__frame_cred:We,exp:Zt};for(const h of ht)try{h.endsWith(":*")||x.post(c,h)}catch{}}x.post({__frame_connect:!0},"*");try{A?.afterConnect()}catch{}const $=setTimeout,H=clearTimeout,xe=()=>new Promise(c=>$(c,0));let be=()=>NaN,je=()=>[];try{be=performance.now.bind(performance),je=performance.getEntriesByType.bind(performance)}catch{}let K=0;const Ee=()=>{try{x.post({__frame_alive:!0},"*")}catch{}K=$(Ee,jn)},Ie=()=>H(K);Ee(),addEventListener("load",Ie,{once:!0});const le=new Promise(c=>{I=c,D=setTimeout(()=>{q(),c()},Yt)}),te=new WeakSet;addEventListener("error",c=>{c.target&&te.add(c.target)},!0);try{An(qt(),We,()=>{e.then(c=>{try{c?.drawRefusedNotice?.()}catch{}})})}catch{}const ve=()=>{let c=[];try{c=[...document.querySelectorAll("link[rel~=stylesheet]:not([rel~=alternate])")].filter(g=>!g.sheet&&!g.disabled&&!te.has(g)&&g.getAttribute("href")&&URL.canParse(g.href)&&(!g.media||matchMedia(g.media).matches))}catch{}let h=c.length;return h===0?Promise.resolve():new Promise(g=>{try{const C=dt-be();C>0&&(p="sheets");const O=$(g,C>0?C<dt?C:dt:0),z=()=>{--h===0&&(H(O),g())};for(const B of c)B.addEventListener("load",z,{once:!0}),B.addEventListener("error",z,{once:!0})}catch{g()}})};y.then(()=>{try{b?.restore()}catch{}});const Je=Promise.all([le,y,e]).then(c=>{if(_?.hostOverlays!==!0||!X)return;const h=c[2],g=B=>{try{return B?.()===!0}catch{return!1}},C=g(h?.declaresCover),O=_.hostSides===!0?{cover:C,sides:g(h?.declaresSides)}:{cover:C};if(x.post({__frame_layout:O},X),_.hostBackground!==!0)return;const z=X;return xe().then(ve).then(()=>{try{h?.watchBackground?.(B=>x.post({__frame_layout:{...O,background:B}},z))}catch{}})}),Se={cb:null};x.on((c,h)=>{if(Jt(h)&&Nr(c)){try{b?.promoted()}catch{}Se.cb?.()}}),le.then(async()=>{if(!_||!X){gt();try{A?.onNoInit()}catch{}return}if(sr(_.theme),_.hostVisible===!1&&e.then(i=>i?.applyHostVisible?.(!1,R)),_.hostKeys!==void 0){const i=X,S=_.hostKeys;e.then(w=>w?.installHostKeyForward?.(u,S,M=>x.post(M,i)))}try{A?.onInit(_.hot,X)}catch{}let c;const h=()=>{try{!c&&me&&E()&&(c=se(me),c.then(i=>i?.prefetch?.()).catch(()=>{}))}catch{}};h(),y.then(h);const g=X,C=x.port(g),O=(i,S)=>x.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:i,phase:S}},g),z=(i,S,w)=>{new Promise(M=>M(qn(S,w))).then(M=>O(i,M),()=>O(i))},B=i=>x.post({__frame_cap_recovered:{cap:i}},g);let J=_.brokerGen;const ce=()=>A?.boot.ver??"",G=ce(),_e=(i,S)=>{const w=ce();H(S.t),S.want=w,S.t=$(()=>{S.done||Ye(S,w)},Yt),x.post({__frame_cap_want:!0,cap:i,ver:w},g)},Q=(i,S)=>{const w=ie.get(i.cap),M=Ne[i.cap];if(!S||!w||w.done||w.want!==i.ver||!pe.test(M))return;if(H(w.t),w.want=void 0,J=i.brokerGen??J,i.ver!==ce()){_e(i.cap,w);return}if(!i.grant||i.cap==="network"){Ye(w,i.ver);return}const ee=we,Z=we={...ee,capabilities:{...ee.capabilities,[i.cap]:i.grant},capBudgets:{...ee.capBudgets,[i.cap]:{...ee.capBudgets[i.cap],...i.budgets}}};se(M).then(W=>{Fe.has(M)&&B(i.cap),Z.brokerGen=J,wt=!0;try{W?.install?.(Z)}catch{O(i.cap,"install")}finally{wt=!1}},W=>z(i.cap,M,W)).then(()=>{w.done||Ye(w,i.ver)})};let De=!1,He=!1;x.on((i,S,w)=>{if(S!==g)return;try{if(A?.onShell(i))return}catch{}if(Fr(i)&&sr(i.__frame_theme.theme),tn(i)&&Q(i,w),w&&rn(i)&&(J=i.brokerGen??J),Cr(i)){const Z=i.__frame_host_visible.visible;e.then(W=>W?.applyHostVisible?.(Z,R))}Mr(i)&&Kn(i.__frame_patch,g,w);const M=i?.__fc_mode;M&&typeof M=="object"&&!De&&pt&&pe.test(pt)&&(De=!0,se(pt).then(Z=>Z.install?.(g,M.on===!0,C)).catch(()=>{}));const ee=i?.__ft_cmd;ee&&typeof ee=="object"&&!He&&mt&&pe.test(mt)&&(He=!0,se(mt).then(Z=>Z.install?.(g,ee,C)).catch(()=>{}))});const ue=Object.keys(_.capabilities??{}).filter(i=>Object.hasOwn(Ne,i)).map(i=>[i,Ne[i]]).filter(i=>typeof i[1]=="string"&&pe.test(i[1])),re=g;let Be=!1,ke=()=>{};const Ze=new Promise(i=>{ke=()=>{Be=!0,i()}}),ye=()=>(Be||(p="caps"),Ze),Qe=L!==null||jt(_.hot)||_.hostVisible===!1||_.hostOverlays===!0;k&&(p="init");const ge=_.hostBackground===!0,Ae=y.then(()=>(ge&&ye(),ge?Je:void 0)).then(()=>Qe?ye():xe()).then(ve).then(()=>{let i=!0;try{i=Qe||Gn()}catch{}return i?ye():void 0}).then(()=>{Ie();const i=pr(je,be);x.post(i?{__frame_ready:!0,nav:i,gate:p}:{__frame_ready:!0,gate:p},re),e.then(S=>{S?.installSizeReporter?.(re,Se,C),S?.installPaintReporter?.(C)})}),qe=await Promise.allSettled(ue.map(([,i])=>se(i))),fe=await e;if(fe?.buildBoot||(t?z("_transforms",t.f,t.e):O("_transforms")),fe?.buildBoot)try{we=fe.buildBoot(_,fe.TRANSFORMS??{},{shellOrigin:re,mount:bt,hooks:Xe,shell:C},i=>x.post({__frame_cap_telemetry:i},re))}catch{O("_transforms","install"),we=rr(_,re,C)}else we=rr(_,re,C);fe?.buildBoot&&Fe.has(Ce??"")&&B("_transforms");const de=we;de.brokerGen=J,qe.forEach((i,S)=>{const[w,M]=ue[S];if(i.status!=="fulfilled"){z(w,M,i.reason);return}Fe.has(M)&&B(w);try{i.value?.install?.(de)}catch{O(w,"install")}});const Ue=_.capWants===!0;Ue&&(_t=(i,S)=>{const w=ce();if(!w)return S;if(!S.nulled)return S.want!==w&&_e(i,S),S;if(w===S.ver)return S;const M=yt();return ie.set(i,M),_e(i,M),M}),gt(G,Ue&&ce()!==G?_e:void 0),ke(),await Ae;let et=!1;try{et=E()}catch{}me&&et?(c??se(me)).then(i=>i?.boot?.({shellOrigin:g,build:de.flags.has(fn),hot:A?.hot??null,carried:A?.carried(),presented:()=>A?.presented()??!0})).catch(()=>!1).then(i=>{A?.hydrated(),i!==!0?O("_ldx"):Fe.has(me)&&B("_ldx")}):A?.hydrated()})}else ft&&(ir(),Cn(ft,ht,se,{settle:gt,mount:bt}))})();</script><!-- /frame-runtime --><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>From Mean to Correlation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500&family=Fira+Sans+Condensed:wght@500;600&family=Fira+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>@font-face{font-family:KaTeX_AMS;font-style:normal;font-weight:400;src:url(katex/fonts/KaTeX_AMS-Regular.woff2) format("woff2")}@font-face{font-family:KaTeX_Caligraphic;font-style:normal;font-weight:700;src:url(katex/fonts/KaTeX_Caligraphic-Bold.woff2) format("woff2")}@font-face{font-family:KaTeX_Caligraphic;font-style:normal;font-weight:400;src:url(katex/fonts/KaTeX_Caligraphic-Regular.woff2) format("woff2")}@font-face{font-family:KaTeX_Fraktur;font-style:normal;font-weight:700;src:url(katex/fonts/KaTeX_Fraktur-Bold.woff2) format("woff2")}@font-face{font-family:KaTeX_Fraktur;font-style:normal;font-weight:400;src:url(katex/fonts/KaTeX_Fraktur-Regular.woff2) format("woff2")}@font-face{font-family:KaTeX_Main;font-style:normal;font-weight:700;src:url(katex/fonts/KaTeX_Main-Bold.woff2) format("woff2")}@font-face{font-family:KaTeX_Main;font-style:italic;font-weight:700;src:url(katex/fonts/KaTeX_Main-BoldItalic.woff2) format("woff2")}@font-face{font-family:KaTeX_Main;font-style:italic;font-weight:400;src:url(katex/fonts/KaTeX_Main-Italic.woff2) format("woff2")}@font-face{font-family:KaTeX_Main;font-style:normal;font-weight:400;src:url(katex/fonts/KaTeX_Main-Regular.woff2) format("woff2")}@font-face{font-family:KaTeX_Math;font-style:italic;font-weight:700;src:url(katex/fonts/KaTeX_Math-BoldItalic.woff2) format("woff2")}@font-face{font-family:KaTeX_Math;font-style:italic;font-weight:400;src:url(katex/fonts/KaTeX_Math-Italic.woff2) format("woff2")}@font-face{font-family:"KaTeX_SansSerif";font-style:normal;font-weight:700;src:url(katex/fonts/KaTeX_SansSerif-Bold.woff2) format("woff2")}@font-face{font-family:"KaTeX_SansSerif";font-style:italic;font-weight:400;src:url(katex/fonts/KaTeX_SansSerif-Italic.woff2) format("woff2")}@font-face{font-family:"KaTeX_SansSerif";font-style:normal;font-weight:400;src:url(katex/fonts/KaTeX_SansSerif-Regular.woff2) format("woff2")}@font-face{font-family:KaTeX_Script;font-style:normal;font-weight:400;src:url(katex/fonts/KaTeX_Script-Regular.woff2) format("woff2")}@font-face{font-family:KaTeX_Size1;font-style:normal;font-weight:400;src:url(katex/fonts/KaTeX_Size1-Regular.woff2) format("woff2")}@font-face{font-family:KaTeX_Size2;font-style:normal;font-weight:400;src:url(katex/fonts/KaTeX_Size2-Regular.woff2) format("woff2")}@font-face{font-family:KaTeX_Size3;font-style:normal;font-weight:400;src:url(katex/fonts/KaTeX_Size3-Regular.woff2) format("woff2")}@font-face{font-family:KaTeX_Size4;font-style:normal;font-weight:400;src:url(katex/fonts/KaTeX_Size4-Regular.woff2) format("woff2")}@font-face{font-family:KaTeX_Typewriter;font-style:normal;font-weight:400;src:url(katex/fonts/KaTeX_Typewriter-Regular.woff2) format("woff2")}.katex{font:normal 1.21em KaTeX_Main,Times New Roman,serif;line-height:1.2;text-indent:0;text-rendering:auto}.katex *{-ms-high-contrast-adjust:none!important;border-color:currentColor}.katex .katex-version:after{content:"0.16.11"}.katex .katex-mathml{clip:rect(1px,1px,1px,1px);border:0;height:1px;overflow:hidden;padding:0;position:absolute;width:1px}.katex .katex-html>.newline{display:block}.katex .base{position:relative;white-space:nowrap;width:-webkit-min-content;width:-moz-min-content;width:min-content}.katex .base,.katex .strut{display:inline-block}.katex .textbf{font-weight:700}.katex .textit{font-style:italic}.katex .textrm{font-family:KaTeX_Main}.katex .textsf{font-family:KaTeX_SansSerif}.katex .texttt{font-family:KaTeX_Typewriter}.katex .mathnormal{font-family:KaTeX_Math;font-style:italic}.katex .mathit{font-family:KaTeX_Main;font-style:italic}.katex .mathrm{font-style:normal}.katex .mathbf{font-family:KaTeX_Main;font-weight:700}.katex .boldsymbol{font-family:KaTeX_Math;font-style:italic;font-weight:700}.katex .amsrm,.katex .mathbb,.katex .textbb{font-family:KaTeX_AMS}.katex .mathcal{font-family:KaTeX_Caligraphic}.katex .mathfrak,.katex .textfrak{font-family:KaTeX_Fraktur}.katex .mathboldfrak,.katex .textboldfrak{font-family:KaTeX_Fraktur;font-weight:700}.katex .mathtt{font-family:KaTeX_Typewriter}.katex .mathscr,.katex .textscr{font-family:KaTeX_Script}.katex .mathsf,.katex .textsf{font-family:KaTeX_SansSerif}.katex .mathboldsf,.katex .textboldsf{font-family:KaTeX_SansSerif;font-weight:700}.katex .mathitsf,.katex .textitsf{font-family:KaTeX_SansSerif;font-style:italic}.katex .mainrm{font-family:KaTeX_Main;font-style:normal}.katex .vlist-t{border-collapse:collapse;display:inline-table;table-layout:fixed}.katex .vlist-r{display:table-row}.katex .vlist{display:table-cell;position:relative;vertical-align:bottom}.katex .vlist>span{display:block;height:0;position:relative}.katex .vlist>span>span{display:inline-block}.katex .vlist>span>.pstrut{overflow:hidden;width:0}.katex .vlist-t2{margin-right:-2px}.katex .vlist-s{display:table-cell;font-size:1px;min-width:2px;vertical-align:bottom;width:2px}.katex .vbox{align-items:baseline;display:inline-flex;flex-direction:column}.katex .hbox{width:100%}.katex .hbox,.katex .thinbox{display:inline-flex;flex-direction:row}.katex .thinbox{max-width:0;width:0}.katex .msupsub{text-align:left}.katex .mfrac>span>span{text-align:center}.katex .mfrac .frac-line{border-bottom-style:solid;display:inline-block;width:100%}.katex .hdashline,.katex .hline,.katex .mfrac .frac-line,.katex .overline .overline-line,.katex .rule,.katex .underline .underline-line{min-height:1px}.katex .mspace{display:inline-block}.katex .clap,.katex .llap,.katex .rlap{position:relative;width:0}.katex .clap>.inner,.katex .llap>.inner,.katex .rlap>.inner{position:absolute}.katex .clap>.fix,.katex .llap>.fix,.katex .rlap>.fix{display:inline-block}.katex .llap>.inner{right:0}.katex .clap>.inner,.katex .rlap>.inner{left:0}.katex .clap>.inner>span{margin-left:-50%;margin-right:50%}.katex .rule{border:0 solid;display:inline-block;position:relative}.katex .hline,.katex .overline .overline-line,.katex .underline .underline-line{border-bottom-style:solid;display:inline-block;width:100%}.katex .hdashline{border-bottom-style:dashed;display:inline-block;width:100%}.katex .sqrt>.root{margin-left:.2777777778em;margin-right:-.5555555556em}.katex .fontsize-ensurer.reset-size1.size1,.katex .sizing.reset-size1.size1{font-size:1em}.katex .fontsize-ensurer.reset-size1.size2,.katex .sizing.reset-size1.size2{font-size:1.2em}.katex .fontsize-ensurer.reset-size1.size3,.katex .sizing.reset-size1.size3{font-size:1.4em}.katex .fontsize-ensurer.reset-size1.size4,.katex .sizing.reset-size1.size4{font-size:1.6em}.katex .fontsize-ensurer.reset-size1.size5,.katex .sizing.reset-size1.size5{font-size:1.8em}.katex .fontsize-ensurer.reset-size1.size6,.katex .sizing.reset-size1.size6{font-size:2em}.katex .fontsize-ensurer.reset-size1.size7,.katex .sizing.reset-size1.size7{font-size:2.4em}.katex .fontsize-ensurer.reset-size1.size8,.katex .sizing.reset-size1.size8{font-size:2.88em}.katex .fontsize-ensurer.reset-size1.size9,.katex .sizing.reset-size1.size9{font-size:3.456em}.katex .fontsize-ensurer.reset-size1.size10,.katex .sizing.reset-size1.size10{font-size:4.148em}.katex .fontsize-ensurer.reset-size1.size11,.katex .sizing.reset-size1.size11{font-size:4.976em}.katex .fontsize-ensurer.reset-size2.size1,.katex .sizing.reset-size2.size1{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size2.size2,.katex .sizing.reset-size2.size2{font-size:1em}.katex .fontsize-ensurer.reset-size2.size3,.katex .sizing.reset-size2.size3{font-size:1.1666666667em}.katex .fontsize-ensurer.reset-size2.size4,.katex .sizing.reset-size2.size4{font-size:1.3333333333em}.katex .fontsize-ensurer.reset-size2.size5,.katex .sizing.reset-size2.size5{font-size:1.5em}.katex .fontsize-ensurer.reset-size2.size6,.katex .sizing.reset-size2.size6{font-size:1.6666666667em}.katex .fontsize-ensurer.reset-size2.size7,.katex .sizing.reset-size2.size7{font-size:2em}.katex .fontsize-ensurer.reset-size2.size8,.katex .sizing.reset-size2.size8{font-size:2.4em}.katex .fontsize-ensurer.reset-size2.size9,.katex .sizing.reset-size2.size9{font-size:2.88em}.katex .fontsize-ensurer.reset-size2.size10,.katex .sizing.reset-size2.size10{font-size:3.4566666667em}.katex .fontsize-ensurer.reset-size2.size11,.katex .sizing.reset-size2.size11{font-size:4.1466666667em}.katex .fontsize-ensurer.reset-size3.size1,.katex .sizing.reset-size3.size1{font-size:.7142857143em}.katex .fontsize-ensurer.reset-size3.size2,.katex .sizing.reset-size3.size2{font-size:.8571428571em}.katex .fontsize-ensurer.reset-size3.size3,.katex .sizing.reset-size3.size3{font-size:1em}.katex .fontsize-ensurer.reset-size3.size4,.katex .sizing.reset-size3.size4{font-size:1.1428571429em}.katex .fontsize-ensurer.reset-size3.size5,.katex .sizing.reset-size3.size5{font-size:1.2857142857em}.katex .fontsize-ensurer.reset-size3.size6,.katex .sizing.reset-size3.size6{font-size:1.4285714286em}.katex .fontsize-ensurer.reset-size3.size7,.katex .sizing.reset-size3.size7{font-size:1.7142857143em}.katex .fontsize-ensurer.reset-size3.size8,.katex .sizing.reset-size3.size8{font-size:2.0571428571em}.katex .fontsize-ensurer.reset-size3.size9,.katex .sizing.reset-size3.size9{font-size:2.4685714286em}.katex .fontsize-ensurer.reset-size3.size10,.katex .sizing.reset-size3.size10{font-size:2.9628571429em}.katex .fontsize-ensurer.reset-size3.size11,.katex .sizing.reset-size3.size11{font-size:3.5542857143em}.katex .fontsize-ensurer.reset-size4.size1,.katex .sizing.reset-size4.size1{font-size:.625em}.katex .fontsize-ensurer.reset-size4.size2,.katex .sizing.reset-size4.size2{font-size:.75em}.katex .fontsize-ensurer.reset-size4.size3,.katex .sizing.reset-size4.size3{font-size:.875em}.katex .fontsize-ensurer.reset-size4.size4,.katex .sizing.reset-size4.size4{font-size:1em}.katex .fontsize-ensurer.reset-size4.size5,.katex .sizing.reset-size4.size5{font-size:1.125em}.katex .fontsize-ensurer.reset-size4.size6,.katex .sizing.reset-size4.size6{font-size:1.25em}.katex .fontsize-ensurer.reset-size4.size7,.katex .sizing.reset-size4.size7{font-size:1.5em}.katex .fontsize-ensurer.reset-size4.size8,.katex .sizing.reset-size4.size8{font-size:1.8em}.katex .fontsize-ensurer.reset-size4.size9,.katex .sizing.reset-size4.size9{font-size:2.16em}.katex .fontsize-ensurer.reset-size4.size10,.katex .sizing.reset-size4.size10{font-size:2.5925em}.katex .fontsize-ensurer.reset-size4.size11,.katex .sizing.reset-size4.size11{font-size:3.11em}.katex .fontsize-ensurer.reset-size5.size1,.katex .sizing.reset-size5.size1{font-size:.5555555556em}.katex .fontsize-ensurer.reset-size5.size2,.katex .sizing.reset-size5.size2{font-size:.6666666667em}.katex .fontsize-ensurer.reset-size5.size3,.katex .sizing.reset-size5.size3{font-size:.7777777778em}.katex .fontsize-ensurer.reset-size5.size4,.katex .sizing.reset-size5.size4{font-size:.8888888889em}.katex .fontsize-ensurer.reset-size5.size5,.katex .sizing.reset-size5.size5{font-size:1em}.katex .fontsize-ensurer.reset-size5.size6,.katex .sizing.reset-size5.size6{font-size:1.1111111111em}.katex .fontsize-ensurer.reset-size5.size7,.katex .sizing.reset-size5.size7{font-size:1.3333333333em}.katex .fontsize-ensurer.reset-size5.size8,.katex .sizing.reset-size5.size8{font-size:1.6em}.katex .fontsize-ensurer.reset-size5.size9,.katex .sizing.reset-size5.size9{font-size:1.92em}.katex .fontsize-ensurer.reset-size5.size10,.katex .sizing.reset-size5.size10{font-size:2.3044444444em}.katex .fontsize-ensurer.reset-size5.size11,.katex .sizing.reset-size5.size11{font-size:2.7644444444em}.katex .fontsize-ensurer.reset-size6.size1,.katex .sizing.reset-size6.size1{font-size:.5em}.katex .fontsize-ensurer.reset-size6.size2,.katex .sizing.reset-size6.size2{font-size:.6em}.katex .fontsize-ensurer.reset-size6.size3,.katex .sizing.reset-size6.size3{font-size:.7em}.katex .fontsize-ensurer.reset-size6.size4,.katex .sizing.reset-size6.size4{font-size:.8em}.katex .fontsize-ensurer.reset-size6.size5,.katex .sizing.reset-size6.size5{font-size:.9em}.katex .fontsize-ensurer.reset-size6.size6,.katex .sizing.reset-size6.size6{font-size:1em}.katex .fontsize-ensurer.reset-size6.size7,.katex .sizing.reset-size6.size7{font-size:1.2em}.katex .fontsize-ensurer.reset-size6.size8,.katex .sizing.reset-size6.size8{font-size:1.44em}.katex .fontsize-ensurer.reset-size6.size9,.katex .sizing.reset-size6.size9{font-size:1.728em}.katex .fontsize-ensurer.reset-size6.size10,.katex .sizing.reset-size6.size10{font-size:2.074em}.katex .fontsize-ensurer.reset-size6.size11,.katex .sizing.reset-size6.size11{font-size:2.488em}.katex .fontsize-ensurer.reset-size7.size1,.katex .sizing.reset-size7.size1{font-size:.4166666667em}.katex .fontsize-ensurer.reset-size7.size2,.katex .sizing.reset-size7.size2{font-size:.5em}.katex .fontsize-ensurer.reset-size7.size3,.katex .sizing.reset-size7.size3{font-size:.5833333333em}.katex .fontsize-ensurer.reset-size7.size4,.katex .sizing.reset-size7.size4{font-size:.6666666667em}.katex .fontsize-ensurer.reset-size7.size5,.katex .sizing.reset-size7.size5{font-size:.75em}.katex .fontsize-ensurer.reset-size7.size6,.katex .sizing.reset-size7.size6{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size7.size7,.katex .sizing.reset-size7.size7{font-size:1em}.katex .fontsize-ensurer.reset-size7.size8,.katex .sizing.reset-size7.size8{font-size:1.2em}.katex .fontsize-ensurer.reset-size7.size9,.katex .sizing.reset-size7.size9{font-size:1.44em}.katex .fontsize-ensurer.reset-size7.size10,.katex .sizing.reset-size7.size10{font-size:1.7283333333em}.katex .fontsize-ensurer.reset-size7.size11,.katex .sizing.reset-size7.size11{font-size:2.0733333333em}.katex .fontsize-ensurer.reset-size8.size1,.katex .sizing.reset-size8.size1{font-size:.3472222222em}.katex .fontsize-ensurer.reset-size8.size2,.katex .sizing.reset-size8.size2{font-size:.4166666667em}.katex .fontsize-ensurer.reset-size8.size3,.katex .sizing.reset-size8.size3{font-size:.4861111111em}.katex .fontsize-ensurer.reset-size8.size4,.katex .sizing.reset-size8.size4{font-size:.5555555556em}.katex .fontsize-ensurer.reset-size8.size5,.katex .sizing.reset-size8.size5{font-size:.625em}.katex .fontsize-ensurer.reset-size8.size6,.katex .sizing.reset-size8.size6{font-size:.6944444444em}.katex .fontsize-ensurer.reset-size8.size7,.katex .sizing.reset-size8.size7{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size8.size8,.katex .sizing.reset-size8.size8{font-size:1em}.katex .fontsize-ensurer.reset-size8.size9,.katex .sizing.reset-size8.size9{font-size:1.2em}.katex .fontsize-ensurer.reset-size8.size10,.katex .sizing.reset-size8.size10{font-size:1.4402777778em}.katex .fontsize-ensurer.reset-size8.size11,.katex .sizing.reset-size8.size11{font-size:1.7277777778em}.katex .fontsize-ensurer.reset-size9.size1,.katex .sizing.reset-size9.size1{font-size:.2893518519em}.katex .fontsize-ensurer.reset-size9.size2,.katex .sizing.reset-size9.size2{font-size:.3472222222em}.katex .fontsize-ensurer.reset-size9.size3,.katex .sizing.reset-size9.size3{font-size:.4050925926em}.katex .fontsize-ensurer.reset-size9.size4,.katex .sizing.reset-size9.size4{font-size:.462962963em}.katex .fontsize-ensurer.reset-size9.size5,.katex .sizing.reset-size9.size5{font-size:.5208333333em}.katex .fontsize-ensurer.reset-size9.size6,.katex .sizing.reset-size9.size6{font-size:.5787037037em}.katex .fontsize-ensurer.reset-size9.size7,.katex .sizing.reset-size9.size7{font-size:.6944444444em}.katex .fontsize-ensurer.reset-size9.size8,.katex .sizing.reset-size9.size8{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size9.size9,.katex .sizing.reset-size9.size9{font-size:1em}.katex .fontsize-ensurer.reset-size9.size10,.katex .sizing.reset-size9.size10{font-size:1.2002314815em}.katex .fontsize-ensurer.reset-size9.size11,.katex .sizing.reset-size9.size11{font-size:1.4398148148em}.katex .fontsize-ensurer.reset-size10.size1,.katex .sizing.reset-size10.size1{font-size:.2410800386em}.katex .fontsize-ensurer.reset-size10.size2,.katex .sizing.reset-size10.size2{font-size:.2892960463em}.katex .fontsize-ensurer.reset-size10.size3,.katex .sizing.reset-size10.size3{font-size:.337512054em}.katex .fontsize-ensurer.reset-size10.size4,.katex .sizing.reset-size10.size4{font-size:.3857280617em}.katex .fontsize-ensurer.reset-size10.size5,.katex .sizing.reset-size10.size5{font-size:.4339440694em}.katex .fontsize-ensurer.reset-size10.size6,.katex .sizing.reset-size10.size6{font-size:.4821600771em}.katex .fontsize-ensurer.reset-size10.size7,.katex .sizing.reset-size10.size7{font-size:.5785920926em}.katex .fontsize-ensurer.reset-size10.size8,.katex .sizing.reset-size10.size8{font-size:.6943105111em}.katex .fontsize-ensurer.reset-size10.size9,.katex .sizing.reset-size10.size9{font-size:.8331726133em}.katex .fontsize-ensurer.reset-size10.size10,.katex .sizing.reset-size10.size10{font-size:1em}.katex .fontsize-ensurer.reset-size10.size11,.katex .sizing.reset-size10.size11{font-size:1.1996142719em}.katex .fontsize-ensurer.reset-size11.size1,.katex .sizing.reset-size11.size1{font-size:.2009646302em}.katex .fontsize-ensurer.reset-size11.size2,.katex .sizing.reset-size11.size2{font-size:.2411575563em}.katex .fontsize-ensurer.reset-size11.size3,.katex .sizing.reset-size11.size3{font-size:.2813504823em}.katex .fontsize-ensurer.reset-size11.size4,.katex .sizing.reset-size11.size4{font-size:.3215434084em}.katex .fontsize-ensurer.reset-size11.size5,.katex .sizing.reset-size11.size5{font-size:.3617363344em}.katex .fontsize-ensurer.reset-size11.size6,.katex .sizing.reset-size11.size6{font-size:.4019292605em}.katex .fontsize-ensurer.reset-size11.size7,.katex .sizing.reset-size11.size7{font-size:.4823151125em}.katex .fontsize-ensurer.reset-size11.size8,.katex .sizing.reset-size11.size8{font-size:.578778135em}.katex .fontsize-ensurer.reset-size11.size9,.katex .sizing.reset-size11.size9{font-size:.6945337621em}.katex .fontsize-ensurer.reset-size11.size10,.katex .sizing.reset-size11.size10{font-size:.8336012862em}.katex .fontsize-ensurer.reset-size11.size11,.katex .sizing.reset-size11.size11{font-size:1em}.katex .delimsizing.size1{font-family:KaTeX_Size1}.katex .delimsizing.size2{font-family:KaTeX_Size2}.katex .delimsizing.size3{font-family:KaTeX_Size3}.katex .delimsizing.size4{font-family:KaTeX_Size4}.katex .delimsizing.mult .delim-size1>span{font-family:KaTeX_Size1}.katex .delimsizing.mult .delim-size4>span{font-family:KaTeX_Size4}.katex .nulldelimiter{display:inline-block;width:.12em}.katex .delimcenter,.katex .op-symbol{position:relative}.katex .op-symbol.small-op{font-family:KaTeX_Size1}.katex .op-symbol.large-op{font-family:KaTeX_Size2}.katex .accent>.vlist-t,.katex .op-limits>.vlist-t{text-align:center}.katex .accent .accent-body{position:relative}.katex .accent .accent-body:not(.accent-full){width:0}.katex .overlay{display:block}.katex .mtable .vertical-separator{display:inline-block;min-width:1px}.katex .mtable .arraycolsep{display:inline-block}.katex .mtable .col-align-c>.vlist-t{text-align:center}.katex .mtable .col-align-l>.vlist-t{text-align:left}.katex .mtable .col-align-r>.vlist-t{text-align:right}.katex .svg-align{text-align:left}.katex svg{fill:currentColor;stroke:currentColor;fill-rule:nonzero;fill-opacity:1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;display:block;height:inherit;position:absolute;width:100%}.katex svg path{stroke:none}.katex img{border-style:none;max-height:none;max-width:none;min-height:0;min-width:0}.katex .stretchy{display:block;overflow:hidden;position:relative;width:100%}.katex .stretchy:after,.katex .stretchy:before{content:""}.katex .hide-tail{overflow:hidden;position:relative;width:100%}.katex .halfarrow-left{left:0;overflow:hidden;position:absolute;width:50.2%}.katex .halfarrow-right{overflow:hidden;position:absolute;right:0;width:50.2%}.katex .brace-left{left:0;overflow:hidden;position:absolute;width:25.1%}.katex .brace-center{left:25%;overflow:hidden;position:absolute;width:50%}.katex .brace-right{overflow:hidden;position:absolute;right:0;width:25.1%}.katex .x-arrow-pad{padding:0 .5em}.katex .cd-arrow-pad{padding:0 .55556em 0 .27778em}.katex .mover,.katex .munder,.katex .x-arrow{text-align:center}.katex .boxpad{padding:0 .3em}.katex .fbox,.katex .fcolorbox{border:.04em solid;box-sizing:border-box}.katex .cancel-pad{padding:0 .2em}.katex .cancel-lap{margin-left:-.2em;margin-right:-.2em}.katex .sout{border-bottom-style:solid;border-bottom-width:.08em}.katex .angl{border-right:.049em solid;border-top:.049em solid;box-sizing:border-box;margin-right:.03889em}.katex .anglpad{padding:0 .03889em}.katex .eqn-num:before{content:"(" counter(katexEqnNo) ")";counter-increment:katexEqnNo}.katex .mml-eqn-num:before{content:"(" counter(mmlEqnNo) ")";counter-increment:mmlEqnNo}.katex .mtr-glue{width:50%}.katex .cd-vert-arrow{display:inline-block;position:relative}.katex .cd-label-left{display:inline-block;position:absolute;right:calc(50% + .3em);text-align:left}.katex .cd-label-right{display:inline-block;left:calc(50% + .3em);position:absolute;text-align:right}.katex-display{display:block;margin:1em 0;text-align:center}.katex-display>.katex{display:block;text-align:center;white-space:nowrap}.katex-display>.katex>.katex-html{display:block;position:relative}.katex-display>.katex>.katex-html>.tag{position:absolute;right:0}.katex-display.leqno>.katex>.katex-html>.tag{left:0;right:auto}.katex-display.fleqn>.katex{padding-left:2em;text-align:left}body{counter-reset:katexEqnNo mmlEqnNo}
+</style>
+<style>
+/* Layout: a 68ch reading column on a millimetre-paper ground; every interactive "bench" breaks out to the full 1100px frame. */
+:root{
+  --paper:#f3f7f7;
+  --surface:#ffffff;
+  --ink:#0f2129;
+  --ink-2:#425560;
+  --muted:#6a7c84;
+  --rule:#d3dee0;
+  --grid-minor:#ebf1f2;
+  --grid-major:#d5e1e3;
+  --accent:#08797a;
+  --accent-strong:#05605f;
+  --accent-soft:#dff0ef;
+  --on-accent:#ffffff;
+  --pos:#2a78d6;
+  --pos-fill:rgba(42,120,214,.15);
+  --neg:#e34948;
+  --neg-fill:rgba(227,73,72,.15);
+  --c1:#2a78d6;
+  --c2:#eb6834;
+  --c3:#1baf7a;
+  --sq-fill:rgba(8,121,122,.10);
+  --tip-bg:#0f2129;
+  --tip-fg:#f3f7f7;
+  --shadow:0 1px 2px rgba(15,33,41,.05),0 6px 20px rgba(15,33,41,.05);
+  --font-display:"Fira Sans","Segoe UI",system-ui,sans-serif;
+  --font-label:"Fira Sans Condensed","Fira Sans","Arial Narrow",system-ui,sans-serif;
+  --font-body:"Source Serif 4","Source Serif Pro",Georgia,"Times New Roman",serif;
+  --font-mono:"Fira Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0c1517;--surface:#122023;--ink:#e5eeee;--ink-2:#adbec1;--muted:#82959a;--rule:#243639;
+    --grid-minor:#152428;--grid-major:#1f3236;--accent:#3cbdb9;--accent-strong:#73d4d0;--accent-soft:#11302f;--on-accent:#04201f;
+    --pos:#3987e5;--pos-fill:rgba(57,135,229,.24);--neg:#e66767;--neg-fill:rgba(230,103,103,.24);
+    --c1:#3987e5;--c2:#d95926;--c3:#199e70;--sq-fill:rgba(60,189,185,.14);--tip-bg:#e5eeee;--tip-fg:#0c1517;--shadow:none;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0c1517;--surface:#122023;--ink:#e5eeee;--ink-2:#adbec1;--muted:#82959a;--rule:#243639;
+  --grid-minor:#152428;--grid-major:#1f3236;--accent:#3cbdb9;--accent-strong:#73d4d0;--accent-soft:#11302f;--on-accent:#04201f;
+  --pos:#3987e5;--pos-fill:rgba(57,135,229,.24);--neg:#e66767;--neg-fill:rgba(230,103,103,.24);
+  --c1:#3987e5;--c2:#d95926;--c3:#199e70;--sq-fill:rgba(60,189,185,.14);--tip-bg:#e5eeee;--tip-fg:#0c1517;--shadow:none;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:400 1.0625rem/1.65 var(--font-body);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-strong);text-underline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
+.prose{max-width:68ch}
+h1,h2,h3{font-family:var(--font-display);color:var(--ink);text-wrap:balance;line-height:1.15}
+h2{font-size:clamp(1.65rem,3.4vw,2.25rem);font-weight:600;margin:0;letter-spacing:-.01em}
+h3{font-size:1.2rem;font-weight:600;margin:2em 0 .55em}
+p{margin:0 0 1em}
+ul,ol{padding-left:1.25em;margin:0 0 1em}
+li{margin:.3em 0}
+li::marker{color:var(--accent)}
+strong,b{font-weight:600}
+.katex{font-size:1.06em}
+.texd{overflow-x:auto;overflow-y:hidden;margin:1em 0;padding:4px 0}
+.texd .katex-display{margin:0}
+
+/* hero */
+.hero{background-color:var(--surface);background-image:linear-gradient(var(--grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),linear-gradient(var(--grid-minor) 1px,transparent 1px),linear-gradient(90deg,var(--grid-minor) 1px,transparent 1px);background-size:50px 50px,50px 50px,10px 10px,10px 10px;border-bottom:1px solid var(--rule)}
+.hero-in{padding-block:clamp(40px,7vw,72px) 36px}
+.eyebrow{font:600 .78rem var(--font-label);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-strong);margin:0 0 14px}
+.hero h1{font-size:clamp(2.5rem,7.2vw,4.6rem);font-weight:700;letter-spacing:-.025em;margin:0 0 16px;max-width:14ch}
+.lede{font-size:clamp(1.08rem,2vw,1.25rem);color:var(--ink-2);max-width:60ch;margin:0}
+.ideas{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.ideas li{margin:0;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;display:grid;gap:4px;align-content:start;min-width:0}
+.ideas .sym{font-size:1.2rem;color:var(--accent-strong);min-height:1.9em}
+.ideas b{font:600 .98rem var(--font-display)}
+.ideas .d{font-size:.95rem;color:var(--ink-2);line-height:1.45}
+
+/* nav */
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--paper);background:color-mix(in srgb,var(--paper) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.toc ol{display:flex;gap:2px;overflow-x:auto;list-style:none;margin:0;padding:8px 0;scrollbar-width:none}
+.toc li{margin:0;flex:none}
+.toc a{display:block;font:500 .86rem var(--font-label);letter-spacing:.02em;color:var(--ink-2);padding:5px 10px;border-radius:999px;text-decoration:none;white-space:nowrap}
+.toc a span{font-family:var(--font-mono);color:var(--accent);margin-right:5px;font-size:.78rem}
+.toc a:hover{background:var(--accent-soft);color:var(--ink)}
+
+/* chapters */
+.chapter{padding-block:56px 16px;border-top:1px solid var(--rule);scroll-margin-top:48px}
+.chapter:first-of-type{border-top:0}
+.chap-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+.num{font:500 1rem var(--font-mono);color:var(--accent);flex:none}
+blockquote{margin:0 0 1.2em;padding:0;font-style:italic;font-size:1.15rem;color:var(--ink-2);max-width:60ch}
+blockquote footer{font:500 .85rem var(--font-label);font-style:normal;color:var(--muted);margin-top:4px}
+
+.note,.story{border-radius:8px;padding:14px 18px;margin:1.5em 0;max-width:68ch}
+.note{background:var(--accent-soft)}
+.story{background:var(--surface);border:1px solid var(--rule)}
+.note p:last-child,.story p:last-child{margin-bottom:0}
+.label{display:block;font:600 .72rem var(--font-label);letter-spacing:.09em;text-transform:uppercase;color:var(--accent-strong);margin-bottom:4px}
+.story .label{color:var(--muted)}
+
+/* tables */
+.tw{overflow-x:auto;margin:1.2em 0 1.5em;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:.95rem;line-height:1.45}
+th{font:600 .82rem var(--font-label);letter-spacing:.02em;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n,th.n{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:600;border-bottom:0}
+.tw.narrow{max-width:68ch}
+
+/* benches (interactive panels) */
+.bench{margin-block:30px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;box-shadow:var(--shadow);padding:clamp(14px,2.6vw,26px)}
+.bench-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:6px}
+.bench-tag{font:600 .72rem var(--font-label);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.bench-title{font:600 1.15rem var(--font-display);margin:0}
+.bench-hint{font-size:.95rem;color:var(--ink-2);margin:0 0 14px;max-width:72ch}
+.bench-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px 30px;align-items:start}
+.bench-grid>*{min-width:0}
+@media (max-width:880px){.bench-grid{grid-template-columns:minmax(0,1fr)}}
+.plot{display:block;width:100%;height:auto;max-width:100%;overflow:visible}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.controls .sep{width:1px;height:24px;background:var(--rule);margin-inline:4px}
+.btn{font:500 .875rem var(--font-display);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:7px;padding:6px 12px;cursor:pointer;line-height:1.3}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn[aria-pressed="true"],.btn[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden}
+.seg .btn{border:0;border-radius:0}
+.seg .btn+.btn{border-left:1px solid var(--rule)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:0}
+.readout>div{min-width:0}
+.readout dt{font:600 .8rem var(--font-label);letter-spacing:.02em;color:var(--muted)}
+.readout dd{margin:2px 0 0;font:500 1.12rem var(--font-mono);font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}
+.readout .big dd{font-size:1.75rem;color:var(--accent-strong)}
+.readout .wide{grid-column:1/-1}
+.ways{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
+.ways h4{font:600 .8rem var(--font-label);letter-spacing:.02em;color:var(--muted);margin:0 0 8px}
+.nc{text-transform:none}
+.ways p{font:400 .86rem/1.5 var(--font-mono);margin:0 0 8px;color:var(--ink-2);overflow-wrap:anywhere}
+.ways p b{font-family:var(--font-label);font-weight:600;color:var(--ink);letter-spacing:.02em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font:500 .84rem var(--font-label);color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.chip{width:14px;height:14px;border-radius:3px;display:inline-block;flex:none}
+.chip.pos{background:var(--pos-fill);border:1.5px solid var(--pos)}
+.chip.neg{background:var(--neg-fill);border:1.5px solid var(--neg)}
+.chip.line{height:0;border-top:2px solid var(--ink);border-radius:0;width:18px}
+.chip.dash{height:0;border-top:2px dashed var(--accent);border-radius:0;width:18px}
+.chip.band{background:var(--accent-soft);border:1px solid var(--accent)}
+.chip.reg{height:0;border-top:2px solid var(--accent);border-radius:0;width:18px}
+.try{margin:14px 0 0;padding:12px 16px;background:var(--paper);border-radius:8px;font-size:.95rem}
+.try ul{margin:4px 0 0}
+.try .label{margin-bottom:2px}
+
+.data-table{margin-top:16px}
+.data-table td.n .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:1px}
+.sw.pos{background:var(--pos)}.sw.neg{background:var(--neg)}.sw.zero{background:var(--rule)}
+.rm{border:1px solid var(--rule);background:var(--surface);color:var(--ink-2);width:26px;height:26px;border-radius:6px;cursor:pointer;font:500 1rem/1 var(--font-display)}
+.rm:hover:not(:disabled){border-color:var(--neg);color:var(--neg)}
+.rm:disabled{opacity:.35;cursor:default}
+
+.dice-inputs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:10px}
+@media (max-width:560px){.dice-inputs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dice-inputs label{display:grid;gap:2px;font:500 .8rem var(--font-label);color:var(--ink-2)}
+.dice-inputs label span{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:.8rem}
+.meter{height:12px;background:var(--grid-minor);border-radius:6px;overflow:hidden;margin-top:8px}
+.meter>div{height:100%;background:var(--accent);border-radius:6px;transition:width .15s}
+.gr-result{min-height:3.2em;font-size:1rem;margin:12px 0 0}
+
+/* svg */
+.g-minor{stroke:var(--grid-minor);stroke-width:1}
+.g-major{stroke:var(--grid-major);stroke-width:1}
+.axis{stroke:var(--muted);stroke-width:1}
+.tick{fill:var(--ink-2);font:400 12px var(--font-mono)}
+.axlabel{fill:var(--ink-2);font:500 13px var(--font-label);letter-spacing:.02em}
+.meanline{stroke:var(--ink-2);stroke-width:1.25}
+.meanlabel{fill:var(--ink);font:500 13px var(--font-mono)}
+.r-pos{fill:var(--pos-fill);stroke:var(--pos);stroke-width:1}
+.r-neg{fill:var(--neg-fill);stroke:var(--neg);stroke-width:1}
+.r-text{fill:var(--ink);font:500 13px var(--font-mono)}
+.dot{fill:var(--ink);stroke:var(--surface);stroke-width:2}
+.hit{fill:transparent}
+.handle{cursor:grab;touch-action:none;outline:none}
+.handle.dragging{cursor:grabbing}
+.handle:focus-visible .dot,.handle:focus-visible .sqdot,.handle:focus-visible .outdot{stroke:var(--accent);stroke-width:3}
+.ptlabel{fill:var(--ink-2);font:500 12.5px var(--font-label)}
+.regline{stroke:var(--accent);stroke-width:2;stroke-linecap:round}
+.sq{fill:var(--sq-fill);stroke:var(--accent);stroke-width:1.1}
+.avgsq{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:6 4}
+.avglabel{fill:var(--ink);font:500 12.5px var(--font-mono)}
+.sqdot{fill:var(--ink);stroke:var(--surface);stroke-width:2}
+.dotletter{fill:var(--surface);font:600 10px var(--font-label);pointer-events:none}
+.bar{fill:var(--accent)}
+.barval{fill:var(--ink-2);font:500 11.5px var(--font-mono)}
+.fulcrum{fill:var(--ink)}
+.bracket{stroke:var(--accent-strong);stroke-width:2;fill:none}
+.flabel{fill:var(--ink);font:500 12.5px var(--font-mono)}
+.band{fill:var(--accent-soft);stroke:none}
+.zero{stroke:var(--ink-2);stroke-width:1}
+.expline{stroke:var(--accent);stroke-width:2;stroke-dasharray:6 4}
+.explabel{fill:var(--accent-strong);font:500 12px var(--font-mono)}
+.avgline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.enddot{fill:var(--ink);stroke:var(--surface);stroke-width:2}
+.curve{fill:none;stroke:var(--ink);stroke-width:2}
+.inside{fill:var(--accent-soft)}
+.outside{fill:var(--neg-fill)}
+.kline{stroke:var(--accent);stroke-width:1.5}
+.gdot{fill:var(--c1);stroke:var(--surface);stroke-width:1.5}
+.pt{fill:var(--c1);stroke:var(--surface);stroke-width:1.5}
+.outdot{fill:var(--neg);stroke:var(--surface);stroke-width:2}
+.sp0{fill:var(--c1)}.sp1{fill:var(--c2)}.sp2{fill:var(--c3)}
+.sp0,.sp1,.sp2{stroke:var(--surface);stroke-width:1.2}
+.spl0{stroke:var(--c1)}.spl1{stroke:var(--c2)}.spl2{stroke:var(--c3)}
+.spl0,.spl1,.spl2{stroke-width:2.5;stroke-linecap:round}
+.pooled{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:7 5}
+.dlabel{fill:var(--ink-2);font:500 12.5px var(--font-label)}
+.leader{stroke:var(--muted);stroke-width:1}
+
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--tip-bg);color:var(--tip-fg);font:500 .8rem/1.35 var(--font-display);padding:6px 9px;border-radius:6px;transform:translate(-50%,calc(-100% - 14px));white-space:nowrap}
+
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.subtabs{display:flex;gap:6px;margin:6px 0 12px}
+.subtabs .btn{min-width:42px;font-family:var(--font-mono)}
+.sp-legend{display:grid;gap:6px;margin:10px 0}
+.sp-legend div{display:flex;align-items:center;gap:8px;font:500 .9rem var(--font-label);color:var(--ink-2)}
+.sp-legend b{font-family:var(--font-mono);font-weight:500;color:var(--ink);margin-left:auto}
+.mk{width:12px;height:12px;flex:none}
+.mk.c0{background:var(--c1);border-radius:50%}
+.mk.c1{background:var(--c2)}
+.mk.c2{background:var(--c3);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.mk.pl{height:0;border-top:2px dashed var(--ink);width:16px}
+
+details.q{border:1px solid var(--rule);border-radius:8px;background:var(--surface);margin:10px 0;max-width:72ch}
+details.q summary{cursor:pointer;padding:13px 16px;font:500 1rem/1.45 var(--font-display);list-style:none;display:flex;gap:12px}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::before{content:"+";font-family:var(--font-mono);color:var(--accent);flex:none}
+details.q[open] summary::before{content:"\2212"}
+details.q .a{padding:0 16px 14px 40px}
+pre.code{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;overflow-x:auto;font:400 .84rem/1.6 var(--font-mono);margin:0;color:var(--ink)}
+.code .c{color:var(--muted)}
+.code-wrap{position:relative;margin:1.2em 0}
+.code-wrap .btn{position:absolute;top:10px;right:10px}
+.site-foot{border-top:1px solid var(--rule);margin-top:56px;padding-block:28px 40px;color:var(--muted);font:500 .85rem var(--font-label)}
+.muted{color:var(--muted)}
+.small{font-size:.92rem}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="hero">
+  <div class="wrap hero-in">
+    <p class="eyebrow">Data Science – Platforms · WiSe 26/27 · Class 2 · Slides 75–80</p>
+    <h1>From Mean to Correlation</h1>
+    <p class="lede">Expectation, variance, standard deviation, covariance and Pearson's correlation, built up from one small data set. Every number in the interactive panels is computed live from the points you see, so drag them around.</p>
+    <ul class="ideas">
+      <li><span class="sym tex">\mathrm{E}(X)</span><b>Expectation</b><span class="d">The balance point of the data: the long-run average.</span></li>
+      <li><span class="sym tex">\operatorname{Var}(X)</span><b>Variance</b><span class="d">How far values lie from the balance point, on average and squared.</span></li>
+      <li><span class="sym tex">\sigma_X</span><b>Standard deviation</b><span class="d">The typical distance from the mean, in the data's own units.</span></li>
+      <li><span class="sym tex">\operatorname{cov}(X,Y)</span><b>Covariance</b><span class="d">Do X and Y sit above or below their means at the same time?</span></li>
+      <li><span class="sym tex">\rho_{X,Y}</span><b>Pearson's r</b><span class="d">Covariance without units: how close the points lie to a straight line, from −1 to +1.</span></li>
+    </ul>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <ol>
+      <li><a href="#example"><span>1</span>Example</a></li>
+      <li><a href="#expectation"><span>2</span>Expectation</a></li>
+      <li><a href="#variance"><span>3</span>Variance</a></li>
+      <li><a href="#sd"><span>4</span>Std. deviation</a></li>
+      <li><a href="#covariance"><span>5</span>Covariance</a></li>
+      <li><a href="#correlation"><span>6</span>Correlation</a></li>
+      <li><a href="#pitfalls"><span>7</span>Pitfalls</a></li>
+      <li><a href="#cheatsheet"><span>8</span>Cheat sheet</a></li>
+      <li><a href="#quiz"><span>9</span>Quiz</a></li>
+      <li><a href="#python"><span>10</span>Python</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 -->
+<section class="chapter" id="example">
+  <div class="chap-head"><span class="num">01</span><h2>The running example</h2></div>
+  <div class="prose">
+    <p>Five students wrote the same exam. For each one we know how many hours they studied (<span class="tex">x</span>) and how many points they scored (<span class="tex">y</span>). Every quantity on this page is computed on these five rows, first by hand and then live in the panels.</p>
+  </div>
+  <div class="tw narrow">
+    <table>
+      <thead><tr><th>Student</th><th class="n">Hours studied x</th><th class="n">Exam points y</th></tr></thead>
+      <tbody>
+        <tr><td>Anna</td><td class="n">2</td><td class="n">50</td></tr>
+        <tr><td>Ben</td><td class="n">4</td><td class="n">80</td></tr>
+        <tr><td>Clara</td><td class="n">6</td><td class="n">60</td></tr>
+        <tr><td>David</td><td class="n">8</td><td class="n">70</td></tr>
+        <tr><td>Emma</td><td class="n">10</td><td class="n">90</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">
+    <span class="label">From data table to random variable</span>
+    <p>The slides define everything for random variables <span class="tex">X</span> and <span class="tex">Y</span>. A data table fits that definition: pick one row at random, each with probability <span class="tex">\tfrac1n</span>, and read off its value. Then</p>
+    <div class="texd">\mathrm{P}(X = x_i) = \tfrac{1}{n},</div>
+    <p>and every formula on slide 80 turns into an average over the rows. That is what footnote 13 on slide 80 (“and cancelled <span class="tex">\tfrac1n</span>”) refers to.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="chapter" id="expectation">
+  <div class="chap-head"><span class="num">02</span><h2>Expectation: the balance point</h2></div>
+  <div class="prose">
+    <p>For a discrete random variable (slide 80):</p>
+    <div class="texd">\mathrm{E}(X) \;=\; \mu_X \;:=\; \sum_{x} x \cdot \mathrm{P}(X = x)</div>
+    <p>In a data set every row has weight <span class="tex">\tfrac1n</span>, so the expectation is the familiar arithmetic mean:</p>
+    <div class="texd">\bar{x} \;=\; \frac{1}{n}\sum_{i=1}^{n} x_i</div>
+    <h3>Three ways to read it</h3>
+    <ul>
+      <li><strong>Centre of mass.</strong> Put a weight of <span class="tex">\mathrm{P}(X=x)</span> at every position <span class="tex">x</span> on a seesaw. The expectation is where the seesaw balances.</li>
+      <li><strong>Long-run average.</strong> Repeat the experiment many times and average the outcomes. The average settles at <span class="tex">\mathrm{E}(X)</span>. This is the law of large numbers, and it is how casinos and insurers stay in business.</li>
+      <li><strong>Fair price.</strong> <span class="tex">\mathrm{E}(X)</span> is what a gamble paying <span class="tex">X</span> is worth on average. The concept was invented to answer exactly that question (see the history note below).</li>
+    </ul>
+  </div>
+
+  <div class="bench" id="die">
+    <div class="bench-head"><span class="bench-tag">Interactive</span><h3 class="bench-title">Balance the die</h3></div>
+    <p class="bench-hint">Load the die with the sliders. The bars are the probabilities, the triangle under the axis is the balance point <span class="tex">\mathrm{E}(X)</span>, and the bracket spans <span class="tex">\mathrm{E}(X) \pm \sigma</span>.</p>
+    <div class="bench-grid">
+      <div>
+        <svg class="plot" id="die-svg" role="img" aria-label="Bar chart of the die's probabilities with its balance point"></svg>
+        <div class="dice-inputs">
+          <label for="die-w1"><span>face 1 <em id="die-p1"></em></span><input type="range" id="die-w1" min="0" max="10" step="1" value="5"></label>
+          <label for="die-w2"><span>face 2 <em id="die-p2"></em></span><input type="range" id="die-w2" min="0" max="10" step="1" value="5"></label>
+          <label for="die-w3"><span>face 3 <em id="die-p3"></em></span><input type="range" id="die-w3" min="0" max="10" step="1" value="5"></label>
+          <label for="die-w4"><span>face 4 <em id="die-p4"></em></span><input type="range" id="die-w4" min="0" max="10" step="1" value="5"></label>
+          <label for="die-w5"><span>face 5 <em id="die-p5"></em></span><input type="range" id="die-w5" min="0" max="10" step="1" value="5"></label>
+          <label for="die-w6"><span>face 6 <em id="die-p6"></em></span><input type="range" id="die-w6" min="0" max="10" step="1" value="5"></label>
+        </div>
+      </div>
+      <div>
+        <dl class="readout">
+          <div class="big wide"><dt>Expectation E(X)</dt><dd id="die-e">3.50</dd></div>
+          <div><dt>Variance</dt><dd id="die-var">2.92</dd></div>
+          <div><dt>Std. deviation σ</dt><dd id="die-sd">1.71</dd></div>
+        </dl>
+        <div class="controls">
+          <button class="btn" type="button" data-die="fair">Fair die</button>
+          <button class="btn" type="button" data-die="ends">Only 1 and 6</button>
+          <button class="btn" type="button" data-die="mid">Only 3 and 4</button>
+          <button class="btn" type="button" data-die="loaded">Loaded on 6</button>
+          <button class="btn" type="button" data-die="four">Always 4</button>
+        </div>
+        <p class="small muted" style="margin-top:14px">“Fair”, “Only 1 and 6” and “Only 3 and 4” all balance at 3.5. Their spreads are 1.71, 2.50 and 0.50. Expectation alone cannot tell them apart; that is the job of the variance.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>A fair die balances at <span class="tex">\mathrm{E}(X)=\tfrac{1+2+\dots+6}{6}=3.5</span>, a value no roll can ever show. The expectation is a balance point and does not have to be a possible outcome, just as no family has the “average” 1.4 children.</p>
+    <h3>Roulette, or why the casino always wins</h3>
+    <p>A European roulette wheel has 37 pockets: 18 red, 18 black and one green zero. Bet 1 € on red and call your gain <span class="tex">G</span>:</p>
+    <div class="texd">\mathrm{E}(G) = (+1)\cdot\frac{18}{37} + (-1)\cdot\frac{19}{37} = -\frac{1}{37} \approx -0.027</div>
+    <p>Every euro you bet loses 2.7 cents on average. That single green pocket is the entire business model.</p>
+  </div>
+
+  <div class="bench" id="roulette">
+    <div class="bench-head"><span class="bench-tag">Interactive</span><h3 class="bench-title">The law of large numbers at the roulette table</h3></div>
+    <p class="bench-hint">Spin and watch your average gain per spin. Early on it jumps around wildly. With enough spins it is pulled onto the expected value, and the shaded funnel shows how fast that happens.</p>
+    <div class="bench-grid">
+      <div>
+        <svg class="plot" id="rl-svg" role="img" aria-label="Running average gain per roulette spin against the number of spins"></svg>
+        <div class="legend">
+          <span><i class="chip line"></i>your average per spin</span>
+          <span><i class="chip dash"></i>expected value −1/37</span>
+          <span><i class="chip band"></i>95 % band: E ± 2σ/√n</span>
+        </div>
+      </div>
+      <div>
+        <dl class="readout">
+          <div><dt>Spins</dt><dd id="rl-n">0</dd></div>
+          <div><dt>Balance</dt><dd id="rl-bal">0 €</dd></div>
+          <div><dt>Average per spin</dt><dd id="rl-avg">–</dd></div>
+          <div><dt>Noise (95 % band)</dt><dd id="rl-band">–</dd></div>
+        </dl>
+        <p id="rl-msg" class="small" style="margin:12px 0 0"></p>
+        <div class="controls">
+          <button class="btn" type="button" data-spin="1">+1</button>
+          <button class="btn" type="button" data-spin="10">+10</button>
+          <button class="btn" type="button" data-spin="100">+100</button>
+          <button class="btn" type="button" data-spin="1000">+1,000</button>
+          <button class="btn" type="button" data-spin="10000">+10,000</button>
+          <button class="btn" type="button" data-spin="100000">+100,000</button>
+          <button class="btn" type="button" id="rl-reset">New player</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>The funnel narrows like <span class="tex">1/\sqrt{n}</span>. That is the standard deviation of an average at work, and we will meet it again in section 4.</p>
+    <h3>Rules worth knowing</h3>
+    <div class="texd">\mathrm{E}(aX + b) = a\,\mathrm{E}(X) + b \qquad\qquad \mathrm{E}(X + Y) = \mathrm{E}(X) + \mathrm{E}(Y)</div>
+    <p>The second rule holds for any <span class="tex">X</span> and <span class="tex">Y</span>, dependent or not. In contrast, <span class="tex">\mathrm{E}(XY) = \mathrm{E}(X)\,\mathrm{E}(Y)</span> holds only when <span class="tex">X</span> and <span class="tex">Y</span> are uncorrelated (section 5).</p>
+    <h3>Worked example</h3>
+    <div class="texd">\bar{x} = \frac{2+4+6+8+10}{5} = 6\ \text{h}</div>
+    <div class="texd">\bar{y} = \frac{50+80+60+70+90}{5} = 70\ \text{points}</div>
+  </div>
+  <div class="note">
+    <span class="label">The weakness of the mean</span>
+    <p>The mean is pulled towards outliers. When Bill Gates walks into a bar, the average patron becomes a billionaire, while the median barely moves. That is why wealth, rents and incomes are usually reported as medians.</p>
+  </div>
+  <div class="story">
+    <span class="label">History</span>
+    <p>In 1654 the gambler Chevalier de Méré asked Blaise Pascal how to split the stakes fairly when a game of chance is interrupted before it ends (the “problem of points”). Pascal and Pierre de Fermat solved it in a series of letters. Three years later Christiaan Huygens published the first book on probability, built around the “value of a chance”, which is what we now call expectation. Probability theory started as a question about fair payouts.</p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="chapter" id="variance">
+  <div class="chap-head"><span class="num">03</span><h2>Variance: how much do values scatter?</h2></div>
+  <blockquote>“Never try to cross a river just because it is, on average, four feet deep.”<footer>An old statistician's warning</footer></blockquote>
+  <div class="prose">
+    <p>The expectation tells you where the data are. It tells you nothing about how spread out they are. Variance is the expected squared deviation from the mean:</p>
+    <div class="texd">\operatorname{Var}(X) \;=\; \sigma_X^2 \;:=\; \mathrm{E}\!\left( (X-\mu_X)^2 \right)</div>
+    <p>For a data set there are two versions:</p>
+    <div class="texd">\underbrace{\sigma_X^2 = \frac{1}{n}\sum_{i=1}^{n}(x_i-\bar{x})^2}_{\text{population variance}} \qquad\qquad \underbrace{s_X^2 = \frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2}_{\text{sample variance}}</div>
+    <p>A handy shortcut, which follows from expanding the square, is “the mean of the squares minus the square of the mean”:</p>
+    <div class="texd">\operatorname{Var}(X) = \mathrm{E}(X^2) - \big(\mathrm{E}(X)\big)^2</div>
+  </div>
+
+  <div class="bench" id="squares">
+    <div class="bench-head"><span class="bench-tag">Interactive</span><h3 class="bench-title">Variance is the average square</h3></div>
+    <p class="bench-hint">These are the five exam scores. Each one draws a square whose side is its distance from the mean. Variance is the average area of the squares. The dashed square has exactly that average area, so its side is the standard deviation σ. Drag the dots.</p>
+    <div class="bench-grid">
+      <div>
+        <svg class="plot" id="sq-svg" role="img" aria-label="Exam scores on a line with squared deviations drawn as squares"></svg>
+      </div>
+      <div>
+        <dl class="readout">
+          <div><dt>Mean ȳ</dt><dd id="sq-mean">70.0</dd></div>
+          <div><dt>Sum of squares</dt><dd id="sq-sum">1000</dd></div>
+          <div><dt>Variance (÷ n)</dt><dd id="sq-var">200.0</dd></div>
+          <div><dt>Sample var. (÷ n−1)</dt><dd id="sq-s2">250.0</dd></div>
+          <div class="big"><dt>Std. deviation σ</dt><dd id="sq-sd">14.14</dd></div>
+          <div><dt>Mean abs. deviation</dt><dd id="sq-mad">12.00</dd></div>
+        </dl>
+        <div class="controls">
+          <button class="btn" type="button" data-sq="base">The five students</button>
+          <button class="btn" type="button" data-sq="tight">Tight</button>
+          <button class="btn" type="button" data-sq="miss">One big miss</button>
+        </div>
+        <p class="small muted" style="margin-top:14px">Try “One big miss”: a single score far from the others makes one huge square, and the variance jumps far more than the mean absolute deviation does.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <h3>Why squared deviations?</h3>
+    <ul>
+      <li><strong>Plain deviations cancel.</strong> Always <span class="tex">\sum_i (x_i - \bar{x}) = 0</span>: the values above the mean exactly balance those below. That is what “balance point” means. We need a measure that does not cancel.</li>
+      <li><strong>Squares punish big misses.</strong> A deviation of 4 counts 16 times as much as a deviation of 1. Variance is especially sensitive to large surprises, which are usually the ones that matter: late trains, market crashes.</li>
+      <li><strong>Squares have useful mathematical properties.</strong> The mean is exactly the number <span class="tex">c</span> that minimises <span class="tex">\mathrm{E}\big((X-c)^2\big)</span>, because <span class="tex">\mathrm{E}\big((X-c)^2\big) = \operatorname{Var}(X) + (\mu_X - c)^2</span>. And for independent variables, variances simply add: <span class="tex">\operatorname{Var}(X+Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)</span>, a kind of Pythagoras for randomness.</li>
+    </ul>
+  </div>
+  <div class="note">
+    <span class="label">Intuition</span>
+    <p>Variance measures how wrong you are, on average, if you always guess the mean, using squared error as the yardstick.</p>
+  </div>
+  <div class="prose">
+    <h3>Why divide by n − 1? (Bessel's correction)</h3>
+    <p>When we measure deviations from the sample mean <span class="tex">\bar{x}</span> instead of the true but unknown <span class="tex">\mu</span>, they come out slightly too small, because <span class="tex">\bar{x}</span> was fitted to these very data points. Dividing by <span class="tex">n-1</span> instead of <span class="tex">n</span> corrects for this. Another way to see it: the deviations must sum to zero, so only <span class="tex">n-1</span> of them are free to vary (the degrees of freedom).</p>
+  </div>
+  <div class="tw narrow">
+    <table>
+      <thead><tr><th>Tool</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td><code>numpy.var</code>, <code>numpy.std</code></td><td>divides by <span class="tex">n</span> (<code>ddof=0</code>)</td></tr>
+        <tr><td><code>pandas</code> <code>.var()</code> / <code>.std()</code>, R <code>var</code> / <code>sd</code></td><td>divides by <span class="tex">n-1</span></td></tr>
+        <tr><td>Excel</td><td><code>VAR.P</code> / <code>STDEV.P</code> (<span class="tex">n</span>) vs. <code>VAR.S</code> / <code>STDEV.S</code> (<span class="tex">n-1</span>)</td></tr>
+        <tr><td>RapidMiner covariance matrix (slide 76)</td><td>matches <span class="tex">n-1</span>, e.g. <span class="tex">\operatorname{Var}(a_1)=0.686</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose"><p>For large <span class="tex">n</span> the difference disappears. For five students it is 25 %.</p>
+    <h3>Worked example</h3>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Student</th><th class="n">x</th><th class="n">x − x̄</th><th class="n">(x − x̄)²</th><th class="n">y</th><th class="n">y − ȳ</th><th class="n">(y − ȳ)²</th></tr></thead>
+      <tbody>
+        <tr><td>Anna</td><td class="n">2</td><td class="n">−4</td><td class="n">16</td><td class="n">50</td><td class="n">−20</td><td class="n">400</td></tr>
+        <tr><td>Ben</td><td class="n">4</td><td class="n">−2</td><td class="n">4</td><td class="n">80</td><td class="n">+10</td><td class="n">100</td></tr>
+        <tr><td>Clara</td><td class="n">6</td><td class="n">0</td><td class="n">0</td><td class="n">60</td><td class="n">−10</td><td class="n">100</td></tr>
+        <tr><td>David</td><td class="n">8</td><td class="n">+2</td><td class="n">4</td><td class="n">70</td><td class="n">0</td><td class="n">0</td></tr>
+        <tr><td>Emma</td><td class="n">10</td><td class="n">+4</td><td class="n">16</td><td class="n">90</td><td class="n">+20</td><td class="n">400</td></tr>
+      </tbody>
+      <tfoot><tr><td>Sum</td><td class="n">30</td><td class="n">0</td><td class="n">40</td><td class="n">350</td><td class="n">0</td><td class="n">1000</td></tr></tfoot>
+    </table>
+  </div>
+  <div class="prose">
+    <p>Both deviation columns sum to 0, as they always must.</p>
+    <div class="texd">\sigma_X^2 = \frac{40}{5} = 8\ \text{h}^2 \qquad\quad \sigma_Y^2 = \frac{1000}{5} = 200\ \text{points}^2</div>
+    <div class="texd">s_X^2 = \frac{40}{4} = 10\ \text{h}^2 \qquad\quad s_Y^2 = \frac{1000}{4} = 250\ \text{points}^2</div>
+    <p>Check with the shortcut: <span class="tex">\mathrm{E}(X^2) = \frac{4+16+36+64+100}{5} = 44</span> and <span class="tex">44 - 6^2 = 8</span>. ✓</p>
+    <p>Notice the units: variance is measured in hours² and points². Nobody can picture a squared exam point, which is why we need the standard deviation.</p>
+    <h3>Properties</h3>
+    <div class="texd">\operatorname{Var}(X + b) = \operatorname{Var}(X) \qquad\qquad \operatorname{Var}(aX) = a^2 \operatorname{Var}(X)</div>
+    <p>Giving every student 10 bonus points shifts the mean but leaves the spread unchanged. Measuring study time in minutes instead of hours multiplies the variance by <span class="tex">60^2 = 3600</span>.</p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="chapter" id="sd">
+  <div class="chap-head"><span class="num">04</span><h2>Standard deviation: the typical distance</h2></div>
+  <div class="prose">
+    <div class="texd">\sigma_X \;:=\; \sqrt{\operatorname{Var}(X)} \;=\; \sqrt{\mathrm{E}\!\left( (X-\mu_X)^2 \right)}</div>
+    <p>The square root undoes the squaring and brings us back to the data's own units: hours, points, euros, centimetres. Formally, <span class="tex">\sigma</span> is the root-mean-square deviation from the mean.</p>
+  </div>
+  <div class="note">
+    <span class="label">The meaning behind <span class="nc">σ</span></span>
+    <p>The standard deviation is the typical distance of a value from the mean, measured in the units of the data. Geometrically it is the side length of the average square in the panel above. Read “<span class="tex">\mu \pm \sigma</span>” as “normal values look like this”.</p>
+  </div>
+  <div class="prose">
+    <h3>Worked example</h3>
+    <div class="texd">\sigma_X = \sqrt{8} = 2\sqrt{2} \approx 2.83\ \text{h} \qquad\qquad \sigma_Y = \sqrt{200} = 10\sqrt{2} \approx 14.14\ \text{points}</div>
+    <p>In words: a typical student studied 6 hours, give or take about 3, and scored 70 points, give or take about 14. The sample versions are <span class="tex">s_X = \sqrt{10} \approx 3.16</span> h and <span class="tex">s_Y = \sqrt{250} \approx 15.81</span> points.</p>
+    <p><strong>Why not the plain average distance?</strong> The mean absolute deviation of <span class="tex">y</span> is <span class="tex">\frac{20+10+10+0+20}{5} = 12</span> points, a little less than <span class="tex">\sigma_Y \approx 14.14</span>. This is always so (<span class="tex">\text{MAD} \le \sigma</span>), because squaring gives extra weight to the large deviations of Anna and Emma. Both measure spread; <span class="tex">\sigma</span> wins because of the mathematical properties of squares.</p>
+  </div>
+
+  <div class="bench" id="ruler">
+    <div class="bench-head"><span class="bench-tag">Interactive</span><h3 class="bench-title">How much lies within k standard deviations?</h3></div>
+    <p class="bench-hint">For a normal distribution the share within <span class="tex">\mu \pm k\sigma</span> is fixed. Chebyshev's inequality gives a guarantee that holds for every distribution. The second axis row shows IQ points, which are defined to have <span class="tex">\mu = 100</span> and <span class="tex">\sigma = 15</span>.</p>
+    <div class="bench-grid">
+      <div>
+        <svg class="plot" id="sr-svg" role="img" aria-label="Normal curve with the region within k standard deviations shaded"></svg>
+        <label for="sr-k" class="small muted" style="display:block;margin-top:8px">k (number of standard deviations)</label>
+        <input type="range" id="sr-k" min="0.25" max="5" step="0.05" value="2">
+      </div>
+      <div>
+        <dl class="readout">
+          <div class="big wide"><dt>Interval</dt><dd id="sr-kv">μ ± 2.00σ</dd></div>
+          <div><dt>Normal: inside</dt><dd id="sr-norm">95.45 %</dd></div>
+          <div><dt>Any distribution: inside at least</dt><dd id="sr-cheb">75.0 %</dd></div>
+          <div><dt>Normal: beyond +kσ</dt><dd id="sr-tail">1 in 44</dd></div>
+          <div><dt>IQ range</dt><dd id="sr-iq">70 – 130</dd></div>
+        </dl>
+        <p class="small muted" style="margin-top:14px">Push k to 5: that is the bar particle physicists set before announcing a discovery. CERN announced the Higgs boson on 4 July 2012 once both experiments reached it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <div class="texd">\mathrm{P}\big(\lvert X - \mu\rvert \ge k\sigma\big) \;\le\; \frac{1}{k^2} \qquad \text{(Chebyshev, for every distribution)}</div>
+    <h3>Standardisation: the z-score</h3>
+    <p>Dividing a deviation by <span class="tex">\sigma</span> gives a unit-free score that says how many standard deviations a value lies from the mean:</p>
+    <div class="texd">z_i = \frac{x_i - \bar{x}}{\sigma_X}</div>
+    <p>Anna's 50 points give <span class="tex">z = \frac{50-70}{14.14} = -1.41</span>: she scored 1.41 standard deviations below average. z-scores let you compare apples with oranges, such as a grade in maths with a grade in German, or a sprint time with a long-jump distance in a decathlon. Pearson's <span class="tex">r</span> is built from them.</p>
+    <h3>σ in the real world</h3>
+    <ul>
+      <li><strong>IQ tests</strong> are defined to have <span class="tex">\mu = 100</span> and <span class="tex">\sigma = 15</span>, so about 68 % of people score between 85 and 115 and about 95 % between 70 and 130.</li>
+      <li><strong>Particle physics</strong> announces a discovery only at 5σ: a fluctuation that pure chance would produce about once in 3.5 million times.</li>
+      <li><strong>Six Sigma</strong>, Motorola's quality programme from the 1980s, targets 3.4 defects per million opportunities by fitting six standard deviations between the process mean and the tolerance limit.</li>
+      <li><strong>Finance</strong>: when a trader talks about volatility, they mean the standard deviation of returns. In finance, risk is essentially σ.</li>
+    </ul>
+    <h3>Back to the roulette table</h3>
+    <p>For a single 1 € bet on red, <span class="tex">\mathrm{E}(G) = -0.027</span> € but <span class="tex">\sigma_G = \sqrt{1 - (1/37)^2} \approx 1.00</span> €. The noise is about 37 times bigger than the signal.</p>
+  </div>
+  <div class="tw narrow">
+    <table>
+      <thead><tr><th></th><th class="n">Expected result</th><th class="n">Std. deviation</th><th>Who usually wins?</th></tr></thead>
+      <tbody>
+        <tr><td>You, 1,000 bets</td><td class="n">−27 €</td><td class="n">≈ 32 €</td><td>You are still ahead about 1 time in 5</td></tr>
+        <tr><td>Casino, 1,000,000 bets</td><td class="n">−27,027 €</td><td class="n">≈ 1,000 €</td><td>The casino, essentially always (27 σ)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>The expected loss grows with <span class="tex">n</span>, but the standard deviation of a sum of independent bets grows only with <span class="tex">\sqrt{n}</span>. Over many repetitions, the expectation beats the variance. That is the business model of every casino and every insurance company.</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="chapter" id="covariance">
+  <div class="chap-head"><span class="num">05</span><h2>Covariance: do two variables move together?</h2></div>
+  <div class="prose">
+    <p>So far we have looked at one variable at a time. Slide 75 asks about relationships: do students who study more also score more?</p>
+    <div class="texd">\operatorname{cov}(X,Y) \;:=\; \mathrm{E}\big( (X-\mu_X)(Y-\mu_Y) \big)</div>
+    <p>For data, with the population and the sample version:</p>
+    <div class="texd">\operatorname{cov}(x,y) = \frac{1}{n}\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y}) \qquad\qquad s_{XY} = \frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})</div>
+    <p>Shortcut: <span class="tex">\operatorname{cov}(X,Y) = \mathrm{E}(XY) - \mathrm{E}(X)\,\mathrm{E}(Y)</span>.</p>
+    <h3>Intuition: votes and rectangles</h3>
+    <p>Draw a cross through the mean point <span class="tex">(\bar{x}, \bar{y})</span>. A point in the top-right or bottom-left quadrant has both coordinates on the same side of their means, so its product <span class="tex">(x_i-\bar{x})(y_i-\bar{y})</span> is positive. A point in the other two quadrants gives a negative product. Covariance adds up these votes.</p>
+    <p>Each product is also the area of the rectangle spanned between the mean point and the data point. Rectangles in the “together” quadrants count as positive area (blue), the others as negative area (red).</p>
+  </div>
+  <div class="note">
+    <span class="label">Intuition</span>
+    <p>Covariance is the average signed area of these rectangles. Mostly blue means the variables move together; mostly red means they move in opposite directions; equal amounts cancel to zero.</p>
+  </div>
+
+  <div class="bench" id="pg">
+    <div class="bench-head"><span class="bench-tag">Interactive</span><h3 class="bench-title">The covariance playground</h3></div>
+    <p class="bench-hint">Drag the students around (or focus one with Tab and use the arrow keys). The rectangles, the table and all statistics update as you move. This panel also computes Pearson's r three different ways (section 6).</p>
+    <div class="bench-grid">
+      <div>
+        <svg class="plot" id="pg-svg" role="img" aria-label="Scatter plot of hours studied against exam points with covariance rectangles"></svg>
+        <div class="legend">
+          <span><i class="chip pos"></i>positive area: same side of both means</span>
+          <span><i class="chip neg"></i>negative area: opposite sides</span>
+          <span><i class="chip reg"></i>regression line</span>
+        </div>
+        <div class="controls">
+          <button class="btn" type="button" data-pg-preset="base">The five students</button>
+          <button class="btn" type="button" data-pg-preset="line">Perfect line</button>
+          <button class="btn" type="button" data-pg-preset="mirror">Mirrored</button>
+          <button class="btn" type="button" data-pg-preset="arch">Arch</button>
+          <button class="btn" type="button" id="pg-add">Add a student</button>
+        </div>
+        <div class="controls">
+          <button class="btn" type="button" id="pg-rect" aria-pressed="true">Rectangles</button>
+          <button class="btn" type="button" id="pg-line-t" aria-pressed="false">Regression line</button>
+          <span class="sep" aria-hidden="true"></span>
+          <span class="seg" role="group" aria-label="Unit of x">
+            <button class="btn" type="button" data-pg-unit="1" aria-pressed="true">Hours</button>
+            <button class="btn" type="button" data-pg-unit="60" aria-pressed="false">Minutes</button>
+          </span>
+        </div>
+      </div>
+      <div>
+        <dl class="readout">
+          <div class="big"><dt>Covariance (÷ n)</dt><dd id="pg-cov">28.0</dd></div>
+          <div class="big"><dt>Pearson's r</dt><dd id="pg-r">+0.700</dd></div>
+          <div><dt>Unit of cov</dt><dd id="pg-covunit">h · pts</dd></div>
+          <div><dt>Sample cov (÷ n−1)</dt><dd id="pg-covs">35.0</dd></div>
+          <div><dt>Mean x̄</dt><dd id="pg-mx">6.0 h</dd></div>
+          <div><dt>Mean ȳ</dt><dd id="pg-my">70.0 pts</dd></div>
+          <div><dt>σ of x</dt><dd id="pg-sx">2.83 h</dd></div>
+          <div><dt>σ of y</dt><dd id="pg-sy">14.14 pts</dd></div>
+          <div><dt>r² (variance explained)</dt><dd id="pg-r2">0.490</dd></div>
+          <div><dt>Students n</dt><dd id="pg-n">5</dd></div>
+          <div class="wide"><dt>Regression line</dt><dd id="pg-line">ŷ = 49.0 + 3.50 · x</dd></div>
+        </dl>
+        <div class="ways">
+          <h4>Pearson's r, three ways</h4>
+          <p><b>Normalised covariance</b><br><span id="pg-w1"></span></p>
+          <p><b>Mean product of z-scores</b><br><span id="pg-w2"></span></p>
+          <p><b>Cosine of the angle</b><br><span id="pg-w3"></span></p>
+        </div>
+      </div>
+    </div>
+    <div class="tw data-table">
+      <table>
+        <thead><tr><th>Student</th><th class="n" id="pg-thx">x (h)</th><th class="n">y (pts)</th><th class="n">x − x̄</th><th class="n">y − ȳ</th><th class="n">product</th><th><span class="muted" style="font-size:.9em">remove</span></th></tr></thead>
+        <tbody id="pg-tbody"></tbody>
+        <tfoot><tr><td>Sum</td><td></td><td></td><td class="n">0</td><td class="n">0</td><td class="n" id="pg-sum">+140</td><td></td></tr></tfoot>
+      </table>
+    </div>
+    <div class="try">
+      <span class="label">Things to try</span>
+      <ul>
+        <li>Drag Ben further up. His red rectangle grows and r drops.</li>
+        <li>Switch to minutes. The covariance jumps 60-fold, while r stays at exactly 0.700.</li>
+        <li>Load “Arch”. The pattern is obvious, yet r = 0: the red and blue areas cancel exactly.</li>
+        <li>Press “Add a student”. Finn lands exactly on both means, so his rectangle is empty. The covariance shrinks because it now divides by 6, but r does not change at all.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="prose">
+    <h3>Worked example</h3>
+    <p>With the original five students, the products are <span class="tex">+80, -20, 0, 0, +80</span>, which sum to 140:</p>
+    <div class="texd">\operatorname{cov}(x,y) = \frac{140}{5} = 28\ \text{h}\cdot\text{points} \qquad\qquad s_{XY} = \frac{140}{4} = 35</div>
+    <p>Check with the shortcut: <span class="tex">\mathrm{E}(XY) = \frac{100+320+360+560+900}{5} = 448</span> and <span class="tex">448 - 6\cdot 70 = 28</span>. ✓</p>
+    <p>The sign is positive, so more study hours tend to come with more points. But is 28 a lot? The number alone cannot tell you, and that is the main weakness of covariance.</p>
+    <h3>The problem with covariance: it depends on units</h3>
+    <p>Measure study time in minutes and the covariance becomes <span class="tex">60 \cdot 28 = 1680</span> min·points. Same students, same relationship, 60 times the number. Covariance mixes two things: the strength of the relationship and the scale of the variables.</p>
+    <p>You can see this on slide 76, the Iris covariance matrix. <span class="tex">\operatorname{cov}(a_1, a_3) = 1.274</span> and <span class="tex">\operatorname{cov}(a_1, a_4) = 0.517</span> differ by a factor of 2.5, yet the correlations on slide 77 are almost equally strong (0.872 and 0.818). The difference comes almost entirely from petal length <span class="tex">a_3</span> having a much larger variance (3.113) than petal width <span class="tex">a_4</span> (0.582).</p>
+  </div>
+  <div class="note">
+    <span class="label">Rule</span>
+    <p>Use the sign of a covariance. Don't read anything into its size. To compare strengths, normalise, which is exactly what Pearson's coefficient does.</p>
+  </div>
+  <div class="prose">
+    <h3>Properties</h3>
+    <div class="texd">\operatorname{cov}(X,X) = \operatorname{Var}(X) \qquad\quad \operatorname{cov}(X,Y) = \operatorname{cov}(Y,X)</div>
+    <div class="texd">\operatorname{cov}(aX+b,\; cY+d) = ac\,\operatorname{cov}(X,Y)</div>
+    <div class="texd">\boxed{\;\operatorname{Var}(X+Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{cov}(X,Y)\;}</div>
+    <ul>
+      <li>The covariance matrix on slide 76 holds the variances on its diagonal and is symmetric. Later in the course it is the input to PCA.</li>
+      <li>Independent variables have covariance 0. The converse is false: covariance 0 does not imply independence, as the “Arch” preset shows.</li>
+    </ul>
+  </div>
+
+  <div class="bench" id="div">
+    <div class="bench-head"><span class="bench-tag">Real world</span><h3 class="bench-title">Why diversification works</h3></div>
+    <p class="bench-hint">The boxed formula is the core of Modern Portfolio Theory (Harry Markowitz, 1952; Nobel Prize 1990). Put half your money in each of two stocks with a volatility of σ = 20 % each. The portfolio variance is <span class="tex">\tfrac14\cdot 20^2 + \tfrac14\cdot 20^2 + 2\cdot\tfrac14\cdot\rho\cdot 20\cdot 20 = 200 + 200\rho</span>. Move the correlation of the two stocks.</p>
+    <div class="bench-grid">
+      <div>
+        <label for="dv-rho" class="small muted">Correlation ρ of the two stocks: <b id="dv-rho-v" style="font-family:var(--font-mono);color:var(--ink)">0.00</b></label>
+        <input type="range" id="dv-rho" min="-1" max="1" step="0.05" value="0">
+        <div class="meter" aria-hidden="true"><div id="dv-bar" style="width:70.7%"></div></div>
+        <p class="small muted" style="margin-top:6px">Bar: portfolio risk relative to a single stock (20 %).</p>
+      </div>
+      <div>
+        <dl class="readout"><div class="big wide"><dt>Portfolio risk σ</dt><dd id="dv-sig">14.1 %</dd></div></dl>
+        <p class="small" style="margin-top:8px">At ρ = +1 diversification does nothing. At ρ = −1 the risk disappears completely. Only the covariance term makes the difference.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="chapter" id="correlation">
+  <div class="chap-head"><span class="num">06</span><h2>Pearson's correlation coefficient</h2></div>
+  <div class="prose">
+    <div class="texd">\rho_{X,Y} \;=\; \frac{\operatorname{cov}(X,Y)}{\sigma_X\,\sigma_Y} \qquad\qquad r = \frac{\sum_i (x_i-\bar{x})(y_i-\bar{y})}{\sqrt{\sum_i (x_i-\bar{x})^2}\;\sqrt{\sum_i (y_i-\bar{y})^2}}</div>
+    <p>In the right-hand formula the factors <span class="tex">\tfrac1n</span> (or <span class="tex">\tfrac{1}{n-1}</span>) appear in the numerator and the denominator and cancel. That is footnote 13 on slide 80, and it is why <span class="tex">r</span> does not care which variance convention you use.</p>
+    <h3>Three ways, one answer</h3>
+    <p><strong>1. Normalise the covariance.</strong></p>
+    <div class="texd">r = \frac{28}{\sqrt{8}\cdot\sqrt{200}} = \frac{28}{\sqrt{1600}} = \frac{28}{40} = 0.7</div>
+    <p>The sample version gives the same: <span class="tex">\frac{35}{\sqrt{10}\cdot\sqrt{250}} = \frac{35}{50} = 0.7</span>.</p>
+    <p><strong>2. Average the products of z-scores.</strong></p>
+    <div class="texd">r = \frac{1}{n}\sum_{i=1}^n z_{x,i}\, z_{y,i}</div>
+  </div>
+  <div class="tw narrow">
+    <table>
+      <thead><tr><th>Student</th><th class="n">z of x</th><th class="n">z of y</th><th class="n">product</th></tr></thead>
+      <tbody>
+        <tr><td>Anna</td><td class="n">−1.414</td><td class="n">−1.414</td><td class="n">+2.0</td></tr>
+        <tr><td>Ben</td><td class="n">−0.707</td><td class="n">+0.707</td><td class="n">−0.5</td></tr>
+        <tr><td>Clara</td><td class="n">0</td><td class="n">−0.707</td><td class="n">0</td></tr>
+        <tr><td>David</td><td class="n">+0.707</td><td class="n">0</td><td class="n">0</td></tr>
+        <tr><td>Emma</td><td class="n">+1.414</td><td class="n">+1.414</td><td class="n">+2.0</td></tr>
+      </tbody>
+      <tfoot><tr><td>Mean</td><td></td><td></td><td class="n">3.5 / 5 = 0.7</td></tr></tfoot>
+    </table>
+  </div>
+  <div class="note">
+    <span class="label">Intuition</span>
+    <p>Pearson's r is the covariance of the standardised variables. Standardising removes the units, so only the pattern is left. This is why the correlation matrix on slide 77 equals the covariance matrix you would get after z-normalising every attribute.</p>
+  </div>
+  <div class="prose">
+    <p><strong>3. Measure the angle between two vectors.</strong> Collect the deviations into <span class="tex">\vec{u} = (-4,-2,0,2,4)</span> and <span class="tex">\vec{v} = (-20,10,-10,0,20)</span>:</p>
+    <div class="texd">r = \frac{\vec{u}\cdot\vec{v}}{\lVert\vec{u}\rVert\,\lVert\vec{v}\rVert} = \cos\theta = \frac{140}{\sqrt{40}\cdot\sqrt{1000}} = \frac{140}{200} = 0.7 \quad\Rightarrow\quad \theta \approx 45.6^\circ</div>
+    <p>So <span class="tex">r</span> is the cosine of the angle between the centred data vectors. <span class="tex">r = 1</span> means they point the same way, <span class="tex">r = 0</span> means they are perpendicular, <span class="tex">r = -1</span> means they point in opposite directions. The bound <span class="tex">-1 \le r \le 1</span> is the Cauchy–Schwarz inequality, which in statistical language reads <span class="tex">\lvert\operatorname{cov}(X,Y)\rvert \le \sigma_X\sigma_Y</span>. The playground above computes all three versions live.</p>
+    <h3>Units no longer matter</h3>
+    <p>In minutes: <span class="tex">r = \frac{1680}{(60\sqrt{8})\cdot 14.14} = \frac{1680}{2400} = 0.7</span>. In general <span class="tex">\rho_{aX+b,\;cY+d} = \operatorname{sign}(ac)\,\rho_{X,Y}</span>: shifting or rescaling with positive factors never changes <span class="tex">r</span>.</p>
+    <h3>What does r = 0.7 actually mean?</h3>
+    <p><strong>Direction and straightness.</strong> It is positive, and the points cluster fairly well around a rising straight line. <span class="tex">r</span> does not measure the slope: a line with slope 0.01 and a line with slope 100 both give <span class="tex">r = 1</span> if the points lie exactly on them.</p>
+    <p><strong><span class="tex">r^2</span> is the share of variance explained by the line.</strong> The best-fitting line <span class="tex">\hat{y} = a + b\,x</span> has</p>
+    <div class="texd">b = \frac{\operatorname{cov}(x,y)}{\sigma_X^2} = \frac{28}{8} = 3.5\ \tfrac{\text{points}}{\text{hour}}</div>
+    <div class="texd">a = \bar{y} - b\,\bar{x} = 70 - 3.5\cdot 6 = 49</div>
+    <p>Its residuals are <span class="tex">-6, +17, -10, -7, +6</span>, so</p>
+    <div class="texd">R^2 = 1 - \frac{\sum(y_i-\hat{y}_i)^2}{\sum(y_i-\bar{y})^2} = 1 - \frac{510}{1000} = 0.49 = r^2</div>
+  </div>
+  <div class="note">
+    <span class="label">A sobering number</span>
+    <p>r = 0.7 sounds strong, yet study hours explain only 49 % of the variation in exam points. The other 51 % comes from talent, sleep, luck, and Ben.</p>
+  </div>
+  <div class="prose">
+    <p><strong>Rules of thumb</strong> (Cohen, 1988). They depend heavily on the field: in physics, r = 0.9 can mean embarrassingly poor calibration, while in psychology or medicine r = 0.3 can be an important finding.</p>
+  </div>
+  <div class="tw narrow">
+    <table>
+      <thead><tr><th class="n">|r|</th><th>Typical label</th></tr></thead>
+      <tbody>
+        <tr><td class="n">&lt; 0.1</td><td>negligible</td></tr>
+        <tr><td class="n">0.1 – 0.3</td><td>weak</td></tr>
+        <tr><td class="n">0.3 – 0.5</td><td>moderate</td></tr>
+        <tr><td class="n">&gt; 0.5</td><td>strong</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <h3>From slide 76 to slide 77</h3>
+    <p>Every entry of the correlation matrix can be computed from the covariance matrix:</p>
+    <div class="texd">\rho_{a_3,a_4} = \frac{1.296}{\sqrt{3.113 \cdot 0.582}} \approx 0.963</div>
+    <div class="texd">\rho_{a_1,a_2} = \frac{-0.039}{\sqrt{0.686\cdot 0.188}} \approx -0.109</div>
+    <p>The <code>label</code> row shows “?” because Pearson's r needs numbers, and species names have no mean.</p>
+  </div>
+  <div class="story">
+    <span class="label">History: whose coefficient is it?</span>
+    <p>Francis Galton came up with the idea of “co-relation” in 1888 while studying the heights of parents and children. He noticed that children of very tall parents are on average less extreme, “regression towards mediocrity”, which is where the word regression comes from. Karl Pearson, his protégé, gave the coefficient its modern form in 1895–96. The French physicist Auguste Bravais had written down essentially the same formula in 1846. Statisticians call this Stigler's law of eponymy: no scientific discovery is named after its original discoverer. Stephen Stigler credited the law to the sociologist Robert Merton, so the law obeys itself.</p>
+  </div>
+
+  <div class="bench" id="guess">
+    <div class="bench-head"><span class="bench-tag">Game</span><h3 class="bench-title">Guess the correlation</h3></div>
+    <p class="bench-hint">Estimate r for the cloud, then check. After a few rounds most people get within 0.1. A good warm-up before looking at slide 77.</p>
+    <div class="bench-grid">
+      <div>
+        <svg class="plot" id="gr-svg" role="img" aria-label="A random point cloud whose correlation you have to guess" style="max-width:440px"></svg>
+      </div>
+      <div>
+        <label for="gr-in" class="small muted">Your guess: <b id="gr-val" style="font-family:var(--font-mono);color:var(--ink);font-size:1.1rem">+0.00</b></label>
+        <input type="range" id="gr-in" min="-1" max="1" step="0.01" value="0">
+        <div class="controls">
+          <button class="btn primary" type="button" id="gr-check">Check</button>
+          <button class="btn" type="button" id="gr-next">Next cloud</button>
+        </div>
+        <p class="gr-result" id="gr-res" aria-live="polite"></p>
+        <dl class="readout">
+          <div><dt>Rounds</dt><dd id="gr-rounds">0</dd></div>
+          <div><dt>Average error</dt><dd id="gr-mae">–</dd></div>
+          <div><dt>Best guess error</dt><dd id="gr-best">–</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="chapter" id="pitfalls">
+  <div class="chap-head"><span class="num">07</span><h2>Where correlation fails you</h2></div>
+  <div class="prose">
+    <p>A single number cannot describe a whole scatter plot. These four cases show what r misses. That is why slide 75 lists scatter plots right next to the matrices.</p>
+  </div>
+
+  <div class="bench" id="pf">
+    <div class="tabs" role="tablist" aria-label="Pitfalls">
+      <button class="btn" type="button" role="tab" data-pf-tab="curve" aria-selected="true">Curved</button>
+      <button class="btn" type="button" role="tab" data-pf-tab="outlier" aria-selected="false">One outlier</button>
+      <button class="btn" type="button" role="tab" data-pf-tab="ansc" aria-selected="false">Anscombe's quartet</button>
+      <button class="btn" type="button" role="tab" data-pf-tab="simpson" aria-selected="false">Simpson's paradox (Iris)</button>
+    </div>
+    <div class="bench-grid">
+      <div>
+        <svg class="plot" id="pf-svg" role="img" aria-label="Scatter plot for the selected pitfall"></svg>
+      </div>
+      <div>
+        <div id="pf-p-curve">
+          <h3 class="bench-title">r only sees straight lines</h3>
+          <dl class="readout" style="margin:12px 0"><div class="big wide"><dt>Pearson's r</dt><dd id="pf-r-curve">–</dd></div></dl>
+          <p class="small">Here <span class="tex">y = x^2</span> plus a little noise, so y is almost completely determined by x. Yet r is about 0, because the left half falls and the right half rises. r = 0 means “no linear relationship”, which is a much weaker statement than “no relationship”.</p>
+          <p class="small">For monotone but curved relationships use Spearman's rank correlation. For anything else, look at the scatter plot or use mutual information from the information-theory part of the course.</p>
+        </div>
+        <div id="pf-p-outlier" hidden>
+          <h3 class="bench-title">One point can decide everything</h3>
+          <dl class="readout" style="margin:12px 0"><div class="big wide"><dt>Pearson's r</dt><dd id="pf-r-out">–</dd></div></dl>
+          <p class="small">The 30 blue points have a correlation of exactly 0. Drag the red point. One observation out of 31 is enough to manufacture a strong correlation, or to destroy one.</p>
+          <p class="small">Always plot before you trust r, and check whether a single row drives the result.</p>
+        </div>
+        <div id="pf-p-ansc" hidden>
+          <h3 class="bench-title">Anscombe's quartet (1973)</h3>
+          <div class="subtabs" role="group" aria-label="Data set">
+            <button class="btn" type="button" data-ans="0" aria-pressed="true">I</button>
+            <button class="btn" type="button" data-ans="1" aria-pressed="false">II</button>
+            <button class="btn" type="button" data-ans="2" aria-pressed="false">III</button>
+            <button class="btn" type="button" data-ans="3" aria-pressed="false">IV</button>
+          </div>
+          <dl class="readout">
+            <div><dt>Mean x</dt><dd id="pf-a-mx"></dd></div>
+            <div><dt>Mean y</dt><dd id="pf-a-my"></dd></div>
+            <div><dt>Sample var x</dt><dd id="pf-a-vx"></dd></div>
+            <div><dt>Sample var y</dt><dd id="pf-a-vy"></dd></div>
+            <div><dt>Pearson's r</dt><dd id="pf-a-r"></dd></div>
+            <div><dt>Line</dt><dd id="pf-a-line"></dd></div>
+          </dl>
+          <p class="small" style="margin-top:12px">The statistician Francis Anscombe built four data sets with the same means, variances, correlation and regression line. Click through them: they look nothing alike. A modern, more playful version is the Datasaurus Dozen (Matejka &amp; Fitzmaurice, 2017), a dinosaur with the same summary statistics as a star and a bullseye.</p>
+        </div>
+        <div id="pf-p-simpson" hidden>
+          <h3 class="bench-title">Simpson's paradox in the slide data</h3>
+          <p class="small" style="margin-top:8px">The “example data set” on slide 70 is Fisher's Iris data (1936). <span class="tex">a_1</span> is sepal length and <span class="tex">a_2</span> sepal width; the colours on the slides are the three species.</p>
+          <div class="sp-legend">
+            <div><i class="mk c0"></i>setosa<b id="pf-s-r0"></b></div>
+            <div><i class="mk c1"></i>versicolor<b id="pf-s-r1"></b></div>
+            <div><i class="mk c2"></i>virginica<b id="pf-s-r2"></b></div>
+            <div><i class="mk pl"></i>all 150 flowers pooled<b id="pf-s-rall"></b></div>
+          </div>
+          <div class="controls" style="margin-top:4px"><button class="btn" type="button" id="pf-split" aria-pressed="true">Split by species</button></div>
+          <p class="small" style="margin-top:12px">Within each species the relationship is clearly positive. Pooled together it turns slightly negative, because setosa (short but wide sepals) sits in a different corner from the other two. That is why slide 75 says “stratify by class”. RapidMiner shows −0.109 instead of −0.118 because the Iris versions in circulation differ in a few values (Bezdek et al., “Will the real iris data please stand up?”, 1999).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>The most famous real case of Simpson's paradox is UC Berkeley's graduate admissions in 1973. Overall they seemed to favour men, but department by department women were admitted at similar or higher rates. Women had simply applied more often to the departments that rejected most applicants.</p>
+    <h3>Correlation is not causation</h3>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Correlation</th><th>Explanation</th></tr></thead>
+      <tbody>
+        <tr><td>Ice-cream sales and drownings</td><td>Hot weather drives both. This is a confounder.</td></tr>
+        <tr><td>Stork pairs and birth rate across 17 European countries (r ≈ 0.62, p = 0.008; R. Matthews, “Storks deliver babies”, 2000)</td><td>Large countries have more storks and more babies.</td></tr>
+        <tr><td>Chocolate consumption and Nobel prizes per capita (r ≈ 0.79; F. Messerli, NEJM, 2012)</td><td>Wealth and research funding, among other things. The paper was tongue-in-cheek.</td></tr>
+        <tr><td>Films starring Nicolas Cage and people who drowned by falling into a pool (r ≈ 0.67; Tyler Vigen, Spurious Correlations)</td><td>Pure coincidence. Search enough pairs of variables and something will correlate.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>A correlation can arise because X causes Y, because Y causes X, because a third variable drives both, because of how the data were selected, or by chance. Only an experiment, or very careful causal reasoning, separates these.</p>
+  </div>
+  <div class="story">
+    <span class="label">Data-science cautionary tale: Google Flu Trends</span>
+    <p>In 2008 Google started predicting flu activity from search queries. It chose the roughly 45 queries whose frequency best matched official CDC flu data, out of 50 million candidates. It worked well at first, but in the 2012/13 season it overestimated the flu peak by about a factor of two (Lazer et al., Science, 2014). With 50 million candidates, some terms correlated with flu simply because they shared its winter season. Google stopped publishing the estimates in 2015.</p>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="chapter" id="cheatsheet">
+  <div class="chap-head"><span class="num">08</span><h2>Cheat sheet</h2></div>
+  <div class="tw">
+    <table>
+      <thead><tr><th></th><th>Random variable</th><th>Data version</th><th>Units</th><th>Range</th><th>Read it as</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Expectation</strong></td><td><span class="tex">\sum_x x\,\mathrm{P}(X=x)</span></td><td><span class="tex">\frac1n\sum x_i</span></td><td>like X</td><td>any</td><td>balance point, long-run average</td></tr>
+        <tr><td><strong>Variance</strong></td><td><span class="tex">\mathrm{E}\big((X-\mu)^2\big)</span></td><td><span class="tex">\frac{1}{n}\sum(x_i-\bar{x})^2</span></td><td>X-units²</td><td>≥ 0</td><td>mean squared miss when guessing μ</td></tr>
+        <tr><td><strong>Std. deviation</strong></td><td><span class="tex">\sqrt{\operatorname{Var}(X)}</span></td><td><span class="tex">\sqrt{\tfrac1n\sum(x_i-\bar x)^2}</span></td><td>like X</td><td>≥ 0</td><td>typical distance from the mean</td></tr>
+        <tr><td><strong>Covariance</strong></td><td><span class="tex">\mathrm{E}\big((X-\mu_X)(Y-\mu_Y)\big)</span></td><td><span class="tex">\frac{1}{n}\sum(x_i-\bar{x})(y_i-\bar{y})</span></td><td>X-units · Y-units</td><td>any</td><td>average signed rectangle; trust only the sign</td></tr>
+        <tr><td><strong>Pearson's r</strong></td><td><span class="tex">\dfrac{\operatorname{cov}(X,Y)}{\sigma_X\sigma_Y}</span></td><td><span class="tex">\frac1n\sum z_{x,i}\,z_{y,i}</span></td><td>none</td><td>[−1, 1]</td><td>closeness to a straight line; r² = variance explained</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose"><h3>Running example, all results</h3></div>
+  <div class="tw narrow">
+    <table>
+      <thead><tr><th></th><th class="n">Population (÷ n)</th><th class="n">Sample (÷ n−1)</th></tr></thead>
+      <tbody>
+        <tr><td>Means x̄, ȳ</td><td class="n">6 h, 70 pts</td><td class="n">6 h, 70 pts</td></tr>
+        <tr><td>Variances of x, y</td><td class="n">8, 200</td><td class="n">10, 250</td></tr>
+        <tr><td>Std. deviations of x, y</td><td class="n">2.83 h, 14.14 pts</td><td class="n">3.16 h, 15.81 pts</td></tr>
+        <tr><td>Covariance</td><td class="n">28</td><td class="n">35</td></tr>
+        <tr><td>Pearson's r</td><td class="n">0.7</td><td class="n">0.7</td></tr>
+        <tr><td>Regression line</td><td class="n">ŷ = 49 + 3.5x</td><td class="n">same</td></tr>
+        <tr><td>r²</td><td class="n">0.49</td><td class="n">0.49</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="chapter" id="quiz">
+  <div class="chap-head"><span class="num">09</span><h2>Check yourself</h2></div>
+  <details class="q">
+    <summary>A sixth student, Finn, studied 6 h and scored 70 points, exactly the means. What happens to the means, the sum of the products and r?</summary>
+    <div class="a"><p>The means stay at 6 and 70. Finn's rectangle has area 0, so the sums of squares (40 and 1000) and the sum of products (140) stay the same, but now <span class="tex">n = 6</span>. The covariance shrinks to <span class="tex">140/6 \approx 23.3</span> and the variances to <span class="tex">40/6</span> and <span class="tex">1000/6</span>. r stays at <span class="tex">\frac{140}{\sqrt{40}\sqrt{1000}} = 0.7</span> because the factors <span class="tex">\frac1n</span> cancel. Try it with “Add a student” in the playground.</p></div>
+  </details>
+  <details class="q">
+    <summary>The professor adds 5 bonus points to everyone and converts the score to a percentage of a 120-point maximum. What happens to σ of y, the covariance and r?</summary>
+    <div class="a"><p>The new score is <span class="tex">y' = \frac{100}{120}(y + 5)</span>. Adding 5 changes nothing about the spread. Multiplying by <span class="tex">\frac56</span> scales <span class="tex">\sigma_Y</span> to <span class="tex">\frac56 \cdot 14.14 \approx 11.79</span> and the covariance to <span class="tex">\frac56\cdot 28 \approx 23.3</span>. r stays at 0.7.</p></div>
+  </details>
+  <details class="q">
+    <summary>Two variables have covariance 0. Are they independent?</summary>
+    <div class="a"><p>Not necessarily. They are only uncorrelated: there is no linear relationship. Example: <span class="tex">X</span> uniform on <span class="tex">\{-1, 0, 1\}</span> and <span class="tex">Y = X^2</span>. Then <span class="tex">\operatorname{cov}(X,Y) = \mathrm{E}(X^3) - \mathrm{E}(X)\,\mathrm{E}(X^2) = 0 - 0 = 0</span>, although <span class="tex">Y</span> is a function of <span class="tex">X</span>. The “Arch” preset and the “Curved” pitfall show the same thing.</p></div>
+  </details>
+  <details class="q">
+    <summary>A newspaper reports: “Cities with more firefighters have more fire damage (r = 0.8).” Should a city fire its firefighters?</summary>
+    <div class="a"><p>No. City size, and the size of each fire, is a confounder: big fires get more firefighters sent to them and cause more damage. The correlation is real, but it does not run in the causal direction the headline suggests.</p></div>
+  </details>
+  <details class="q">
+    <summary>Without a calculator: which is larger for the running example, the mean absolute deviation of x or σ of x?</summary>
+    <div class="a"><p>MAD <span class="tex">= \frac{4+2+0+2+4}{5} = 2.4</span> h, while <span class="tex">\sigma_X = 2.83</span> h. As always, <span class="tex">\text{MAD} \le \sigma</span>.</p></div>
+  </details>
+</section>
+
+<!-- 10 -->
+<section class="chapter" id="python">
+  <div class="chap-head"><span class="num">10</span><h2>Try it in Python</h2></div>
+  <div class="code-wrap">
+    <button class="btn" type="button" id="copy-py">Copy</button>
+<pre class="code" id="py-code">import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({
+    "student": ["Anna", "Ben", "Clara", "David", "Emma"],
+    "hours":   [2, 4, 6, 8, 10],
+    "points":  [50, 80, 60, 70, 90],
+})
+
+x, y = df["hours"], df["points"]
+print(x.mean(), y.mean())                 <span class="c"># 6.0  70.0</span>
+print(np.var(x), x.var())                 <span class="c"># 8.0  10.0   numpy divides by n, pandas by n-1</span>
+print(np.std(y), y.std())                 <span class="c"># 14.142  15.811</span>
+print(df[["hours", "points"]].cov())      <span class="c"># sample covariance matrix: 35 off-diagonal</span>
+print(df[["hours", "points"]].corr())     <span class="c"># 0.7, whichever convention you use</span>
+
+<span class="c"># Pearson's r as the mean product of z-scores</span>
+zx = (x - x.mean()) / np.std(x)
+zy = (y - y.mean()) / np.std(y)
+print((zx * zy).mean())                   <span class="c"># 0.7</span>
+
+<span class="c"># Simpson's paradox in iris</span>
+from sklearn.datasets import load_iris
+iris = load_iris(as_frame=True).frame
+print(iris.iloc[:, 0].corr(iris.iloc[:, 1]))     <span class="c"># about -0.12</span>
+for species, g in iris.groupby("target"):
+    print(species, g.iloc[:, 0].corr(g.iloc[:, 1]))  <span class="c"># +0.74, +0.53, +0.46</span></pre>
+  </div>
+  <div class="prose">
+    <p>In RapidMiner (now Altair AI Studio), the operators <em>Covariance Matrix</em> and <em>Correlation Matrix</em> produce slides 76 and 77. Run them once on the full Iris set and once after <em>Filter Examples</em> on a single species to find Simpson's paradox yourself.</p>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">Data Science – Platforms · WiSe 26/27 · Class 2 companion. Simulated data in the die, roulette and correlation panels; Anscombe's published values; Iris from the UCI repository.</div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+(() => {
+"use strict";
+const IRIS = [[5.1,3.5,0],[4.9,3.0,0],[4.7,3.2,0],[4.6,3.1,0],[5.0,3.6,0],[5.4,3.9,0],[4.6,3.4,0],[5.0,3.4,0],[4.4,2.9,0],[4.9,3.1,0],[5.4,3.7,0],[4.8,3.4,0],[4.8,3.0,0],[4.3,3.0,0],[5.8,4.0,0],[5.7,4.4,0],[5.4,3.9,0],[5.1,3.5,0],[5.7,3.8,0],[5.1,3.8,0],[5.4,3.4,0],[5.1,3.7,0],[4.6,3.6,0],[5.1,3.3,0],[4.8,3.4,0],[5.0,3.0,0],[5.0,3.4,0],[5.2,3.5,0],[5.2,3.4,0],[4.7,3.2,0],[4.8,3.1,0],[5.4,3.4,0],[5.2,4.1,0],[5.5,4.2,0],[4.9,3.1,0],[5.0,3.2,0],[5.5,3.5,0],[4.9,3.6,0],[4.4,3.0,0],[5.1,3.4,0],[5.0,3.5,0],[4.5,2.3,0],[4.4,3.2,0],[5.0,3.5,0],[5.1,3.8,0],[4.8,3.0,0],[5.1,3.8,0],[4.6,3.2,0],[5.3,3.7,0],[5.0,3.3,0],[7.0,3.2,1],[6.4,3.2,1],[6.9,3.1,1],[5.5,2.3,1],[6.5,2.8,1],[5.7,2.8,1],[6.3,3.3,1],[4.9,2.4,1],[6.6,2.9,1],[5.2,2.7,1],[5.0,2.0,1],[5.9,3.0,1],[6.0,2.2,1],[6.1,2.9,1],[5.6,2.9,1],[6.7,3.1,1],[5.6,3.0,1],[5.8,2.7,1],[6.2,2.2,1],[5.6,2.5,1],[5.9,3.2,1],[6.1,2.8,1],[6.3,2.5,1],[6.1,2.8,1],[6.4,2.9,1],[6.6,3.0,1],[6.8,2.8,1],[6.7,3.0,1],[6.0,2.9,1],[5.7,2.6,1],[5.5,2.4,1],[5.5,2.4,1],[5.8,2.7,1],[6.0,2.7,1],[5.4,3.0,1],[6.0,3.4,1],[6.7,3.1,1],[6.3,2.3,1],[5.6,3.0,1],[5.5,2.5,1],[5.5,2.6,1],[6.1,3.0,1],[5.8,2.6,1],[5.0,2.3,1],[5.6,2.7,1],[5.7,3.0,1],[5.7,2.9,1],[6.2,2.9,1],[5.1,2.5,1],[5.7,2.8,1],[6.3,3.3,2],[5.8,2.7,2],[7.1,3.0,2],[6.3,2.9,2],[6.5,3.0,2],[7.6,3.0,2],[4.9,2.5,2],[7.3,2.9,2],[6.7,2.5,2],[7.2,3.6,2],[6.5,3.2,2],[6.4,2.7,2],[6.8,3.0,2],[5.7,2.5,2],[5.8,2.8,2],[6.4,3.2,2],[6.5,3.0,2],[7.7,3.8,2],[7.7,2.6,2],[6.0,2.2,2],[6.9,3.2,2],[5.6,2.8,2],[7.7,2.8,2],[6.3,2.7,2],[6.7,3.3,2],[7.2,3.2,2],[6.2,2.8,2],[6.1,3.0,2],[6.4,2.8,2],[7.2,3.0,2],[7.4,2.8,2],[7.9,3.8,2],[6.4,2.8,2],[6.3,2.8,2],[6.1,2.6,2],[7.7,3.0,2],[6.3,3.4,2],[6.4,3.1,2],[6.0,3.0,2],[6.9,3.1,2],[6.7,3.1,2],[6.9,3.1,2],[5.8,2.7,2],[6.8,3.2,2],[6.7,3.3,2],[6.7,3.0,2],[6.3,2.5,2],[6.5,3.0,2],[6.2,3.4,2],[5.9,3.0,2]];
+const SVGNS = "http://www.w3.org/2000/svg";
+const MINUS = "−";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+function S(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+function set(id, v) { const e = document.getElementById(id); if (e) e.textContent = v; }
+function f(v, d = 2) { if (!isFinite(v)) return "–"; let s = (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d); return s[0] === "-" ? MINUS + s.slice(1) : s; }
+function fs(v, d = 2) { if (!isFinite(v)) return "–"; const s = f(v, d); return (v >= 0.5 * Math.pow(10, -d) ? "+" : "") + s; }
+function thousands(n) { return Math.round(n).toLocaleString("en-US"); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+function stats(xs, ys) {
+  const n = xs.length, mx = mean(xs), my = mean(ys);
+  let sxx = 0, syy = 0, sxy = 0;
+  for (let i = 0; i < n; i++) { const dx = xs[i] - mx, dy = ys[i] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+  return { n, mx, my, sxx, syy, sxy, cov: sxy / n, sx: Math.sqrt(sxx / n), sy: Math.sqrt(syy / n), r: sxx > 1e-12 && syy > 1e-12 ? sxy / Math.sqrt(sxx * syy) : NaN };
+}
+function lin(d0, d1, r0, r1) { const k = (r1 - r0) / (d1 - d0); const s = v => r0 + (v - d0) * k; s.inv = p => d0 + (p - r0) / k; return s; }
+function svgPoint(svg, ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function randn(rng) { let u = 0; while (u === 0) u = rng(); const v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function exactCorr(rng, n, r) {
+  let x = Array.from({ length: n }, () => randn(rng)), e = Array.from({ length: n }, () => randn(rng));
+  const mx = mean(x); x = x.map(v => v - mx); const sdx = Math.sqrt(mean(x.map(v => v * v))); x = x.map(v => v / sdx);
+  const me = mean(e); e = e.map(v => v - me);
+  const proj = x.reduce((s, v, i) => s + v * e[i], 0) / x.reduce((s, v) => s + v * v, 0);
+  e = e.map((v, i) => v - proj * x[i]); const sde = Math.sqrt(mean(e.map(v => v * v))); e = e.map(v => v / sde);
+  const k = Math.sqrt(Math.max(0, 1 - r * r));
+  return { xs: x, ys: x.map((v, i) => r * v + k * e[i]) };
+}
+
+/* tooltip */
+const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; tip.setAttribute("role", "status"); document.body.appendChild(tip);
+let dragging = false;
+function moveTip(e) { tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px"; }
+function bindTip(node, textFn) {
+  node.addEventListener("pointerenter", e => { if (dragging) return; tip.textContent = textFn(); tip.hidden = false; moveTip(e); });
+  node.addEventListener("pointermove", e => { if (dragging) { tip.hidden = true; return; } tip.textContent = textFn(); tip.hidden = false; moveTip(e); });
+  node.addEventListener("pointerleave", () => { tip.hidden = true; });
+}
+window.addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+
+function draggable(node, svg, onDrag) {
+  node.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    try { node.focus({ preventScroll: true }); } catch (_) {}
+    node.setPointerCapture(e.pointerId); node.classList.add("dragging"); dragging = true; tip.hidden = true;
+    const mv = ev => onDrag(svgPoint(svg, ev));
+    const up = () => { dragging = false; node.classList.remove("dragging"); node.removeEventListener("pointermove", mv); node.removeEventListener("pointerup", up); node.removeEventListener("pointercancel", up); };
+    node.addEventListener("pointermove", mv); node.addEventListener("pointerup", up); node.addEventListener("pointercancel", up);
+  });
+}
+
+/* axes + millimetre grid */
+let clipSeq = 0;
+function stepsOf(d, step) { const out = []; if (!step) return out; const s0 = Math.ceil(d[0] / step - 1e-9); for (let i = s0; ; i++) { const v = i * step; if (v > d[1] + 1e-9) break; out.push(+v.toFixed(10)); } return out; }
+function tickFmt(v) { const s = String(+v.toFixed(6)); return s[0] === "-" ? MINUS + s.slice(1) : s; }
+function frame(svg, o) {
+  clear(svg); svg.setAttribute("viewBox", `0 0 ${o.W} ${o.H}`);
+  const L = o.m.l, R = o.W - o.m.r, T = o.m.t, B = o.H - o.m.b;
+  const sx = lin(o.x[0], o.x[1], L, R), sy = lin(o.y[0], o.y[1], B, T);
+  const id = "clip" + (++clipSeq);
+  S("rect", { x: L, y: T, width: R - L, height: B - T }, S("clipPath", { id }, S("defs", null, svg)));
+  const g = S("g", null, svg);
+  stepsOf(o.x, o.xMinor).forEach(v => S("line", { x1: sx(v), x2: sx(v), y1: T, y2: B, class: "g-minor" }, g));
+  stepsOf(o.y, o.yMinor).forEach(v => S("line", { x1: L, x2: R, y1: sy(v), y2: sy(v), class: "g-minor" }, g));
+  stepsOf(o.x, o.xMajor).forEach(v => S("line", { x1: sx(v), x2: sx(v), y1: T, y2: B, class: "g-major" }, g));
+  stepsOf(o.y, o.yMajor).forEach(v => S("line", { x1: L, x2: R, y1: sy(v), y2: sy(v), class: "g-major" }, g));
+  S("line", { x1: L, x2: R, y1: B, y2: B, class: "axis" }, g);
+  if (!o.noYAxis) S("line", { x1: L, x2: L, y1: T, y2: B, class: "axis" }, g);
+  (o.xTicks || []).forEach(v => { S("text", { x: sx(v), y: B + 18, "text-anchor": "middle", class: "tick" }, g).textContent = (o.xFmt || tickFmt)(v); });
+  (o.yTicks || []).forEach(v => { S("text", { x: L - 8, y: sy(v) + 4, "text-anchor": "end", class: "tick" }, g).textContent = (o.yFmt || tickFmt)(v); });
+  if (o.xLabel) S("text", { x: (L + R) / 2, y: o.H - 8, "text-anchor": "middle", class: "axlabel" }, g).textContent = o.xLabel;
+  if (o.yLabel) { const cy = (T + B) / 2; S("text", { x: 14, y: cy, "text-anchor": "middle", class: "axlabel", transform: `rotate(-90 14 ${cy})` }, g).textContent = o.yLabel; }
+  return { sx, sy, L, R, T, B, clip: `url(#${id})` };
+}
+function keyMove(e, fn) {
+  const big = e.shiftKey; let used = true;
+  if (e.key === "ArrowLeft") fn(-1, 0, big); else if (e.key === "ArrowRight") fn(1, 0, big);
+  else if (e.key === "ArrowUp") fn(0, 1, big); else if (e.key === "ArrowDown") fn(0, -1, big); else used = false;
+  if (used) e.preventDefault();
+}
+
+/* ---------- KaTeX ---------- */
+function renderMath() {
+  if (!window.katex) return;
+  $$(".tex").forEach(el => { try { katex.render(el.textContent, el, { throwOnError: false, displayMode: false }); } catch (_) {} });
+  $$(".texd").forEach(el => { try { katex.render(el.textContent, el, { throwOnError: false, displayMode: true }); } catch (_) {} });
+}
+
+/* ---------- 2: die ---------- */
+function initDie() {
+  const svg = $("#die-svg"); const W = 640, H = 262, m = { l: 52, r: 16, t: 22, b: 80 };
+  const inputs = [1, 2, 3, 4, 5, 6].map(i => $("#die-w" + i));
+  const PRE = { fair: [5, 5, 5, 5, 5, 5], ends: [5, 0, 0, 0, 0, 5], mid: [0, 0, 5, 5, 0, 0], loaded: [2, 2, 2, 2, 2, 10], four: [0, 0, 0, 10, 0, 0] };
+  function probs() { let w = inputs.map(i => +i.value); let s = w.reduce((a, b) => a + b, 0); if (s === 0) { w = [1, 1, 1, 1, 1, 1]; s = 6; } return w.map(v => v / s); }
+  function draw() {
+    const P = probs();
+    const E = P.reduce((s, p, i) => s + p * (i + 1), 0);
+    const V = P.reduce((s, p, i) => s + p * (i + 1 - E) ** 2, 0), sd = Math.sqrt(V);
+    const maxP = Math.max(...P); const ymax = [0.2, 0.4, 0.6, 0.8, 1].find(v => v >= maxP - 1e-9);
+    const q = ymax / 4;
+    const F = frame(svg, { W, H, m, x: [0.5, 6.5], y: [0, ymax], yMajor: q, yTicks: [0, q, 2 * q, 3 * q, ymax], yFmt: v => Math.round(v * 100) + "%", xTicks: [1, 2, 3, 4, 5, 6], yLabel: "probability" });
+    const g = S("g", null, svg);
+    P.forEach((p, i) => {
+      const X = F.sx(i + 1), w = 46, x0 = X - w / 2, x1 = X + w / 2, y = F.sy(p), B = F.B;
+      if (B - y > 0.5) {
+        const r = Math.min(4, (B - y) / 2);
+        const bar = S("path", { d: `M${x0} ${B}V${y + r}Q${x0} ${y} ${x0 + r} ${y}H${x1 - r}Q${x1} ${y} ${x1} ${y + r}V${B}Z`, class: "bar" }, g);
+        bindTip(bar, () => `Face ${i + 1}: P = ${f(p * 100, 1)} %`);
+        S("text", { x: X, y: y - 6, "text-anchor": "middle", class: "barval" }, g).textContent = f(p * 100, 1) + "%";
+      }
+      set("die-p" + (i + 1), f(p * 100, 0) + "%");
+    });
+    const B = F.B, X = F.sx(E);
+    S("polygon", { points: `${X},${B + 26} ${X - 9},${B + 42} ${X + 9},${B + 42}`, class: "fulcrum" }, g);
+    if (sd > 1e-9) {
+      const a = Math.max(F.L, F.sx(E - sd)), b = Math.min(F.R, F.sx(E + sd)), yb = B + 52;
+      S("path", { d: `M${a} ${yb - 5}V${yb}H${b}V${yb - 5}`, class: "bracket" }, g);
+    }
+    const lx = Math.min(F.R - 80, Math.max(F.L + 80, X));
+    S("text", { x: lx, y: B + 74, "text-anchor": "middle", class: "flabel" }, g).textContent = `E = ${f(E, 2)}   ±σ = ${f(sd, 2)}`;
+    set("die-e", f(E, 2)); set("die-var", f(V, 2)); set("die-sd", f(sd, 2));
+  }
+  inputs.forEach(i => i.addEventListener("input", draw));
+  $$("[data-die]").forEach(b => b.addEventListener("click", () => { PRE[b.dataset.die].forEach((v, i) => { inputs[i].value = v; }); draw(); }));
+  draw();
+}
+
+/* ---------- 2: roulette ---------- */
+function initRoulette() {
+  const svg = $("#rl-svg"); const W = 640, H = 290, m = { l: 62, r: 18, t: 16, b: 46 };
+  const MAXN = 1000000; const bal = new Int32Array(MAXN + 1); let n = 0; let rng = mulberry32(20261011);
+  const P = 18 / 37, MU = -1 / 37, SIG = Math.sqrt(1 - MU * MU), YD = [-0.6, 0.6];
+  function spin(k) { k = Math.min(k, MAXN - n); for (let i = 0; i < k; i++) { bal[n + 1] = bal[n] + (rng() < P ? 1 : -1); n++; } draw(); }
+  const kfmt = v => v >= 1e6 ? (v / 1e6) + "M" : v >= 1e3 ? (v / 1e3) + "k" : String(v);
+  const clampY = v => Math.max(YD[0] - 0.05, Math.min(YD[1] + 0.05, v));
+  function draw() {
+    const xmax = Math.max(100, Math.pow(10, Math.ceil(Math.log10(Math.max(n, 1)) - 1e-9)));
+    clear(svg); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const L = m.l, R = W - m.r, T = m.t, B = H - m.b, LG = Math.log10(xmax);
+    const lx = v => L + Math.log10(v) / LG * (R - L), sy = lin(YD[0], YD[1], B, T);
+    const id = "clip" + (++clipSeq);
+    S("rect", { x: L, y: T, width: R - L, height: B - T }, S("clipPath", { id }, S("defs", null, svg)));
+    const g = S("g", null, svg);
+    for (let d = 1; d <= xmax; d *= 10) for (let j = 1; j < 10; j++) { const v = d * j; if (v > xmax) break; S("line", { x1: lx(v), x2: lx(v), y1: T, y2: B, class: j === 1 ? "g-major" : "g-minor" }, g); }
+    stepsOf(YD, 0.05).forEach(v => S("line", { x1: L, x2: R, y1: sy(v), y2: sy(v), class: "g-minor" }, g));
+    [-0.5, -0.25, 0, 0.25, 0.5].forEach(v => { S("line", { x1: L, x2: R, y1: sy(v), y2: sy(v), class: "g-major" }, g); S("text", { x: L - 8, y: sy(v) + 4, "text-anchor": "end", class: "tick" }, g).textContent = f(v, 2) + " €"; });
+    for (let d = 1; d <= xmax; d *= 10) S("text", { x: lx(d), y: B + 18, "text-anchor": "middle", class: "tick" }, g).textContent = kfmt(d);
+    S("line", { x1: L, x2: R, y1: B, y2: B, class: "axis" }, g); S("line", { x1: L, x2: L, y1: T, y2: B, class: "axis" }, g);
+    S("text", { x: (L + R) / 2, y: H - 8, "text-anchor": "middle", class: "axlabel" }, g).textContent = "number of spins (log scale)";
+    const plot = S("g", { "clip-path": `url(#${id})` }, svg);
+    const up = [], lo = [];
+    for (let i = 0; i <= 160; i++) { const k = Math.pow(10, LG * i / 160); const h = 2 * SIG / Math.sqrt(k); up.push(`${lx(k)},${sy(clampY(MU + h))}`); lo.unshift(`${lx(k)},${sy(clampY(MU - h))}`); }
+    S("polygon", { points: up.concat(lo).join(" "), class: "band" }, plot);
+    S("line", { x1: L, x2: R, y1: sy(0), y2: sy(0), class: "zero" }, plot);
+    S("line", { x1: L, x2: R, y1: sy(MU), y2: sy(MU), class: "expline" }, plot);
+    S("text", { x: R - 6, y: sy(MU) + 16, "text-anchor": "end", class: "explabel" }, plot).textContent = "expected " + f(MU, 3) + " €";
+    if (n > 0) {
+      let idx = [];
+      if (n <= 900) { for (let k = 1; k <= n; k++) idx.push(k); }
+      else { const ln = Math.log10(n); let last = 0; for (let i = 0; i <= 900; i++) { const k = Math.round(Math.pow(10, ln * i / 900)); if (k > last) { idx.push(k); last = k; } } if (idx[idx.length - 1] !== n) idx.push(n); }
+      const d = idx.map((k, i) => (i ? "L" : "M") + lx(k).toFixed(2) + " " + sy(clampY(bal[k] / k)).toFixed(2)).join("");
+      S("path", { d, class: "avgline" }, plot);
+      S("circle", { cx: lx(Math.max(n, 1)), cy: sy(clampY(bal[n] / n)), r: 5, class: "enddot" }, plot);
+    }
+    set("rl-n", thousands(n));
+    const b = n ? bal[n] : 0;
+    set("rl-bal", (b > 0 ? "+" : b < 0 ? MINUS : "") + thousands(Math.abs(b)) + " €");
+    set("rl-avg", n ? fs(b / n, 4) + " €" : "–");
+    set("rl-band", n ? "± " + f(2 * SIG / Math.sqrt(n), 3) + " €" : "–");
+    set("rl-msg", !n ? "Press a button to spin." : b > 0 ? `After ${thousands(n)} spins you are ${thousands(b)} € ahead. Keep going and see how long that lasts.` : b < 0 ? `After ${thousands(n)} spins you are ${thousands(-b)} € behind.` : `After ${thousands(n)} spins you are exactly even.`);
+  }
+  $$("[data-spin]").forEach(btn => btn.addEventListener("click", () => spin(+btn.dataset.spin)));
+  $("#rl-reset").addEventListener("click", () => { n = 0; rng = mulberry32((Math.random() * 4294967296) >>> 0); draw(); });
+  spin(300);
+}
+
+/* ---------- 3: squares ---------- */
+function initSquares() {
+  const svg = $("#sq-svg"); const W = 640, H = 300, m = { l: 24, r: 24, t: 10, b: 50 };
+  const NAMES = ["Anna", "Ben", "Clara", "David", "Emma"];
+  const PRE = { base: [50, 80, 60, 70, 90], tight: [66, 72, 68, 70, 74], miss: [64, 67, 70, 73, 101] };
+  let ys = PRE.base.slice();
+  const F = frame(svg, { W, H, m, x: [30, 105], y: [0, 1], xMinor: 1, xMajor: 5, xTicks: [30, 40, 50, 60, 70, 80, 90, 100], noYAxis: true, xLabel: "exam points (y)" });
+  const k = (F.R - F.L) / 75, B = F.B;
+  const gSq = S("g", { "clip-path": F.clip }, svg), gMean = S("g", null, svg), gH = S("g", null, svg);
+  const handles = ys.map((_, i) => {
+    const h = S("g", { class: "handle", tabindex: "0", role: "button" }, gH);
+    S("circle", { r: 20, class: "hit" }, h); S("circle", { r: 9.5, class: "sqdot" }, h);
+    S("text", { y: 3.5, "text-anchor": "middle", class: "dotletter" }, h).textContent = NAMES[i][0];
+    draggable(h, svg, pt => { ys[i] = Math.max(31, Math.min(104, Math.round(F.sx.inv(pt.x)))); update(); });
+    h.addEventListener("keydown", e => keyMove(e, (dx, dy, big) => { if (!dx) return; ys[i] = Math.max(31, Math.min(104, ys[i] + dx * (big ? 5 : 1))); update(); }));
+    bindTip(h, () => { const mu = mean(ys), d = ys[i] - mu; return `${NAMES[i]}: ${ys[i]} pts · deviation ${fs(d, 1)} · square ${f(d * d, 1)}`; });
+    return h;
+  });
+  function update() {
+    const mu = mean(ys), devs = ys.map(v => v - mu), SS = devs.reduce((s, d) => s + d * d, 0), V = SS / ys.length, sd = Math.sqrt(V);
+    const MAD = mean(devs.map(Math.abs)), X0 = F.sx(mu);
+    clear(gSq);
+    devs.forEach((d, i) => { const side = Math.abs(d) * k; if (side < 0.5) return; const r = S("rect", { x: d > 0 ? X0 : X0 - side, y: B - side, width: side, height: side, class: "sq" }, gSq); bindTip(r, () => `${NAMES[i]}: square ${f(d * d, 1)} (side ${f(Math.abs(d), 1)})`); });
+    const side = sd * k;
+    if (side > 0.5) S("rect", { x: X0 - side / 2, y: B - side, width: side, height: side, class: "avgsq" }, gSq);
+    clear(gMean);
+    S("line", { x1: X0, x2: X0, y1: F.T, y2: B, class: "meanline" }, gMean);
+    S("text", { x: X0 + 6, y: B - 16, class: "meanlabel" }, gMean).textContent = `ȳ = ${f(mu, 1)}`;
+    const ly = Math.max(F.T + 14, B - side - 8), lx = Math.min(F.R - 110, Math.max(F.L + 110, X0));
+    S("text", { x: lx, y: ly, "text-anchor": "middle", class: "avglabel" }, gMean).textContent = `average square: side σ = ${f(sd, 2)}`;
+    handles.forEach((h, i) => { h.setAttribute("transform", `translate(${F.sx(ys[i])} ${B})`); h.setAttribute("aria-label", `${NAMES[i]}, ${ys[i]} points. Use the left and right arrow keys to move.`); });
+    set("sq-mean", f(mu, 1)); set("sq-sum", f(SS, 1)); set("sq-var", f(V, 1)); set("sq-s2", f(SS / (ys.length - 1), 1)); set("sq-sd", f(sd, 2)); set("sq-mad", f(MAD, 2));
+  }
+  $$("[data-sq]").forEach(b => b.addEventListener("click", () => { ys = PRE[b.dataset.sq].slice(); update(); }));
+  update();
+}
+
+/* ---------- 4: sigma ruler ---------- */
+function initRuler() {
+  const svg = $("#sr-svg"); const W = 640, H = 236, m = { l: 20, r: 20, t: 14, b: 62 };
+  const inp = $("#sr-k");
+  const phi = t => Math.exp(-t * t / 2) / Math.sqrt(2 * Math.PI);
+  function Q(k) { const a = k, b = k + 12, N = 2400, h = (b - a) / N; let s = phi(a) + phi(b); for (let i = 1; i < N; i++) s += phi(a + i * h) * (i % 2 ? 4 : 2); return s * h / 3; }
+  function oneIn(q) { const N = 1 / q; if (N >= 1e6) return "1 in " + f(N / 1e6, 1) + " million"; if (N >= 100) return "1 in " + thousands(N); return "1 in " + f(N, N < 10 ? 1 : 0); }
+  function draw() {
+    const kk = +inp.value;
+    const F = frame(svg, { W, H, m, x: [-5.5, 5.5], y: [0, 0.43], xMinor: 0.25, xMajor: 1, noYAxis: true });
+    const g = S("g", { "clip-path": F.clip }, svg), lab = S("g", null, svg);
+    const pts = []; for (let i = 0; i <= 440; i++) { const z = -5.5 + 11 * i / 440; pts.push([z, phi(z)]); }
+    const area = (a, b, cls) => { const seg = pts.filter(([z]) => z >= a - 1e-9 && z <= b + 1e-9); if (seg.length < 2) return; const d = `M${F.sx(seg[0][0])} ${F.B}` + seg.map(([z, y]) => `L${F.sx(z)} ${F.sy(y)}`).join("") + `L${F.sx(seg[seg.length - 1][0])} ${F.B}Z`; S("path", { d, class: cls }, g); };
+    area(-5.5, -kk, "outside"); area(kk, 5.5, "outside"); area(-kk, kk, "inside");
+    S("path", { d: pts.map(([z, y], i) => (i ? "L" : "M") + F.sx(z) + " " + F.sy(y)).join(""), class: "curve" }, g);
+    [-kk, kk].forEach(z => S("line", { x1: F.sx(z), x2: F.sx(z), y1: F.T, y2: F.B, class: "kline" }, g));
+    for (let z = -5; z <= 5; z++) {
+      S("text", { x: F.sx(z), y: F.B + 18, "text-anchor": "middle", class: "tick" }, lab).textContent = z === 0 ? "μ" : (z > 0 ? "+" : MINUS) + Math.abs(z) + "σ";
+      S("text", { x: F.sx(z), y: F.B + 38, "text-anchor": "middle", class: "tick" }, lab).textContent = String(100 + 15 * z);
+    }
+    S("text", { x: F.L, y: F.B + 56, class: "axlabel" }, lab).textContent = "second row: IQ points (μ = 100, σ = 15)";
+    const q = Q(kk), inside = 1 - 2 * q;
+    const d = inside > 0.99999 ? 5 : inside > 0.9999 ? 4 : inside > 0.999 ? 3 : 2;
+    set("sr-kv", "μ ± " + f(kk, 2) + "σ");
+    set("sr-norm", f(inside * 100, d) + " %");
+    set("sr-cheb", kk <= 1 ? "no guarantee" : f((1 - 1 / (kk * kk)) * 100, 1) + " %");
+    set("sr-tail", oneIn(q));
+    set("sr-iq", `${f(100 - 15 * kk, 0)} – ${f(100 + 15 * kk, 0)}`);
+  }
+  inp.addEventListener("input", draw);
+  draw();
+}
+
+/* ---------- 5: playground ---------- */
+function initPlayground() {
+  const svg = $("#pg-svg"); const W = 640, H = 440, m = { l: 58, r: 18, t: 16, b: 50 };
+  const PRE = {
+    base: [["Anna", 2, 50], ["Ben", 4, 80], ["Clara", 6, 60], ["David", 8, 70], ["Emma", 10, 90]],
+    line: [["Anna", 2, 50], ["Ben", 4, 60], ["Clara", 6, 70], ["David", 8, 80], ["Emma", 10, 90]],
+    mirror: [["Anna", 2, 90], ["Ben", 4, 60], ["Clara", 6, 80], ["David", 8, 70], ["Emma", 10, 50]],
+    arch: [["Anna", 2, 60], ["Ben", 4, 80], ["Clara", 6, 70], ["David", 8, 80], ["Emma", 10, 60]],
+  };
+  const EXTRA = ["Finn", "Greta", "Hannah", "Ilias", "Jonas", "Kemal", "Lea"];
+  let pts = [], U = 1, showRect = true, showLine = false, added = 0, F, gRect, gLine, gMean, gH, cur;
+  const snapX = v => Math.min(11.5, Math.max(0.5, Math.round(v * 2) / 2));
+  const snapY = v => Math.min(98, Math.max(32, Math.round(v)));
+  const hx = (v, d) => U === 1 ? `${f(v, d === undefined ? 1 : d)} h` : `${f(v * 60, d === undefined ? 0 : d)} min`;
+  function load(key) { pts = PRE[key].map(([name, x, y]) => ({ name, x, y })); added = 0; build(); }
+  function build() {
+    F = frame(svg, { W, H, m, x: [0, 12], y: [30, 100], xMinor: 0.5, xMajor: 2, yMinor: 2, yMajor: 10, xTicks: [0, 2, 4, 6, 8, 10, 12], yTicks: [30, 40, 50, 60, 70, 80, 90, 100], xFmt: v => String(v * U), xLabel: U === 1 ? "hours studied (x)" : "minutes studied (x)", yLabel: "exam points (y)" });
+    gRect = S("g", { "clip-path": F.clip }, svg); gLine = S("g", { "clip-path": F.clip }, svg); gMean = S("g", null, svg); gH = S("g", null, svg);
+    pts.forEach(p => {
+      const h = S("g", { class: "handle", tabindex: "0", role: "button" }, gH);
+      S("circle", { r: 22, class: "hit" }, h); S("circle", { r: 7.5, class: "dot" }, h);
+      p.lab = S("text", { class: "ptlabel" }, h); p.h = h;
+      draggable(h, svg, pt => { p.x = snapX(F.sx.inv(pt.x)); p.y = snapY(F.sy.inv(pt.y)); update(); });
+      h.addEventListener("keydown", e => keyMove(e, (dx, dy, big) => { p.x = snapX(p.x + dx * (big ? 2 : 0.5)); p.y = snapY(p.y + dy * (big ? 5 : 1)); update(); }));
+      bindTip(h, () => { const pr = (p.x - cur.mx) * (p.y - cur.my) * U; return `${p.name}: ${hx(p.x)}, ${p.y} pts · rectangle ${fs(pr, U === 1 ? 0 : 0)}`; });
+    });
+    $("#pg-add").disabled = pts.length >= 12;
+    update();
+  }
+  function update() {
+    const st = stats(pts.map(p => p.x), pts.map(p => p.y)); cur = st;
+    const X0 = F.sx(st.mx), Y0 = F.sy(st.my);
+    clear(gRect);
+    pts.forEach(p => {
+      const pr = (p.x - st.mx) * (p.y - st.my); if (Math.abs(pr) < 1e-9) return;
+      const X1 = F.sx(p.x), Y1 = F.sy(p.y), w = Math.abs(X1 - X0), h = Math.abs(Y1 - Y0);
+      S("rect", { x: Math.min(X0, X1), y: Math.min(Y0, Y1), width: w, height: h, class: pr > 0 ? "r-pos" : "r-neg" }, gRect);
+      const label = fs(pr * U, 0);
+      if (w > label.length * 8 + 10 && h > 22) S("text", { x: (X0 + X1) / 2, y: (Y0 + Y1) / 2 + 4.5, "text-anchor": "middle", class: "r-text" }, gRect).textContent = label;
+    });
+    gRect.style.display = showRect ? "" : "none";
+    clear(gMean);
+    S("line", { x1: X0, x2: X0, y1: F.T, y2: F.B, class: "meanline" }, gMean);
+    S("line", { x1: F.L, x2: F.R, y1: Y0, y2: Y0, class: "meanline" }, gMean);
+    S("text", { x: X0 + 6, y: F.B - 8, class: "meanlabel" }, gMean).textContent = `x̄ = ${hx(st.mx)}`;
+    S("text", { x: F.L + 6, y: Y0 - 7, class: "meanlabel" }, gMean).textContent = `ȳ = ${f(st.my, 1)}`;
+    clear(gLine);
+    const b = st.sxx > 1e-12 ? st.sxy / st.sxx : NaN;
+    if (showLine && isFinite(b)) { const yAt = x => st.my + b * (x - st.mx); S("line", { x1: F.sx(0), y1: F.sy(yAt(0)), x2: F.sx(12), y2: F.sy(yAt(12)), class: "regline" }, gLine); }
+    pts.forEach(p => {
+      const X = F.sx(p.x), Y = F.sy(p.y), right = X < F.R - 70;
+      p.h.setAttribute("transform", `translate(${X} ${Y})`);
+      p.lab.setAttribute("x", right ? 11 : -11); p.lab.setAttribute("y", -11); p.lab.setAttribute("text-anchor", right ? "start" : "end"); p.lab.textContent = p.name;
+      p.h.setAttribute("aria-label", `${p.name}, ${hx(p.x)}, ${p.y} points. Use the arrow keys to move.`);
+    });
+    const n = st.n, r = st.r;
+    set("pg-n", n); set("pg-mx", hx(st.mx)); set("pg-my", f(st.my, 1) + " pts");
+    set("pg-sx", hx(st.sx, 2)); set("pg-sy", f(st.sy, 2) + " pts");
+    set("pg-cov", f(st.cov * U, 1)); set("pg-covs", n > 1 ? f(st.sxy / (n - 1) * U, 1) : "–"); set("pg-covunit", U === 1 ? "h · pts" : "min · pts");
+    set("pg-r", fs(r, 3)); set("pg-r2", isFinite(r) ? f(r * r, 3) : "–");
+    const a = st.my - b * st.mx;
+    set("pg-line", isFinite(b) ? `ŷ = ${f(a, 1)} ${b < 0 ? MINUS : "+"} ${f(Math.abs(b) / U, U === 1 ? 2 : 4)} · x` : "–");
+    set("pg-w1", `${f(st.cov * U, 1)} ÷ (${f(st.sx * U, 2)} × ${f(st.sy, 2)}) = ${fs(r, 3)}`);
+    if (st.sx > 1e-12 && st.sy > 1e-12) {
+      const zs = pts.map(p => ((p.x - st.mx) / st.sx) * ((p.y - st.my) / st.sy));
+      set("pg-w2", `(${zs.map(z => fs(z, 2)).join(", ")}) ÷ ${n} = ${fs(mean(zs), 3)}`);
+      set("pg-w3", `cos ${f(Math.acos(Math.max(-1, Math.min(1, r))) * 180 / Math.PI, 1)}° = ${fs(r, 3)}`);
+    } else { set("pg-w2", "needs spread in both x and y"); set("pg-w3", "needs spread in both x and y"); }
+    const tb = $("#pg-tbody"); tb.textContent = ""; let sp = 0; const dU = U === 1 ? 1 : 0;
+    pts.forEach((p, i) => {
+      const dx = (p.x - st.mx) * U, dy = p.y - st.my, pr = dx * dy; sp += pr;
+      const cls = pr > 1e-9 ? "pos" : pr < -1e-9 ? "neg" : "zero";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${esc(p.name)}</td><td class="n">${f(p.x * U, dU)}</td><td class="n">${p.y}</td><td class="n">${fs(dx, dU)}</td><td class="n">${fs(dy, 1)}</td><td class="n"><span class="sw ${cls}"></span>${fs(pr, dU)}</td><td></td>`;
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "rm"; btn.textContent = "×"; btn.setAttribute("aria-label", "Remove " + p.name); btn.disabled = pts.length <= 2;
+      btn.addEventListener("click", () => { pts.splice(i, 1); build(); });
+      tr.lastElementChild.appendChild(btn); tb.appendChild(tr);
+    });
+    set("pg-sum", fs(sp, dU)); set("pg-thx", U === 1 ? "x (h)" : "x (min)");
+  }
+  $$("[data-pg-preset]").forEach(b => b.addEventListener("click", () => load(b.dataset.pgPreset)));
+  $("#pg-rect").addEventListener("click", e => { showRect = !showRect; e.currentTarget.setAttribute("aria-pressed", String(showRect)); update(); });
+  $("#pg-line-t").addEventListener("click", e => { showLine = !showLine; e.currentTarget.setAttribute("aria-pressed", String(showLine)); update(); });
+  $$("[data-pg-unit]").forEach(b => b.addEventListener("click", () => { U = +b.dataset.pgUnit; $$("[data-pg-unit]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); build(); }));
+  $("#pg-add").addEventListener("click", () => {
+    if (pts.length >= 12) return;
+    let name = EXTRA[added % EXTRA.length]; if (pts.some(p => p.name === name)) name += " " + (added + 1);
+    const first = added === 0; added++;
+    pts.push({ name, x: first ? snapX(cur.mx) : snapX(1 + Math.random() * 10), y: first ? snapY(cur.my) : snapY(42 + Math.random() * 50) });
+    build();
+  });
+  load("base");
+}
+
+/* ---------- 5: diversification ---------- */
+function initDiv() {
+  const r = $("#dv-rho");
+  const draw = () => { const rho = +r.value, s = Math.sqrt(Math.max(0, 200 + 200 * rho)); set("dv-rho-v", fs(rho, 2)); set("dv-sig", f(s, 1) + " %"); $("#dv-bar").style.width = (s / 20 * 100) + "%"; };
+  r.addEventListener("input", draw); draw();
+}
+
+/* ---------- 6: guess ---------- */
+function initGuess() {
+  const svg = $("#gr-svg"); const W = 360, H = 360, m = { l: 12, r: 12, t: 12, b: 12 };
+  let rng = mulberry32(4242), target = 0, data = null, checked = false, rounds = 0, tot = 0, best = Infinity;
+  const inp = $("#gr-in");
+  function draw() {
+    const F = frame(svg, { W, H, m, x: [-3.2, 3.2], y: [-3.2, 3.2], xMinor: 0.2, yMinor: 0.2, xMajor: 1, yMajor: 1 });
+    const g = S("g", { "clip-path": F.clip }, svg);
+    if (checked) { const st = stats(data.xs, data.ys), b = st.sxy / st.sxx; S("line", { x1: F.sx(-3.2), y1: F.sy(st.my + b * (-3.2 - st.mx)), x2: F.sx(3.2), y2: F.sy(st.my + b * (3.2 - st.mx)), class: "regline" }, g); }
+    data.xs.forEach((x, i) => S("circle", { cx: F.sx(x), cy: F.sy(data.ys[i]), r: 4.5, class: "gdot" }, g));
+  }
+  function newRound() {
+    target = Math.round((rng() * 2 - 1) * 100) / 100; data = exactCorr(rng, 60, target); checked = false;
+    inp.value = "0"; set("gr-val", "+0.00"); set("gr-res", "Move the slider to your guess, then press Check."); $("#gr-check").disabled = false; draw();
+  }
+  inp.addEventListener("input", () => set("gr-val", fs(+inp.value, 2) === "0.00" ? "+0.00" : fs(+inp.value, 2)));
+  $("#gr-check").addEventListener("click", () => {
+    if (checked) return;
+    const gs = +inp.value, err = Math.abs(gs - target); rounds++; tot += err; best = Math.min(best, err); checked = true;
+    const verdict = err < 0.05 ? "Spot on." : err < 0.1 ? "Very close." : err < 0.2 ? "Close." : "Keep practising.";
+    set("gr-res", `True r = ${fs(target, 2)}. Your guess of ${fs(gs, 2)} was off by ${f(err, 2)}. ${verdict}`);
+    set("gr-rounds", rounds); set("gr-mae", f(tot / rounds, 3)); set("gr-best", f(best, 2));
+    $("#gr-check").disabled = true; draw();
+  });
+  $("#gr-next").addEventListener("click", () => { if (rounds > 0 || checked) rng = mulberry32((Math.random() * 4294967296) >>> 0); newRound(); });
+  newRound();
+}
+
+/* ---------- 7: pitfalls ---------- */
+function initPitfalls() {
+  const svg = $("#pf-svg"); const W = 600, H = 430, m = { l: 56, r: 18, t: 16, b: 50 };
+  const rng = mulberry32(77);
+  const curve = { xs: [], ys: [] }; for (let i = 0; i <= 40; i++) { const x = -2 + i * 0.1; curve.xs.push(x); curve.ys.push(x * x + 0.08 * randn(rng)); }
+  const cl = exactCorr(rng, 30, 0); const cloud = { xs: cl.xs.map(v => v * 0.8), ys: cl.ys.map(v => v * 0.8) };
+  const out = { x: 6, y: 6 };
+  const AX = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5];
+  const ANS = [
+    { xs: AX, ys: [8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68] },
+    { xs: AX, ys: [9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74] },
+    { xs: AX, ys: [7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73] },
+    { xs: [8, 8, 8, 8, 8, 8, 8, 19, 8, 8, 8], ys: [6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.50, 5.56, 7.91, 6.89] },
+  ];
+  const SPN = ["setosa", "versicolor", "virginica"];
+  const jr = mulberry32(5); const IR = IRIS.map(([a, b, s]) => ({ a, b, s, ja: a + (jr() - 0.5) * 0.04, jb: b + (jr() - 0.5) * 0.04 }));
+  let tab = "curve", ai = 0, split = true;
+  function regLine(g, F, xs, ys, x0, x1, cls) { const st = stats(xs, ys), b = st.sxy / st.sxx; S("line", { x1: F.sx(x0), y1: F.sy(st.my + b * (x0 - st.mx)), x2: F.sx(x1), y2: F.sy(st.my + b * (x1 - st.mx)), class: cls }, g); return { st, b }; }
+  function drawCurve() {
+    const F = frame(svg, { W, H, m, x: [-2.2, 2.2], y: [-0.4, 4.4], xMinor: 0.2, xMajor: 1, yMinor: 0.2, yMajor: 1, xTicks: [-2, -1, 0, 1, 2], yTicks: [0, 1, 2, 3, 4], xLabel: "x", yLabel: "y" });
+    const g = S("g", { "clip-path": F.clip }, svg);
+    regLine(g, F, curve.xs, curve.ys, -2.2, 2.2, "regline");
+    curve.xs.forEach((x, i) => S("circle", { cx: F.sx(x), cy: F.sy(curve.ys[i]), r: 5, class: "pt" }, g));
+    set("pf-r-curve", fs(stats(curve.xs, curve.ys).r, 3));
+  }
+  function drawOutlier() {
+    const F = frame(svg, { W, H, m, x: [-3, 8], y: [-3, 8], xMinor: 0.5, xMajor: 1, yMinor: 0.5, yMajor: 1, xTicks: [-2, 0, 2, 4, 6, 8], yTicks: [-2, 0, 2, 4, 6, 8], xLabel: "x", yLabel: "y" });
+    const gl = S("g", { "clip-path": F.clip }, svg), g = S("g", { "clip-path": F.clip }, svg);
+    cloud.xs.forEach((x, i) => S("circle", { cx: F.sx(x), cy: F.sy(cloud.ys[i]), r: 5, class: "pt" }, g));
+    const h = S("g", { class: "handle", tabindex: "0", role: "button", "aria-label": "Outlier. Use the arrow keys to move." }, svg);
+    S("circle", { r: 22, class: "hit" }, h); S("circle", { r: 8, class: "outdot" }, h);
+    function upd() {
+      clear(gl);
+      const xs = cloud.xs.concat(out.x), ys = cloud.ys.concat(out.y);
+      regLine(gl, F, xs, ys, -3, 8, "regline");
+      h.setAttribute("transform", `translate(${F.sx(out.x)} ${F.sy(out.y)})`);
+      set("pf-r-out", fs(stats(xs, ys).r, 3));
+    }
+    const cl2 = v => Math.max(-2.8, Math.min(7.8, v));
+    draggable(h, svg, pt => { out.x = cl2(F.sx.inv(pt.x)); out.y = cl2(F.sy.inv(pt.y)); upd(); });
+    h.addEventListener("keydown", e => keyMove(e, (dx, dy, big) => { out.x = cl2(out.x + dx * (big ? 1 : 0.25)); out.y = cl2(out.y + dy * (big ? 1 : 0.25)); upd(); }));
+    bindTip(h, () => `Outlier at (${f(out.x, 1)}, ${f(out.y, 1)})`);
+    upd();
+  }
+  function drawAnsc() {
+    const D = ANS[ai];
+    const F = frame(svg, { W, H, m, x: [2, 20], y: [2, 14], xMinor: 0.5, xMajor: 2, yMinor: 0.5, yMajor: 2, xTicks: [4, 8, 12, 16, 20], yTicks: [2, 4, 6, 8, 10, 12, 14], xLabel: "x", yLabel: "y" });
+    const g = S("g", { "clip-path": F.clip }, svg);
+    const { st, b } = regLine(g, F, D.xs, D.ys, 2, 20, "regline");
+    D.xs.forEach((x, i) => { const c = S("circle", { cx: F.sx(x), cy: F.sy(D.ys[i]), r: 6, class: "pt" }, g); bindTip(c, () => `(${x}, ${D.ys[i]})`); });
+    const n = D.xs.length;
+    set("pf-a-mx", f(st.mx, 2)); set("pf-a-my", f(st.my, 2)); set("pf-a-vx", f(st.sxx / (n - 1), 2)); set("pf-a-vy", f(st.syy / (n - 1), 2));
+    set("pf-a-r", f(st.r, 3)); set("pf-a-line", `y = ${f(st.my - b * st.mx, 2)} + ${f(b, 3)}x`);
+  }
+  function shape(g, X, Y, s) {
+    if (s === 0) return S("circle", { cx: X, cy: Y, r: 4.6, class: "sp0" }, g);
+    if (s === 1) return S("rect", { x: X - 4.2, y: Y - 4.2, width: 8.4, height: 8.4, class: "sp1" }, g);
+    return S("path", { d: `M${X} ${Y - 5.4}L${X + 5.2} ${Y + 3.9}L${X - 5.2} ${Y + 3.9}Z`, class: "sp2" }, g);
+  }
+  function drawSimpson() {
+    const F = frame(svg, { W, H, m, x: [4, 8.4], y: [1.8, 4.6], xMinor: 0.1, xMajor: 0.5, yMinor: 0.1, yMajor: 0.5, xTicks: [4, 5, 6, 7, 8], yTicks: [2, 2.5, 3, 3.5, 4, 4.5], xLabel: "sepal length a1 (cm)", yLabel: "sepal width a2 (cm)" });
+    const g = S("g", { "clip-path": F.clip }, svg), gl = S("g", { "clip-path": F.clip }, svg), labs = S("g", null, svg);
+    IR.forEach(p => { const el = shape(g, F.sx(p.ja), F.sy(p.jb), p.s); bindTip(el, () => `${SPN[p.s]} · sepal ${p.a} × ${p.b} cm`); });
+    const rs = [0, 1, 2].map(s => { const sub = IR.filter(p => p.s === s); return { sub, st: stats(sub.map(p => p.a), sub.map(p => p.b)) }; });
+    const all = stats(IR.map(p => p.a), IR.map(p => p.b));
+    if (split) rs.forEach(({ sub, st }, s) => {
+      const xs = sub.map(p => p.a), x0 = Math.min(...xs) - 0.05, x1 = Math.max(...xs) + 0.05, b = st.sxy / st.sxx, yAt = x => st.my + b * (x - st.mx);
+      S("line", { x1: F.sx(x0), y1: F.sy(yAt(x0)), x2: F.sx(x1), y2: F.sy(yAt(x1)), class: "spl" + s }, gl);
+      if (s === 1) { const ex = F.sx(x1), ey = F.sy(yAt(x1)), tx = F.sx(7.55), ty = F.sy(2.1); S("line", { x1: ex, y1: ey + 3, x2: tx - 4, y2: ty - 12, class: "leader" }, labs); S("text", { x: tx - 30, y: ty, class: "dlabel" }, labs).textContent = SPN[s]; }
+      else S("text", { x: F.sx(x1) + 6, y: F.sy(yAt(x1)) + 4, class: "dlabel" }, labs).textContent = SPN[s];
+    });
+    const b = all.sxy / all.sxx, yAt = x => all.my + b * (x - all.mx);
+    S("line", { x1: F.sx(4.2), y1: F.sy(yAt(4.2)), x2: F.sx(8.0), y2: F.sy(yAt(8.0)), class: "pooled" }, gl);
+    rs.forEach(({ st }, s) => set("pf-s-r" + s, "r = " + fs(st.r, 2)));
+    set("pf-s-rall", "r = " + fs(all.r, 2));
+  }
+  function render() {
+    ["curve", "outlier", "ansc", "simpson"].forEach(t => { $("#pf-p-" + t).hidden = t !== tab; });
+    $$("[data-pf-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.pfTab === tab)));
+    if (tab === "curve") drawCurve(); else if (tab === "outlier") drawOutlier(); else if (tab === "ansc") drawAnsc(); else drawSimpson();
+  }
+  $$("[data-pf-tab]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.pfTab; render(); }));
+  $$("[data-ans]").forEach(b => b.addEventListener("click", () => { ai = +b.dataset.ans; $$("[data-ans]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); render(); }));
+  $("#pf-split").addEventListener("click", e => { split = !split; e.currentTarget.setAttribute("aria-pressed", String(split)); render(); });
+  render();
+}
+
+/* ---------- copy ---------- */
+function initCopy() {
+  const btn = $("#copy-py"), code = $("#py-code");
+  btn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(code.textContent); btn.textContent = "Copied"; }
+    catch (_) { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected: press Ctrl/Cmd+C"; }
+    setTimeout(() => { btn.textContent = "Copy"; }, 2200);
+  });
+}
+
+[renderMath, initDie, initRoulette, initSquares, initRuler, initPlayground, initDiv, initGuess, initPitfalls, initCopy].forEach(fn => { try { fn(); } catch (err) { console.error(fn.name, err); } });
+})();
+</script>
+
+</body></html>
