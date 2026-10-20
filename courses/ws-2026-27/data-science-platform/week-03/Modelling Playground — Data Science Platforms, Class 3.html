@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelling Playground — Data Science Platforms, Class 3</title>
+<style>
+  :root {
+    --bg: #eef2fa; --panel: #ffffff; --panel2: #e7edf9; --line: #d3dcf0;
+    --text: #1d2434; --muted: #5a6480; --accent: #3a6ff7;
+    --red: #e5484d; --blue: #2f7fe8; --green: #12a150; --orange: #dd8500; --purple: #8a4fd3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.55 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+  header { padding: 22px 28px 8px; }
+  header h1 { margin: 0 0 4px; font-size: 24px; }
+  header p { margin: 0; color: var(--muted); max-width: 900px; }
+  nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 28px 0; }
+  nav.tabs button { background: var(--panel2); border: 1px solid var(--line); color: var(--muted);
+    padding: 9px 16px; border-radius: 9px 9px 0 0; cursor: pointer; font-size: 14px; }
+  nav.tabs button.active { background: var(--panel); border-bottom-color: var(--panel);
+    color: var(--text); font-weight: 600; }
+  main { padding: 0 28px 40px; }
+  section.tab { display: none; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 0 12px 12px 12px; padding: 20px 24px 26px; max-width: 1020px; }
+  section.tab.active { display: block; }
+  h2 { margin: 4px 0 2px; font-size: 20px; }
+  .blurb { color: var(--muted); margin: 6px 0 14px; max-width: 860px; }
+  .try { background: #eef4ff; border-left: 3px solid var(--accent); padding: 8px 14px;
+    border-radius: 0 8px 8px 0; margin: 0 0 16px; max-width: 860px; color: #33415f; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-bottom: 12px; }
+  .row label { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 7px; }
+  .row select, .row input[type=text] { background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; font-size: 14px; }
+  .row input[type=range] { width: 150px; accent-color: var(--accent); }
+  .val { min-width: 34px; display: inline-block; color: var(--text); font-weight: 600; }
+  button.btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+    padding: 8px 15px; font-size: 14px; cursor: pointer; }
+  button.btn:hover { filter: brightness(1.12); }
+  button.btn.ghost { background: var(--panel2); border: 1px solid var(--line); color: var(--text); }
+  canvas { border-radius: 10px; background: #ffffff; display: block; max-width: 100%; height: auto; }
+  .canvas-wrap { position: relative; min-width: 0; max-width: 100%; }
+  #knn-canvas { touch-action: none; } /* touch: drag to move the query point instead of scrolling */
+  .status { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px;
+    color: #44506e; margin-top: 10px; min-height: 20px; white-space: pre-wrap; }
+  .split { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+  .panelbox { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 16px; min-width: 250px; max-width: 380px; flex: 1; }
+  .panelbox h3 { margin: 2px 0 8px; font-size: 14px; color: var(--text); }
+  .panelbox .line { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px;
+    color: #44506e; padding: 2px 0; white-space: pre-wrap; }
+  .bar-track { background: #dde5f5; border-radius: 6px; height: 14px; overflow: hidden; margin: 3px 0; }
+  .wordrow { font-size: 13px; margin: 5px 0; white-space: nowrap; }
+  .wordrow .w { display: inline-block; width: 110px; font-family: ui-monospace, Menlo, monospace; }
+  .wordrow .bar-track { display: inline-block; width: 180px; height: 12px; vertical-align: middle; }
+  .posterior { height: 26px; border-radius: 8px; overflow: hidden; display: flex; border: 1px solid var(--line); }
+  .posterior .spam { background: var(--red); color: #fff; font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; min-width: 34px; }
+  .posterior .ham { background: var(--green); color: #fff; font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; min-width: 34px; }
+  .posterior.flash { box-shadow: 0 0 0 3px var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 10px; }
+  .chip { background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 14px; padding: 4px 12px; font-size: 12.5px; cursor: pointer; }
+  .chip:hover { filter: brightness(0.96); border-color: var(--accent); }
+  .crow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    font-size: 12.5px; padding: 2px 0; color: var(--text); }
+  .crow button { background: none; border: 0; color: var(--muted); cursor: pointer;
+    font-size: 15px; line-height: 1; padding: 0 3px; }
+  .crow button:hover { color: var(--red); }
+  textarea { width: 100%; max-width: 560px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px;
+    font-family: inherit; resize: vertical; }
+  footer { padding: 0 28px 34px; color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Modelling Playground</h1>
+  <p>Interactive companion to <em>Data Science – Platforms</em>, Class 3 (slides 86–109).
+     Six experiments on the models from the lecture: kNN, decision trees, k-means,
+     Naive Bayes, polynomial regression (overfitting) and Q-learning.
+     Everything runs locally in your browser — no installation, no data leaves this page.</p>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="knn" class="active">1 · kNN Classifier</button>
+  <button data-tab="tree">2 · Decision Tree &amp; Entropy</button>
+  <button data-tab="kmeans">3 · k-Means Clustering</button>
+  <button data-tab="nb">4 · Naive Bayes Spam Filter</button>
+  <button data-tab="fit">5 · Overfitting (Polynomial Regr.)</button>
+  <button data-tab="rl">6 · Reinforcement Learning (Q-Learning)</button>
+</nav>
+
+<main>
+
+<!-- ================= 1. kNN ================= -->
+<section class="tab active" id="tab-knn">
+  <h2>Experiment 1 — k-Nearest Neighbours</h2>
+  <p class="blurb">kNN builds <strong>no model at all</strong> (a “lazy” classifier): to classify a point,
+     the <em>k</em> closest labelled training points vote. The map shows the resulting decision regions.</p>
+  <p class="try"><strong>Try this:</strong> with 10 % <em>label noise</em> (some points carry the wrong colour), set
+     <em>k = 1</em> and watch single mislabelled points carve wrong islands into the boundary. Training accuracy
+     is a perfect 100 % (every point is its own nearest neighbour), yet test accuracy on fresh points drops —
+     overfitting, measured. Increase <em>k</em>: the boundary smooths and test accuracy recovers. Push it to
+     k = 25 on <em>two moons</em>: now the boundary is too smooth to follow the crescents and test accuracy
+     falls again — underfitting. Set the label noise to 0: on blobs the differences between k values almost
+     vanish — overfitting needs noise to fit.
+     Switch on <em>soft</em> to see confidence: near the boundary the vote is close, so the classifier is
+     honestly unsure. Pick <em>sparse / Voronoi</em> and switch Euclidean ↔ Manhattan — straight perpendicular
+     bisectors (any angle) turn into mostly horizontal/vertical boundaries with short 45° pieces. Hover the
+     map (or drag on a touch screen): the dashed ball around your cursor reaches the k-th neighbour (circle
+     for L₂, diamond for L₁) — that ball is exactly which points get to vote. Use <em>click mode</em> to add
+     your own points; in <em>predict</em> mode clicking never changes the training set.</p>
+  <div class="row">
+    <label>dataset
+      <select id="knn-data">
+        <option value="blobs">noisy blobs</option>
+        <option value="moons">two moons</option>
+        <option value="xor">XOR quadrants</option>
+        <option value="voronoi">sparse / Voronoi (4 points)</option>
+      </select>
+    </label>
+    <label>k <input type="range" id="knn-k" min="1" max="25" step="2" value="5"><span class="val" id="knn-k-val">5</span></label>
+    <label>label noise <input type="range" id="knn-noise" min="0" max="30" step="1" value="10"><span class="val" id="knn-noise-val">10 %</span></label>
+    <label>distance
+      <select id="knn-metric">
+        <option value="euclid">Euclidean</option>
+        <option value="manhattan">Manhattan</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="knn-soft"> soft (show confidence)</label>
+    <label>click mode
+      <select id="knn-click">
+        <option value="predict">predict (inspect)</option>
+        <option value="0">add class A (red)</option>
+        <option value="1">add class B (blue)</option>
+      </select>
+    </label>
+    <button class="btn ghost" id="knn-reset">regenerate data</button>
+  </div>
+  <div class="canvas-wrap">
+    <canvas id="knn-canvas" width="940" height="460"></canvas>
+  </div>
+  <div class="status" id="knn-status"></div>
+</section>
+
+<!-- ================= 2. Decision Tree ================= -->
+<section class="tab" id="tab-tree">
+  <h2>Experiment 2 — Decision Tree: Growing Splits with Entropy</h2>
+  <p class="blurb">A decision tree (CART-style) asks one question at a time. The best question is the one that
+     makes the two children <strong>purer</strong> than the parent — i.e. reduces <strong>entropy</strong>
+     (the criterion of ID3/C4.5; CART’s default, Gini impurity, behaves almost identically).
+     Here you grow a real tree greedily, split by split: each step makes the split that lowers the
+     <em>whole tree’s</em> entropy most — information gain in a leaf × the share of points in that leaf.</p>
+  <p class="try"><strong>Try this:</strong> on <em>blobs</em>, one split near x ≈ 310 does almost everything.
+     Then switch to <em>XOR</em>: a pattern every human sees instantly — but on XOR <em>every</em> single
+     split has information gain ≈ 0 (each side stays 50/50), so greedy growth must chase pure corners of
+     individual clusters and typically needs about 7–14 splits to get every training point right. Greedy
+     splitting is short-sighted; depth is what rescues it. Now overfitting: back on <em>blobs</em>, set
+     <em>label noise</em> to 10 % and keep growing — training accuracy (blue) climbs towards 100 % while test
+     accuracy on fresh points (red) falls: the extra splits wall off single mislabelled points. That is the
+     overfitting slide from class 1, measured. <em>Spiral</em> is the counterpoint: its boundary is genuinely
+     complex, so test accuracy keeps rising with depth — more splits are not automatically overfitting.</p>
+  <div class="row">
+    <label>dataset
+      <select id="tree-data">
+        <option value="blobs">noisy blobs</option>
+        <option value="xor">XOR quadrants</option>
+        <option value="spiral">spiral</option>
+      </select>
+    </label>
+    <label>label noise <input type="range" id="tree-noise" min="0" max="30" step="1" value="0"><span class="val" id="tree-noise-val">0 %</span></label>
+    <label>max depth <input type="range" id="tree-maxd" min="1" max="16" value="12"><span class="val" id="tree-maxd-val">12</span></label>
+    <button class="btn" id="tree-grow">grow one split</button>
+    <button class="btn ghost" id="tree-grow5">grow 10</button>
+    <button class="btn ghost" id="tree-reset">reset tree</button>
+    <button class="btn ghost" id="tree-newdata">new data</button>
+  </div>
+  <div class="split">
+    <div class="canvas-wrap">
+      <canvas id="tree-canvas" width="620" height="460"></canvas>
+    </div>
+    <div class="panelbox" id="tree-panel"><h3>Tree &amp; statistics</h3><div class="line">—</div>
+      <canvas id="tree-mini" width="300" height="150" style="margin-top:10px"></canvas>
+      <canvas id="tree-acc" width="300" height="120" style="margin-top:10px"></canvas>
+      <div class="line">accuracy vs. number of splits · blue = train, red = test (fresh points, true labels)</div>
+    </div>
+  </div>
+  <div class="status" id="tree-status"></div>
+</section>
+
+<!-- ================= 3. k-means ================= -->
+<section class="tab" id="tab-kmeans">
+  <h2>Experiment 3 — k-Means (Lloyd’s Algorithm)</h2>
+  <p class="blurb">k-means alternates two steps: <strong>assign</strong> every point to its nearest
+     centroid, then <strong>update</strong> each centroid to the mean of its points. It stops when
+     nothing moves. k is a hyperparameter — and the result depends on the initial centroids.</p>
+  <p class="try"><strong>Try this:</strong> (1) press <em>step</em> repeatedly and watch the two phases.
+     (2) On <em>two moons</em> or <em>ring</em> (k is set to the true number of groups, 2), k-means produces
+     confident nonsense — it can only cut space into convex cells around centroids. (3) On <em>five blobs</em>,
+     click <em>random init</em> and <em>run to convergence</em> a few times: same data, often a different and
+     worse answer (higher SSE) — a local optimum. With <em>k-means++ init</em> this happens about half as
+     often. (On the well-separated <em>three blobs</em> both inits almost always find the same answer.)</p>
+  <div class="row">
+    <label>dataset
+      <select id="km-data">
+        <option value="blobs">three blobs</option>
+        <option value="five">five blobs</option>
+        <option value="moons">two moons</option>
+        <option value="ring">ring + centre</option>
+      </select>
+    </label>
+    <label>k <input type="range" id="km-k" min="2" max="8" step="1" value="3"><span class="val" id="km-k-val">3</span></label>
+    <button class="btn" id="km-step">step (assign / update)</button>
+    <button class="btn ghost" id="km-run">run to convergence</button>
+    <button class="btn ghost" id="km-init-random">random init</button>
+    <button class="btn ghost" id="km-init-plus">k-means++ init</button>
+    <button class="btn ghost" id="km-newdata">new data</button>
+  </div>
+  <div class="canvas-wrap">
+    <canvas id="km-canvas" width="940" height="460"></canvas>
+  </div>
+  <div class="status" id="km-status"></div>
+</section>
+
+<!-- ================= 4. Naive Bayes ================= -->
+<section class="tab" id="tab-nb">
+  <h2>Experiment 4 — Naive Bayes Spam Filter</h2>
+  <p class="blurb">The model is a <strong>probability table</strong>: how often does each word occur in
+     spam vs. ham? Bayes’ theorem turns it around into <em>P(spam | message)</em>. The “naive” part:
+     it pretends words are <em>independent</em> given the class — wrong, yet effective.
+     <em>Technical note:</em> this demo scores only words <em>present</em> in the message
+     (presence-only Bernoulli-style likelihoods with Laplace smoothing) — an absent word is not counted
+     as evidence against a class.</p>
+  <p class="try"><strong>Try this:</strong> type a message. “WIN free money NOW” is spam within seconds.
+     Add “dear colleague, please find attached the report” and watch ham fight back. Add enough innocent
+     words and you can smuggle spam past the filter (that is literally what spammers once tried —
+     “Bayesian poisoning”). It works this easily only because the corpus has 12 messages: trained on
+     thousands of real mails, common words carry little evidence and poisoning mostly fails. Look at the
+     evidence panel: “the” counts as strong ham evidence just because, in this tiny corpus, it happens to
+     appear only in ham — a spurious pattern. Use the <em>teach</em> buttons and see how few examples change
+     the verdict.</p>
+  <div class="split">
+    <div>
+      <div class="chips" id="nb-chips"></div>
+      <textarea id="nb-input" rows="4" spellcheck="false">WIN a FREE prize now!!! Claim your money</textarea>
+      <div class="row">
+        <button class="btn" id="nb-spam">teach as spam</button>
+        <button class="btn ghost" id="nb-ham">teach as ham</button>
+        <button class="btn ghost" id="nb-reset">reset corpus</button>
+      </div>
+      <div class="posterior" id="nb-posterior" style="max-width:560px">
+        <div class="spam" id="nb-p-spam">?</div><div class="ham" id="nb-p-ham">?</div>
+      </div>
+      <div class="status" id="nb-status"></div>
+    </div>
+    <div class="panelbox" id="nb-words"><h3>Word evidence — log₂ P(w|spam) − log₂ P(w|ham)</h3>
+      <div class="line">positive (red) pushes towards spam, negative (green) towards ham. First row = prior log₂ P(spam)/P(ham); prior + all word rows = the log-odds behind the verdict.</div>
+    </div>
+    <div class="panelbox" id="nb-corpus"><h3>Training corpus (what the model knows)</h3>
+      <div class="line">click × to delete a message — the verdict updates live.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5. Overfitting ================= -->
+<section class="tab" id="tab-fit">
+  <h2>Experiment 5 — Under- and Overfitting (Polynomial Regression)</h2>
+  <p class="blurb">Polynomial regression of degree <em>d</em>: <em>d</em> is a hyperparameter.
+     A model that is too simple <strong>underfits</strong> (large error on train <em>and</em> test);
+     a model that is too flexible <strong>overfits</strong> (near-zero training error, exploding test error).</p>
+  <p class="try"><strong>Try this:</strong> start at degree 1 — the line misses the wave entirely.
+     Raise the degree to 3–5: test error drops. Now push it to 12–15: the curve threads through every
+     training point, the training error goes to ~0 — and the test error explodes. The true function never
+     changed. <em>Training accuracy is not a performance measure.</em> Then set noise σ to 0: high degrees
+     no longer hurt — overfitting <em>is</em> fitting the noise. And raise the training points to 60: the
+     degree-15 curve calms down, because more data is one of the strongest cures. (Choosing the degree by
+     looking at this test curve is itself a mild cheat — in practice you choose on a separate validation set
+     and keep the test set for the final check.)</p>
+  <div class="row">
+    <label>degree <input type="range" id="fit-degree" min="1" max="15" step="1" value="1"><span class="val" id="fit-degree-val">1</span></label>
+    <label>noise σ <input type="range" id="fit-noise" min="0" max="30" step="1" value="12"><span class="val" id="fit-noise-val">0.12</span></label>
+    <label>training points <input type="range" id="fit-n" min="8" max="60" step="1" value="14"><span class="val" id="fit-n-val">14</span></label>
+    <button class="btn ghost" id="fit-new">new sample</button>
+  </div>
+  <div class="split">
+    <div class="canvas-wrap">
+      <canvas id="fit-canvas" width="620" height="420"></canvas>
+    </div>
+    <div class="panelbox" style="min-width:300px;max-width:326px">
+      <h3>Error vs. degree (the classic diagram)</h3>
+      <canvas id="fit-rmse" width="286" height="330"></canvas>
+      <div class="line" id="fit-rmse-note">log₁₀ RMSE · blue = train, red = test · dashed line = selected degree · dotted σ = noise floor (on average no model beats it on fresh data)</div>
+    </div>
+  </div>
+  <div class="status" id="fit-status"></div>
+</section>
+
+<!-- ================= 6. RL ================= -->
+<section class="tab" id="tab-rl">
+  <h2>Experiment 6 — Reinforcement Learning: Q-Learning Gridworld</h2>
+  <p class="blurb">The agent knows nothing. Each step it picks an action (mostly greedy, sometimes random —
+     ε-greedy exploration), gets a reward, and updates its value table
+     <em>Q(s,a) ← Q(s,a) + α·(r + γ·max Q(s′,·) − Q(s,a))</em>. Slowly, a policy emerges.
+     This is the classic Russell–Norvig grid world (living reward −0.04, +1 / −1 terminal states).</p>
+  <p class="try"><strong>Try this:</strong> press <em>train 1</em> a few times and watch single episodes walk:
+     every step nudges the triangles of the cell it just left. In the very first episode only the last cell
+     before the terminal learns about the +1 or −1; each further episode carries it roughly one step further back.
+     Then train 20 episodes — the values are still rough and several arrows
+     disagree with the <em>answer key</em> (tick it: green arrows = the optimal policy, computed by value
+     iteration from the true rules, which the agent never sees). Train 500 — the arrows form a route up the
+     left side, <em>away</em> from the −1 trap, and most cells match the key; rarely all nine, because cells
+     the agent seldom visits keep stale values. The agent was never told the rules of good behaviour; it only
+     ever saw a number. Then the exploration detective game:
+     set ε to 0 (pure greed) and re-train from scratch — it still learns! The slippery floor explores
+     for it. Switch the floor off too — it <em>still</em> learns?! Reason: an untried action keeps
+     Q = 0, which looks better than every tried action's negative value — the agent's own disappointment
+     pushes it to try something new (that is <em>optimistic initialisation</em>). Trial and error always
+     comes from somewhere; here you can watch all three sources: ε, the environment, and the initial values.</p>
+  <div class="row">
+    <label>ε (exploration) <input type="range" id="rl-eps" min="0" max="100" step="1" value="20"><span class="val" id="rl-eps-val">0.20</span></label>
+    <label>α (learning rate) <input type="range" id="rl-alpha" min="1" max="100" step="1" value="20"><span class="val" id="rl-alpha-val">0.20</span></label>
+    <label>γ (discount) <input type="range" id="rl-gamma" min="50" max="99" step="1" value="95"><span class="val" id="rl-gamma-val">0.95</span></label>
+    <label><input type="checkbox" id="rl-slip" checked> slippery floor (10%+10% slip)</label>
+    <label><input type="checkbox" id="rl-key"> answer key (optimal policy)</label>
+    <button class="btn" id="rl-train1">train 1 (watch)</button>
+    <button class="btn" id="rl-train20">train 20</button>
+    <button class="btn" id="rl-train500">train 500</button>
+    <button class="btn ghost" id="rl-run">greedy run (watch)</button>
+    <button class="btn ghost" id="rl-reset">reset brain</button>
+  </div>
+  <div class="split">
+    <div class="canvas-wrap">
+      <canvas id="rl-canvas" width="480" height="360"></canvas>
+    </div>
+    <div class="panelbox" id="rl-panel"><h3>Training log</h3><div class="line">episodes: 0</div></div>
+  </div>
+  <div class="status" id="rl-status"></div>
+</section>
+
+</main>
+
+<footer>
+  Companion page to <em>Lecture_Notes_Class3_Slides86-109.md</em> · Data Science – Platforms, WiSe 26/27 ·
+  Suggested classroom use: Experiment 1 with slides 96–97, Experiment 2 with 99–100, Experiment 3 with 104,
+  Experiment 4 with 98, Experiment 5 with 95/101 (and the class-1 overfitting slide), Experiment 6 with 109.
+</footer>
+
+<script>
+"use strict";
+
+/* MATH-START (pure helpers, also used by tests) */
+function entropyOf(counts) {
+  let n = 0; for (const c of counts) n += c;
+  if (n === 0) return 0;
+  let h = 0;
+  for (const c of counts) {
+    if (c > 0) { const p = c / n; h -= p * Math.log2(p); }
+  }
+  return h;
+}
+function lsqSolve(V, y) {
+  // min ||V c − y|| via Householder QR (much more stable than normal equations)
+  const n = V.length, m = V[0].length;
+  const A = V.map((row, i) => row.concat([y[i]]));
+  for (let k = 0; k < m; k++) {
+    let norm = 0;
+    for (let i = k; i < n; i++) norm += A[i][k] * A[i][k];
+    norm = Math.sqrt(norm);
+    if (norm < 1e-14) continue;
+    const alpha = A[k][k] >= 0 ? -norm : norm;
+    const v = new Array(n).fill(0);
+    for (let i = k; i < n; i++) v[i] = A[i][k];
+    v[k] -= alpha;
+    let vv = 0;
+    for (let i = k; i < n; i++) vv += v[i] * v[i];
+    if (vv < 1e-28) continue;
+    for (let j = k; j <= m; j++) {
+      let dot = 0;
+      for (let i = k; i < n; i++) dot += v[i] * A[i][j];
+      const f = 2 * dot / vv;
+      for (let i = k; i < n; i++) A[i][j] -= f * v[i];
+    }
+  }
+  const c = new Array(m).fill(0);
+  for (let i = m - 1; i >= 0; i--) {
+    let s = A[i][m];
+    for (let j = i + 1; j < m; j++) s -= A[i][j] * c[j];
+    c[i] = Math.abs(A[i][i]) > 1e-12 ? s / A[i][i] : 0;
+  }
+  return c;
+}
+/* Chebyshev basis on t = 2x-1: numerically far better conditioned than raw powers,
+   which matters at degree 12+ (otherwise the fit wobbles due to rounding, not learning). */
+function polyBasis(x, degree) {
+  const t = 2 * x - 1;
+  const b = [1, t];
+  for (let k = 2; k <= degree; k++) b.push(2 * t * b[k - 1] - b[k - 2]);
+  return b.slice(0, degree + 1);
+}
+function polyFit(xs, ys, degree, ridge) {
+  const m = degree + 1;
+  const V = xs.map(x => polyBasis(x, degree));
+  const y = ys.slice();
+  if (ridge > 0) {
+    for (let j = 0; j < m; j++) {
+      const row = new Array(m).fill(0);
+      row[j] = Math.sqrt(ridge);
+      V.push(row);
+      y.push(0);
+    }
+  }
+  return lsqSolve(V, y);
+}
+function polyEval(coef, x) {
+  const b = polyBasis(x, coef.length - 1);
+  let y = 0;
+  for (let k = 0; k < coef.length; k++) y += coef[k] * b[k];
+  return y;
+}
+/* MATH-END */
+
+/* ---------- shared helpers ---------- */
+const $ = id => document.getElementById(id);
+const CLS = ["#e5484d", "#2f7fe8", "#12a150", "#dd8500", "#8a4fd3", "#d646a8", "#00a8c0", "#7cb518"];
+function rand(a, b) { return a + Math.random() * (b - a); }
+function gauss() { // Box-Muller
+  return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+}
+function fmt(x, d = 3) { return Number(x).toFixed(d); }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+/* Gaussian tails would put a few generated points off-canvas, where they still vote,
+   pull centroids or cost accuracy but can never be seen — keep every point visible. */
+function keepIn(p, W, H, m = 6) { p.x = clamp(p.x, m, W - m); p.y = clamp(p.y, m, H - m); return p; }
+/* crisp canvases on high-DPI screens: back the canvas with dpr× pixels, keep drawing in
+   the original (logical) coordinates. Returns the context and the logical size. */
+function hidpi(cv) {
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const W = cv.width, H = cv.height;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  cv.style.width = W + "px";
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W, H };
+}
+/* label noise: every generated point carries a fixed random number u; it is flipped while
+   u < noise, so moving the slider up only ever adds flips (no reshuffling). */
+function noisyLabels(base, noise) { return base.map(p => (p.u < noise ? { ...p, c: 1 - p.c } : { ...p })); }
+
+/* ---------- tabs ---------- */
+document.querySelectorAll("#tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll("section.tab").forEach(s => s.classList.remove("active"));
+    btn.classList.add("active");
+    $("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+/* =====================================================================
+   EXPERIMENT 1 — kNN
+===================================================================== */
+(function () {
+  const cv = $("knn-canvas");
+  const { ctx, W, H } = hidpi(cv);
+  const off = document.createElement("canvas"); off.width = W; off.height = H;
+  const offctx = hidpi(off).ctx;
+  let base = [];     // generated points with their true labels {x, y, c, u}
+  let added = [];    // points added by clicking (never flipped by label noise)
+  let points = [];   // training set actually used: base with label noise + added
+  let test = [];     // fresh points from the same generator, true labels
+  let accLine = "";
+  let mouse = null;
+
+  function makeData(kind) {
+    const pts = [];
+    const add = (x, y, c) => pts.push(keepIn({ x, y, c, u: Math.random() }, W, H));
+    if (kind === "blobs") {
+      for (let i = 0; i < 35; i++) add(rand(60, 380) + gauss() * 60, rand(60, 400) + gauss() * 50, 0);
+      for (let i = 0; i < 35; i++) add(rand(560, 880) + gauss() * 60, rand(60, 400) + gauss() * 50, 1);
+    } else if (kind === "moons") { // two interlocking half-circles: ∩ (class A) and ∪ (class B)
+      for (let i = 0; i < 40; i++) {
+        const t = Math.PI * i / 39;
+        add(345 + 250 * Math.cos(t) + gauss() * 18, 290 - 250 * Math.sin(t) + gauss() * 18, 0);
+        add(345 + 250 * (1 - Math.cos(t)) + gauss() * 18, 165 + 250 * Math.sin(t) + gauss() * 18, 1);
+      }
+    } else if (kind === "voronoi") { // sparse: metric difference becomes visible
+      add(170, 120, 0); add(700, 360, 0);
+      add(660, 130, 1); add(230, 380, 1);
+    } else { // xor
+      for (let i = 0; i < 20; i++) {
+        add(rand(60, 420) + gauss() * 35, rand(40, 220) + gauss() * 35, 0);
+        add(rand(520, 880) + gauss() * 35, rand(240, 420) + gauss() * 35, 0);
+        add(rand(520, 880) + gauss() * 35, rand(40, 220) + gauss() * 35, 1);
+        add(rand(60, 420) + gauss() * 35, rand(240, 420) + gauss() * 35, 1);
+      }
+    }
+    return pts;
+  }
+
+  function genData(kind) {
+    base = makeData(kind);
+    added = [];
+    test = [];
+    if (kind !== "voronoi") while (test.length < 300) test = test.concat(makeData(kind));
+    rebuild();
+  }
+  function rebuild() {
+    // the 4-point Voronoi set is about geometry, not noise: keep its labels clean
+    const noise = $("knn-data").value === "voronoi" ? 0 : +$("knn-noise").value / 100;
+    points = noisyLabels(base, noise).concat(added);
+  }
+
+  function dist(a, b, metric) {
+    const dx = a.x - b.x, dy = a.y - b.y;
+    return metric === "manhattan" ? Math.abs(dx) + Math.abs(dy) : Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function knnClassify(p, k, metric) {
+    if (points.length === 0) return { votes: [0, 0], prob: 0.5 };
+    const sorted = points.map(pt => ({ pt, d: dist(p, pt, metric) }))
+                         .sort((a, b) => a.d - b.d);
+    const ns = sorted.slice(0, Math.min(k, sorted.length));
+    const votes = [0, 0];
+    for (const n of ns) votes[n.pt.c]++;
+    const kk = ns.length;
+    // tie (even k, or k > N so the vote pools the whole dataset): defer to the
+    // single nearest neighbour's class instead of silently defaulting to class 0
+    const tie = votes[0] === votes[1];
+    const cls = tie ? sorted[0].pt.c : (votes[0] > votes[1] ? 0 : 1);
+    return { votes, prob: votes[0] / kk, cls, tie, neighbors: ns };
+  }
+
+  function renderBoundary() {
+    const k = +$("knn-k").value, metric = $("knn-metric").value;
+    const soft = $("knn-soft").checked;
+    const step = 6;
+    offctx.clearRect(0, 0, W, H);
+    const nx = Math.ceil(W / step), ny = Math.ceil(H / step);
+    const probs = [], clss = [];
+    for (let i = 0; i < nx; i++) {
+      probs[i] = []; clss[i] = [];
+      for (let j = 0; j < ny; j++) {
+        const { prob, cls } = knnClassify({ x: i * step + step / 2, y: j * step + step / 2 }, k, metric);
+        probs[i][j] = prob;
+        clss[i][j] = cls;
+        if (soft) {
+          const p0 = Math.max(0, Math.min(1, prob));
+          offctx.fillStyle = `rgba(${Math.round(229 * p0 + 47 * (1 - p0))},` +
+            `${Math.round(72 * p0 + 127 * (1 - p0))},${Math.round(77 * p0 + 232 * (1 - p0))},0.30)`;
+        } else {
+          offctx.fillStyle = cls === 0 ? "rgba(229,72,77,0.14)" : "rgba(47,127,232,0.14)";
+        }
+        offctx.fillRect(i * step, j * step, step, step);
+      }
+    }
+    // sharp contour where adjacent grid cells disagree — makes boundary shifts pop
+    offctx.strokeStyle = "rgba(45,58,96,0.65)";
+    offctx.lineWidth = 2;
+    offctx.beginPath();
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      const a = clss[i][j];
+      if (i + 1 < nx && clss[i + 1][j] !== a) {
+        const x = (i + 1) * step;
+        offctx.moveTo(x, j * step); offctx.lineTo(x, (j + 1) * step);
+      }
+      if (j + 1 < ny && clss[i][j + 1] !== a) {
+        const y = (j + 1) * step;
+        offctx.moveTo(i * step, y); offctx.lineTo((i + 1) * step, y);
+      }
+    }
+    offctx.stroke();
+    // training accuracy (each training point is its own nearest neighbour, so k = 1 always
+    // scores 100 %) vs. test accuracy on fresh points with their true labels
+    const acc = set => set.filter(p => knnClassify(p, k, metric).cls === p.c).length / set.length;
+    accLine = points.length
+      ? `training accuracy ${fmt(acc(points) * 100, 1)} %   ·   test accuracy ` +
+        (test.length ? `${fmt(acc(test) * 100, 1)} % (${test.length} fresh points, true labels)`
+                     : "— (no test set for the 4-point demo)")
+      : "";
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(off, 0, 0, W, H);
+    if (mouse) {
+      const k = +$("knn-k").value, metric = $("knn-metric").value;
+      const res = knnClassify(mouse, k, metric);
+      if (res.neighbors && res.neighbors.length) {
+        // ball to the k-th neighbour: circle (L2) or diamond (L1) — the voting region
+        const R = res.neighbors[res.neighbors.length - 1].d;
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = "rgba(45,58,96,0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (metric === "manhattan") {
+          ctx.moveTo(mouse.x, mouse.y - R);
+          ctx.lineTo(mouse.x + R, mouse.y);
+          ctx.lineTo(mouse.x, mouse.y + R);
+          ctx.lineTo(mouse.x - R, mouse.y);
+          ctx.closePath();
+        } else {
+          // 2π exactly: a full overshoot double-strokes the dashed circle near 0°
+          ctx.arc(mouse.x, mouse.y, R, 0, 2 * Math.PI);
+        }
+        ctx.stroke();
+        ctx.restore();
+        // connectors: straight for L2, L-shaped elbow for L1 (distance = axis path)
+        ctx.strokeStyle = "rgba(29,36,52,0.4)";
+        ctx.lineWidth = 1;
+        for (const n of res.neighbors) {
+          ctx.beginPath();
+          ctx.moveTo(mouse.x, mouse.y);
+          if (metric === "manhattan") ctx.lineTo(n.pt.x, mouse.y);
+          ctx.lineTo(n.pt.x, n.pt.y);
+          ctx.stroke();
+          // voting neighbours get a bright outer ring so they stand out in dense clusters
+          ctx.fillStyle = CLS[n.pt.c];
+          ctx.beginPath(); ctx.arc(n.pt.x, n.pt.y, 5, 0, 2 * Math.PI); ctx.fill();
+          ctx.strokeStyle = "#1d2434"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(n.pt.x, n.pt.y, 6.5, 0, 2 * Math.PI); ctx.stroke();
+        }
+        const c = res.cls;
+        ctx.strokeStyle = "#1d2434"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 9, 0, 7); ctx.stroke();
+        $("knn-status").textContent =
+          `query (${Math.round(mouse.x)}, ${Math.round(mouse.y)}) → class ${c === 0 ? "A (red)" : "B (blue)"} · ` +
+          `vote ${res.votes[0]} A vs ${res.votes[1]} B${res.tie ? " · tie broken by nearest neighbour" : ""} · ` +
+          `confidence ${fmt(Math.max(res.prob, 1 - res.prob) * 100, 1)} % · ` +
+          `${metric === "manhattan" ? "Manhattan" : "Euclidean"} ball to k-th neighbour: R = ${fmt(R, 0)} px\n` + accLine;
+      }
+    } else {
+      const noiseNote = $("knn-data").value === "voronoi" ? "label noise off for this set" : `label noise ${$("knn-noise").value} %`;
+      $("knn-status").textContent =
+        `${points.length} training points · k=${$("knn-k").value} · ${$("knn-metric").value} · ${noiseNote} — ` +
+        `move the mouse over the map to predict.\n` + accLine;
+    }
+    for (const p of points) {
+      ctx.fillStyle = CLS[p.c];
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, 7); ctx.fill();
+    }
+  }
+
+  // pointer events: mouse hover and touch drag both move the query point
+  const toCanvas = e => {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+  };
+  cv.addEventListener("pointermove", e => { mouse = toCanvas(e); draw(); });
+  cv.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") { mouse = toCanvas(e); draw(); } });
+  // on touch the query stays where the finger lifted; only a leaving mouse clears it
+  cv.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { mouse = null; draw(); } });
+  cv.addEventListener("click", e => {
+    const mode = $("knn-click").value;
+    if (mode === "predict") return; // inspecting must never mutate the training set
+    added.push(keepIn({ ...toCanvas(e), c: +mode }, W, H));
+    rebuild(); renderBoundary(); draw();
+  });
+  const setCursor = () => { cv.style.cursor = $("knn-click").value === "predict" ? "crosshair" : "copy"; };
+  $("knn-k").addEventListener("input", () => { $("knn-k-val").textContent = $("knn-k").value; renderBoundary(); draw(); });
+  $("knn-noise").addEventListener("input", () => {
+    $("knn-noise-val").textContent = $("knn-noise").value + " %";
+    rebuild(); renderBoundary(); draw();
+  });
+  $("knn-metric").addEventListener("change", () => { renderBoundary(); draw(); });
+  $("knn-soft").addEventListener("change", () => { renderBoundary(); draw(); });
+  $("knn-data").addEventListener("change", () => {
+    genData($("knn-data").value);
+    if ($("knn-data").value === "voronoi") { // k=1 makes the metric difference geometric
+      $("knn-k").value = 1; $("knn-k-val").textContent = "1";
+    }
+    renderBoundary(); draw();
+  });
+  $("knn-click").addEventListener("change", () => { setCursor(); draw(); });
+  $("knn-reset").addEventListener("click", () => { genData($("knn-data").value); renderBoundary(); draw(); });
+
+  setCursor();
+
+  genData("blobs"); renderBoundary(); draw();
+})();
+
+/* =====================================================================
+   EXPERIMENT 2 — decision tree
+===================================================================== */
+(function () {
+  const cv = $("tree-canvas");
+  const { ctx, W, H } = hidpi(cv);
+  const mini = hidpi($("tree-mini"));
+  const accCv = hidpi($("tree-acc"));
+  let base = [];      // generated points with their true labels {x, y, c, u}
+  let points = [];    // training set: base with label noise
+  let test = [];      // fresh points from the same generator, true labels
+  let leaves = [];    // {x0,y0,x1,y1,depth,node}
+  let root = null;    // parallel node tree for the mini diagram
+  let depthUsed = 0;
+  let lastSplit = null;
+  let hist = [];      // [{tr, te}] after 0, 1, 2, … splits
+
+  function makeData(kind) {
+    const pts = [];
+    const add = (x, y, c) => pts.push(keepIn({ x, y, c, u: Math.random() }, W, H));
+    if (kind === "blobs") {
+      for (let i = 0; i < 30; i++) {
+        add(rand(40, 280) + gauss() * 40, rand(40, 420) + gauss() * 40, 0);
+        add(rand(340, 580) + gauss() * 40, rand(40, 420) + gauss() * 40, 1);
+      }
+    } else if (kind === "xor") {
+      for (let i = 0; i < 16; i++) {
+        add(rand(40, 280) + gauss() * 28, rand(40, 220) + gauss() * 28, 0);
+        add(rand(340, 580) + gauss() * 28, rand(240, 420) + gauss() * 28, 0);
+        add(rand(340, 580) + gauss() * 28, rand(40, 220) + gauss() * 28, 1);
+        add(rand(40, 280) + gauss() * 28, rand(240, 420) + gauss() * 28, 1);
+      }
+    } else { // spiral, two arms
+      for (let i = 0; i < 60; i++) {
+        const t = i / 59;
+        for (const [c, off] of [[0, 0], [1, Math.PI]]) {
+          const ang = t * 3.4 * Math.PI + off;
+          const r = 28 + 250 * t;
+          add(310 + r * Math.cos(ang) * 0.85 + gauss() * 12, 230 + r * Math.sin(ang) * 0.8 + gauss() * 12, c);
+        }
+      }
+    }
+    return pts;
+  }
+  function genData(kind) {
+    base = makeData(kind);
+    test = [];
+    while (test.length < 300) test = test.concat(makeData(kind));
+    applyNoise();
+  }
+  function applyNoise() { points = noisyLabels(base, +$("tree-noise").value / 100); }
+
+  function ptsIn(rect) {
+    return points.filter(p => p.x >= rect.x0 && p.x < rect.x1 && p.y >= rect.y0 && p.y < rect.y1);
+  }
+  function classCounts(pts) {
+    const cc = [0, 0];
+    for (const p of pts) cc[p.c]++;
+    return cc;
+  }
+
+  function bestSplitForRect(rect) {
+    const pts = ptsIn(rect);
+    const n = pts.length;
+    if (n < 2) return null;
+    const Hpar = entropyOf(classCounts(pts));
+    if (Hpar < 1e-12) return null; // already pure — no split can gain anything
+    let best = null;
+    for (const axis of ["x", "y"]) {
+      const vals = [...new Set(pts.map(p => p[axis]))].sort((a, b) => a - b);
+      for (let i = 0; i < vals.length - 1; i++) {
+        const t = (vals[i] + vals[i + 1]) / 2;
+        const lo = pts.filter(p => p[axis] < t), hi = pts.filter(p => p[axis] >= t);
+        if (!lo.length || !hi.length) continue;
+        const h = (lo.length / n) * entropyOf(classCounts(lo)) +
+                  (hi.length / n) * entropyOf(classCounts(hi));
+        const gain = Hpar - h;
+        if (!best || gain > best.gain) best = { axis, t, gain, Hpar, n, lo: lo.length, hi: hi.length };
+      }
+    }
+    return best;
+  }
+
+  function growOne() {
+    const maxd = +$("tree-maxd").value;
+    let best = null;
+    for (const leaf of leaves) {
+      if (leaf.depth >= maxd) continue;
+      const s = bestSplitForRect(leaf);
+      if (!s) continue;
+      // rank leaves by the drop in the WHOLE tree's entropy (gain × share of points in the
+      // leaf, as in scikit-learn's best-first growth). Raw per-leaf gain would favour tiny
+      // leaves: a 2-point leaf {A, B} has the maximal gain of 1 bit.
+      const wgain = s.gain * s.n / points.length;
+      if (!best || wgain > best.wgain) best = { leaf, s, wgain };
+    }
+    if (!best) { $("tree-status").textContent = "No further split possible (max depth reached or leaves pure/too small)."; return false; }
+    const { leaf, s, wgain } = best;
+    leaves = leaves.filter(l => l !== leaf);
+    const a = s.axis;
+    const mkLeaf = (x0, y0, x1, y1) => {
+      const rect = { x0, y0, x1, y1, depth: leaf.depth + 1 };
+      rect.node = { rect, depth: rect.depth, children: null };
+      return rect;
+    };
+    const lo = mkLeaf(leaf.x0, leaf.y0, a === "x" ? s.t : leaf.x1, a === "y" ? s.t : leaf.y1);
+    const hi = mkLeaf(a === "x" ? s.t : leaf.x0, a === "y" ? s.t : leaf.y0, leaf.x1, leaf.y1);
+    leaf.node.children = [lo.node, hi.node];
+    leaves.push(lo); leaves.push(hi);
+    depthUsed = Math.max(depthUsed, leaf.depth + 1);
+    lastSplit = { depth: leaf.depth + 1, axis: a, t: s.t, gain: s.gain, wgain, n: s.n, Hpar: s.Hpar,
+                  x0: leaf.x0, y0: leaf.y0, x1: leaf.x1, y1: leaf.y1 };
+    hist.push({ tr: accuracy(), te: testAccuracy() });
+    draw();
+    return true;
+  }
+
+  function accuracy() {
+    let ok = 0;
+    for (const leaf of leaves) {
+      const cc = classCounts(ptsIn(leaf));
+      ok += Math.max(cc[0], cc[1]);
+    }
+    return ok / points.length;
+  }
+  // fresh points, true labels: each leaf predicts its training majority (ties → class A,
+  // the same rule as the colouring)
+  function testAccuracy() {
+    const maj = leaves.map(l => { const cc = classCounts(ptsIn(l)); return cc[0] >= cc[1] ? 0 : 1; });
+    let ok = 0;
+    for (const p of test) {
+      const i = leaves.findIndex(l => p.x >= l.x0 && p.x < l.x1 && p.y >= l.y0 && p.y < l.y1);
+      if ((i >= 0 ? maj[i] : 0) === p.c) ok++;
+    }
+    return ok / test.length;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (const leaf of leaves) {
+      const cc = classCounts(ptsIn(leaf));
+      const n = cc[0] + cc[1];
+      const p0 = n ? cc[0] / n : 0.5;
+      const purity = Math.max(p0, 1 - p0);
+      if (n === 0) { // guard: never colour an empty region with a class
+        ctx.fillStyle = "rgba(90,100,128,0.08)";
+      } else {
+        const alpha = 0.14 + 0.34 * (2 * purity - 1);
+        ctx.fillStyle = p0 >= 0.5 ? `rgba(229,72,77,${alpha})` : `rgba(47,127,232,${alpha})`;
+      }
+      ctx.fillRect(leaf.x0, leaf.y0, leaf.x1 - leaf.x0, leaf.y1 - leaf.y0);
+      ctx.strokeStyle = "#c9d3ea"; ctx.lineWidth = 1;
+      ctx.strokeRect(leaf.x0 + 0.5, leaf.y0 + 0.5, leaf.x1 - leaf.x0 - 1, leaf.y1 - leaf.y0 - 1);
+      // label only leaves big enough to hold it — thin slivers would print overlapping text
+      if (n && leaf.x1 - leaf.x0 > 46 && leaf.y1 - leaf.y0 > 17) {
+        ctx.fillStyle = "rgba(29,36,52,0.6)"; ctx.font = "10px ui-monospace";
+        ctx.fillText(`H=${fmt(entropyOf(cc), 2)}`, leaf.x0 + 4, leaf.y0 + 13);
+      }
+    }
+    for (const p of points) {
+      ctx.fillStyle = CLS[p.c];
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill();
+    }
+    // the most recent split is highlighted bold orange across its parent region
+    if (lastSplit) {
+      ctx.strokeStyle = "#dd8500"; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      if (lastSplit.axis === "x") {
+        ctx.moveTo(lastSplit.t, lastSplit.y0); ctx.lineTo(lastSplit.t, lastSplit.y1);
+      } else {
+        ctx.moveTo(lastSplit.x0, lastSplit.t); ctx.lineTo(lastSplit.x1, lastSplit.t);
+      }
+      ctx.stroke();
+    }
+    // panel
+    const acc = accuracy(), tacc = hist[hist.length - 1].te;
+    let treeLines = `depth used: ${depthUsed}   leaves: ${leaves.length}\n` +
+      `training accuracy: ${fmt(acc * 100, 1)} %\n` +
+      `test accuracy:     ${fmt(tacc * 100, 1)} %\n`;
+    if (lastSplit) {
+      treeLines += `last split: ${lastSplit.axis} < ${fmt(lastSplit.t, 0)} px at depth ${lastSplit.depth}\n` +
+        `  leaf: ${lastSplit.n} points, entropy ${fmt(lastSplit.Hpar, 3)}\n` +
+        `  gain in leaf: ${fmt(lastSplit.gain, 3)} bits\n` +
+        `  tree-wide: ${fmt(lastSplit.gain, 3)}·${lastSplit.n}/${points.length} = ${fmt(lastSplit.wgain, 3)} bits\n`;
+    }
+    treeLines += `\nRule reading: each leaf is one path of\nyes/no questions — e.g. ` +
+      leaves.slice(0, 3).map(l => `[${Math.round(l.x0)}<x<${Math.round(l.x1)} & ${Math.round(l.y0)}<y<${Math.round(l.y1)}]`)
+      .join(", ") + ` …`;
+    $("tree-panel").querySelector(".line").textContent = treeLines;
+    $("tree-status").textContent = !lastSplit
+      ? "Each step makes the split with the largest whole-tree entropy drop (information gain in a leaf × share of points in that leaf)."
+      : lastSplit.n <= 5
+        ? `This split cut a leaf of only ${lastSplit.n} points: information gain ${fmt(lastSplit.gain, 2)} bits inside the leaf, ` +
+          `but only ${fmt(lastSplit.wgain, 3)} bits for the whole tree — that is memorising individual points, not learning a ` +
+          `pattern. Did test accuracy improve?`
+        : `This split lowers the whole tree's entropy by ${fmt(lastSplit.wgain, 3)} bits. Watch the red test curve: once it ` +
+          `stops rising while training accuracy keeps climbing, the tree has started memorising.`;
+    drawMini();
+    drawAcc();
+  }
+
+  /* miniature if/else tree: one node per split, leaves coloured by majority class */
+  function drawMini() {
+    const m = mini.ctx, mw = mini.W, mh = mini.H;
+    m.clearRect(0, 0, mw, mh);
+    if (!root) return;
+    const pad = 14;
+    const maxDepth = Math.max(1, depthUsed);
+    // tidy layout: leaves get equal horizontal spacing in traversal order (left
+    // child first, matching spatial position), split nodes sit midway between
+    // their children. Positioning by leaf-rectangle centres bunches nodes onto the
+    // same vertical line after greedy sliver splits (first XOR cut, deep spiral cuts).
+    const xof = new Map();
+    let leafCount = 0, leafSeen = 0;
+    (function count(n) { if (!n.children) leafCount++; else n.children.forEach(count); })(root);
+    (function place(n) {
+      if (!n.children) { xof.set(n, leafCount === 1 ? 0.5 : leafSeen++ / (leafCount - 1)); return; }
+      place(n.children[0]); place(n.children[1]);
+      xof.set(n, (xof.get(n.children[0]) + xof.get(n.children[1])) / 2);
+    })(root);
+    const px = n => pad + xof.get(n) * (mw - 2 * pad);
+    const py = n => pad + (n.depth / maxDepth) * (mh - 2 * pad - 10);
+    m.strokeStyle = "#9aa5c0"; m.lineWidth = 1.2;
+    (function edges(n) {
+      if (!n.children) return;
+      for (const ch of n.children) {
+        m.beginPath(); m.moveTo(px(n), py(n)); m.lineTo(px(ch), py(ch)); m.stroke();
+        edges(ch);
+      }
+    })(root);
+    (function nodes(n) {
+      const cc = classCounts(ptsIn(n.rect));
+      const tot = cc[0] + cc[1];
+      const r = Math.max(2.2, Math.min(5, (mw - 2 * pad) / (2 * leafCount)));
+      m.beginPath(); m.arc(px(n), py(n), n.children ? r * 0.7 : r, 0, 2 * Math.PI);
+      m.fillStyle = tot === 0 ? "#9aa5c0" : (cc[0] >= cc[1] ? "rgba(229,72,77,0.85)" : "rgba(47,127,232,0.85)");
+      m.fill();
+      m.strokeStyle = "#1d2434"; m.lineWidth = 1; m.stroke();
+      if (n.children) for (const ch of n.children) nodes(ch);
+    })(root);
+    m.fillStyle = "#5a6480"; m.font = "10px ui-monospace";
+    m.fillText("root ↑ · leaves ↓ (depth " + depthUsed + ")", pad, mh - 4);
+  }
+
+  /* train vs. test accuracy after every split — the overfitting diagram, for trees */
+  function drawAcc() {
+    const a = accCv.ctx, aw = accCv.W, ah = accCv.H;
+    a.clearRect(0, 0, aw, ah);
+    const pad = { l: 34, r: 8, t: 8, b: 18 };
+    const n = Math.max(10, hist.length - 1);
+    const X = i => pad.l + (i / n) * (aw - pad.l - pad.r);
+    const Y = v => pad.t + (1 - (clamp(v, 0.4, 1) - 0.4) / 0.6) * (ah - pad.t - pad.b);
+    a.strokeStyle = "#c9d3ea"; a.lineWidth = 1;
+    a.beginPath(); a.moveTo(pad.l, pad.t); a.lineTo(pad.l, ah - pad.b); a.lineTo(aw - pad.r, ah - pad.b); a.stroke();
+    a.fillStyle = "#5a6480"; a.font = "9.5px ui-monospace";
+    for (const v of [0.5, 0.75, 1]) {
+      a.strokeStyle = "#e2e8f4";
+      a.beginPath(); a.moveTo(pad.l + 1, Y(v)); a.lineTo(aw - pad.r, Y(v)); a.stroke();
+      a.fillText(`${v * 100}%`, 2, Y(v) + 3);
+    }
+    a.fillText("0", X(0) - 3, ah - 5);
+    a.fillText(`${n} splits`, aw - pad.r - 52, ah - 5);
+    for (const [key, col] of [["tr", "#2f7fe8"], ["te", "#e5484d"]]) {
+      a.strokeStyle = col; a.lineWidth = 2;
+      a.beginPath();
+      hist.forEach((h, i) => { i ? a.lineTo(X(i), Y(h[key])) : a.moveTo(X(i), Y(h[key])); });
+      a.stroke();
+      const last = hist.length - 1;
+      a.fillStyle = col;
+      a.beginPath(); a.arc(X(last), Y(hist[last][key]), 3, 0, 2 * Math.PI); a.fill();
+    }
+  }
+
+  function resetTree() {
+    const rect = { x0: 0, y0: 0, x1: W, y1: H, depth: 0 };
+    root = { rect, depth: 0, children: null };
+    rect.node = root;
+    leaves = [rect]; depthUsed = 0; lastSplit = null;
+    hist = [{ tr: accuracy(), te: testAccuracy() }];
+    draw();
+  }
+
+  $("tree-grow").addEventListener("click", growOne);
+  $("tree-grow5").addEventListener("click", () => { for (let i = 0; i < 10; i++) if (!growOne()) break; });
+  $("tree-reset").addEventListener("click", resetTree);
+  $("tree-newdata").addEventListener("click", () => { genData($("tree-data").value); resetTree(); });
+  $("tree-data").addEventListener("change", () => { genData($("tree-data").value); resetTree(); });
+  $("tree-noise").addEventListener("input", () => {
+    $("tree-noise-val").textContent = $("tree-noise").value + " %";
+    applyNoise(); resetTree(); // labels changed → the old tree no longer describes this data
+  });
+  $("tree-maxd").addEventListener("input", () => { $("tree-maxd-val").textContent = $("tree-maxd").value; });
+
+  genData("blobs"); resetTree();
+})();
+
+/* =====================================================================
+   EXPERIMENT 3 — k-means
+===================================================================== */
+(function () {
+  const cv = $("km-canvas");
+  const { ctx, W, H } = hidpi(cv);
+  let pts = [];        // {x,y}
+  let cents = [];      // {x,y}
+  let assign = [];     // cluster index per point, or -1
+  let phase = "assign"; // next phase
+  let iter = 0;
+  let converged = false;
+  let trails = [];     // per cluster: every position its centroid has occupied
+
+  function genData(kind) {
+    pts = [];
+    if (kind === "blobs") {
+      for (let b = 0; b < 3; b++) {
+        const cx = [200, 520, 760][b], cy = [130, 300, 140][b];
+        for (let i = 0; i < 45; i++) pts.push({ x: cx + gauss() * 60, y: cy + gauss() * 55 });
+      }
+    } else if (kind === "five") { // closer, more numerous blobs: random init often gets stuck
+      for (const [cx, cy] of [[150, 120], [420, 110], [720, 150], [280, 340], [640, 350]]) {
+        for (let i = 0; i < 30; i++) pts.push({ x: cx + gauss() * 45, y: cy + gauss() * 45 });
+      }
+    } else if (kind === "moons") { // two interlocking half-circles: ∩ and ∪
+      for (let i = 0; i < 55; i++) {
+        const t = Math.PI * i / 54;
+        pts.push({ x: 345 + 250 * Math.cos(t) + gauss() * 16, y: 290 - 250 * Math.sin(t) + gauss() * 16 });
+        pts.push({ x: 345 + 250 * (1 - Math.cos(t)) + gauss() * 16, y: 165 + 250 * Math.sin(t) + gauss() * 16 });
+      }
+    } else { // ring + centre
+      for (let i = 0; i < 90; i++) {
+        const a = 2 * Math.PI * i / 90;
+        pts.push({ x: 470 + 190 * Math.cos(a) + gauss() * 16, y: 230 + 150 * Math.sin(a) + gauss() * 16 });
+      }
+      for (let i = 0; i < 45; i++) pts.push({ x: 470 + gauss() * 40, y: 230 + gauss() * 35 });
+    }
+    pts.forEach(p => keepIn(p, W, H));
+    assign = pts.map(() => -1);
+    initPlus(); // always show centroids that match the current k slider
+  }
+
+  function initRandom() {
+    const k = +$("km-k").value;
+    cents = [];
+    for (let i = 0; i < k; i++) cents.push({ x: rand(40, W - 40), y: rand(40, H - 40) });
+    assign = pts.map(() => -1); iter = 0; phase = "assign"; converged = false;
+    trails = cents.map(c => [{ x: c.x, y: c.y }]);
+    draw();
+  }
+  function initPlus() {
+    const k = +$("km-k").value;
+    cents = [{ ...pts[Math.floor(Math.random() * pts.length)] }];
+    while (cents.length < k) {
+      const d2 = pts.map(p => Math.min(...cents.map(c => (p.x - c.x) ** 2 + (p.y - c.y) ** 2)));
+      const sum = d2.reduce((a, b) => a + b, 0) || 1;
+      let r = Math.random() * sum, idx = 0;
+      while (r > d2[idx]) { r -= d2[idx]; idx++; }
+      cents.push({ ...pts[Math.min(idx, pts.length - 1)] });
+    }
+    assign = pts.map(() => -1); iter = 0; phase = "assign"; converged = false;
+    trails = cents.map(c => [{ x: c.x, y: c.y }]);
+    draw();
+  }
+
+  function d2(p, c) { return (p.x - c.x) ** 2 + (p.y - c.y) ** 2; }
+
+  function doAssign() {
+    let changed = 0;
+    pts.forEach((p, i) => {
+      let bi = 0, bd = Infinity;
+      cents.forEach((c, j) => { const d = d2(p, c); if (d < bd) { bd = d; bi = j; } });
+      if (assign[i] !== bi) { assign[i] = bi; changed++; }
+    });
+    if (changed === 0) converged = true; // nothing moved — Lloyd has converged
+    phase = "update";
+    return changed;
+  }
+  function doUpdate() {
+    cents.forEach((c, j) => {
+      const mine = pts.filter((_, i) => assign[i] === j);
+      if (mine.length) {
+        const nx = mine.reduce((a, p) => a + p.x, 0) / mine.length;
+        const ny = mine.reduce((a, p) => a + p.y, 0) / mine.length;
+        if (Math.hypot(nx - c.x, ny - c.y) > 0.05) trails[j].push({ x: nx, y: ny });
+        c.x = nx; c.y = ny;
+      }
+    });
+    phase = "assign";
+    iter++;
+  }
+  function sse() {
+    return pts.reduce((s, p, i) => s + (assign[i] >= 0 ? d2(p, cents[assign[i]]) : 0), 0);
+  }
+
+  function step() {
+    if (!cents.length) { initPlus(); return; }
+    if (converged) { draw(); return; } // no more oscillating assign/update past convergence
+    if (phase === "assign") doAssign();
+    else doUpdate();
+    draw();
+  }
+  function run() {
+    if (!cents.length) initPlus();
+    for (let guard = 0; guard < 200; guard++) {
+      if (phase === "assign") { if (doAssign() === 0) break; phase = "update"; }
+      else { doUpdate(); }
+    }
+    draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    pts.forEach((p, i) => {
+      const col = assign[i] >= 0 ? CLS[assign[i] % CLS.length] : "#5a637f";
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, 7); ctx.fill();
+    });
+    // ghost trail: the path each centroid has taken since init
+    trails.forEach((tr, j) => {
+      if (tr.length < 2) return;
+      ctx.strokeStyle = CLS[j % CLS.length]; ctx.lineWidth = 1.5;
+      ctx.globalAlpha = 0.28;
+      ctx.beginPath();
+      tr.forEach((p, i) => { i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); });
+      ctx.stroke();
+      tr.forEach((p, i) => {
+        ctx.globalAlpha = 0.10 + 0.30 * (i / (tr.length - 1));
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, 7); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    });
+    const members = new Array(cents.length).fill(0);
+    assign.forEach(a => { if (a >= 0) members[a]++; });
+    const orphaned = cents.length && assign.some(a => a >= 0) && members.some(m => m === 0);
+    cents.forEach((c, j) => {
+      ctx.strokeStyle = "#1d2434"; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(c.x - 7, c.y - 7); ctx.lineTo(c.x + 7, c.y + 7);
+      ctx.moveTo(c.x + 7, c.y - 7); ctx.lineTo(c.x - 7, c.y + 7);
+      ctx.stroke();
+      ctx.fillStyle = CLS[j % CLS.length];
+      ctx.font = "12px ui-monospace";
+      ctx.fillText(`c${j + 1}${members[j] === 0 ? " (empty)" : ""}`, c.x + 10, c.y - 8);
+    });
+    const conv = converged && cents.length && assign.every(a => a >= 0);
+    $("km-status").textContent =
+      `k=${cents.length || +$("km-k").value} · Lloyd iteration ${iter} · next phase: ${conv ? "— (converged)" : phase}` +
+      ` · SSE (within-cluster sum of squares) = ${cents.length && assign.some(a => a >= 0) ? fmt(sse(), 0) : "—"}` +
+      (orphaned ? "  — warning: an orphaned centroid captured no points (classic random-init edge case)" : "") +
+      (conv ? "  — CONVERGED (elbow method: compare this SSE across k)" : "");
+  }
+
+  $("km-step").addEventListener("click", step);
+  $("km-run").addEventListener("click", run);
+  $("km-init-random").addEventListener("click", initRandom);
+  $("km-init-plus").addEventListener("click", initPlus);
+  $("km-newdata").addEventListener("click", () => genData($("km-data").value));
+  $("km-data").addEventListener("change", () => {
+    // start each dataset at its true number of groups: k-means still fails on moons/ring
+    const k = { blobs: 3, five: 5, moons: 2, ring: 2 }[$("km-data").value];
+    $("km-k").value = k; $("km-k-val").textContent = String(k);
+    genData($("km-data").value);
+  });
+  $("km-k").addEventListener("input", () => {
+    $("km-k-val").textContent = $("km-k").value;
+    initPlus(); // k changed → centroids must match the slider immediately
+  });
+
+  genData("blobs"); initPlus();
+})();
+
+/* =====================================================================
+   EXPERIMENT 4 — Naive Bayes
+===================================================================== */
+(function () {
+  const DEFAULT_SPAM = [
+    "win free money now", "free pills best price", "claim your prize now",
+    "cheap meds online free", "winner bonus claim money", "free money prize winner"];
+  const DEFAULT_HAM = [
+    "meeting tomorrow at noon", "please review the attached report", "lunch on friday",
+    "thanks for the update", "the report is attached", "colleague please find the agenda"];
+  let corpus = { spam: [...DEFAULT_SPAM], ham: [...DEFAULT_HAM] };
+
+  const tokenize = s => (s.toLowerCase().match(/[a-zäöüß']+/g) || []);
+
+  function computeModel() {
+    const counts = { spam: {}, ham: {} };
+    for (const cls of ["spam", "ham"]) {
+      for (const msg of corpus[cls]) {
+        for (const w of new Set(tokenize(msg))) counts[cls][w] = (counts[cls][w] || 0) + 1;
+      }
+    }
+    const vocab = new Set([...Object.keys(counts.spam), ...Object.keys(counts.ham)]);
+    const nSpam = corpus.spam.length, nHam = corpus.ham.length, N = nSpam + nHam;
+    // Bernoulli Naive Bayes with Laplace smoothing; smoothed prior keeps log() finite
+    // even if a class has been emptied by deletions.
+    const P = {};
+    for (const w of vocab) {
+      P[w] = {
+        spam: ((counts.spam[w] || 0) + 1) / (nSpam + 2),
+        ham: ((counts.ham[w] || 0) + 1) / (nHam + 2),
+      };
+    }
+    return { P, vocab, pSpam: (nSpam + 1) / (N + 2), nSpam, nHam };
+  }
+
+  function classify(text) {
+    const { P, vocab, pSpam, nSpam, nHam } = computeModel();
+    let ls = Math.log(pSpam), lh = Math.log(1 - pSpam);
+    const contribs = [];
+    for (const w of new Set(tokenize(text))) {
+      if (!vocab.has(w)) continue;
+      ls += Math.log(P[w].spam);
+      lh += Math.log(P[w].ham);
+      contribs.push({ w, v: Math.log2(P[w].spam) - Math.log2(P[w].ham) });
+    }
+    const p = 1 / (1 + Math.exp(lh - ls)); // P(spam | text)
+    contribs.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+    return { p, contribs: contribs.slice(0, 8), hidden: Math.max(0, contribs.length - 8),
+             prior: Math.log2(pSpam / (1 - pSpam)), nSpam, nHam };
+  }
+
+  // never print a hard 100 % / 0 % for what is still a probability
+  const pct = p => { const r = Math.round(p * 100); return r === 100 && p < 1 ? ">99" : r === 0 && p > 0 ? "<1" : String(r); };
+
+  function render() {
+    const res = classify($("nb-input").value);
+    const ps = Math.round(res.p * 100);
+    $("nb-p-spam").textContent = `SPAM ${pct(res.p)} %`;
+    $("nb-p-ham").textContent = `HAM ${pct(1 - res.p)} %`;
+    // both bars must grow proportionally, otherwise one fixed flex:1 skews the split
+    $("nb-p-spam").style.flex = String(ps);
+    $("nb-p-ham").style.flex = String(100 - ps);
+    const verdict = res.p >= 0.5 ? "spam" : "ham";
+    const margin = Math.abs(res.p - 0.5) < 0.1 ? " (close call — near the boundary!)"
+      : Math.abs(res.p - 0.5) < 0.3 ? " (fairly sure)" : " (confident)";
+    $("nb-status").textContent =
+      `corpus: ${res.nSpam} spam / ${res.nHam} ham messages · verdict: ${verdict}${margin} · ` +
+      `unknown words are ignored; Laplace smoothing keeps unseen words from zeroing a class. ` +
+      `Presence-only model: words absent from the message count no evidence (no (1−P(w|C)) factors).`;
+    const box = $("nb-words");
+    box.querySelectorAll(".wordrow, .nb-dyn").forEach(r => r.remove());
+    const rows = [{ w: "(prior)", v: res.prior, prior: true }, ...res.contribs];
+    const maxAbs = Math.max(1, ...rows.map(c => Math.abs(c.v)));
+    for (const c of rows) {
+      const row = document.createElement("div");
+      row.className = "wordrow";
+      const w = Math.min(1, Math.abs(c.v) / maxAbs);
+      const pos = c.v > 0;
+      // built with textContent only — words come from user input and must never
+      // be able to inject HTML, even if the tokenizer regex is ever widened
+      const word = document.createElement("span");
+      word.className = "w";
+      word.textContent = c.w;
+      if (c.prior) { word.style.fontStyle = "italic"; word.style.color = "var(--muted)"; }
+      const track = document.createElement("span");
+      track.className = "bar-track";
+      track.style.position = "relative";
+      const bar = document.createElement("span");
+      bar.style.cssText = `position:absolute;top:0;bottom:0;width:${w * 50}%;` +
+        (pos ? "left:50%" : "right:50%;left:auto") +
+        `;background:${pos ? "var(--red)" : "var(--green)"};border-radius:4px`;
+      const mid = document.createElement("span");
+      mid.style.cssText = "position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#8b96b3";
+      track.appendChild(bar); track.appendChild(mid);
+      const val = document.createElement("span");
+      val.style.color = "var(--muted)";
+      val.textContent = ` ${c.v > 0 ? "+" : ""}${fmt(c.v, 2)}`;
+      row.appendChild(word); row.appendChild(track); row.appendChild(val);
+      box.appendChild(row);
+    }
+    if (res.hidden) {
+      const row = document.createElement("div");
+      row.className = "line nb-dyn";
+      row.textContent = `+ ${res.hidden} more word${res.hidden > 1 ? "s" : ""} with smaller evidence (not shown, but counted in the verdict).`;
+      box.appendChild(row);
+    }
+    if (!res.contribs.length) {
+      const row = document.createElement("div");
+      row.className = "line nb-dyn";
+      row.textContent = "No known words — the filter is honest: it has no evidence beyond the prior.";
+      box.appendChild(row);
+    }
+  }
+
+  function renderCorpus() {
+    const box = $("nb-corpus");
+    box.querySelectorAll(".cgrp").forEach(el => el.remove());
+    for (const cls of ["spam", "ham"]) {
+      const grp = document.createElement("div");
+      grp.className = "cgrp";
+      const h = document.createElement("div");
+      h.style.cssText = `margin:8px 0 3px;font-size:12.5px;font-weight:700;` +
+        `color:${cls === "spam" ? "var(--red)" : "var(--green)"};`;
+      h.textContent = `${cls} messages (${corpus[cls].length})`;
+      grp.appendChild(h);
+      if (!corpus[cls].length) {
+        const e = document.createElement("div");
+        e.className = "crow"; e.style.color = "var(--muted)";
+        e.textContent = "(empty)";
+        grp.appendChild(e);
+      }
+      corpus[cls].forEach((msg, i) => {
+        const row = document.createElement("div");
+        row.className = "crow";
+        const t = document.createElement("span");
+        t.textContent = msg.length > 36 ? msg.slice(0, 36) + "…" : msg;
+        t.title = msg;
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.title = "remove this " + cls + " message";
+        del.addEventListener("click", () => {
+          corpus[cls].splice(i, 1);
+          render(); renderCorpus();
+        });
+        row.appendChild(t); row.appendChild(del);
+        grp.appendChild(row);
+      });
+      box.appendChild(grp);
+    }
+  }
+
+  function teach(cls) {
+    const text = $("nb-input").value.trim();
+    if (!text) {
+      $("nb-status").textContent = "Type a message first — then teach it as spam or ham.";
+      return;
+    }
+    const before = classify(text).p;
+    corpus[cls].push(text);
+    const after = classify(text).p;
+    render(); renderCorpus();
+    const el = $("nb-posterior");
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 900);
+    $("nb-status").textContent =
+      `Added to ${cls === "spam" ? "SPAM" : "HAM"} corpus! P(spam|msg) moved ` +
+      `${pct(before)} % → ${pct(after)} % · ` +
+      `corpus now ${corpus.spam.length} spam / ${corpus.ham.length} ham messages.`;
+  }
+
+  const EXAMPLES = [
+    { label: "Spam: casino bonus", text: "Casino bonus! Play now and claim your free prize money" },
+    { label: "Spam: urgent wire transfer", text: "URGENT: confirm the wire transfer now, winner bonus claim" },
+    { label: "Ham: project meeting", text: "Dear colleague, the project meeting is tomorrow at noon, agenda attached" },
+    { label: "Adversarial: spam + ham padding", text: "WIN a FREE prize now claim money dear colleague meeting tomorrow lunch report attached please find the" },
+  ];
+  EXAMPLES.forEach(ex => {
+    const chip = document.createElement("button");
+    chip.className = "chip";
+    chip.type = "button";
+    chip.textContent = ex.label;
+    chip.addEventListener("click", () => { $("nb-input").value = ex.text; render(); });
+    $("nb-chips").appendChild(chip);
+  });
+
+  $("nb-input").addEventListener("input", render);
+  $("nb-spam").addEventListener("click", () => teach("spam"));
+  $("nb-ham").addEventListener("click", () => teach("ham"));
+  $("nb-reset").addEventListener("click", () => {
+    corpus = { spam: [...DEFAULT_SPAM], ham: [...DEFAULT_HAM] };
+    render(); renderCorpus();
+  });
+  render(); renderCorpus();
+})();
+
+/* =====================================================================
+   EXPERIMENT 5 — polynomial regression / overfitting
+===================================================================== */
+(function () {
+  const cv = $("fit-canvas");
+  const { ctx, W, H } = hidpi(cv);
+  const rmseCv = hidpi($("fit-rmse"));
+  const TRUE = x => Math.sin(2.2 * Math.PI * x) * 0.32;   // hidden truth
+  let train = [], test = [];
+
+  function genSample() {
+    const n = +$("fit-n").value, sigma = +$("fit-noise").value / 100;
+    // x on a jittered grid (not fully random): avoids pathological clusters
+    // that make degree-15 fits numerically unstable.
+    const xs = Array.from({ length: n }, (_, i) =>
+      Math.min(1, Math.max(0, (i + 0.5 + (Math.random() - 0.5) * 0.8) / n)));
+    const mk = x => ({ x, y: TRUE(x) + gauss() * sigma });
+    train = xs.map(mk);
+    test = Array.from({ length: 40 }, () => { const x = Math.random(); return { x, y: TRUE(x) + gauss() * sigma }; });
+  }
+
+  function rmse(coef, data) {
+    let s = 0;
+    for (const p of data) { const e = polyEval(coef, p.x) - p.y; s += e * e; }
+    return Math.sqrt(s / data.length);
+  }
+
+  function draw() {
+    const dReq = +$("fit-degree").value;
+    const d = Math.min(dReq, train.length - 1); // beyond n−1 the fit is underdetermined
+    const capped = d < dReq;
+    ctx.clearRect(0, 0, W, H);
+    const X0 = 70, X1 = W - 40, Ym = H / 2, scale = H * 0.72;
+    const toXY = p => ({ x: X0 + p.x * (X1 - X0), y: Ym - p.y * scale });
+    // axes
+    ctx.strokeStyle = "#c9d3ea"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(X0, 20); ctx.lineTo(X0, H - 20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X0, Ym); ctx.lineTo(X1, Ym); ctx.stroke();
+    ctx.fillStyle = "#5a6480"; ctx.font = "11px ui-monospace";
+    ctx.fillText("x", X1 - 10, Ym + 16); ctx.fillText("y", X0 - 22, 28);
+
+    const coef = polyFit(train.map(p => p.x), train.map(p => p.y), d, 1e-8);
+    // true function (dashed)
+    ctx.strokeStyle = "#8b96b3"; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const x = i / 200, q = toXY({ x, y: TRUE(x) });
+      i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    // fitted curve
+    ctx.strokeStyle = "#dd8500"; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 300; i++) {
+      const x = i / 300, y = polyEval(coef, x);
+      const q = toXY({ x, y });
+      // clamp: degree-15 Runge oscillation can reach ±10⁵ px — keep the path sane
+      const qy = Math.max(-H, Math.min(2 * H, q.y));
+      i ? ctx.lineTo(q.x, qy) : ctx.moveTo(q.x, qy);
+    }
+    ctx.stroke();
+    // points
+    for (const p of train) {
+      const q = toXY(p);
+      ctx.fillStyle = "#2f7fe8";
+      ctx.beginPath(); ctx.arc(q.x, q.y, 4, 0, 7); ctx.fill();
+    }
+    for (const p of test) {
+      const q = toXY(p);
+      ctx.strokeStyle = "rgba(47,127,232,0.55)";
+      ctx.beginPath(); ctx.arc(q.x, q.y, 3, 0, 7); ctx.stroke();
+    }
+    const eTr = rmse(coef, train), eTe = rmse(coef, test);
+    const sigma = +$("fit-noise").value / 100;
+    const curve = errorCurve();
+    // judge the selected degree against the bottom of the test-error curve, not fixed
+    // thresholds (those mislabel the noise-free and the very noisy case)
+    const minTe = Math.min(...curve.eTe), dBest = curve.eTe.indexOf(minTe) + 1;
+    const near = eTe <= 1.1 * minTe || eTe - minTe <= 0.01; // within 10 % (or 0.01) of the best
+    let verdict;
+    if (d === dBest)
+      verdict = "← sweet spot: the lowest test error of all degrees";
+    else if (near)
+      verdict = `≈ sweet spot: test error within 10 % of its lowest value (degree ${dBest})`;
+    else if (d < dBest)
+      verdict = `← underfitting: too rigid — more flexibility still lowers the test error (lowest at degree ${dBest})`;
+    else
+      verdict = `← overfitting: training error keeps falling, but test error is ${fmt(eTe / minTe, 1)}× its lowest ` +
+        `value (degree ${dBest})` + (eTr < 0.5 * sigma ? " — the curve is memorising the noise" : "");
+    $("fit-status").textContent =
+      `degree ${d}${capped ? ` (requested ${dReq}, capped at n−1 = ${d})` : ""}:  ` +
+      `train RMSE = ${fmt(eTr, 4)}   test RMSE = ${fmt(eTe, 4)}   ${verdict}`;
+    drawRmse(dReq, d, curve, sigma);
+  }
+
+  /* train and test RMSE for every degree 1..15 */
+  function errorCurve() {
+    const eTr = [], eTe = [];
+    for (let d = 1; d <= 15; d++) {
+      const dd = Math.min(d, train.length - 1);
+      const coef = polyFit(train.map(p => p.x), train.map(p => p.y), dd, 1e-8);
+      eTr.push(rmse(coef, train)); eTe.push(rmse(coef, test));
+    }
+    return { eTr, eTe };
+  }
+
+  /* train vs. test error for every degree 1..15 — the textbook U-shaped diagram, live */
+  function drawRmse(dReq, dSel, errs, sigma) {
+    const r = rmseCv.ctx, RW = rmseCv.W, RH = rmseCv.H;
+    r.clearRect(0, 0, RW, RH);
+    const { eTr, eTe } = errs;
+    const lg = e => Math.log10(Math.max(e, 1e-4));
+    const floor = sigma > 0 ? [lg(sigma)] : [];
+    const lo = Math.min(...eTr.map(lg), ...eTe.map(lg), ...floor);
+    const hi = Math.max(...eTr.map(lg), ...eTe.map(lg), ...floor) + 0.15;
+    const pad = { l: 38, r: 10, t: 12, b: 24 };
+    const X = d => pad.l + ((d - 1) / 14) * (RW - pad.l - pad.r);
+    const Y = e => pad.t + (1 - (lg(e) - lo) / (hi - lo)) * (RH - pad.t - pad.b);
+    // axes + y ticks (powers of ten)
+    r.strokeStyle = "#c9d3ea"; r.lineWidth = 1;
+    r.beginPath(); r.moveTo(pad.l, pad.t); r.lineTo(pad.l, RH - pad.b); r.lineTo(RW - pad.r, RH - pad.b); r.stroke();
+    r.fillStyle = "#5a6480"; r.font = "9.5px ui-monospace";
+    for (let k = Math.ceil(lo); k <= Math.floor(hi); k++) {
+      const y = Y(10 ** k);
+      r.strokeStyle = "#e2e8f4";
+      r.beginPath(); r.moveTo(pad.l, y); r.lineTo(RW - pad.r, y); r.stroke();
+      r.fillText(`1e${k}`, 6, y + 3);
+    }
+    for (const d of [1, 5, 10, 15]) r.fillText(String(d), X(d) - 3, RH - pad.b + 12);
+    r.fillText("degree →", RW - pad.b - 42, RH - pad.b + 12);
+    const curve = (arr, col) => {
+      r.strokeStyle = col; r.lineWidth = 2; r.beginPath();
+      arr.forEach((e, i) => { const x = X(i + 1), y = Y(e); i ? r.lineTo(x, y) : r.moveTo(x, y); });
+      r.stroke();
+    };
+    // noise floor: on average no model can get below σ on fresh noisy data
+    if (sigma > 0) {
+      const yf = Y(sigma);
+      r.strokeStyle = "#8b96b3"; r.setLineDash([2, 3]); r.lineWidth = 1.2;
+      r.beginPath(); r.moveTo(pad.l, yf); r.lineTo(RW - pad.r, yf); r.stroke();
+      r.setLineDash([]);
+      r.fillStyle = "#5a6480"; r.fillText("σ", RW - pad.r - 8, yf - 3);
+    }
+    curve(eTr, "#2f7fe8");
+    curve(eTe, "#e5484d");
+    // selected-degree marker
+    const x = X(Math.min(dReq, 15));
+    r.strokeStyle = "rgba(29,36,52,0.4)"; r.setLineDash([4, 3]);
+    r.beginPath(); r.moveTo(x, pad.t); r.lineTo(x, RH - pad.b); r.stroke();
+    r.setLineDash([]);
+    r.fillStyle = "#2f7fe8"; r.beginPath(); r.arc(x, Y(eTr[dSel - 1]), 4, 0, 2 * Math.PI); r.fill();
+    r.fillStyle = "#e5484d"; r.beginPath(); r.arc(x, Y(eTe[dSel - 1]), 4, 0, 2 * Math.PI); r.fill();
+  }
+
+  $("fit-degree").addEventListener("input", () => { $("fit-degree-val").textContent = $("fit-degree").value; draw(); });
+  $("fit-noise").addEventListener("input", () => { $("fit-noise-val").textContent = fmt(+$("fit-noise").value / 100, 2); genSample(); draw(); });
+  $("fit-n").addEventListener("input", () => { $("fit-n-val").textContent = $("fit-n").value; genSample(); draw(); });
+  $("fit-new").addEventListener("click", () => { genSample(); draw(); });
+  genSample(); draw();
+})();
+
+/* =====================================================================
+   EXPERIMENT 6 — Q-learning gridworld
+===================================================================== */
+(function () {
+  const cv = $("rl-canvas");
+  const COLS = 4, ROWS = 3, CELL = 120;
+  cv.width = COLS * CELL; cv.height = ROWS * CELL;
+  const { ctx, W, H } = hidpi(cv);
+  const START = { x: 0, y: 2 };
+  const GOOD = { x: 3, y: 0 }, BAD = { x: 3, y: 1 }, WALL = { x: 1, y: 1 };
+  const ACTIONS = [{ dx: 0, dy: -1 }, { dx: 1, dy: 0 }, { dx: 0, dy: 1 }, { dx: -1, dy: 0 }]; // U R D L
+  let Q = null; // Q[y][x][a]
+  let episodes = 0, returns = [];
+  let agent = null, runTimer = null;
+  let runKind = null; // what runTimer animates: "greedy" (greedy run) or "train" (train 1)
+  let trainEp = null; // the train-1 episode still being walked, if any
+  let statusNote = null; // transient explanation shown instead of the default ε-greedy note
+  let successRate = null; // share of greedy test runs from START that reach +1
+
+  function resetBrain() {
+    trainEp = null; // a half-walked train-1 episode belongs to the old brain: discard it
+    stopRun();
+    Q = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => new Array(4).fill(0)));
+    episodes = 0; returns = []; successRate = null;
+    draw();
+  }
+  const isTerminal = s => (s.x === GOOD.x && s.y === GOOD.y) || (s.x === BAD.x && s.y === BAD.y);
+  const isWall = s => s.x === WALL.x && s.y === WALL.y;
+  const inBounds = s => s.x >= 0 && s.x < COLS && s.y >= 0 && s.y < ROWS;
+  function moveDet(s, dir) { // bumping into the border or the wall leaves the agent in place
+    const ns = { x: s.x + ACTIONS[dir].dx, y: s.y + ACTIONS[dir].dy };
+    return !inBounds(ns) || isWall(ns) ? { ...s } : ns;
+  }
+  const rewardOf = ns => (ns.x === GOOD.x && ns.y === GOOD.y) ? 1 : (ns.x === BAD.x && ns.y === BAD.y) ? -1 : -0.04;
+
+  function stepEnv(s, a) { // with slip: 0.8 intended, 0.1/0.1 perpendicular
+    let dir = a;
+    if ($("rl-slip").checked) {
+      const r = Math.random();
+      if (r < 0.1) dir = (a + 3) % 4;
+      else if (r < 0.2) dir = (a + 1) % 4;
+    }
+    const ns = moveDet(s, dir);
+    return { ns, reward: rewardOf(ns), terminal: isTerminal(ns) };
+  }
+
+  /* The answer key: value iteration on the true model (transition + reward rules), which
+     the agent itself never sees. optimal[y][x] = set of optimal actions for that cell. */
+  let optCache = { key: null, optimal: null };
+  function optimalActions() {
+    const gamma = +$("rl-gamma").value / 100, slip = $("rl-slip").checked;
+    const key = gamma + "|" + slip;
+    if (optCache.key === key) return optCache.optimal;
+    const V = Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
+    const outcomes = a => slip ? [[a, 0.8], [(a + 3) % 4, 0.1], [(a + 1) % 4, 0.1]] : [[a, 1]];
+    const q = (s, a) => outcomes(a).reduce((t, [dir, p]) => {
+      const ns = moveDet(s, dir);
+      return t + p * (rewardOf(ns) + (isTerminal(ns) ? 0 : gamma * V[ns.y][ns.x]));
+    }, 0);
+    const cells = [];
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      const s = { x, y }; if (!isWall(s) && !isTerminal(s)) cells.push(s);
+    }
+    for (let it = 0; it < 10000; it++) {
+      let delta = 0;
+      for (const s of cells) {
+        const v = Math.max(...[0, 1, 2, 3].map(a => q(s, a)));
+        delta = Math.max(delta, Math.abs(v - V[s.y][s.x])); V[s.y][s.x] = v;
+      }
+      if (delta < 1e-12) break;
+    }
+    const optimal = Array.from({ length: ROWS }, () => new Array(COLS).fill(null));
+    for (const s of cells) {
+      const qs = [0, 1, 2, 3].map(a => q(s, a)), m = Math.max(...qs);
+      optimal[s.y][s.x] = [0, 1, 2, 3].filter(a => qs[a] >= m - 1e-9);
+    }
+    optCache = { key, optimal };
+    return optimal;
+  }
+  /* cells whose greedy action(s) are all optimal, out of the 9 decision cells */
+  function policyMatch() {
+    const opt = optimalActions();
+    let match = 0, total = 0;
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      if (!opt[y][x]) continue;
+      total++;
+      const qs = Q[y][x], m = Math.max(...qs);
+      if ([0, 1, 2, 3].filter(a => qs[a] === m).every(a => opt[y][x].includes(a))) match++;
+    }
+    return { match, total };
+  }
+  /* how often the current greedy policy reaches +1 from START (300 runs, ≤ 100 steps) */
+  function measureSuccess() {
+    let wins = 0;
+    for (let i = 0; i < 300; i++) {
+      let s = { ...START };
+      for (let t = 0; t < 100; t++) {
+        const { ns, terminal } = stepEnv(s, greedy(s));
+        s = ns;
+        if (terminal) { if (s.x === GOOD.x && s.y === GOOD.y) wins++; break; }
+      }
+    }
+    successRate = wins / 300;
+  }
+
+  function greedy(s) {
+    // break ties randomly: an all-zero (untrained or symmetric) state must not
+    // deterministically bias towards action 0 (Up)
+    const qs = Q[s.y][s.x];
+    const bv = Math.max(...qs);
+    const ties = [];
+    for (let a = 0; a < 4; a++) if (qs[a] === bv) ties.push(a);
+    return ties[Math.floor(Math.random() * ties.length)];
+  }
+
+  const newEpisode = () => ({ s: { ...START }, G: 0, t: 0 });
+  /* one ε-greedy Q-learning step of episode ep (≤ 100 steps); returns true once the episode is over */
+  function trainStep(ep) {
+    const eps = +$("rl-eps").value / 100, alpha = +$("rl-alpha").value / 100, gamma = +$("rl-gamma").value / 100;
+    const s = ep.s;
+    const a = Math.random() < eps ? Math.floor(Math.random() * 4) : greedy(s);
+    const { ns, reward, terminal } = stepEnv(s, a);
+    const target = reward + (terminal ? 0 : gamma * Q[ns.y][ns.x][greedy(ns)]);
+    Q[s.y][s.x][a] += alpha * (target - Q[s.y][s.x][a]);
+    ep.G += reward; ep.s = ns; ep.t++;
+    if (!terminal && ep.t < 100) return false;
+    episodes++;
+    returns.push(ep.G);
+    if (returns.length > 200) returns.shift();
+    return true;
+  }
+  function trainEpisode() {
+    const ep = newEpisode();
+    while (!trainStep(ep));
+  }
+
+  function train(n) {
+    stopRun(); // don't train while an animation is in flight
+    for (let i = 0; i < n; i++) trainEpisode();
+    measureSuccess();
+    draw();
+  }
+
+  /* train 1: a single episode, animated fast so each Q update shows up as it happens.
+     When the episode ends, the walking line disappears and the updated policy stays. */
+  function trainOneRun() {
+    stopRun();
+    trainEp = newEpisode();
+    runKind = "train";
+    agent = { pos: { ...START }, trail: [ { ...START } ], color: "rgba(221,133,0,0.7)" };
+    let hold = 0;
+    const note = () => `train 1 · episode ${episodes + 1}, step ${trainEp.t}: the agent walks ε-greedily ` +
+      "and, after every step, updates Q(s,a) of the cell it just left — watch that cell's triangles change.";
+    statusNote = note();
+    draw();
+    runTimer = setInterval(() => {
+      if (trainEp) {
+        const done = trainStep(trainEp);
+        agent.pos = { ...trainEp.s }; agent.trail.push({ ...trainEp.s });
+        if (done) {
+          const { s, G, t } = trainEp;
+          trainEp = null;
+          hold = 6; // keep the finished walk on screen for a moment before clearing it
+          measureSuccess();
+          const end = s.x === GOOD.x && s.y === GOOD.y ? "reached +1"
+            : s.x === BAD.x && s.y === BAD.y ? "fell into −1" : "gave up after 100 steps";
+          statusNote = `train 1 · episode ${episodes} ${end} in ${t} steps (return ${fmt(G, 2)}). ` +
+            "The arrows now show the updated greedy policy.";
+        } else statusNote = note();
+      } else if (--hold <= 0) {
+        clearInterval(runTimer); runTimer = null; runKind = null; agent = null;
+      }
+      draw();
+    }, 70);
+  }
+
+  function stopRun() {
+    if (runTimer) { clearInterval(runTimer); runTimer = null; agent = null; }
+    // an interrupted train-1 episode is finished off-screen, so Q and the episode count stay consistent
+    if (trainEp) { while (!trainStep(trainEp)); trainEp = null; measureSuccess(); }
+    runKind = null;
+    statusNote = null;
+    $("rl-run").textContent = "greedy run (watch)";
+  }
+
+  function greedyRun() {
+    stopRun();
+    runKind = "greedy";
+    agent = { pos: { ...START }, trail: [ { ...START } ] };
+    $("rl-run").textContent = "stop run";
+    statusNote = "Greedy rollout follows the slippery-floor setting. An arrow pointing into a wall is a " +
+      "cautious move: bumping the wall can never slip the agent into the −1 trap. Whether it is actually " +
+      "optimal depends on γ and the slip — tick “answer key” to compare (at the default γ = 0.95 it is close, " +
+      "but not quite). Such arrows often survive because the greedy agent rarely visits those cells, so " +
+      "their values are seldom corrected. Stop the run and train more if it looks lost.";
+    draw(); // show the note and the agent immediately, not after the first tick
+    runTimer = setInterval(() => {
+      const s = agent.pos;
+      const a = greedy(s);
+      // honours #rl-slip: the risk-averse policy only works if slips can move the agent
+      const { ns, terminal } = stepEnv(s, a);
+      agent.pos = ns; agent.trail.push({ ...ns });
+      if (terminal || agent.trail.length > 40) { clearInterval(runTimer); runTimer = null; runKind = null; $("rl-run").textContent = "greedy run (watch)"; }
+      draw();
+    }, 220);
+  }
+
+  function draw() {
+    // the heatmap uses translucent fills: without clearing, old frames burn in
+    // and "reset brain" would leave the previous policy visible.
+    ctx.clearRect(0, 0, W, H);
+    const showKey = $("rl-key").checked, opt = optimalActions();
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      const s = { x, y };
+      let bg = "#ffffff";
+      if (isWall(s)) bg = "#d6def1";
+      else if (s.x === GOOD.x && s.y === GOOD.y) bg = "#dff5ea";
+      else if (s.x === BAD.x && s.y === BAD.y) bg = "#fbe3e6";
+      else if (Q) {
+        const v = Math.max(...Q[y][x]);
+        const t = Math.max(0, Math.min(1, (v + 0.6) / 1.6));
+        bg = `rgba(58,111,247,${0.05 + 0.28 * t})`;
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(x * CELL, y * CELL, CELL - 2, CELL - 2);
+      // grid border
+      ctx.strokeStyle = "#c9d3ea";
+      ctx.strokeRect(x * CELL, y * CELL, CELL - 2, CELL - 2);
+      if (isWall(s)) {
+        ctx.fillStyle = "#5a6480"; ctx.font = "13px ui-monospace";
+        ctx.fillText("wall", x * CELL + CELL / 2 - 20, y * CELL + CELL / 2 + 4);
+      }
+      if (s.x === GOOD.x && s.y === GOOD.y) {
+        ctx.fillStyle = "#12a150"; ctx.font = "bold 26px system-ui";
+        ctx.fillText("+1", x * CELL + CELL / 2 - 14, y * CELL + CELL / 2 + 9);
+      }
+      if (s.x === BAD.x && s.y === BAD.y) {
+        ctx.fillStyle = "#e5484d"; ctx.font = "bold 26px system-ui";
+        ctx.fillText("−1", x * CELL + CELL / 2 - 14, y * CELL + CELL / 2 + 9);
+      }
+      if (Q && !isWall(s) && !isTerminal(s)) {
+        const qs = Q[y][x];
+        const maxQ = Math.max(...qs), minQ = Math.min(...qs);
+        if (maxQ === 0 && minQ === 0) {
+          // completely untrained: no confident arrow, just a neutral "?"
+          ctx.fillStyle = "#9aa5c0"; ctx.font = "16px system-ui";
+          ctx.fillText("?", x * CELL + CELL / 2 - 4, y * CELL + CELL / 2 + 6);
+        } else {
+          // all four action values, one mini-triangle per direction: watch rewards
+          // propagate per action before the greedy best one takes over
+          let bestA = 0;
+          for (let a = 1; a < 4; a++) if (Q[y][x][a] > Q[y][x][bestA]) bestA = a;
+          const range = maxQ - minQ;
+          for (let a = 0; a < 4; a++) {
+            const rel = range > 1e-9 ? (Q[y][x][a] - minQ) / range : 1;
+            const d = ACTIONS[a];
+            const cx = x * CELL + CELL / 2 + d.dx * 40;
+            const cy = y * CELL + CELL / 2 + d.dy * 40;
+            const sz = a === bestA ? 11 : 7;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(a * Math.PI / 2);
+            ctx.globalAlpha = a === bestA ? 1 : 0.2 + 0.55 * rel;
+            ctx.fillStyle = a === bestA ? (maxQ > 0 ? "#1d2434" : "#6b7694") : "#6b7694";
+            ctx.beginPath();
+            ctx.moveTo(0, -sz); ctx.lineTo(sz * 0.72, sz * 0.55); ctx.lineTo(-sz * 0.72, sz * 0.55);
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+          }
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "rgba(29,36,52,0.65)"; ctx.font = "10px ui-monospace";
+          ctx.fillText(fmt(maxQ, 2), x * CELL + 8, y * CELL + CELL - 10);
+        }
+      }
+      // answer key: green arrow(s) from the cell centre = optimal action(s) by value iteration
+      if (showKey && opt[y][x]) {
+        ctx.strokeStyle = "#12a150"; ctx.fillStyle = "#12a150"; ctx.lineWidth = 3;
+        for (const a of opt[y][x]) {
+          const d = ACTIONS[a], cx = x * CELL + CELL / 2, cy = y * CELL + CELL / 2;
+          const tx = cx + d.dx * 24, ty = cy + d.dy * 24;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tx, ty); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(tx + d.dx * 6, ty + d.dy * 6);
+          ctx.lineTo(tx - d.dy * 6, ty + d.dx * 6);
+          ctx.lineTo(tx + d.dy * 6, ty - d.dx * 6);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+    }
+    // start marker
+    ctx.strokeStyle = "#3ddc97"; ctx.lineWidth = 2;
+    ctx.strokeRect(START.x * CELL + 6, START.y * CELL + 6, CELL - 16, CELL - 16);
+    if (agent) {
+      if (agent.trail.length > 1) {
+        ctx.strokeStyle = agent.color || "rgba(18,161,80,0.55)"; ctx.lineWidth = 2;
+        ctx.beginPath();
+        agent.trail.forEach((p, i) => {
+          const px = p.x * CELL + CELL / 2, py = p.y * CELL + CELL / 2;
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        });
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#1d2434";
+      ctx.beginPath();
+      ctx.arc(agent.pos.x * CELL + CELL / 2, agent.pos.y * CELL + CELL / 2, 12, 0, 7);
+      ctx.fill();
+    }
+    const avg = returns.length ? returns.reduce((a, b) => a + b, 0) / returns.length : null;
+    const { match, total } = policyMatch();
+    $("rl-panel").querySelector(".line").textContent =
+      `episodes trained: ${episodes}\n` +
+      `avg return (last ≤200): ${avg === null ? "—" : fmt(avg, 3)}\n` +
+      `living reward: −0.04 · slip: ${$("rl-slip").checked ? "10%+10%" : "off (deterministic)"}\n\n` +
+      (episodes === 0 ? "Brain: empty — every cell shows “?”. No policy loaded, nothing hidden." :
+       `greedy arrow = optimal (answer key) in ${match}/${total} cells\n` +
+       (successRate === null ? "" : `greedy policy reaches +1 in ${fmt(successRate * 100, 0)} % of 300 test runs\n`) +
+       (match === total
+         ? "\nAll arrows match the answer key."
+         : "\nQ-learning is only accurate where the agent actually goes: rarely visited cells keep stale " +
+           "values. With a constant α the values never fully settle, so more training helps, but slowly."));
+    $("rl-status").textContent = statusNote ||
+      "ε-greedy: with probability ε the agent ignores its brain and acts randomly — exploration is how it discovers what its brain doesn't know. Each cell shows all four Q(s,a) triangles; the largest dark one is the greedy action.";
+  }
+
+  $("rl-train1").addEventListener("click", trainOneRun);
+  $("rl-train20").addEventListener("click", () => train(20));
+  $("rl-train500").addEventListener("click", () => train(500));
+  $("rl-run").addEventListener("click", () => { if (runKind === "greedy") stopRun(); else greedyRun(); });
+  $("rl-reset").addEventListener("click", resetBrain);
+  // the slip changes the environment, so both the answer key and the success rate change
+  $("rl-slip").addEventListener("change", () => { if (episodes) measureSuccess(); draw(); });
+  $("rl-key").addEventListener("change", () => draw());
+  $("rl-eps").addEventListener("input", () => { $("rl-eps-val").textContent = fmt(+$("rl-eps").value / 100, 2); });
+  $("rl-alpha").addEventListener("input", () => { $("rl-alpha-val").textContent = fmt(+$("rl-alpha").value / 100, 2); });
+  $("rl-gamma").addEventListener("input", () => { $("rl-gamma-val").textContent = fmt(+$("rl-gamma").value / 100, 2); draw(); });
+
+  resetBrain();
+})();
+</script>
+</body>
+</html>
