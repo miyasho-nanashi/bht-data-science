@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS for Big Data — Week 3 Cheatsheet</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f6fa; color: #1a1a2e; font-size: 0.82rem; padding: 1.2rem; }
+  .page { max-width: 1100px; margin: 0 auto; }
+  header { background: #1a1a2e; color: #fff; border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 1.2rem; }
+  header p { color: #a0aec0; font-size: 0.8rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.9rem; }
+  .card { background: #fff; border-radius: 8px; padding: 1rem 1.1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+  .card.wide { grid-column: span 2; }
+  .card.full { grid-column: span 3; }
+  h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-bottom: 0.7rem; padding-bottom: 0.4rem; border-bottom: 2px solid; }
+  .blue h2 { color: #2563eb; border-color: #2563eb; }
+  .green h2 { color: #16a34a; border-color: #16a34a; }
+  .purple h2 { color: #7c3aed; border-color: #7c3aed; }
+  .orange h2 { color: #ea580c; border-color: #ea580c; }
+  .teal h2 { color: #0d9488; border-color: #0d9488; }
+  .red h2 { color: #dc2626; border-color: #dc2626; }
+  pre { background: #1e1e2e; color: #cdd6f4; border-radius: 5px; padding: 0.6rem 0.8rem; margin: 0.4rem 0; font-family: 'SF Mono', Consolas, monospace; font-size: 0.75rem; line-height: 1.55; overflow-x: auto; }
+  code { background: #eff6ff; color: #1d4ed8; padding: 0.1em 0.3em; border-radius: 3px; font-family: 'SF Mono', Consolas, monospace; font-size: 0.8em; }
+  table { width: 100%; border-collapse: collapse; margin: 0.4rem 0; }
+  th { background: #f1f5f9; color: #475569; padding: 0.35rem 0.5rem; text-align: left; font-weight: 600; font-size: 0.75rem; }
+  td { padding: 0.3rem 0.5rem; border-bottom: 1px solid #f1f5f9; font-size: 0.78rem; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .qa { background: #f0fdf4; border-left: 3px solid #22c55e; padding: 0.4rem 0.6rem; margin: 0.35rem 0; border-radius: 0 4px 4px 0; }
+  .qa .q { font-weight: 600; color: #15803d; font-size: 0.76rem; }
+  .qa .a { color: #1a2e1a; font-size: 0.75rem; line-height: 1.4; }
+  p { font-size: 0.8rem; margin: 0.3rem 0; line-height: 1.5; color: #374151; }
+  .note { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 0.35rem 0.6rem; border-radius: 0 4px 4px 0; margin: 0.3rem 0; font-size: 0.77rem; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div><h1>CS for Big Data — Week 3 Cheatsheet</h1></div>
+  <div style="text-align:right"><p>BHT Berlin | WS 2026/27 | Oct 19, 2026</p><p>A2 Terminal · A3 Java/Python · A4 Git</p></div>
+</header>
+
+<div class="grid">
+
+  <!-- Terminal & Shell -->
+  <div class="card blue">
+    <h2>Terminal &amp; Shell (A2.1)</h2>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td><strong>Terminal</strong></td><td>Software emulating hardware text interface</td></tr>
+      <tr><td><strong>Shell</strong></td><td>Process inside terminal that interprets commands</td></tr>
+      <tr><td><strong>Process</strong></td><td>Running program with PID, memory, I/O</td></tr>
+      <tr><td><strong>Program</strong></td><td>Static file on disk</td></tr>
+      <tr><td><strong>Pipe |</strong></td><td>Connects stdout → stdin between processes</td></tr>
+    </table>
+    <pre><code># Process counts (incl. terminal)
+javac Hello.java      → 3 processes
+ls -la | grep '...'   → 4 processes</code></pre>
+    <pre><code># ANSI colors
+echo -e "Hello \033[31;1mWorld\033[0m !"
+
+# Show/set prompt
+echo $PS1</code></pre>
+    <div class="note"><strong>Ken Thompson:</strong> Unix (1969), B language, UTF-8 (1992), Go (2009). Turing Award 1983.</div>
+  </div>
+
+  <!-- ASCII vs UTF-8 -->
+  <div class="card blue">
+    <h2>ASCII vs UTF-8 (A2.1)</h2>
+    <table>
+      <tr><th></th><th>ASCII</th><th>UTF-8</th></tr>
+      <tr><td>Year</td><td>1963</td><td>1992</td></tr>
+      <tr><td>Chars</td><td>128</td><td>1.1M+</td></tr>
+      <tr><td>Bytes</td><td>1</td><td>1–4</td></tr>
+    </table>
+    <p>UTF-8 byte prefixes:</p>
+    <table>
+      <tr><th>Bytes</th><th>Lead byte starts with</th></tr>
+      <tr><td>1</td><td><code>0xxxxxxx</code> (0–127, ASCII)</td></tr>
+      <tr><td>2</td><td><code>110xxxxx</code></td></tr>
+      <tr><td>3</td><td><code>1110xxxx</code></td></tr>
+      <tr><td>4</td><td><code>11110xxx</code></td></tr>
+    </table>
+    <pre><code># Test UTF-8
+echo I\'d pay 10€ to see 10€ here
+echo -e "I won't pay 10\0342\0202\0254 for this"</code></pre>
+    <p>Windows uses <code>CRLF</code> line endings; Unix uses <code>LF</code> only.</p>
+  </div>
+
+  <!-- Filesystem -->
+  <div class="card green">
+    <h2>Filesystem &amp; HOME (A2.2)</h2>
+    <pre><code>cd              # go to $HOME
+pwd             # print working directory
+ls -la          # list all incl. dotfiles
+ls -la -d .*    # dotfiles only
+realpath .      # absolute path
+mount           # mounted filesystems
+df -h           # disk usage
+ln -s /usr/lib usl  # symbolic link</code></pre>
+    <table>
+      <tr><th>Path type</th><th>Starts at</th></tr>
+      <tr><td>Absolute</td><td><code>/</code> root</td></tr>
+      <tr><td>Relative</td><td>current dir</td></tr>
+      <tr><td><code>.</code></td><td>current dir</td></tr>
+      <tr><td><code>..</code></td><td>parent dir</td></tr>
+    </table>
+    <div class="note"><strong>inode</strong> = metadata for a file (size, permissions, timestamps, block pointers).</div>
+  </div>
+
+  <!-- Env Variables -->
+  <div class="card purple">
+    <h2>Processes &amp; Variables (A2.3)</h2>
+    <pre><code>MY_VAR="hello"           # local
+export MY_VAR="hello"    # global (inherited)
+unset MY_VAR             # remove
+env                      # list all vars
+
+echo $PATH
+echo $PATH | tr ':' '\n' # pretty print
+which python3            # find command in PATH</code></pre>
+    <table>
+      <tr><th>fork() steps</th></tr>
+      <tr><td>1. Parent calls <code>fork()</code></td></tr>
+      <tr><td>2. OS duplicates process</td></tr>
+      <tr><td>3. Returns PID&gt;0 to parent, 0 to child</td></tr>
+      <tr><td>4. Child calls <code>exec(program)</code></td></tr>
+      <tr><td>5. Parent calls <code>wait()</code></td></tr>
+    </table>
+    <div class="note">Set PATH in <code>~/.bash_profile</code> so it persists across sessions.</div>
+  </div>
+
+  <!-- Dotfiles -->
+  <div class="card orange">
+    <h2>Dotfiles (A2.4)</h2>
+    <table>
+      <tr><th>File</th><th>Purpose</th></tr>
+      <tr><td><code>.bash_profile</code></td><td>Runs on login / new terminal</td></tr>
+      <tr><td><code>.bashrc</code></td><td>Runs every new bash shell</td></tr>
+      <tr><td><code>.gitconfig</code></td><td>Git user settings</td></tr>
+      <tr><td><code>.ssh/</code></td><td>SSH keys for remote auth</td></tr>
+      <tr><td><code>.vimrc</code></td><td>vim editor config</td></tr>
+    </table>
+    <pre><code>source ~/.bash_profile  # runs IN current shell
+./script.sh             # runs in child shell
+                        # (changes don't come back)</code></pre>
+    <div class="note">Execution order: <code>/etc/profile</code> → <code>~/.bash_profile</code> → <code>~/.bashrc</code></div>
+  </div>
+
+  <!-- Aliases & Functions -->
+  <div class="card orange">
+    <h2>Aliases &amp; Functions (A2.5)</h2>
+    <pre><code>alias l="ls -alFog"
+alias gt="git status"
+alias path="echo $PATH | tr ':' '\n'"
+
+function greet() {
+    echo "Hello, $1!"
+}
+greet Shotaro  # Hello, Shotaro!
+
+# "return" a value via stdout
+result=$(build_path ":" /bin /usr/bin)
+echo $result</code></pre>
+    <table>
+      <tr><th></th><th>Alias</th><th>Function</th></tr>
+      <tr><td>Args</td><td>No</td><td>Yes ($1, $2...)</td></tr>
+      <tr><td>Logic</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Inherited</td><td>No</td><td>No</td></tr>
+    </table>
+  </div>
+
+  <!-- Java -->
+  <div class="card teal">
+    <h2>Java Setup (A3)</h2>
+    <pre><code>java --version      # runtime (OpenJDK 27)
+javac --version     # compiler
+javadoc --version   # doc generator
+jar --version       # archiver
+echo $JAVA_HOME
+
+# Compile and run
+javac HelloWorld.java   # → HelloWorld.class
+java HelloWorld         # → Hello, World!</code></pre>
+    <pre><code># Generate Javadoc
+javadoc -Xdoclint:-missing -d doc HelloWorld.java</code></pre>
+  </div>
+
+  <!-- Python -->
+  <div class="card teal">
+    <h2>Python Setup (A3)</h2>
+    <pre><code>python3 --version
+pip3 --version
+
+python3             # interactive
+&gt;&gt;&gt; print('Hello World')
+&gt;&gt;&gt; 2+3*4       # 14
+&gt;&gt;&gt; exit()
+
+python3 print_sys.py</code></pre>
+    <table>
+      <tr><th>Topic</th><th>Python 2</th><th>Python 3</th></tr>
+      <tr><td>Print</td><td><code>print "x"</code></td><td><code>print("x")</code></td></tr>
+      <tr><td>5/2</td><td>= 2</td><td>= 2.5</td></tr>
+      <tr><td>Encoding</td><td>ASCII</td><td>UTF-8</td></tr>
+    </table>
+  </div>
+
+  <!-- Git -->
+  <div class="card red wide">
+    <h2>Git Setup (A4)</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem;">
+      <div>
+        <pre><code># Configure
+git config --global user.name "Shotaro Miyazaki"
+git config --global user.email "..."
+git config --global core.autocrlf false
+git config --global core.eol lf
+git config --global init.defaultBranch main
+cat ~/.gitconfig
+
+# Init and first commit
+git init --initial-branch=main
+git commit --allow-empty -m "root commit (empty)"
+git tag root</code></pre>
+        <pre><code># Workflow
+git status
+git add &lt;file&gt;
+git commit -m "message"
+git log --oneline
+git diff HEAD~1..HEAD --name-status</code></pre>
+      </div>
+      <div>
+        <table>
+          <tr><th>Term</th><th>Meaning</th></tr>
+          <tr><td>Commit</td><td>Snapshot with ID, author, timestamp</td></tr>
+          <tr><td>Branch</td><td>Named sequence of commits</td></tr>
+          <tr><td>HEAD</td><td>Pointer to latest commit</td></tr>
+          <tr><td>Staging</td><td>Files queued for next commit</td></tr>
+          <tr><td>Clean</td><td>Nothing uncommitted</td></tr>
+          <tr><td>Dirty</td><td>Uncommitted changes exist</td></tr>
+        </table>
+        <pre><code># .gitignore — never commit generated files
+*.class
+doc/
+
+# Undo a pushed commit safely
+git revert &lt;commit-hash&gt;</code></pre>
+        <div class="note">.git/ lives inside the project folder — that IS the local repository.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Storage -->
+  <div class="card green">
+    <h2>Storage Devices (Theory)</h2>
+    <table>
+      <tr><th>Device</th><th>Volatile?</th><th>Notes</th></tr>
+      <tr><td>RAM</td><td>Yes</td><td>Fast, lost on power-off</td></tr>
+      <tr><td>HDD</td><td>No</td><td>Magnetic, moving parts</td></tr>
+      <tr><td>SSD</td><td>No</td><td>Flash/MOSFET, fast</td></tr>
+      <tr><td>CD-ROM</td><td>No</td><td>Optical, read-only</td></tr>
+      <tr><td>Punch card</td><td>No</td><td>Hole=1, no hole=0</td></tr>
+    </table>
+  </div>
+
+  <!-- Q&A -->
+  <div class="card green full">
+    <h2>Key Q&amp;A</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem;">
+      <div>
+        <div class="qa"><div class="q">Program vs process?</div><div class="a">Program = static file on disk. Process = program running in memory with PID.</div></div>
+        <div class="qa"><div class="q">How many processes in cat f | sed?</div><div class="a">3 (shell + cat + sed). Including terminal = 4.</div></div>
+      </div>
+      <div>
+        <div class="qa"><div class="q">source vs ./script.sh?</div><div class="a">source runs in current shell — changes take effect. ./script.sh runs in child — changes don't come back.</div></div>
+        <div class="qa"><div class="q">Why not commit .class files?</div><div class="a">They're generated by javac. Only source code in git — put .class in .gitignore.</div></div>
+      </div>
+      <div>
+        <div class="qa"><div class="q">How to fix a bad pushed commit?</div><div class="a">git revert — creates a new undo commit. Safe for shared repos. Never force-push main.</div></div>
+        <div class="qa"><div class="q">What is dirty state?</div><div class="a">Uncommitted changes exist. Fix with git add + git commit, or discard with git restore.</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

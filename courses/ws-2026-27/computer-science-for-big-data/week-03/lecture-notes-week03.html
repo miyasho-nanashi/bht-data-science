@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS for Big Data — Week 3 Lecture Notes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f6fa; color: #1a1a2e; line-height: 1.7; padding: 2rem; }
+  .container { max-width: 860px; margin: 0 auto; }
+  header { background: #1a1a2e; color: #fff; border-radius: 10px; padding: 2rem; margin-bottom: 2rem; }
+  header h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  header p { color: #a0aec0; font-size: 0.95rem; }
+  .toc { background: #fff; border-radius: 10px; padding: 1.5rem 2rem; margin-bottom: 2rem; border-left: 4px solid #4a90e2; }
+  .toc h2 { font-size: 1rem; color: #4a90e2; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .toc ol { padding-left: 1.2rem; }
+  .toc li { margin: 0.3rem 0; font-size: 0.95rem; }
+  .toc a { color: #2d3748; text-decoration: none; }
+  .toc a:hover { color: #4a90e2; }
+  section { background: #fff; border-radius: 10px; padding: 1.8rem 2rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  h2 { font-size: 1.25rem; color: #1a1a2e; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; margin-bottom: 1.2rem; }
+  h3 { font-size: 1rem; color: #2d3748; margin: 1.2rem 0 0.5rem; font-weight: 600; }
+  p { margin-bottom: 0.8rem; font-size: 0.95rem; }
+  code { background: #eef2ff; color: #3730a3; padding: 0.1em 0.4em; border-radius: 4px; font-family: 'SF Mono', Consolas, monospace; font-size: 0.88em; }
+  pre { background: #1a1a2e; color: #e2e8f0; border-radius: 8px; padding: 1.2rem 1.4rem; margin: 0.8rem 0 1rem; overflow-x: auto; font-family: 'SF Mono', Consolas, monospace; font-size: 0.85em; line-height: 1.6; }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0 1rem; font-size: 0.9rem; }
+  th { background: #eef2ff; color: #3730a3; padding: 0.6rem 0.9rem; text-align: left; font-weight: 600; }
+  td { padding: 0.55rem 0.9rem; border-bottom: 1px solid #e2e8f0; }
+  tr:last-child td { border-bottom: none; }
+  .tag { display: inline-block; background: #4a90e2; color: #fff; font-size: 0.75rem; padding: 0.2em 0.6em; border-radius: 20px; font-weight: 600; margin-bottom: 0.8rem; }
+  .qa-block { background: #f0fdf4; border-left: 4px solid #22c55e; border-radius: 0 8px 8px 0; padding: 1rem 1.2rem; margin: 0.8rem 0; }
+  .qa-block .q { font-weight: 600; color: #15803d; margin-bottom: 0.3rem; }
+  .qa-block .a { color: #1a2e1a; font-size: 0.93rem; }
+  .highlight { background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 0 8px 8px 0; padding: 0.8rem 1.2rem; margin: 0.8rem 0; font-size: 0.93rem; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>CS for Big Data — Week 3</h1>
+  <p>BHT Berlin &nbsp;|&nbsp; WS 2026/27 &nbsp;|&nbsp; Oct 19, 2026 &nbsp;|&nbsp; Assignments A2–A4</p>
+</header>
+
+<div class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#a21">A2.1 — Terminal &amp; Shell</a></li>
+    <li><a href="#a22">A2.2 — Filesystem &amp; HOME</a></li>
+    <li><a href="#a23">A2.3 — Processes &amp; Environment Variables</a></li>
+    <li><a href="#a24">A2.4 — Dotfiles</a></li>
+    <li><a href="#a25">A2.5 — Aliases &amp; Functions</a></li>
+    <li><a href="#a3">A3 — Java &amp; Python Setup</a></li>
+    <li><a href="#a4">A4 — Git Setup</a></li>
+    <li><a href="#storage">Storage Devices (Theory)</a></li>
+    <li><a href="#qa">Q&amp;A Summary</a></li>
+  </ol>
+</div>
+
+<!-- A2.1 -->
+<section id="a21">
+  <span class="tag">A2.1</span>
+  <h2>Terminal &amp; Shell</h2>
+
+  <h3>What is a Terminal?</h3>
+  <p>A program that emulates a hardware text interface — screen for output, keyboard for input. Originally a physical device (e.g. VT100 by DEC, 1978). Today it is software: Terminal.app, iTerm2, etc.</p>
+
+  <h3>What is a Shell?</h3>
+  <p>A process running inside the terminal that reads commands from <code>stdin</code>, interprets them, and executes them (or forks a child process). Popular shells: <code>bash</code> (most Unix/Linux), <code>zsh</code> (Mac default).</p>
+
+  <h3>What is a Unix Process?</h3>
+  <p>A running program with its own PID, memory (stack, heap, static data), environment variables, and I/O connectors (<code>stdin</code>, <code>stdout</code>, <code>stderr</code>).</p>
+  <div class="highlight">A <strong>program</strong> is a static file on disk. A <strong>process</strong> is that program actively running in memory with a PID.</div>
+
+  <h3>How does | (pipe) work?</h3>
+  <p>The shell creates a pipe — a kernel data structure — connecting <code>stdout</code> of one process to <code>stdin</code> of the next.</p>
+  <pre><code>cat hello.txt | sed 's/./&amp;\n/g' | wc</code></pre>
+
+  <h3>Process Counts (including terminal)</h3>
+  <table>
+    <tr><th>Command</th><th>Processes</th><th>Who</th></tr>
+    <tr><td><code>javac HelloWorld.java</code></td><td>3</td><td>terminal + shell + javac</td></tr>
+    <tr><td><code>ls -la | grep '...'</code></td><td>4</td><td>terminal + shell + ls + grep</td></tr>
+    <tr><td><code>cat f | sed '...' | wc</code></td><td>5</td><td>terminal + shell + cat + sed + wc</td></tr>
+  </table>
+
+  <h3>ASCII vs UTF-8</h3>
+  <table>
+    <tr><th></th><th>ASCII</th><th>UTF-8</th></tr>
+    <tr><td>Year</td><td>1963</td><td>1992 (Ken Thompson + Rob Pike)</td></tr>
+    <tr><td>Characters</td><td>128</td><td>1.1 million+</td></tr>
+    <tr><td>Bytes/char</td><td>1</td><td>1–4 (variable)</td></tr>
+    <tr><td>Compatible</td><td>—</td><td>ASCII is valid UTF-8</td></tr>
+  </table>
+
+  <h3>ANSI Escape Sequences</h3>
+  <p>Codes starting with <code>ESC</code> (<code>\033</code>) to control terminal color and cursor:</p>
+  <pre><code>echo -e "Hello \033[31;1mWorld\033[0m - Hello \033[34;1mUniverse\033[0m !"</code></pre>
+
+  <h3>Pretty Prompt (PS1)</h3>
+  <pre><code>echo $PS1
+export PS1="\[\033[32m\]\u@\h \[\033[34m\]\w\[\033[0m\]\$ "</code></pre>
+
+  <h3>Who is Ken Thompson?</h3>
+  <p>Co-created <strong>Unix</strong> with Dennis Ritchie at Bell Labs (1969). Co-created the <strong>B language</strong> (predecessor to C). Co-created <strong>UTF-8</strong> with Rob Pike (1992). Co-created <strong>Go</strong> at Google (2009). <strong>Turing Award</strong> 1983.</p>
+</section>
+
+<!-- A2.2 -->
+<section id="a22">
+  <span class="tag">A2.2</span>
+  <h2>Filesystem &amp; HOME</h2>
+
+  <h3>What is a Filesystem?</h3>
+  <p>Software + data structures tracking which files live in which disk blocks. Each file has an <strong>inode</strong>: metadata including size, permissions, timestamps, and block pointers.</p>
+
+  <h3>Paths</h3>
+  <table>
+    <tr><th>Type</th><th>Starts at</th><th>Example</th></tr>
+    <tr><td>Absolute</td><td><code>/</code> (root)</td><td><code>/Users/shmiyazaki/Documents</code></td></tr>
+    <tr><td>Relative</td><td>Current directory</td><td><code>../Documents</code></td></tr>
+  </table>
+  <p>Special names: <code>.</code> = current directory, <code>..</code> = parent directory.</p>
+
+  <h3>Key Commands</h3>
+  <pre><code>cd              # go to $HOME
+pwd             # print working directory
+ls -la          # list all files including dotfiles
+realpath .      # absolute path resolving symlinks
+mount           # show mounted filesystems (Mac)
+df -h           # disk usage (human readable)
+ln -s /usr/lib usl   # create symbolic link</code></pre>
+
+  <h3>$HOME Directory</h3>
+  <p>Your personal directory. Shell starts here when a new terminal opens. All user config (dotfiles) lives here.</p>
+  <pre><code>echo $HOME          # e.g. /Users/shmiyazaki
+cd                  # always goes to $HOME
+ls -la -d .*        # show dotfiles only</code></pre>
+</section>
+
+<!-- A2.3 -->
+<section id="a23">
+  <span class="tag">A2.3</span>
+  <h2>Processes &amp; Environment Variables</h2>
+
+  <h3>fork() and exec()</h3>
+  <p>New processes are created via <code>fork()</code>:</p>
+  <ol style="padding-left:1.3rem; margin: 0.5rem 0; font-size:0.93rem;">
+    <li>Parent calls <code>fork()</code> → OS duplicates the process</li>
+    <li>Returns child PID (&gt;0) to parent, returns 0 to child</li>
+    <li>Child calls <code>exec(program)</code> → replaces itself with new program</li>
+    <li>Parent calls <code>wait()</code> → waits for child to finish</li>
+  </ol>
+
+  <h3>Local vs Global Variables</h3>
+  <pre><code>MY_VAR="hello"           # local — current shell only
+export MY_VAR="hello"    # global — inherited by child processes
+unset MY_VAR             # remove variable
+env                      # list all environment variables</code></pre>
+
+  <h3>$PATH</h3>
+  <p>Colon-separated list of directories shell searches for commands. If command not in PATH → <code>command not found</code>.</p>
+  <pre><code>echo $PATH
+echo $PATH | tr ':' '\n'    # one directory per line
+which python3               # which PATH dir holds python3</code></pre>
+  <p>Set PATH permanently in <code>~/.bash_profile</code>.</p>
+</section>
+
+<!-- A2.4 -->
+<section id="a24">
+  <span class="tag">A2.4</span>
+  <h2>Dotfiles</h2>
+
+  <h3>What are Dotfiles?</h3>
+  <p>Hidden config files starting with <code>.</code> — invisible to <code>ls</code>, visible with <code>ls -la</code>.</p>
+
+  <h3>Key Dotfiles</h3>
+  <table>
+    <tr><th>File</th><th>Purpose</th></tr>
+    <tr><td><code>.bash_profile</code></td><td>Runs on login / new terminal — sets PATH, env vars</td></tr>
+    <tr><td><code>.bashrc</code></td><td>Runs every new bash shell</td></tr>
+    <tr><td><code>.gitconfig</code></td><td>Git user name, email, global settings</td></tr>
+    <tr><td><code>.ssh/</code></td><td>SSH key pairs for remote auth (GitHub, cloud)</td></tr>
+    <tr><td><code>.vimrc</code></td><td>vim editor configuration</td></tr>
+  </table>
+
+  <h3>source vs running a script</h3>
+  <pre><code>source ~/.bash_profile   # runs IN current shell — changes take effect now
+./myscript.sh            # runs in child shell — changes do NOT come back</code></pre>
+</section>
+
+<!-- A2.5 -->
+<section id="a25">
+  <span class="tag">A2.5</span>
+  <h2>Aliases &amp; Functions</h2>
+
+  <h3>Aliases</h3>
+  <p>Simple text substitutions, defined in <code>.bashrc</code>. Not inherited by child processes.</p>
+  <pre><code>alias l="ls -alFog"
+alias path="echo $PATH | tr ':' '\n'"
+alias gt="git status"
+
+# prove alias not inherited:
+alias hello="echo Hello"
+bash -c "hello"     # bash: hello: command not found</code></pre>
+
+  <h3>Functions</h3>
+  <p>Script blocks with logic and arguments. Also defined in <code>.bashrc</code>. Not inherited.</p>
+  <pre><code>function greet() {
+    echo "Hello, $1!"
+}
+greet Shotaro    # Hello, Shotaro!
+
+# return value via stdout + $()
+result=$(build_path ":" /bin /usr/bin /usr/local/bin)
+echo $result    # /bin:/usr/bin:/usr/local/bin</code></pre>
+
+  <table>
+    <tr><th></th><th>Alias</th><th>Function</th></tr>
+    <tr><td>Complexity</td><td>Single command shortcut</td><td>Full script with logic</td></tr>
+    <tr><td>Arguments</td><td>No</td><td>Yes ($1, $2, ...)</td></tr>
+    <tr><td>Inherited by child</td><td>No</td><td>No</td></tr>
+  </table>
+</section>
+
+<!-- A3 -->
+<section id="a3">
+  <span class="tag">A3</span>
+  <h2>Java &amp; Python Setup</h2>
+
+  <h3>Java (OpenJDK 27 Temurin)</h3>
+  <pre><code>java --version      # runtime
+javac --version     # compiler
+javadoc --version   # documentation generator
+jar --version       # archiver
+
+javac HelloWorld.java   # compile → HelloWorld.class
+java HelloWorld         # run → Hello, World!</code></pre>
+
+  <h3>Python 3</h3>
+  <pre><code>python3 --version
+pip3 --version
+
+python3
+&gt;&gt;&gt; print('Hello World')
+&gt;&gt;&gt; 2+3*4           # 14
+&gt;&gt;&gt; exit()
+
+python3 print_sys.py</code></pre>
+
+  <h3>Python 2 vs Python 3</h3>
+  <table>
+    <tr><th>Topic</th><th>Python 2</th><th>Python 3</th></tr>
+    <tr><td>Print</td><td><code>print "hello"</code> (statement)</td><td><code>print("hello")</code> (function)</td></tr>
+    <tr><td>Integer division</td><td><code>5/2 = 2</code> (truncates)</td><td><code>5/2 = 2.5</code> (true division)</td></tr>
+    <tr><td>Default encoding</td><td>ASCII</td><td>UTF-8</td></tr>
+  </table>
+</section>
+
+<!-- A4 -->
+<section id="a4">
+  <span class="tag">A4</span>
+  <h2>Git Setup</h2>
+
+  <h3>Configure .gitconfig</h3>
+  <pre><code>git config --global user.name "Shotaro Miyazaki"
+git config --global user.email "shmiyazaki@ebay.com"
+git config --global core.ignorecase true
+git config --global core.autocrlf false
+git config --global core.eol lf
+git config --global init.defaultBranch main
+cat ~/.gitconfig</code></pre>
+
+  <h3>Key Concepts</h3>
+  <table>
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td>Repository</td><td><code>.git/</code> directory — stores all history</td></tr>
+    <tr><td>Commit</td><td>Snapshot of staged files with ID, author, timestamp, message</td></tr>
+    <tr><td>Branch</td><td>Named sequence of commits. HEAD → latest commit</td></tr>
+    <tr><td>Staging area</td><td>Files queued for next commit (<code>git add</code>)</td></tr>
+    <tr><td>Clean state</td><td>All changes committed, nothing pending</td></tr>
+    <tr><td>Dirty state</td><td>Uncommitted changes exist</td></tr>
+  </table>
+
+  <h3>Workflow</h3>
+  <pre><code>git init --initial-branch=main
+git commit --allow-empty -m "root commit (empty)"
+git tag root
+
+git add .gitignore && git commit -m "add .gitignore"
+git add HelloWorld.java && git commit -m "add HelloWorld.java"
+
+git status
+git log --oneline
+git diff HEAD~1..HEAD --name-status</code></pre>
+
+  <h3>.gitignore</h3>
+  <pre><code>*.class     # ignore compiled Java output
+doc/        # ignore generated documentation</code></pre>
+</section>
+
+<!-- Storage -->
+<section id="storage">
+  <span class="tag">Theory</span>
+  <h2>Storage Devices</h2>
+  <table>
+    <tr><th>Device</th><th>Type</th><th>Volatile?</th><th>Notes</th></tr>
+    <tr><td>RAM</td><td>Electronic</td><td>Yes</td><td>Fast, lost on power-off</td></tr>
+    <tr><td>HDD</td><td>Magnetic disk</td><td>No</td><td>Moving parts, slower seek</td></tr>
+    <tr><td>SSD</td><td>Flash (MOSFET)</td><td>No</td><td>Fast, no moving parts</td></tr>
+    <tr><td>CD-ROM</td><td>Optical</td><td>No</td><td>Read-only, laser</td></tr>
+    <tr><td>Punch cards</td><td>Paper</td><td>No</td><td>Hole = 1, no hole = 0</td></tr>
+  </table>
+  <p>Modern SSDs use <strong>floating gate transistors</strong> to store electric charges. Interfaces: SATA, NVMe.</p>
+</section>
+
+<!-- Q&A -->
+<section id="qa">
+  <span class="tag">Q&amp;A</span>
+  <h2>Key Questions &amp; Answers</h2>
+
+  <div class="qa-block">
+    <div class="q">What is the difference between a program and a process?</div>
+    <div class="a">A program is a static file on disk. A process is that program actively running in memory with its own PID, memory, and state.</div>
+  </div>
+  <div class="qa-block">
+    <div class="q">How many processes in: cat hello.txt | sed 's/./&amp;\n/g'?</div>
+    <div class="a">3 processes — bash (shell) + cat + sed. Including the terminal: 4 processes.</div>
+  </div>
+  <div class="qa-block">
+    <div class="q">What is UTF-8 and why is it not ASCII?</div>
+    <div class="a">UTF-8 encodes 1.1 million+ Unicode characters using 1–4 bytes. ASCII only encodes 128 characters in 1 byte. UTF-8 is a superset — ASCII is valid UTF-8, but not vice versa.</div>
+  </div>
+  <div class="qa-block">
+    <div class="q">Who is Ken Thompson?</div>
+    <div class="a">Co-creator of Unix (1969), B language, UTF-8 (1992), and Go (2009). Turing Award 1983 with Dennis Ritchie.</div>
+  </div>
+  <div class="qa-block">
+    <div class="q">What is the difference between source and running a script?</div>
+    <div class="a">source runs the script in the current shell — changes to PATH/variables take effect immediately. Running a script without source uses a child shell — changes don't come back.</div>
+  </div>
+  <div class="qa-block">
+    <div class="q">Why are aliases not inherited by child processes?</div>
+    <div class="a">Aliases only make sense in interactive shells. Bash deliberately does not export them to other processes.</div>
+  </div>
+  <div class="qa-block">
+    <div class="q">Why not commit .class files to git?</div>
+    <div class="a">They are generated automatically by javac. Only source code belongs in git — generated output should be in .gitignore.</div>
+  </div>
+  <div class="qa-block">
+    <div class="q">How can a mistakenly pushed commit be corrected?</div>
+    <div class="a">Use git revert — it creates a new commit that undoes the changes. This keeps history intact and is safe for shared repos. Never force-push to a shared branch.</div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

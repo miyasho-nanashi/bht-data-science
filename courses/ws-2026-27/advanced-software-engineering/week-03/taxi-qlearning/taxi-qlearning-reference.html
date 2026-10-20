@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taxi Q-Learning Reference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f6fa; color: #2d3436; line-height: 1.6; padding: 2rem; }
+  .page { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 1.8rem; color: #2d3436; margin-bottom: 0.25rem; }
+  .subtitle { color: #636e72; margin-bottom: 2rem; font-size: 0.95rem; }
+  h2 { font-size: 1.15rem; color: #2d3436; margin-bottom: 0.75rem; padding-bottom: 0.4rem; border-bottom: 2px solid #e0e0e0; }
+  h3 { font-size: 1rem; color: #2d3436; margin: 1rem 0 0.4rem; }
+  .card { background: white; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th { background: #f0f0f0; padding: 0.5rem 0.75rem; text-align: left; font-weight: 600; }
+  td { padding: 0.5rem 0.75rem; border-bottom: 1px solid #f0f0f0; }
+  tr:last-child td { border-bottom: none; }
+  code { background: #f0f4ff; color: #2d3436; padding: 0.15rem 0.4rem; border-radius: 4px; font-family: "SF Mono", Monaco, monospace; font-size: 0.88rem; }
+  pre { background: #1e1e2e; color: #cdd6f4; padding: 1.25rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; font-family: "SF Mono", Monaco, monospace; line-height: 1.7; margin: 0.75rem 0; }
+  .comment { color: #6c7086; }
+  .kw { color: #89b4fa; }
+  .fn { color: #a6e3a1; }
+  .str { color: #a6e3a1; }
+  .num { color: #fab387; }
+  .highlight { background: #fff8e1; border-left: 4px solid #f9a825; padding: 0.75rem 1rem; border-radius: 0 6px 6px 0; margin: 0.75rem 0; font-size: 0.92rem; }
+  .result-box { display: flex; gap: 1rem; }
+  .result { flex: 1; background: #f8f8f8; border-radius: 8px; padding: 1rem; text-align: center; }
+  .result.bad { border-top: 3px solid #e74c3c; }
+  .result.good { border-top: 3px solid #27ae60; }
+  .result .label { font-size: 0.8rem; color: #636e72; margin-bottom: 0.25rem; }
+  .result .value { font-size: 1.5rem; font-weight: 700; }
+  .result.bad .value { color: #e74c3c; }
+  .result.good .value { color: #27ae60; }
+  .formula { background: #1e1e2e; color: #cdd6f4; padding: 1rem 1.25rem; border-radius: 8px; font-family: "SF Mono", Monaco, monospace; font-size: 0.95rem; margin: 0.75rem 0; }
+  .var { color: #89dceb; }
+  .op { color: #89b4fa; }
+  p { margin-bottom: 0.6rem; font-size: 0.93rem; }
+  .tag { display: inline-block; background: #e8f4fd; color: #2980b9; font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 10px; font-weight: 600; margin-left: 0.5rem; vertical-align: middle; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Taxi Q-Learning Reference</h1>
+  <p class="subtitle">ASE Week 3 — Q-Learning walkthrough using the Taxi-v3 environment (gymnasium)</p>
+
+  <!-- ENVIRONMENT -->
+  <div class="card">
+    <h2>1. The Environment — Taxi-v3</h2>
+    <p>A 5×5 grid world. The taxi must navigate to a passenger, pick them up, drive to the destination, and drop them off.</p>
+    <div class="grid2">
+      <div>
+        <h3>State space — 500 states</h3>
+        <table>
+          <tr><th>Component</th><th>Options</th></tr>
+          <tr><td>Taxi position</td><td>25 (5×5 grid)</td></tr>
+          <tr><td>Passenger location</td><td>5 (R, G, Y, B + in taxi)</td></tr>
+          <tr><td>Destination</td><td>4 (R, G, Y, B)</td></tr>
+          <tr><td><strong>Total</strong></td><td><strong>25 × 5 × 4 = 500</strong></td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Action space — 6 actions</h3>
+        <table>
+          <tr><th>Index</th><th>Action</th><th>Reward</th></tr>
+          <tr><td>0</td><td>South</td><td>-1</td></tr>
+          <tr><td>1</td><td>North</td><td>-1</td></tr>
+          <tr><td>2</td><td>East</td><td>-1</td></tr>
+          <tr><td>3</td><td>West</td><td>-1</td></tr>
+          <tr><td>4</td><td>Pickup</td><td>-10 if wrong, else 0</td></tr>
+          <tr><td>5</td><td>Dropoff</td><td>-10 if wrong, +20 if correct</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RANDOM VS TRAINED -->
+  <div class="card">
+    <h2>2. Random Agent vs Trained Agent</h2>
+    <p>Running the environment with no learning vs after 10,000 episodes of Q-learning:</p>
+    <div class="grid2">
+      <div>
+        <p><strong>Random agent</strong> (no learning)</p>
+        <div class="result-box">
+          <div class="result bad"><div class="label">Steps</div><div class="value">3,134</div></div>
+          <div class="result bad"><div class="label">Reward</div><div class="value">-12,086</div></div>
+          <div class="result bad"><div class="label">Failed drop-offs</div><div class="value">997</div></div>
+        </div>
+      </div>
+      <div>
+        <p><strong>Trained agent</strong> (after Q-learning)</p>
+        <div class="result-box">
+          <div class="result good"><div class="label">Steps</div><div class="value">14</div></div>
+          <div class="result good"><div class="label">Reward</div><div class="value">+7</div></div>
+          <div class="result good"><div class="label">Failed drop-offs</div><div class="value">0</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q TABLE -->
+  <div class="card">
+    <h2>3. The Q-Table</h2>
+    <p>A lookup table storing the expected reward for every (state, action) pair. Rows = states, columns = actions.</p>
+    <pre><span class="comment"># Create empty Q-table — 500 states × 6 actions = 3000 values, all zero</span>
+q_table = np.zeros([env.observation_space.n, env.action_space.n])
+<span class="comment"># Shape: (500, 6)</span></pre>
+    <div class="highlight">
+      <strong>How the agent uses it:</strong> in any state, look up that row and pick the action with the highest Q-value. <code>action = np.argmax(q_table[state])</code>
+    </div>
+  </div>
+
+  <!-- HYPERPARAMETERS -->
+  <div class="card">
+    <h2>4. Hyperparameters</h2>
+    <table>
+      <tr><th>Name</th><th>Symbol</th><th>Value</th><th>What it controls</th></tr>
+      <tr><td>Learning rate</td><td><code>alpha α</code></td><td>0.1</td><td>How much to update Q-values each step (10% toward new info)</td></tr>
+      <tr><td>Discount factor</td><td><code>gamma γ</code></td><td>1.0</td><td>How much future rewards matter (1.0 = care fully about future)</td></tr>
+      <tr><td>Exploration rate</td><td><code>epsilon ε</code></td><td>0.1</td><td>Probability of random action (10% explore, 90% exploit)</td></tr>
+      <tr><td>Episodes</td><td>—</td><td>10,000</td><td>How many full taxi trips to train on</td></tr>
+    </table>
+    <div class="highlight">
+      <strong>γ = 1.0 here</strong> means the agent values future rewards equally to immediate ones — appropriate for episodic tasks (the episode always ends). In continuous tasks you'd use 0.95–0.99 to prevent infinite sums.
+    </div>
+  </div>
+
+  <!-- EPSILON GREEDY -->
+  <div class="card">
+    <h2>5. ε-Greedy Strategy</h2>
+    <p>Each step, the agent decides: explore randomly, or exploit the Q-table?</p>
+    <pre><span class="kw">if</span> random.uniform(<span class="num">0</span>, <span class="num">1</span>) < epsilon:
+    action = env.action_space.sample()   <span class="comment"># explore — random action</span>
+<span class="kw">else</span>:
+    action = np.argmax(q_table[state])   <span class="comment"># exploit — best known action</span></pre>
+    <table>
+      <tr><th>ε value</th><th>Behaviour</th></tr>
+      <tr><td>ε = 1.0</td><td>100% random — completely blind</td></tr>
+      <tr><td>ε = 0.1 (this notebook)</td><td>10% random, 90% exploit best known</td></tr>
+      <tr><td>ε = 0.0</td><td>Always exploit — never discovers new routes</td></tr>
+    </table>
+  </div>
+
+  <!-- BELLMAN / Q UPDATE -->
+  <div class="card">
+    <h2>6. Q-Learning Update — Bellman Equation in Code</h2>
+    <p>After each action, the Q-table is updated using the Bellman equation:</p>
+    <div class="formula">
+      Q(s,a) ← Q(s,a) + <span class="var">α</span> · [ <span class="var">R</span> + <span class="var">γ</span> · max<sub>a'</sub> Q(s',a') <span class="op">−</span> Q(s,a) ]
+    </div>
+    <p>In code:</p>
+    <pre>old_q_value  = q_table[state, action]
+next_max     = np.max(q_table[next_state])   <span class="comment"># best Q-value in next state</span>
+
+new_q_value  = (1 - alpha) * old_q_value \
+             + alpha * (reward + gamma * next_max)
+
+q_table[state, action] = new_q_value</pre>
+    <h3>Breaking down each term</h3>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td><code>old_q_value</code></td><td>Our current estimate — what we thought this action was worth</td></tr>
+      <tr><td><code>reward</code></td><td>What we actually got (-1, -10, or +20)</td></tr>
+      <tr><td><code>gamma * next_max</code></td><td>Discounted value of the best future action from the next state</td></tr>
+      <tr><td><code>reward + gamma*next_max - old_q_value</code></td><td><strong>TD error</strong> — how wrong our estimate was</td></tr>
+      <tr><td><code>alpha * TD_error</code></td><td>How much to adjust (10% correction per step)</td></tr>
+    </table>
+  </div>
+
+  <!-- TRAINING LOOP -->
+  <div class="card">
+    <h2>7. Training Loop Structure</h2>
+    <pre><span class="kw">for</span> episode <span class="kw">in</span> range(<span class="num">1</span>, num_episodes+<span class="num">1</span>):    <span class="comment"># 10,000 episodes</span>
+    state, info = env.reset()                 <span class="comment"># fresh taxi position each episode</span>
+    done = False
+
+    <span class="kw">while not</span> done:
+        <span class="comment"># 1. Choose action (ε-greedy)</span>
+        <span class="kw">if</span> random.uniform(<span class="num">0</span>,<span class="num">1</span>) < epsilon:
+            action = env.action_space.sample()
+        <span class="kw">else</span>:
+            action = np.argmax(q_table[state])
+
+        <span class="comment"># 2. Take action, observe outcome</span>
+        next_state, reward, done, _, info = env.step(action)
+
+        <span class="comment"># 3. Update Q-table (Bellman)</span>
+        old_q = q_table[state, action]
+        next_max = np.max(q_table[next_state])
+        q_table[state, action] = (<span class="num">1</span>-alpha)*old_q + alpha*(reward + gamma*next_max)
+
+        <span class="comment"># 4. Move to next state</span>
+        state = next_state</pre>
+  </div>
+
+  <!-- FRAUD ANALOGY -->
+  <div class="card">
+    <h2>8. eBay / AWS Analogy</h2>
+    <table>
+      <tr><th>Taxi concept</th><th>Fraud risk equivalent</th></tr>
+      <tr><td>Taxi position on grid</td><td>Current state of a fraud case (score, signals, history)</td></tr>
+      <tr><td>Pickup / Dropoff locations</td><td>Decision points: flag, review, approve, escalate</td></tr>
+      <tr><td>Actions (N/S/E/W, pickup, dropoff)</td><td>Actions: auto-approve / soft block / request verification / ban</td></tr>
+      <tr><td>Reward -10 for wrong pickup</td><td>Penalty for false positive (blocked real customer)</td></tr>
+      <tr><td>Reward +20 for correct delivery</td><td>Reward for correctly resolving a fraud case</td></tr>
+      <tr><td>Q-table converging over episodes</td><td>Policy learning optimal intervention sequence from case history</td></tr>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>
