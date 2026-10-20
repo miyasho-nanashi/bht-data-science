@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Q-Network (DQN) Reference — Flappy Bird</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f6fa; color: #2d3436; line-height: 1.6; padding: 2rem; }
+  .page { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 1.8rem; color: #2d3436; margin-bottom: 0.25rem; }
+  .subtitle { color: #636e72; margin-bottom: 2rem; font-size: 0.95rem; }
+  h2 { font-size: 1.15rem; color: #2d3436; margin-bottom: 0.75rem; padding-bottom: 0.4rem; border-bottom: 2px solid #e0e0e0; }
+  h3 { font-size: 1rem; color: #2d3436; margin: 1rem 0 0.4rem; }
+  .card { background: white; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th { background: #f0f0f0; padding: 0.5rem 0.75rem; text-align: left; font-weight: 600; }
+  td { padding: 0.5rem 0.75rem; border-bottom: 1px solid #f0f0f0; }
+  tr:last-child td { border-bottom: none; }
+  code { background: #f0f4ff; color: #2d3436; padding: 0.15rem 0.4rem; border-radius: 4px; font-family: "SF Mono", Monaco, monospace; font-size: 0.88rem; }
+  pre { background: #1e1e2e; color: #cdd6f4; padding: 1.25rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; font-family: "SF Mono", Monaco, monospace; line-height: 1.7; margin: 0.75rem 0; }
+  .comment { color: #6c7086; }
+  .kw { color: #89b4fa; }
+  .highlight { background: #fff8e1; border-left: 4px solid #f9a825; padding: 0.75rem 1rem; border-radius: 0 6px 6px 0; margin: 0.75rem 0; font-size: 0.92rem; }
+  .arch { display: flex; flex-direction: column; gap: 0.4rem; margin: 0.75rem 0; }
+  .layer { background: #f0f4ff; border-left: 4px solid #4a90d9; padding: 0.5rem 1rem; border-radius: 0 6px 6px 0; font-family: "SF Mono", Monaco, monospace; font-size: 0.88rem; display: flex; justify-content: space-between; }
+  .layer .desc { color: #636e72; font-size: 0.8rem; }
+  .arrow { text-align: center; color: #b2bec3; font-size: 1.2rem; }
+  p { margin-bottom: 0.6rem; font-size: 0.93rem; }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0.75rem 0; }
+  .vs-box { padding: 1rem; border-radius: 8px; }
+  .vs-box.old { background: #fff5f5; border-top: 3px solid #e74c3c; }
+  .vs-box.new { background: #f0fff4; border-top: 3px solid #27ae60; }
+  .vs-box h3 { margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Deep Q-Network (DQN) Reference</h1>
+  <p class="subtitle">ASE Week 3 — Deep RL with Flappy Bird | from Q-table to neural network</p>
+
+  <!-- Q-TABLE VS DQN -->
+  <div class="card">
+    <h2>1. Q-Table vs Deep Q-Network</h2>
+    <p>Same RL logic — different way of storing Q-values.</p>
+    <div class="vs">
+      <div class="vs-box old">
+        <h3>Q-Table (Taxi)</h3>
+        <p>500 states × 6 actions = 3,000 values in a numpy array.</p>
+        <p>Works because state space is small and discrete.</p>
+        <p><strong>Breaks when:</strong> state = image pixels (288×512 = 147,456 values per frame → infinite possible combinations)</p>
+      </div>
+      <div class="vs-box new">
+        <h3>Deep Q-Network (Flappy Bird)</h3>
+        <p>Neural network approximates the Q-function from raw pixels.</p>
+        <p>Input: 4 stacked frames → Output: Q(don't flap), Q(flap)</p>
+        <p><strong>Works because:</strong> CNN learns to extract relevant features (pipe position, bird height, velocity) automatically</p>
+      </div>
+    </div>
+    <div class="highlight">
+      The core RL logic is identical — Bellman equation, ε-greedy, Q-update. Only the storage mechanism changes: table → neural network.
+    </div>
+  </div>
+
+  <!-- ARCHITECTURE -->
+  <div class="card">
+    <h2>2. Network Architecture</h2>
+    <p>Input: 4 grayscale frames stacked (4 × 84 × 84 pixels). Output: 2 Q-values.</p>
+    <div class="arch">
+      <div class="layer"><span>Input: 4 × 84 × 84</span><span class="desc">4 stacked game frames (grayscale, resized)</span></div>
+      <div class="arrow">↓</div>
+      <div class="layer"><span>Conv1: 32 filters, 8×8, stride 4 → ReLU</span><span class="desc">detects edges, shapes</span></div>
+      <div class="arrow">↓</div>
+      <div class="layer"><span>Conv2: 64 filters, 4×4, stride 2 → ReLU</span><span class="desc">detects pipes, gaps</span></div>
+      <div class="arrow">↓</div>
+      <div class="layer"><span>Conv3: 64 filters, 3×3, stride 1 → ReLU</span><span class="desc">detects spatial relationships</span></div>
+      <div class="arrow">↓</div>
+      <div class="layer"><span>Flatten: 7 × 7 × 64 = 3,136 values</span><span class="desc">convert feature maps to vector</span></div>
+      <div class="arrow">↓</div>
+      <div class="layer"><span>FC1: 3,136 → 512 → ReLU</span><span class="desc">combine all features</span></div>
+      <div class="arrow">↓</div>
+      <div class="layer"><span>FC2: 512 → 2</span><span class="desc">Q(don't flap) and Q(flap)</span></div>
+    </div>
+    <div class="highlight">
+      <strong>Why 4 frames?</strong> One frame can't show motion — you can't tell if the bird is moving up or down. 4 frames gives the network velocity information without explicitly engineering it.
+    </div>
+  </div>
+
+  <!-- REWARDS -->
+  <div class="card">
+    <h2>3. Reward Structure</h2>
+    <table>
+      <tr><th>Event</th><th>Reward</th><th>Why</th></tr>
+      <tr><td>Each frame survived</td><td>+0.1</td><td>Small incentive to stay alive</td></tr>
+      <tr><td>Pass through pipe gap</td><td>+1</td><td>Bigger reward for achieving the goal</td></tr>
+      <tr><td>Hit pipe or ground</td><td>-1</td><td>Penalty for dying</td></tr>
+    </table>
+    <p style="margin-top:0.75rem">Compare to Taxi: move = -1, wrong drop = -10, success = +20. Same design principle — reward what you want, penalise what you don't.</p>
+  </div>
+
+  <!-- SLIDING WINDOW -->
+  <div class="card">
+    <h2>4. The 4-Frame Sliding Window</h2>
+    <p>The state is always 4 consecutive frames. After each step, the oldest frame is dropped and the new one added:</p>
+    <pre><span class="comment"># Before step:</span>
+state = [frame_1, frame_2, frame_3, frame_4]
+
+<span class="comment"># After step — slide forward:</span>
+next_state = [frame_2, frame_3, frame_4, frame_5]
+
+<span class="comment"># In code:</span>
+next_state = torch.cat((state[0, 1:, :, :], next_image))[None, :, :, :]</pre>
+    <p>This gives the network a short "memory" — it can infer velocity and direction from how the bird and pipes moved across frames.</p>
+  </div>
+
+  <!-- TEST LOOP -->
+  <div class="card">
+    <h2>5. The Test Loop (main_test.py)</h2>
+    <p>No learning — pure exploitation. Loads the pre-trained model and runs it:</p>
+    <pre><span class="kw">while</span> True:
+    <span class="comment"># 1. Ask the network: what's the best action given these 4 frames?</span>
+    prediction = model(state)[0]          <span class="comment"># → [Q(don't flap), Q(flap)]</span>
+    action = torch.argmax(prediction)     <span class="comment"># pick the higher Q-value</span>
+
+    <span class="comment"># 2. Take the action, get the next frame</span>
+    next_image, reward, terminal = game_state.next_frame(action)
+
+    <span class="comment"># 3. Pre-process: crop, resize to 84×84, grayscale</span>
+    next_image = pre_processing(next_image[...], 84, 84)
+
+    <span class="comment"># 4. Slide the 4-frame window forward</span>
+    next_state = torch.cat((state[0, 1:, :, :], next_image))[None, :, :, :]
+    state = next_state</pre>
+    <div class="highlight">
+      <strong>Equivalent to Taxi's test cell:</strong> <code>action = np.argmax(q_table[state])</code> — always exploit, never explore. ε = 0.
+    </div>
+  </div>
+
+  <!-- TRAINING SCALE -->
+  <div class="card">
+    <h2>6. Training Scale</h2>
+    <table>
+      <tr><th></th><th>Taxi Q-Learning</th><th>Flappy Bird DQN</th></tr>
+      <tr><td>Training time</td><td>~30 seconds</td><td>Hours to days</td></tr>
+      <tr><td>Training steps</td><td>10,000 episodes</td><td>2,000,000 frames</td></tr>
+      <tr><td>State representation</td><td>Integer (0–499)</td><td>4 × 84 × 84 pixel array</td></tr>
+      <tr><td>Q-value storage</td><td>500 × 6 numpy array</td><td>Neural network weights (~1.7M parameters)</td></tr>
+      <tr><td>Hardware needed</td><td>Any CPU</td><td>GPU recommended (CUDA/MPS)</td></tr>
+    </table>
+    <p style="margin-top:0.75rem">The pre-trained model (<code>flappy_bird_2000000</code>) was trained by the professor — 2 million steps already done. We only run the test.</p>
+  </div>
+
+  <!-- FRAUD ANALOGY -->
+  <div class="card">
+    <h2>7. eBay / AWS Analogy</h2>
+    <p>Why DQN over Q-table for real-world fraud detection?</p>
+    <table>
+      <tr><th>Flappy Bird concept</th><th>Fraud risk equivalent</th></tr>
+      <tr><td>Raw pixel input (can't make a Q-table)</td><td>Raw transaction features, text, images — too many combinations for a table</td></tr>
+      <tr><td>CNN extracts pipe/bird position automatically</td><td>Neural network extracts fraud signals from raw features automatically</td></tr>
+      <tr><td>4 frames = velocity context</td><td>Sequence of recent transactions = behavioural trend (account warming up for fraud)</td></tr>
+      <tr><td>2M training steps needed</td><td>Millions of historical fraud cases needed — hence hard to deploy without large labelled datasets</td></tr>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

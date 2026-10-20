@@ -1,0 +1,5 @@
+pygame
+opencv-python
+torch==2.4.1
+numpy
+# tensorboardX==2.6.2.2
