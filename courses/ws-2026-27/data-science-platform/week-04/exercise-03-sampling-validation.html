@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercise 3 — Sampling and Validation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  .header {
+    background: #1e3a5f;
+    color: white;
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .header h1 { font-size: 1.5rem; font-weight: 700; }
+  .header .meta { font-size: 0.85rem; opacity: 0.75; margin-top: 0.25rem; }
+
+  .card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e3a5f;
+    border-bottom: 2px solid #e8f0fe;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .card h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #333;
+    margin: 1rem 0 0.4rem;
+  }
+  p { margin-bottom: 0.75rem; font-size: 0.93rem; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+    margin: 0.75rem 0;
+  }
+  th {
+    background: #e8f0fe;
+    color: #1e3a5f;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+  }
+  td { padding: 0.45rem 0.75rem; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #fafafa; }
+
+  code {
+    background: #f0f4ff;
+    color: #2244aa;
+    font-family: 'Menlo', 'Monaco', monospace;
+    font-size: 0.82rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+  }
+
+  .callout {
+    background: #fffbe6;
+    border-left: 4px solid #f5a623;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+    color: #5a3e00;
+  }
+  .callout strong { color: #8a5000; }
+
+  .success {
+    background: #e8f5e9;
+    border-left: 4px solid #43a047;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+    color: #1b5e20;
+  }
+  .success strong { color: #2e7d32; }
+
+  .result-highlight {
+    background: #f0f4ff;
+    border: 2px solid #b0c8f8;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.9rem;
+    text-align: center;
+    font-weight: 600;
+    color: #1e3a5f;
+  }
+
+  .task-badge {
+    display: inline-block;
+    background: #1e3a5f;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+  }
+
+  .homework-badge {
+    display: inline-block;
+    background: #e65100;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Exercise 3 — Sampling and Validation</h1>
+    <div class="meta">Data Science Platforms · BHT Berlin · WS 2026/27 · Oct 26, 2026 (Week 4)</div>
+    <div class="meta" style="margin-top:0.3rem;opacity:0.6;">Dataset: Iris · Algorithm: kNN · Tool: RapidMiner Studio</div>
+  </div>
+
+  <!-- Overview -->
+  <div class="card">
+    <h2>Goal</h2>
+    <p>Refine the kNN workflow from Exercise 2 by adding proper validation. Exercise 2 trained and tested on the same data — this produces misleadingly high accuracy. Exercise 3 introduces sampling techniques that give a more honest estimate of how the model performs on unseen data.</p>
+    <div class="callout"><strong>Key idea:</strong> Always evaluate on data the model has NOT seen during training. The three methods here (Split, Cross Validation, Bootstrap) are different strategies for doing this.</div>
+  </div>
+
+  <!-- Task 1 -->
+  <div class="card">
+    <h2>Task 1 — Split Validation (kNN k=5)</h2>
+    <div class="task-badge">TASK 1</div>
+
+    <h3>Setup</h3>
+    <p>Operator: <code>Split Validation</code> (or <code>Validation</code> in RapidMiner). Inside: <strong>Training</strong> subprocess → k-NN (k=5); <strong>Testing</strong> subprocess → Apply Model + Performance. Parameters: split ratio = 0.6 (60% training / 40% test).</p>
+
+    <h3>d) Linear vs Stratified sampling accuracy</h3>
+    <table>
+      <tr><th>Sampling type</th><th>Accuracy</th><th>Why</th></tr>
+      <tr><td>Linear</td><td><strong>16.67%</strong></td><td>Iris is sorted by class — linear cut puts all virginica in test set, model barely saw it in training</td></tr>
+      <tr><td>Stratified</td><td><strong>96.67%</strong></td><td>Each split preserves class proportions (~20 of each species in test set)</td></tr>
+    </table>
+
+    <div class="success">
+      <strong>Key insight:</strong> The Iris dataset rows are ordered — 1–50 setosa, 51–100 versicolor, 101–150 virginica. A 60/40 linear split gives training rows 1–90 (all setosa + 40 versicolor, almost no virginica) and test rows 91–150 (10 versicolor + 50 virginica). The model predicts nearly everything as versicolor because it barely trained on virginica → 16.67%. Stratified sampling fixes this by keeping class proportions equal in both halves.
+    </div>
+  </div>
+
+  <!-- Task 2 -->
+  <div class="card">
+    <h2>Task 2 — Cross Validation (10-fold, kNN on Iris)</h2>
+    <div class="task-badge">TASK 2</div>
+
+    <h3>Setup</h3>
+    <p>Operator: <code>Cross Validation</code> (10 folds). Inside: same structure as Split Validation — k-NN in Training, Apply Model + Performance in Testing. Connect <code>per</code> output → result.</p>
+
+    <h3>a) Performance for k=1</h3>
+    <div class="result-highlight">96.00% ±3.44%</div>
+
+    <h3>b) Performance for k=10</h3>
+    <div class="result-highlight">97.33% ±3.44%</div>
+
+    <p>k=10 slightly outperforms k=1. With k=1, a single noisy neighbour can flip the prediction. With k=10, the majority vote across 10 neighbours smooths out individual outliers. The ±3.44% shows variance across the 10 folds — a number you only get with cross validation, not a simple holdout.</p>
+
+    <h3>c) 60/40 split + CV on training + test on holdout (k=10)</h3>
+    <p>Structure: outer Split Validation (60/40 stratified) with Cross Validation nested inside the Training subprocess. CV runs on the 60% training portion; Apply Model + Performance in the outer Testing subprocess evaluates on the 40% holdout.</p>
+
+    <table>
+      <tr><th>Evaluation</th><th>Accuracy</th></tr>
+      <tr><td>Cross-validated performance on training data (60%)</td><td>~97%</td></tr>
+      <tr><td>Performance on 40% test data (held-out)</td><td><strong>96.67%</strong></td></tr>
+    </table>
+
+    <div class="success"><strong>Conclusion:</strong> The two numbers are very close — no sign of overfitting. The model generalises well from the training split to the held-out test set. On a noisy real-world dataset (e.g. fraud detection), you'd typically see a larger gap.</div>
+  </div>
+
+  <!-- Task 3 -->
+  <div class="card">
+    <h2>Task 3 — Bootstrap Validation (kNN k=10)</h2>
+    <div class="task-badge">TASK 3</div>
+
+    <h3>Setup</h3>
+    <p>Operator: <code>Bootstrap Validation</code> (10 iterations, sample ratio = 1.0). Same nested structure: Bootstrap Validation inside outer Split Validation (60/40 stratified), kNN k=10 inside Bootstrap Validation.</p>
+
+    <h3>a) ratio=1.0 — results</h3>
+    <div class="result-highlight">Test accuracy on 40% holdout: 96.67%</div>
+
+    <p><strong>Can you see the bootstrapping in the training set?</strong> Yes — if you connect Bootstrap Validation's <code>exa</code> output and inspect the ExampleSet, you see duplicate rows. The same iris example appears multiple times because bootstrapping samples <em>with replacement</em>: from 90 training examples it draws 90 samples, so some appear 2–3× and some not at all.</p>
+
+    <h3>b) ratio=2.0 — results</h3>
+    <div class="result-highlight">Test accuracy on 40% holdout: 96.67% (unchanged)</div>
+
+    <p>Changing the ratio to 2.0 creates a training set of 120 rows (2× the 60 training examples) — even more duplicates visible in the ExampleSet. The test accuracy stays the same because the 40% holdout is fixed and independent of the bootstrap ratio. The ratio only affects training set size and internal bootstrap validation, not the final held-out test.</p>
+
+    <div class="callout"><strong>Bootstrap intuition:</strong> Think of it like re-sampling the same eBay seller dataset 10 times (each time drawing with replacement) to get 10 slightly different training sets. You train 10 models and average their performance — less variance than a single holdout split.</div>
+  </div>
+
+  <!-- Task 4 -->
+  <div class="card">
+    <h2>Task 4 — Homework: Cross Validation Tutorials</h2>
+    <div class="homework-badge">HOMEWORK</div>
+
+    <p>In RapidMiner Studio: <strong>Help → Tutorials</strong> → search for and run both:</p>
+    <table>
+      <tr><th>Tutorial</th><th>What it covers</th></tr>
+      <tr><td>Why validate Models? What is overfitting?</td><td>Interactive demo of why training accuracy ≠ test accuracy; shows overfitting with a visual example</td></tr>
+      <tr><td>Validating Models using Cross Validation</td><td>Step-by-step walkthrough of setting up Cross Validation in RapidMiner</td></tr>
+    </table>
+  </div>
+
+  <!-- Summary -->
+  <div class="card">
+    <h2>Results Summary</h2>
+
+    <h3>Task 1: Split Validation (kNN k=5, 60/40)</h3>
+    <table>
+      <tr><th>Sampling</th><th>Accuracy</th></tr>
+      <tr><td>Linear</td><td>16.67%</td></tr>
+      <tr><td>Stratified</td><td>96.67%</td></tr>
+    </table>
+
+    <h3>Task 2: Cross Validation (10-fold)</h3>
+    <table>
+      <tr><th>Setting</th><th>Accuracy</th></tr>
+      <tr><td>k=1</td><td>96.00% ±3.44%</td></tr>
+      <tr><td>k=10</td><td>97.33% ±3.44%</td></tr>
+      <tr><td>k=10 with 60/40 split — test accuracy</td><td>96.67%</td></tr>
+    </table>
+
+    <h3>Task 3: Bootstrap Validation (kNN k=10, 60/40)</h3>
+    <table>
+      <tr><th>Setting</th><th>Test accuracy</th></tr>
+      <tr><td>ratio=1.0</td><td>96.67%</td></tr>
+      <tr><td>ratio=2.0</td><td>96.67%</td></tr>
+    </table>
+
+    <div class="success">
+      <strong>Overall conclusion:</strong> All three validation methods give ~96–97% accuracy on held-out Iris data with kNN k=10. The methods differ in how they use the data — Split is simplest, Cross Validation gives variance estimates, Bootstrap gives stable estimates even with small datasets. Always use stratified sampling when class proportions matter.
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
