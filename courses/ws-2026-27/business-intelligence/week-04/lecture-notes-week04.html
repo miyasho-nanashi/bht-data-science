@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BI Week 4 — Multidimensional Model & OLAP Operators</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f1117;
+    color: #e2e8f0;
+    line-height: 1.65;
+    padding: 32px 16px;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #1a1f2e 0%, #0d1526 100%);
+    border: 1px solid #2d3a52;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+  }
+  .header h1 { font-size: 1.6rem; font-weight: 700; color: #60a5fa; margin-bottom: 6px; }
+  .header .subtitle { font-size: 0.9rem; color: #94a3b8; }
+  .header .meta { margin-top: 12px; display: flex; gap: 20px; flex-wrap: wrap; }
+  .meta-pill {
+    background: #1e2a3d;
+    border: 1px solid #2d3a52;
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+    color: #93c5fd;
+  }
+
+  /* Section cards */
+  .card {
+    background: #161b27;
+    border: 1px solid #2d3a52;
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #60a5fa;
+    border-bottom: 1px solid #2d3a52;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  .card h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #93c5fd;
+    margin: 16px 0 8px;
+  }
+  .card p { margin-bottom: 12px; font-size: 0.92rem; color: #cbd5e1; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.87rem;
+  }
+  th {
+    background: #1e2a3d;
+    color: #93c5fd;
+    text-align: left;
+    padding: 9px 14px;
+    border: 1px solid #2d3a52;
+    font-weight: 600;
+  }
+  td {
+    padding: 8px 14px;
+    border: 1px solid #1e2a3d;
+    color: #cbd5e1;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #111724; }
+  tr:nth-child(odd) td { background: #161b27; }
+  td strong { color: #e2e8f0; }
+  td code { background: #0d1526; padding: 1px 5px; border-radius: 3px; font-family: 'Fira Code', monospace; font-size: 0.83rem; color: #86efac; }
+
+  /* Code blocks */
+  pre {
+    background: #0d1526;
+    border: 1px solid #1e3a5f;
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    margin: 14px 0;
+    font-family: 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+    font-size: 0.82rem;
+    color: #86efac;
+    line-height: 1.55;
+  }
+  pre .kw { color: #60a5fa; font-weight: 600; }
+  pre .fn { color: #fbbf24; }
+  pre .cm { color: #6b7280; font-style: italic; }
+  pre .st { color: #f9a8d4; }
+
+  /* Formula box */
+  .formula {
+    background: #0d1a2d;
+    border-left: 3px solid #3b82f6;
+    border-radius: 0 6px 6px 0;
+    padding: 12px 18px;
+    margin: 12px 0;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.9rem;
+    color: #93c5fd;
+  }
+
+  /* Key insight callout */
+  .insight {
+    background: #0d1f0d;
+    border-left: 3px solid #22c55e;
+    border-radius: 0 6px 6px 0;
+    padding: 10px 16px;
+    margin: 12px 0;
+    font-size: 0.88rem;
+    color: #86efac;
+  }
+  .insight strong { color: #4ade80; }
+
+  /* Warning / note */
+  .note {
+    background: #1a1500;
+    border-left: 3px solid #fbbf24;
+    border-radius: 0 6px 6px 0;
+    padding: 10px 16px;
+    margin: 12px 0;
+    font-size: 0.88rem;
+    color: #fcd34d;
+  }
+
+  /* Question cards */
+  .q-card {
+    background: #0f1a2d;
+    border: 1px solid #1e3a5f;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+  }
+  .q-number {
+    display: inline-block;
+    background: #1d4ed8;
+    color: #bfdbfe;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 100px;
+    margin-bottom: 10px;
+  }
+  .q-title { font-size: 1rem; font-weight: 700; color: #93c5fd; margin-bottom: 8px; }
+  .q-question { font-size: 0.9rem; color: #e2e8f0; margin-bottom: 10px; font-style: italic; }
+  .q-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .q-tag {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  .tag-op { background: #1e3a5f; color: #60a5fa; }
+  .tag-insight { background: #0d2e1a; color: #4ade80; }
+
+  /* Exam checkpoint */
+  .exam-card {
+    background: #1a0d1a;
+    border: 1px solid #5b21b6;
+    border-radius: 10px;
+    padding: 22px 26px;
+  }
+  .exam-card h2 { color: #a78bfa; border-color: #5b21b6; }
+  .exam-q { margin-bottom: 14px; }
+  .exam-q .q { font-size: 0.9rem; font-weight: 600; color: #c4b5fd; margin-bottom: 4px; }
+  .exam-q .a { font-size: 0.88rem; color: #ddd6fe; padding-left: 16px; border-left: 2px solid #5b21b6; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- Header -->
+<div class="header">
+  <h1>Business Intelligence — Week 4</h1>
+  <div class="subtitle">Multidimensional Data Model &amp; OLAP Operators</div>
+  <div class="meta">
+    <span class="meta-pill">BHT Berlin, WS 2026/27</span>
+    <span class="meta-pill">Prof. Dr. habil. Alexander Löser</span>
+    <span class="meta-pill">Oct 26, 2026</span>
+  </div>
+</div>
+
+<!-- Section 1: MDDM -->
+<div class="card">
+  <h2>1. Multidimensional Data Model (MDDM)</h2>
+  <p>Formal foundation for the data cube metaphor from Week 2. Three core components:</p>
+
+  <table>
+    <tr><th>Concept</th><th>What it is</th><th>Example (AOL project)</th></tr>
+    <tr><td><strong>Measures</strong></td><td>Numbers you analyze</td><td>query count, click rate</td></tr>
+    <tr><td><strong>Dimensions</strong></td><td>Axes you slice along</td><td>Time, ICD Category, User</td></tr>
+    <tr><td><strong>Classification Hierarchies</strong></td><td>Aggregation ladder within a dimension</td><td>keyword → condition → ICD category → ALL</td></tr>
+  </table>
+
+  <h3>1.1 Classification Scheme K (formal definition)</h3>
+  <div class="formula">K = (K<sub>s</sub>, →<sub>s</sub>, K<sub>k</sub>, →<sub>k</sub>)</div>
+
+  <table>
+    <tr><th>Component</th><th>Meaning</th><th>Example</th></tr>
+    <tr><td><strong>K<sub>s</sub></strong></td><td>Set of classification <em>levels</em></td><td>{day, month, year, ALL}</td></tr>
+    <tr><td><strong>→<sub>s</sub></strong></td><td>Partial order (fine → coarse)</td><td>day &lt; month &lt; year &lt; ALL</td></tr>
+    <tr><td><strong>K<sub>k</sub></strong></td><td>Set of classification <em>nodes</em> (actual values)</td><td>{"2006-03-01", "March 2006", 2006}</td></tr>
+    <tr><td><strong>→<sub>k</sub></strong></td><td>Maps each node to its level</td><td>"March 2006" → month</td></tr>
+  </table>
+  <div class="insight"><strong>Mental model:</strong> Levels = zoom levels. Nodes = the actual data at each zoom level.</div>
+
+  <h3>1.2 Classification Path P</h3>
+  <p>A continuous, totally ordered sequence of levels from some level up to ALL. No skips, no branches within a path. One scheme can have multiple paths:</p>
+  <ul style="padding-left:20px;color:#cbd5e1;font-size:0.9rem;margin-top:6px;">
+    <li>Month path: <code>day → month → quarter → year → ALL</code></li>
+    <li>Week path: <code>day → calendar_week → year → ALL</code></li>
+  </ul>
+
+  <h3>1.3 Dimension D</h3>
+  <div class="formula">D = (K, {P₁, …, Pⱼ})</div>
+  <p>A dimension = classification scheme K + the set of valid paths through it.</p>
+
+  <h3>1.4 Granularity G</h3>
+  <div class="formula">G = {D₁.k₁, …, Dₙ.kₙ}</div>
+  <p>One classification level per dimension. Constraint: no functional dependencies between levels.</p>
+
+  <table>
+    <tr><th>Example</th><th>Valid?</th><th>Why</th></tr>
+    <tr><td><code>{Time.day, Category.keyword}</code></td><td>✅</td><td>One level per dimension</td></tr>
+    <tr><td><code>{Time.month, Category.condition}</code></td><td>✅</td><td>One level per dimension</td></tr>
+    <tr><td><code>{Time.month, Time.day}</code></td><td>❌</td><td>day determines month — functional dependency</td></tr>
+  </table>
+
+  <h3>1.5 Cube C &amp; Aggregation Options</h3>
+  <div class="formula">C = (G, F)</div>
+  <p>A granularity G + set of measure functions F. Each cell holds measure values.</p>
+
+  <table>
+    <tr><th>Option</th><th>Strategy</th><th>Trade-off</th></tr>
+    <tr><td><strong>Preaggregation</strong></td><td>Pre-compute aggregates at every level</td><td>Fast reads; stale if source changes; storage cost</td></tr>
+    <tr><td><strong>Finest Granularity</strong></td><td>Store atomic data; compute on-the-fly</td><td>Always fresh; heavier compute per query</td></tr>
+  </table>
+  <div class="insight"><strong>Project note:</strong> The 2021 stock team's <code>MATERIALIZED_STOCK_SEARCHES</code> view = preaggregation pattern.</div>
+</div>
+
+<!-- Section 2: OLAP Operations -->
+<div class="card">
+  <h2>2. OLAP Operations</h2>
+
+  <table>
+    <tr><th>Operation</th><th>Granularity effect</th><th>Description</th></tr>
+    <tr><td><strong>Rollup</strong> (Aggregation)</td><td>Reduces (coarser)</td><td>Go UP hierarchy; aggregate with SUM/AVG/COUNT</td></tr>
+    <tr><td><strong>Drill-Down</strong> (Refinement)</td><td>Increases (finer)</td><td>Go DOWN hierarchy; see more detail</td></tr>
+    <tr><td><strong>Slice</strong></td><td>Unchanged</td><td>Fix one dimension to a single value</td></tr>
+    <tr><td><strong>Dice</strong></td><td>Unchanged</td><td>Filter across multiple dimensions simultaneously</td></tr>
+    <tr><td><strong>Pivot</strong> (Rotation)</td><td>Unchanged</td><td>Swap/reorder dimensions — changes view, not data</td></tr>
+    <tr><td><strong>Drill-Across</strong></td><td>—</td><td>Query across multiple cubes</td></tr>
+    <tr><td><strong>Drill-Through</strong></td><td>—</td><td>Access raw data below the cube</td></tr>
+  </table>
+
+  <div class="note">Slice, Dice, Pivot do NOT change granularity. Only Rollup and Drill-Down move through the hierarchy.</div>
+
+  <h3>Mental health project examples</h3>
+  <table>
+    <tr><th>Operation</th><th>Example</th></tr>
+    <tr><td>Rollup</td><td><code>keyword → condition → ICD category → ALL</code></td></tr>
+    <tr><td>Drill-Down</td><td><code>month → week → day</code></td></tr>
+    <tr><td>Slice</td><td>Fix: Category = "Depression (F32-F33)"</td></tr>
+    <tr><td>Dice</td><td>Filter: month = May AND category = Anxiety</td></tr>
+    <tr><td>Pivot</td><td>Show ICD categories as rows, months as columns</td></tr>
+  </table>
+</div>
+
+<!-- Section 3: ROLLUP SQL -->
+<div class="card">
+  <h2>3. ROLLUP in SQL (Exasol)</h2>
+
+  <h3>Basic syntax</h3>
+  <pre><span class="kw">SELECT</span> T.year_id, T.month_id, T.day_id, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> searches
+<span class="kw">FROM</span> FACT F
+<span class="kw">JOIN</span> TIMEDIM T <span class="kw">ON</span> F.time_id = T.time_id
+<span class="kw">GROUP BY ROLLUP</span>(T.year_id, T.month_id, T.day_id);</pre>
+
+  <p>What ROLLUP produces (hierarchy: year → month → day):</p>
+  <table>
+    <tr><th>year_id</th><th>month_id</th><th>day_id</th><th>searches</th><th>Meaning</th></tr>
+    <tr><td>2006</td><td>3</td><td>15</td><td>42</td><td>March 15 detail</td></tr>
+    <tr><td>2006</td><td>3</td><td>NULL</td><td>1,200</td><td>March subtotal</td></tr>
+    <tr><td>2006</td><td>NULL</td><td>NULL</td><td>14,000</td><td>2006 subtotal</td></tr>
+    <tr><td>NULL</td><td>NULL</td><td>NULL</td><td>36,000,000</td><td>Grand total ("EVERYTHING")</td></tr>
+  </table>
+  <div class="note"><strong>NULL in ROLLUP output = aggregate row, NOT missing data.</strong></div>
+
+  <h3>Conditional ROLLUP</h3>
+  <pre><span class="kw">GROUP BY ROLLUP</span>(
+  region_id,
+  <span class="kw">CASE WHEN</span> shop <span class="kw">IN</span> (<span class="st">'Berlin'</span>, <span class="st">'Hamburg'</span>) <span class="kw">THEN</span> shop <span class="kw">ELSE</span> <span class="st">'Others'</span> <span class="kw">END</span>
+)</pre>
+
+  <h3>Mental health project ROLLUP</h3>
+  <pre><span class="kw">SELECT</span>
+    MH.icd_broad_category, MH.icd_condition, MH.keyword,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> searches
+<span class="kw">FROM</span> FACT F
+<span class="kw">JOIN</span> MENTAL_HEALTH_KEYWORDS MH
+    <span class="kw">ON</span> <span class="fn">LOWER</span>(F.query) <span class="kw">LIKE</span> <span class="st">'%'</span> || MH.keyword || <span class="st">'%'</span>
+<span class="kw">GROUP BY ROLLUP</span>(MH.icd_broad_category, MH.icd_condition, MH.keyword)
+<span class="kw">ORDER BY</span> searches <span class="kw">DESC</span>;</pre>
+</div>
+
+<!-- Section 4: ROLLUP vs CUBE -->
+<div class="card">
+  <h2>4. ROLLUP vs CUBE vs GROUPING SETS</h2>
+
+  <table>
+    <tr><th>Operator</th><th>Groupings produced</th><th>When to use</th></tr>
+    <tr><td><code>ROLLUP(A, B, C)</code></td><td>(A,B,C), (A,B), (A), () — 4 total, hierarchy order</td><td>One dimension hierarchy (ICD taxonomy, time)</td></tr>
+    <tr><td><code>CUBE(A, B, C)</code></td><td>All 2³ = 8 combinations</td><td>Cross-analysis of independent dimensions</td></tr>
+    <tr><td><code>GROUPING SETS((A,B),(A),(B),())</code></td><td>Exactly the listed groupings</td><td>Full custom control</td></tr>
+  </table>
+
+  <div class="insight">
+    <strong>For our project:</strong><br>
+    ROLLUP → ICD taxonomy (keyword → condition → category → ALL)<br>
+    CUBE → day_of_week × hour cross-analysis (time heatmap)
+  </div>
+</div>
+
+<!-- Section 5: Window Functions -->
+<div class="card">
+  <h2>5. Window Functions for Session Analysis</h2>
+  <p>Aggregate without collapsing rows — critical for tracking user sessions (professor's stated interest).</p>
+
+  <pre><span class="cm">-- Rolling 7-day average of mental health searches</span>
+<span class="kw">SELECT</span>
+    T.day_of_year,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> daily_count,
+    <span class="fn">AVG</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span> (
+        <span class="kw">ORDER BY</span> T.day_of_year
+        <span class="kw">ROWS BETWEEN</span> 6 <span class="kw">PRECEDING AND CURRENT ROW</span>
+    ) <span class="kw">AS</span> rolling_7day_avg
+<span class="kw">FROM</span> FACT F
+<span class="kw">JOIN</span> TIMEDIM T <span class="kw">ON</span> F.time_id = T.time_id
+<span class="kw">JOIN</span> MENTAL_HEALTH_KEYWORDS MH <span class="kw">ON</span> <span class="fn">LOWER</span>(F.query) <span class="kw">LIKE</span> <span class="st">'%'</span> || MH.keyword || <span class="st">'%'</span>
+<span class="kw">GROUP BY</span> T.day_of_year;
+
+<span class="cm">-- LAG: see previous query in a user's session</span>
+<span class="kw">SELECT</span>
+    anonid, query, querytime,
+    <span class="fn">LAG</span>(query) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> anonid <span class="kw">ORDER BY</span> querytime) <span class="kw">AS</span> prev_query
+<span class="kw">FROM</span> FACT;</pre>
+</div>
+
+<!-- Section 6: Exam Checkpoints -->
+<div class="exam-card">
+  <h2>6. Exam Checkpoints</h2>
+
+  <div class="exam-q">
+    <div class="q">1. Name the three core MDDM components.</div>
+    <div class="a">Measures, Dimensions, Classification Hierarchies</div>
+  </div>
+  <div class="exam-q">
+    <div class="q">2. What is a Granularity?</div>
+    <div class="a">One classification level per dimension; no functional dependencies between levels in the set</div>
+  </div>
+  <div class="exam-q">
+    <div class="q">3. What does ROLLUP add that plain GROUP BY doesn't?</div>
+    <div class="a">Subtotal rows at each hierarchy level + a grand total; NULL marks aggregate rows</div>
+  </div>
+  <div class="exam-q">
+    <div class="q">4. How does Slice differ from Dice?</div>
+    <div class="a">Slice: fix one dimension to one value. Dice: filter across multiple dimensions simultaneously.</div>
+  </div>
+  <div class="exam-q">
+    <div class="q">5. Two aggregation options and their trade-offs?</div>
+    <div class="a">Preaggregation: fast but stale/storage-heavy. Finest Granularity: fresh but compute-heavy.</div>
+  </div>
+  <div class="exam-q">
+    <div class="q">6. ROLLUP(A,B,C) vs CUBE(A,B,C) — how many groupings?</div>
+    <div class="a">ROLLUP: 4 (hierarchy path). CUBE: 8 (all 2³ combinations).</div>
+  </div>
+</div>
+
+<!-- Section 7: Project Questions -->
+<div class="card" style="border-color:#1e3a5f;">
+  <h2 style="color:#60a5fa;">7. Mental Health Project — 5 Analysis Questions</h2>
+  <p style="color:#94a3b8;font-size:0.88rem;">Shotaro's 5 contributions for the team question list. External data needed: MENTAL_HEALTH_KEYWORDS table (keyword → condition → ICD code → severity level).</p>
+
+  <div class="q-card">
+    <span class="q-number">Q1</span>
+    <div class="q-title">When do mental health searches peak?</div>
+    <div class="q-question">"What is the distribution of mental health searches by day of week and hour — weekday vs weekend, and which hours?"</div>
+    <div class="q-meta">
+      <span class="q-tag tag-op">ROLLUP(day_of_week, hour)</span>
+      <span class="q-tag tag-insight">Late-night peaks? Sunday-evening dread?</span>
+    </div>
+    <pre><span class="kw">SELECT</span> T.day_of_week, T.hour, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> mh_searches
+<span class="kw">FROM</span> FACT F
+<span class="kw">JOIN</span> TIMEDIM T <span class="kw">ON</span> F.time_id = T.time_id
+<span class="kw">JOIN</span> MENTAL_HEALTH_KEYWORDS MH <span class="kw">ON</span> <span class="fn">LOWER</span>(F.query) <span class="kw">LIKE</span> <span class="st">'%'</span> || MH.keyword || <span class="st">'%'</span>
+<span class="kw">GROUP BY ROLLUP</span>(T.day_of_week, T.hour)
+<span class="kw">ORDER BY</span> T.day_of_week, T.hour;</pre>
+  </div>
+
+  <div class="q-card">
+    <span class="q-number">Q2</span>
+    <div class="q-title">Which ICD-10 categories dominate — and does it shift over time?</div>
+    <div class="q-question">"Using ICD-10 as classification hierarchy, which conditions get most searches? Does distribution shift March → June?"</div>
+    <div class="q-meta">
+      <span class="q-tag tag-op">ROLLUP(icd_category, condition, keyword)</span>
+      <span class="q-tag tag-insight">Mental Health Month (May) effect?</span>
+    </div>
+    <pre><span class="kw">SELECT</span>
+    MH.icd_broad_category, MH.icd_condition, MH.keyword,
+    T.month, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> searches
+<span class="kw">FROM</span> FACT F
+<span class="kw">JOIN</span> TIMEDIM T <span class="kw">ON</span> F.time_id = T.time_id
+<span class="kw">JOIN</span> MENTAL_HEALTH_KEYWORDS MH <span class="kw">ON</span> <span class="fn">LOWER</span>(F.query) <span class="kw">LIKE</span> <span class="st">'%'</span> || MH.keyword || <span class="st">'%'</span>
+<span class="kw">GROUP BY ROLLUP</span>(MH.icd_broad_category, MH.icd_condition, MH.keyword), T.month
+<span class="kw">ORDER BY</span> searches <span class="kw">DESC</span>;</pre>
+  </div>
+
+  <div class="q-card">
+    <span class="q-number">Q3</span>
+    <div class="q-title">Do mental health searchers find what they need? (Click behavior)</div>
+    <div class="q-question">"What fraction of mental health searches result in a click vs no click (ItemRank=0)? Does click rate vary by ICD category?"</div>
+    <div class="q-meta">
+      <span class="q-tag tag-op">CUBE(icd_category, click_status)</span>
+      <span class="q-tag tag-insight">Do crisis searchers find help?</span>
+    </div>
+    <pre><span class="kw">SELECT</span>
+    MH.icd_broad_category,
+    <span class="kw">CASE WHEN</span> F.item_rank = 0 <span class="kw">THEN</span> <span class="st">'no_click'</span> <span class="kw">ELSE</span> <span class="st">'clicked'</span> <span class="kw">END AS</span> click_status,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> cnt,
+    <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(*) * 100.0 / <span class="fn">SUM</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span> (
+        <span class="kw">PARTITION BY</span> MH.icd_broad_category
+    ), 1) <span class="kw">AS</span> pct_of_category
+<span class="kw">FROM</span> FACT F
+<span class="kw">JOIN</span> MENTAL_HEALTH_KEYWORDS MH <span class="kw">ON</span> <span class="fn">LOWER</span>(F.query) <span class="kw">LIKE</span> <span class="st">'%'</span> || MH.keyword || <span class="st">'%'</span>
+<span class="kw">GROUP BY CUBE</span>(
+    MH.icd_broad_category,
+    <span class="kw">CASE WHEN</span> F.item_rank = 0 <span class="kw">THEN</span> <span class="st">'no_click'</span> <span class="kw">ELSE</span> <span class="st">'clicked'</span> <span class="kw">END</span>
+);</pre>
+  </div>
+
+  <div class="q-card">
+    <span class="q-number">Q4</span>
+    <div class="q-title">Did a 2006 event spike mental health searches?</div>
+    <div class="q-question">"Does daily mental health search volume show detectable spikes in March–June 2006? Can these be tied to news events?"</div>
+    <div class="q-meta">
+      <span class="q-tag tag-op">ROWS BETWEEN 6 PRECEDING AND CURRENT ROW</span>
+      <span class="q-tag tag-insight">2× rolling avg = event candidate</span>
+    </div>
+    <pre><span class="kw">SELECT</span>
+    T.month, T.day_of_year, MH.icd_broad_category,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> daily_searches,
+    <span class="fn">AVG</span>(<span class="fn">COUNT</span>(*)) <span class="kw">OVER</span> (
+        <span class="kw">PARTITION BY</span> MH.icd_broad_category
+        <span class="kw">ORDER BY</span> T.day_of_year
+        <span class="kw">ROWS BETWEEN</span> 6 <span class="kw">PRECEDING AND CURRENT ROW</span>
+    ) <span class="kw">AS</span> rolling_7day_avg
+<span class="kw">FROM</span> FACT F
+<span class="kw">JOIN</span> TIMEDIM T <span class="kw">ON</span> F.time_id = T.time_id
+<span class="kw">JOIN</span> MENTAL_HEALTH_KEYWORDS MH <span class="kw">ON</span> <span class="fn">LOWER</span>(F.query) <span class="kw">LIKE</span> <span class="st">'%'</span> || MH.keyword || <span class="st">'%'</span>
+<span class="kw">GROUP BY</span> T.month, T.day_of_year, MH.icd_broad_category
+<span class="kw">ORDER BY</span> T.day_of_year;</pre>
+  </div>
+
+  <div class="q-card">
+    <span class="q-number">Q5</span>
+    <div class="q-title">Do users escalate from mild to crisis queries within a session?</div>
+    <div class="q-question">"Within a user session, do mental health searchers start with mild symptom queries and escalate to crisis terms, or do crisis searches appear from the start?"</div>
+    <div class="q-meta">
+      <span class="q-tag tag-op">LAG() OVER (PARTITION BY anonid ORDER BY querytime)</span>
+      <span class="q-tag tag-insight">Professor's #1 interest — user journey mapping</span>
+    </div>
+    <pre><span class="kw">WITH</span> mh_session <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        F.anonid, F.query, F.querytime,
+        MH.icd_broad_category,
+        MH.severity_level, <span class="cm">-- 1=mild, 2=moderate, 3=crisis</span>
+        <span class="fn">LAG</span>(MH.severity_level) <span class="kw">OVER</span> (
+            <span class="kw">PARTITION BY</span> F.anonid <span class="kw">ORDER BY</span> F.querytime
+        ) <span class="kw">AS</span> prev_severity
+    <span class="kw">FROM</span> FACT F
+    <span class="kw">JOIN</span> MENTAL_HEALTH_KEYWORDS MH <span class="kw">ON</span> <span class="fn">LOWER</span>(F.query) <span class="kw">LIKE</span> <span class="st">'%'</span> || MH.keyword || <span class="st">'%'</span>
+)
+<span class="kw">SELECT</span>
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> prev_severity <span class="kw">IS NULL THEN</span> <span class="st">'first_mh_query'</span>
+        <span class="kw">WHEN</span> severity_level &gt; prev_severity <span class="kw">THEN</span> <span class="st">'escalation'</span>
+        <span class="kw">WHEN</span> severity_level &lt; prev_severity <span class="kw">THEN</span> <span class="st">'de-escalation'</span>
+        <span class="kw">ELSE</span> <span class="st">'stable'</span>
+    <span class="kw">END AS</span> session_trend,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> transitions
+<span class="kw">FROM</span> mh_session
+<span class="kw">GROUP BY</span> session_trend
+<span class="kw">ORDER BY</span> transitions <span class="kw">DESC</span>;</pre>
+    <div class="insight"><strong>Why this stands out:</strong> Mirrors eBay fraud session analysis — the sequence of actions within a session tells a story the individual queries don't. If escalation patterns are real, this is a genuinely novel finding.</div>
+  </div>
+</div>
+
+</div><!-- /page -->
+</body>
+</html>
