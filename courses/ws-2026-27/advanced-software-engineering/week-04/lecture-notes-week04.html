@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASE Week 4 — NLP Introduction</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f6fa; color: #2d3436; line-height: 1.6; padding: 2rem; }
+  .page { max-width: 960px; margin: 0 auto; }
+  .header { background: #1e1e2e; color: #cdd6f4; padding: 2rem; border-radius: 12px; margin-bottom: 2rem; }
+  .header h1 { font-size: 1.9rem; margin-bottom: 0.25rem; }
+  .header .meta { font-size: 0.9rem; color: #89b4fa; margin-top: 0.25rem; }
+  .key-concepts { background: #f0f4ff; border-left: 4px solid #4a90d9; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin-bottom: 2rem; }
+  .key-concepts h2 { font-size: 1rem; color: #2d3436; margin-bottom: 0.5rem; }
+  .key-concepts ul { margin: 0; padding-left: 1.4rem; font-size: 0.9rem; }
+  .key-concepts li { margin-bottom: 0.25rem; }
+  h2 { font-size: 1.2rem; color: #2d3436; margin-bottom: 0.75rem; padding-bottom: 0.4rem; border-bottom: 2px solid #e0e0e0; }
+  h3 { font-size: 1rem; color: #4a90d9; margin: 1.25rem 0 0.5rem; }
+  h4 { font-size: 0.93rem; color: #636e72; margin: 0.75rem 0 0.3rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .card { background: white; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .section-label { display: inline-block; background: #e8f4fd; color: #2980b9; font-size: 0.75rem; padding: 0.1rem 0.6rem; border-radius: 10px; font-weight: 700; margin-right: 0.5rem; vertical-align: middle; text-transform: uppercase; letter-spacing: 0.04em; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 0.75rem 0; }
+  th { background: #f0f0f0; padding: 0.5rem 0.75rem; text-align: left; font-weight: 600; }
+  td { padding: 0.5rem 0.75rem; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  code { background: #f0f4ff; color: #2d3436; padding: 0.15rem 0.4rem; border-radius: 4px; font-family: "SF Mono", Monaco, monospace; font-size: 0.85rem; }
+  pre { background: #1e1e2e; color: #cdd6f4; padding: 1.25rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; font-family: "SF Mono", Monaco, monospace; line-height: 1.7; margin: 0.75rem 0; }
+  .comment { color: #6c7086; }
+  .kw { color: #89b4fa; }
+  .fn { color: #a6e3a1; }
+  .str { color: #a6e3a1; }
+  .num { color: #fab387; }
+  .highlight { background: #fff8e1; border-left: 4px solid #f9a825; padding: 0.75rem 1rem; border-radius: 0 6px 6px 0; margin: 0.75rem 0; font-size: 0.92rem; }
+  .fraud-box { background: #f0fff4; border-left: 4px solid #27ae60; padding: 0.75rem 1rem; border-radius: 0 6px 6px 0; margin: 0.75rem 0; font-size: 0.9rem; }
+  .fraud-box strong { color: #27ae60; }
+  p { margin-bottom: 0.6rem; font-size: 0.93rem; }
+  ul { padding-left: 1.4rem; margin-bottom: 0.6rem; font-size: 0.93rem; }
+  li { margin-bottom: 0.2rem; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin: 0.75rem 0; }
+  .box { background: #f8f9fa; border-radius: 8px; padding: 1rem; }
+  .box.blue { border-top: 3px solid #4a90d9; }
+  .box.green { border-top: 3px solid #27ae60; }
+  .box.orange { border-top: 3px solid #f39c12; }
+  .box.purple { border-top: 3px solid #9b59b6; }
+  .formula { background: #1e1e2e; color: #cdd6f4; padding: 1rem 1.25rem; border-radius: 8px; font-family: "SF Mono", Monaco, monospace; font-size: 0.92rem; margin: 0.75rem 0; line-height: 1.8; }
+  .formula .var { color: #89dceb; }
+  .pipeline { display: flex; align-items: center; gap: 0.5rem; margin: 0.75rem 0; flex-wrap: wrap; }
+  .pipeline .step { background: #4a90d9; color: white; padding: 0.4rem 0.75rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; }
+  .pipeline .arrow { color: #b2bec3; font-size: 1.2rem; }
+  .timeline { position: relative; padding-left: 1.5rem; }
+  .timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: #e0e0e0; }
+  .tl-item { position: relative; margin-bottom: 1rem; }
+  .tl-item::before { content: ''; position: absolute; left: -1.65rem; top: 0.35rem; width: 10px; height: 10px; border-radius: 50%; background: #4a90d9; }
+  .tl-year { font-weight: 700; color: #4a90d9; font-size: 0.85rem; }
+  .tag { display: inline-block; background: #e8f4fd; color: #2980b9; font-size: 0.72rem; padding: 0.1rem 0.5rem; border-radius: 10px; font-weight: 600; margin-left: 0.4rem; vertical-align: middle; }
+  .method-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0.75rem 0; }
+  .method-box { border-radius: 8px; padding: 1rem; }
+  .method-box.cbow { background: #fff8e1; border-top: 3px solid #f9a825; }
+  .method-box.skipgram { background: #f0f4ff; border-top: 3px solid #4a90d9; }
+  .method-box h4 { text-transform: none; letter-spacing: 0; margin-top: 0; color: #2d3436; font-size: 0.93rem; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Natural Language Processing — Introduction</h1>
+    <div class="meta">ASE Week 4 &nbsp;|&nbsp; Oct 28, 2026 &nbsp;|&nbsp; Dr. Harald Stein &amp; Prof. Dr. Selcan Ipek-Ugay</div>
+  </div>
+
+  <div class="key-concepts">
+    <h2>This week covers:</h2>
+    <ul>
+      <li><strong>What is NLP</strong> — definition, interdisciplinary nature, task types, NLP pipeline, historical timeline (1950s → 2020s)</li>
+      <li><strong>Text Preprocessing</strong> — Tokenization (5 types), POS Tagging, Stemming (6 NLTK stemmers), Lemmatization, Stemming vs Lemmatization, NER</li>
+      <li><strong>Text Representation</strong> — Bag-of-Words, N-Grams, TF-IDF (with worked example), One-Hot Encoding, Word2Vec (CBOW + Skip-Gram), FastText, Cosine Similarity, BERT</li>
+      <li><strong>Language Models</strong> — Word frequency classification, Markov Chains, RNN (vanishing gradient), LSTM (3 gates), Attention (Bahdanau 2014, Luong 2015, Self-Attention 2016)</li>
+    </ul>
+  </div>
+
+  <!-- WHAT IS NLP -->
+  <div class="card">
+    <h2><span class="section-label">1</span> What is NLP?</h2>
+    <p>NLP bridges the communication gap between human language and computer understanding. It combines <strong>computer science + AI + linguistics</strong> to enable computers to understand, interpret, and generate language.</p>
+
+    <h3>NLP Pipeline</h3>
+    <div class="pipeline">
+      <div class="step">Input Text</div><div class="arrow">→</div>
+      <div class="step">Preprocessing</div><div class="arrow">→</div>
+      <div class="step">Context Analysis</div><div class="arrow">→</div>
+      <div class="step">ML Model</div><div class="arrow">→</div>
+      <div class="step">Output</div>
+    </div>
+
+    <h3>Task Types</h3>
+    <table>
+      <tr><th>Category</th><th>Techniques</th><th>Goal</th></tr>
+      <tr><td><strong>Preprocessing</strong></td><td>Tokenization, Stemming, POS, NER</td><td>Prepare text for algorithms</td></tr>
+      <tr><td><strong>Classification</strong></td><td>Sentiment analysis, text classification</td><td>Assign labels to text</td></tr>
+      <tr><td><strong>Representation</strong></td><td>TF-IDF, N-Grams, Word Embeddings</td><td>Convert text → numbers</td></tr>
+      <tr><td><strong>Deep Learning</strong></td><td>RNN/LSTM, Attention, BERT</td><td>Advanced pattern recognition</td></tr>
+      <tr><td><strong>Generation</strong></td><td>QA, summarization, translation</td><td>Create new text</td></tr>
+    </table>
+
+    <h3>Historical Timeline</h3>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-year">1950s–60s</div>Georgetown-IBM experiment (Russian→English, 1954); Turing Test concept — "can machines converse undetected?"</div>
+      <div class="tl-item"><div class="tl-year">1980–2010</div>Statistical revolution: Hidden Markov Models, Bag-of-Words, TF-IDF, machine learning for NLP</div>
+      <div class="tl-item"><div class="tl-year">2010s</div>Deep learning era: Word2Vec (2013), BERT (2018) — semantic representations learned from data</div>
+      <div class="tl-item"><div class="tl-year">2020s</div>GPT and Transformer architectures — state-of-the-art text generation and understanding</div>
+    </div>
+  </div>
+
+  <!-- PREPROCESSING -->
+  <div class="card">
+    <h2><span class="section-label">2</span> Text Preprocessing</h2>
+    <p>Raw text must be cleaned and structured before any ML model can use it. The four core steps:</p>
+
+    <h3>2.1 Tokenization</h3>
+    <p>Dividing text into smaller units (tokens). The granularity level matters:</p>
+    <table>
+      <tr><th>Type</th><th>What it does</th><th>Example</th><th>Best for</th></tr>
+      <tr><td><strong>Character</strong></td><td>Split into individual chars</td><td>"Chat" → ["C","h","a","t"]</td><td>Morphologically rich languages, OCR</td></tr>
+      <tr><td><strong>Subword</strong></td><td>Split into meaningful subunits</td><td>"unusual" → ["un","usual"]</td><td>OOV handling, LLMs (BPE, WordPiece)</td></tr>
+      <tr><td><strong>Word</strong></td><td>Split on whitespace/punctuation</td><td>"The grass is green" → 4 tokens</td><td>English text</td></tr>
+      <tr><td><strong>Phrase</strong></td><td>Group multi-word units</td><td>"New York" stays together</td><td>Named entities, compound nouns</td></tr>
+      <tr><td><strong>Sentence</strong></td><td>Split on sentence boundaries</td><td>Paragraph → list of sentences</td><td>Document-level tasks</td></tr>
+    </table>
+    <div class="fraud-box"><strong>eBay example:</strong> Before classifying listings as "prohibited" or "allowed," tokenize each title so the classifier works word-by-word. "Replica Louis Vuitton bag" → ["Replica","Louis","Vuitton","bag"] — "Replica" is the key fraud signal.</div>
+
+    <h3>2.2 POS Tagging (Part-of-Speech)</h3>
+    <p>Assigns grammatical categories (noun, verb, adjective…) to each word based on context.</p>
+    <ul>
+      <li><strong>Traditional:</strong> Hidden Markov Models, rule-based systems</li>
+      <li><strong>Modern:</strong> BERT-based — context-aware, far more accurate</li>
+    </ul>
+    <p><code>"eBay suspended the seller"</code> → [eBay=NOUN, suspended=VERB, the=DET, seller=NOUN]</p>
+
+    <h3>2.3 Stemming</h3>
+    <p>Reducing words to their root form by <strong>chopping off suffixes/prefixes</strong> — no context awareness, may produce non-words.</p>
+    <div class="grid2">
+      <div>
+        <table>
+          <tr><th>Original</th><th>Stemmed</th><th>Removed</th></tr>
+          <tr><td>Running</td><td>Run</td><td>-ing</td></tr>
+          <tr><td>Studies</td><td><strong>Studi</strong></td><td>-es (non-word!)</td></tr>
+          <tr><td>Happily</td><td><strong>Happi</strong></td><td>-ly (non-word!)</td></tr>
+          <tr><td>Argument</td><td><strong>Argu</strong></td><td>-ment (non-word!)</td></tr>
+          <tr><td>Organization</td><td>Organ</td><td>-ization</td></tr>
+        </table>
+      </div>
+      <div>
+        <h4>NLTK Stemmers</h4>
+        <table>
+          <tr><th>Stemmer</th><th>Description</th></tr>
+          <tr><td><strong>Porter</strong></td><td>Widely used, heuristic rules</td></tr>
+          <tr><td><strong>Snowball</strong></td><td>Improved Porter, multilingual</td></tr>
+          <tr><td><strong>Lancaster</strong></td><td>Most aggressive, shortest stems</td></tr>
+          <tr><td><strong>Regexp</strong></td><td>Custom regex rules</td></tr>
+          <tr><td><strong>ARLSTem</strong></td><td>Arabic language</td></tr>
+          <tr><td><strong>RSLP</strong></td><td>Portuguese language</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>2.4 Lemmatization</h3>
+    <p>Reduces words to their <strong>dictionary base form (lemma)</strong> using context and POS — always produces valid words.</p>
+    <table>
+      <tr><th>Original</th><th>Lemmatized</th><th>POS</th><th>Why</th></tr>
+      <tr><td>Running</td><td>Run</td><td>Verb</td><td>Base form of verb</td></tr>
+      <tr><td>Studies</td><td><strong>Study</strong></td><td>Noun</td><td>Correctly removes plural "-es"</td></tr>
+      <tr><td>Better</td><td><strong>Good</strong></td><td>Adjective</td><td>Irregular form — needs dictionary</td></tr>
+    </table>
+
+    <h3>2.5 Stemming vs Lemmatization</h3>
+    <table>
+      <tr><th>Aspect</th><th>Stemming</th><th>Lemmatization</th></tr>
+      <tr><td>Method</td><td>Heuristic, chop suffixes</td><td>Vocabulary + POS + morphological analysis</td></tr>
+      <tr><td>Output</td><td>May be non-words ("studi")</td><td>Always valid words ("study")</td></tr>
+      <tr><td>Context</td><td>Ignores context</td><td>Context-aware</td></tr>
+      <tr><td>Speed</td><td><strong>Faster</strong></td><td>Slower</td></tr>
+      <tr><td>Accuracy</td><td>Lower</td><td><strong>Higher</strong></td></tr>
+      <tr><td>Use when</td><td>Speed matters, rough grouping ok</td><td>Translation, knowledge graphs, QA</td></tr>
+    </table>
+
+    <h3>2.6 Named Entity Recognition (NER)</h3>
+    <p>Identifies and classifies named entities in text — people, organizations, locations, dates, money.</p>
+    <div class="grid2">
+      <div>
+        <h4>Common Entity Types</h4>
+        <table>
+          <tr><th>Tag</th><th>Meaning</th></tr>
+          <tr><td><code>PERSON</code></td><td>People's names</td></tr>
+          <tr><td><code>ORG</code></td><td>Organizations, companies</td></tr>
+          <tr><td><code>LOC</code></td><td>Locations, countries, cities</td></tr>
+          <tr><td><code>DATE</code></td><td>Dates and times</td></tr>
+          <tr><td><code>GPE</code></td><td>Geopolitical entities</td></tr>
+          <tr><td><code>MONEY</code></td><td>Monetary values</td></tr>
+        </table>
+      </div>
+      <div>
+        <p><strong>How it works:</strong></p>
+        <ul>
+          <li>Traditional: HMM, rule-based</li>
+          <li>Modern: BERT-based — far more accurate</li>
+          <li>Custom entity types possible for domain-specific needs</li>
+        </ul>
+        <div class="fraud-box"><strong>eBay example:</strong> NER on listings extracts brand names (ORG). "Louis Vuitton" without brand authorization → IP violation review queue. Also extracts addresses from mass-registration accounts to detect shared shipping locations.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEXT REPRESENTATION -->
+  <div class="card">
+    <h2><span class="section-label">3</span> Text Representation Models</h2>
+    <p>Text must become numbers for ML models. The spectrum from simple to powerful:</p>
+    <div class="highlight">
+      <strong>Context-Independent:</strong> BoW → N-Grams → TF-IDF → One-Hot → Word2Vec → FastText &nbsp;|&nbsp; <strong>Context-Dependent:</strong> BERT
+    </div>
+
+    <h3>3.1 Bag-of-Words (BoW)</h3>
+    <p>Represent each document as a vector of word counts, ignoring grammar and order.</p>
+    <pre><span class="comment"># Vocabulary: [cat, dog, mat, sat, the]</span>
+"The cat sat on the mat" → [<span class="num">1</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">1</span>, <span class="num">2</span>]  <span class="comment"># cat=1, sat=1, mat=1, the=2</span>
+"The dog chased the cat" → [<span class="num">1</span>, <span class="num">1</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">2</span>]  <span class="comment"># cat=1, dog=1, the=2</span></pre>
+    <p><strong>Limitations:</strong> ignores word order, no context, sparse high-dimensional vectors.</p>
+    <div class="fraud-box"><strong>AWS example:</strong> BoW on seller messages counts "urgent", "wire transfer", "off-platform" occurrences → fraud signal features for spam classifier.</div>
+
+    <h3>3.2 N-Grams</h3>
+    <p>Extends BoW by counting sequences of n consecutive words — captures some local order.</p>
+    <table>
+      <tr><th>N</th><th>Name</th><th>Example from "The cat sat"</th></tr>
+      <tr><td>1</td><td>Unigram</td><td>["The", "cat", "sat"]</td></tr>
+      <tr><td>2</td><td>Bigram</td><td>["The cat", "cat sat"]</td></tr>
+      <tr><td>3</td><td>Trigram</td><td>["The cat sat"]</td></tr>
+    </table>
+    <div class="fraud-box"><strong>eBay example:</strong> Bigrams "replica watch" or "inspired by" in item titles are counterfeit signals — the phrase matters, not just the individual words.</div>
+
+    <h3>3.3 TF-IDF</h3>
+    <p><strong>Idea:</strong> A word that appears often in document A but rarely in all other documents is characteristic of A. Weight words by frequency × rarity.</p>
+    <div class="formula">
+TF(<span class="var">t</span>, <span class="var">d</span>)  = count of term <span class="var">t</span> in document <span class="var">d</span>  /  total terms in <span class="var">d</span>
+IDF(<span class="var">t</span>)    = log( total documents  /  documents containing <span class="var">t</span> )
+TF-IDF(<span class="var">t</span>, <span class="var">d</span>) = TF(<span class="var">t</span>, <span class="var">d</span>)  ×  IDF(<span class="var">t</span>)
+    </div>
+
+    <h4>Worked Example</h4>
+    <p>D1: "The cat sat on the mat" &nbsp;|&nbsp; D2: "The dog chased the cat" &nbsp;|&nbsp; D3: "The cat and the dog played"</p>
+    <table>
+      <tr><th>Word</th><th>Appears in</th><th>IDF</th><th>Result in D1</th></tr>
+      <tr><td>"cat"</td><td>D1, D2, D3 (all 3)</td><td>log(3/3) = <strong>0</strong></td><td>TF-IDF = 0 — useless for distinguishing</td></tr>
+      <tr><td>"the"</td><td>D1, D2, D3 (all 3)</td><td>log(3/3) = <strong>0</strong></td><td>TF-IDF = 0 — common word filtered out</td></tr>
+      <tr><td>"sat"</td><td>D1 only</td><td>log(3/1) = 1.099</td><td>TF × 1.099 = <strong>high</strong> — distinctive to D1</td></tr>
+      <tr><td>"chased"</td><td>D2 only</td><td>log(3/1) = 1.099</td><td>TF × 1.099 = <strong>high</strong> — distinctive to D2</td></tr>
+      <tr><td>"dog"</td><td>D2, D3</td><td>log(3/2) = 0.405</td><td>Medium — somewhat distinctive</td></tr>
+    </table>
+    <div class="highlight">Key insight: Common words like "the" and "cat" get TF-IDF = 0 automatically. Rare, document-specific words score highest.</div>
+    <div class="fraud-box"><strong>eBay example:</strong> TF-IDF on item descriptions — "OEM" appearing often in one seller's listings but rarely across the platform scores high, surfacing suspicious listings for review without manual rules.</div>
+
+    <h3>3.4 One-Hot Encoding</h3>
+    <p>Each word = binary vector with a single 1 and all other positions 0.</p>
+    <pre>Vocabulary: [cat, dog, mat, sat]
+"cat" → [<span class="num">1</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>]  |  "dog" → [<span class="num">0</span>, <span class="num">1</span>, <span class="num">0</span>, <span class="num">0</span>]</pre>
+    <div class="highlight"><strong>Fatal limitation:</strong> cosine similarity between any two different words = 0. "cat" and "feline" are as different as "cat" and "spaceship." This failure motivates Word2Vec.</div>
+
+    <h3>3.5 Word2Vec</h3>
+    <p>Shallow neural network that learns <strong>dense vector embeddings</strong> — similar words cluster together in vector space.</p>
+    <p><strong>Famous example:</strong> king − man + woman ≈ queen (vector arithmetic captures relationships)</p>
+    <div class="method-compare">
+      <div class="method-box cbow">
+        <h4>CBOW — Continuous Bag-of-Words</h4>
+        <p><strong>Direction:</strong> Context → Target word</p>
+        <p>"The ___ sat on the mat" → predict "cat"</p>
+        <ul>
+          <li>Good for frequent words</li>
+          <li>Faster training</li>
+          <li>Smaller datasets</li>
+        </ul>
+      </div>
+      <div class="method-box skipgram">
+        <h4>Skip-Gram</h4>
+        <p><strong>Direction:</strong> Target word → Context words</p>
+        <p>"cat" → predict ["The","sat","on","the","mat"]</p>
+        <ul>
+          <li>Better for rare words</li>
+          <li>Richer embeddings</li>
+          <li>More computationally intensive</li>
+        </ul>
+      </div>
+    </div>
+    <p><strong>Word2Vec limitation:</strong> Can't handle out-of-vocabulary (OOV) words. "screentime" (not in training) → no embedding. Also morphologically blind — "run" and "running" are completely separate.</p>
+
+    <h3>3.6 FastText</h3>
+    <p>Word2Vec extension — represents words as <strong>bags of character n-grams</strong> (subword units).</p>
+    <pre>"where" → character 3-grams: ["&lt;wh", "whe", "her", "ere", "re&gt;"]
+Final embedding = average of all n-gram vectors</pre>
+    <p><strong>Advantage:</strong> Handles OOV words (compose from subwords), better for morphologically rich languages, better for noisy text.</p>
+    <div class="fraud-box"><strong>eBay example:</strong> FastText handles misspellings in counterfeit listings ("Louiis Vuitton", "Gucc1") — Word2Vec would have no embedding for these variants, but FastText composes from known character n-grams.</div>
+
+    <h3>3.7 Cosine Similarity</h3>
+    <p>Measures how similar two vectors are, regardless of magnitude. Used in semantic search and vector databases.</p>
+    <div class="formula">cos(θ) = (<span class="var">A</span> · <span class="var">B</span>) / (|<span class="var">A</span>| × |<span class="var">B</span>|)
+
+cos = 1.0  →  identical direction → very similar
+cos = 0.0  →  perpendicular → unrelated
+cos = -1.0 →  opposite direction → opposite meaning</div>
+
+    <h3>3.8 BERT — Contextualized Word Embeddings</h3>
+    <p>Unlike Word2Vec (one fixed vector per word), BERT generates <strong>different vectors for the same word depending on its context</strong>.</p>
+    <p><strong>Example:</strong> "bank" in "river bank" vs "bank account" → completely different BERT embeddings.</p>
+    <ul>
+      <li>Bidirectional — reads full sentence left→right AND right→left simultaneously</li>
+      <li>Attention mechanism identifies which words are most relevant to each other</li>
+      <li>Pre-trained on massive corpora, fine-tuned per task</li>
+      <li>Powers: QA, NER, sentiment analysis, reading comprehension</li>
+    </ul>
+  </div>
+
+  <!-- LANGUAGE MODELS -->
+  <div class="card">
+    <h2><span class="section-label">4</span> Language Models</h2>
+    <p>Language models predict the likelihood of word sequences — enabling text generation, classification, and understanding.</p>
+
+    <h3>4.1 Word Frequency for Classification</h3>
+    <p>Simple baseline: count word frequencies in documents from different categories. Use counts as features for logistic regression.</p>
+    <div class="grid2">
+      <div>
+        <p><strong>Physics vs Biology example:</strong></p>
+        <ul>
+          <li>"Electron", "Newton", "Energy" → physics cluster</li>
+          <li>"Cell", "Mitochondria" → biology cluster</li>
+          <li>Plot in 2D, draw classification boundary</li>
+        </ul>
+      </div>
+      <div>
+        <div class="fraud-box"><strong>AWS example:</strong> Count "abuse", "spam", "violation" in support tickets vs normal tickets → simple but effective fraud ticket classifier.</div>
+      </div>
+    </div>
+
+    <h3>4.2 Markov Chain Language Models</h3>
+    <p>Predicts next word based only on the <strong>previous n words</strong> (Markov Property: future depends only on current state).</p>
+    <div class="formula">P("cat" | "the") = count("the cat") / count("the")</div>
+    <ul>
+      <li><strong>States:</strong> words or n-word sequences</li>
+      <li><strong>Transitions:</strong> probabilities of moving state to state</li>
+      <li><strong>Order:</strong> how many previous words considered (bigram=1, trigram=2)</li>
+    </ul>
+    <p><strong>Limitation:</strong> No semantic understanding, fails with long-range dependencies. Good for autocomplete, simple chatbots.</p>
+
+    <h3>4.3 RNN (Recurrent Neural Network)</h3>
+    <p>Neural network for sequential data. Each neuron is connected to itself — previous output becomes next input, creating a "memory" loop.</p>
+    <div class="grid2">
+      <div class="box blue">
+        <h4>Strengths</h4>
+        <ul>
+          <li>Designed for sequential data</li>
+          <li>Captures order and context</li>
+          <li>Relatively easy to train</li>
+          <li>Memory efficient</li>
+        </ul>
+      </div>
+      <div class="box" style="border-top: 3px solid #e74c3c; background: #fff5f5;">
+        <h4>Fatal Flaw: Vanishing Gradient</h4>
+        <ul>
+          <li>Gradients shrink exponentially through time steps</li>
+          <li>Early inputs have near-zero influence</li>
+          <li>Model "forgets" what happened far back</li>
+          <li>Can't learn long-range dependencies</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fraud-box"><strong>AWS example:</strong> RNN modeling login sequences — action1 → action2 → ... → suspicious action. If the sequence is 100 steps long, RNN can't remember step 1 by step 100. This is where LSTM is needed.</div>
+
+    <h3>4.4 LSTM (Long Short-Term Memory)</h3>
+    <p>Advanced RNN designed to overcome vanishing gradient using <strong>gating mechanisms</strong>. A <em>cell state</em> (long-term memory conveyor belt) carries information through the sequence.</p>
+
+    <h4>The 3 Gates</h4>
+    <table>
+      <tr><th>Gate</th><th>Function</th><th>Analogy</th></tr>
+      <tr><td><strong>Forget Gate</strong></td><td>Decides what to erase from cell state</td><td>"Forget the previous topic was fish — we're now talking about fraud"</td></tr>
+      <tr><td><strong>Input Gate</strong></td><td>Decides what new info to add to cell state</td><td>"Remember: this user just logged in from a new country"</td></tr>
+      <tr><td><strong>Output Gate</strong></td><td>Decides what to output from cell state at this step</td><td>"For this word, the relevant context is the seller's history"</td></tr>
+    </table>
+
+    <h4>RNN vs LSTM Comparison</h4>
+    <table>
+      <tr><th>Feature</th><th>RNN</th><th>LSTM</th></tr>
+      <tr><td>Memory</td><td>Short-term only</td><td>Long-term + short-term (cell state)</td></tr>
+      <tr><td>Vanishing gradient</td><td>Severe problem</td><td>Largely mitigated</td></tr>
+      <tr><td>Architecture</td><td>Simple loops</td><td>Cell state + 3 gates</td></tr>
+      <tr><td>Training speed</td><td>Faster</td><td>Slower (more complex)</td></tr>
+      <tr><td>Context length</td><td>Limited</td><td>Much longer</td></tr>
+      <tr><td>Use cases</td><td>Simple sequences, time series</td><td>Translation, speech, sentiment, forecasting</td></tr>
+    </table>
+
+    <h3>4.5 Attention Mechanisms (Pre-Transformer)</h3>
+    <p><strong>Problem being solved:</strong> RNN/LSTM encoder-decoder models compressed the entire input into one fixed-size vector before decoding — long inputs lost information. Attention lets the decoder look back at relevant parts of the input while generating each output token.</p>
+
+    <table>
+      <tr><th>Year</th><th>Paper</th><th>Key Contribution</th></tr>
+      <tr><td><strong>2014</strong></td><td>Bahdanau et al.</td><td><strong>Bahdanau Attention</strong> — additive scoring; first practical attention for neural machine translation; dynamic focus on different input positions</td></tr>
+      <tr><td><strong>2015</strong></td><td>Luong et al.</td><td><strong>Luong Attention</strong> — dot-product scoring; computationally more efficient than Bahdanau</td></tr>
+      <tr><td><strong>2016</strong></td><td>Cheng et al.</td><td><strong>Self-Attention</strong> — each word attends to all other words in the same sequence; enables full parallel computation; <em>this is the foundation of Transformers</em></td></tr>
+      <tr><td><strong>2016</strong></td><td>Yang et al.</td><td><strong>Hierarchical Attention</strong> — attention at word level AND sentence level; better for long documents</td></tr>
+    </table>
+
+    <div class="highlight">
+      <strong>Why self-attention matters:</strong> RNN/LSTM must process tokens one-by-one (sequential bottleneck). Self-attention allows all tokens to be processed in parallel — every word attends to every other word simultaneously. This is what makes Transformers (2017) — and therefore BERT, GPT, and LLMs — possible.
+    </div>
+  </div>
+
+  <!-- PYTHON REFERENCE -->
+  <div class="card">
+    <h2><span class="section-label">5</span> Python Reference</h2>
+    <pre><span class="kw">import</span> nltk
+<span class="kw">from</span> nltk.tokenize <span class="kw">import</span> word_tokenize
+<span class="kw">from</span> nltk.stem <span class="kw">import</span> PorterStemmer, WordNetLemmatizer
+
+<span class="comment"># Tokenization</span>
+tokens = <span class="fn">word_tokenize</span>(<span class="str">"The cat sat on the mat"</span>)
+<span class="comment"># → ['The', 'cat', 'sat', 'on', 'the', 'mat']</span>
+
+<span class="comment"># Stemming</span>
+ps = <span class="fn">PorterStemmer</span>()
+ps.<span class="fn">stem</span>(<span class="str">"running"</span>)   <span class="comment"># → 'run'</span>
+ps.<span class="fn">stem</span>(<span class="str">"studies"</span>)   <span class="comment"># → 'studi' (non-word!)</span>
+
+<span class="comment"># Lemmatization</span>
+lemmatizer = <span class="fn">WordNetLemmatizer</span>()
+lemmatizer.<span class="fn">lemmatize</span>(<span class="str">"studies"</span>, pos=<span class="str">'n'</span>)  <span class="comment"># → 'study' (noun mode)</span>
+lemmatizer.<span class="fn">lemmatize</span>(<span class="str">"running"</span>, pos=<span class="str">'v'</span>)  <span class="comment"># → 'run'  (verb mode)</span>
+
+<span class="comment"># TF-IDF</span>
+<span class="kw">from</span> sklearn.feature_extraction.text <span class="kw">import</span> TfidfVectorizer
+docs = [<span class="str">"The cat sat on the mat"</span>, <span class="str">"The dog chased the cat"</span>, <span class="str">"The cat and the dog played"</span>]
+tfidf = <span class="fn">TfidfVectorizer</span>()
+X = tfidf.<span class="fn">fit_transform</span>(docs)   <span class="comment"># sparse matrix: rows=docs, cols=vocabulary</span>
+
+<span class="comment"># Word2Vec with gensim</span>
+<span class="kw">from</span> gensim.models <span class="kw">import</span> Word2Vec
+model = <span class="fn">Word2Vec</span>(sentences, vector_size=<span class="num">100</span>, window=<span class="num">5</span>, min_count=<span class="num">1</span>, sg=<span class="num">0</span>)
+<span class="comment"># sg=0 = CBOW, sg=1 = Skip-Gram</span>
+model.wv[<span class="str">"cat"</span>]   <span class="comment"># → 100-dimensional vector</span>
+model.wv.<span class="fn">most_similar</span>(<span class="str">"cat"</span>)   <span class="comment"># → similar words by cosine similarity</span></pre>
+  </div>
+
+  <!-- KEY TERMS -->
+  <div class="card">
+    <h2><span class="section-label">6</span> Key Terms Quick Reference</h2>
+    <table>
+      <tr><th>Term</th><th>One-line definition</th></tr>
+      <tr><td><strong>Tokenization</strong></td><td>Splitting text into units (chars, words, sentences)</td></tr>
+      <tr><td><strong>POS Tagging</strong></td><td>Labeling each word with its grammatical role (noun, verb…)</td></tr>
+      <tr><td><strong>Stemming</strong></td><td>Chop word endings to rough root — may produce non-words</td></tr>
+      <tr><td><strong>Lemmatization</strong></td><td>Context-aware reduction to dictionary base form — always valid word</td></tr>
+      <tr><td><strong>NER</strong></td><td>Identify and classify named entities (person, org, location…)</td></tr>
+      <tr><td><strong>BoW</strong></td><td>Count word occurrences in each doc; ignore order</td></tr>
+      <tr><td><strong>N-Gram</strong></td><td>Count sequences of n words; captures local order</td></tr>
+      <tr><td><strong>TF-IDF</strong></td><td>Weight words by frequency-in-doc × rarity-across-corpus</td></tr>
+      <tr><td><strong>One-Hot</strong></td><td>Binary vector per word; no semantic relationships captured</td></tr>
+      <tr><td><strong>Word2Vec</strong></td><td>Dense embeddings; similar words cluster in vector space</td></tr>
+      <tr><td><strong>CBOW</strong></td><td>Context words → predict target word</td></tr>
+      <tr><td><strong>Skip-Gram</strong></td><td>Target word → predict context words</td></tr>
+      <tr><td><strong>FastText</strong></td><td>Word2Vec + character n-grams; handles OOV and misspellings</td></tr>
+      <tr><td><strong>Cosine Similarity</strong></td><td>Angular distance between vectors; semantic search metric</td></tr>
+      <tr><td><strong>BERT</strong></td><td>Contextualized embeddings: same word → different vector per context</td></tr>
+      <tr><td><strong>Markov Chain LM</strong></td><td>Predict next word from previous n words (probability table)</td></tr>
+      <tr><td><strong>RNN</strong></td><td>Sequential neural net with memory loop; suffers vanishing gradient</td></tr>
+      <tr><td><strong>LSTM</strong></td><td>RNN + forget/input/output gates; handles long-term dependencies</td></tr>
+      <tr><td><strong>Attention</strong></td><td>Decoder looks back at relevant input positions; solves encoder bottleneck</td></tr>
+      <tr><td><strong>Self-Attention</strong></td><td>Every word attends to every other word; enables parallelism → Transformers</td></tr>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

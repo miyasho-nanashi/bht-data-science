@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASE Week 4 — NLP Review Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f6fa; color: #2d3436; line-height: 1.6; padding: 2rem; }
+  .page { max-width: 900px; margin: 0 auto; }
+  .header { background: #1e1e2e; color: #cdd6f4; padding: 1.5rem 2rem; border-radius: 12px; margin-bottom: 2rem; }
+  .header h1 { font-size: 1.7rem; }
+  .header .meta { font-size: 0.9rem; color: #89b4fa; margin-top: 0.25rem; }
+  h2 { font-size: 1.15rem; color: #2d3436; margin-bottom: 0.75rem; padding-bottom: 0.4rem; border-bottom: 2px solid #e0e0e0; }
+  h3 { font-size: 1rem; color: #4a90d9; margin: 1rem 0 0.4rem; }
+  .card { background: white; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .recap-list { background: #f0f4ff; border-radius: 8px; padding: 1.1rem 1.25rem; margin-bottom: 2rem; }
+  .recap-list h2 { border-bottom-color: #4a90d9; }
+  .recap-list ul { padding-left: 1.4rem; }
+  .recap-list li { margin-bottom: 0.35rem; font-size: 0.93rem; }
+  .question { counter-increment: q; margin-bottom: 1.75rem; }
+  .q-header { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 0.5rem; }
+  .q-num { background: #4a90d9; color: white; font-size: 0.8rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 20px; white-space: nowrap; }
+  .q-type { color: #636e72; font-size: 0.8rem; }
+  .q-text { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.4rem; }
+  .blank { display: inline-block; width: 120px; border-bottom: 2px solid #4a90d9; }
+  .answer-key { background: #1e1e2e; color: #cdd6f4; border-radius: 10px; padding: 1.5rem; margin-top: 2rem; }
+  .answer-key h2 { color: #89b4fa; border-bottom-color: #313244; }
+  .answer { margin-bottom: 1.25rem; }
+  .answer .num { font-weight: 700; color: #89b4fa; }
+  .answer .ans-text { margin-top: 0.2rem; font-size: 0.9rem; }
+  .answer .ans-text p { margin-bottom: 0.25rem; }
+  code { background: #f0f4ff; color: #2d3436; padding: 0.15rem 0.4rem; border-radius: 4px; font-family: "SF Mono", Monaco, monospace; font-size: 0.85rem; }
+  .ak-code { background: #313244; color: #cdd6f4; padding: 0.15rem 0.4rem; border-radius: 4px; font-family: "SF Mono", Monaco, monospace; font-size: 0.85rem; }
+  pre { background: #313244; color: #cdd6f4; padding: 0.85rem 1rem; border-radius: 6px; font-size: 0.85rem; font-family: "SF Mono", Monaco, monospace; line-height: 1.6; margin: 0.5rem 0; }
+  .highlight { background: #fff8e1; border-left: 4px solid #f9a825; padding: 0.6rem 0.9rem; border-radius: 0 6px 6px 0; margin: 0.5rem 0; font-size: 0.9rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 0.5rem 0; }
+  th { background: #f0f0f0; padding: 0.4rem 0.6rem; text-align: left; font-weight: 600; }
+  td { padding: 0.4rem 0.6rem; border-bottom: 1px solid #f0f0f0; }
+  tr:last-child td { border-bottom: none; }
+  ul { padding-left: 1.4rem; font-size: 0.93rem; }
+  li { margin-bottom: 0.2rem; }
+  p { font-size: 0.93rem; margin-bottom: 0.4rem; }
+  .warning { background: #fff0f0; border-left: 3px solid #e74c3c; padding: 0.5rem 0.75rem; border-radius: 0 4px 4px 0; margin: 0.5rem 0; font-size: 0.88rem; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>NLP Introduction — Review Quiz</h1>
+    <div class="meta">ASE Week 4 &nbsp;|&nbsp; Oct 28, 2026 &nbsp;|&nbsp; Answer key at bottom</div>
+  </div>
+
+  <!-- RECAP -->
+  <div class="recap-list card">
+    <h2>Week 4 Recap — 7 key things we covered</h2>
+    <ul>
+      <li><strong>NLP = Computer Science + AI + Linguistics</strong> — bridges human language and computer understanding</li>
+      <li><strong>Text preprocessing pipeline:</strong> Tokenize → POS Tag → Stem/Lemmatize → NER (converts raw text to structured form)</li>
+      <li><strong>Stemming vs Lemmatization:</strong> Stemming is fast but may produce non-words ("studi"); lemmatization is slower but always produces valid words ("study")</li>
+      <li><strong>TF-IDF:</strong> Weights words by frequency-in-document × rarity-across-corpus — common words get score 0, distinctive words score high</li>
+      <li><strong>Word2Vec:</strong> Learns dense semantic embeddings from context — "king − man + woman ≈ queen"; two methods: CBOW (context→target) and Skip-Gram (target→context)</li>
+      <li><strong>RNN → LSTM:</strong> RNN suffers from vanishing gradient (forgets early inputs); LSTM adds cell state + 3 gates (forget, input, output) to maintain long-term memory</li>
+      <li><strong>Self-Attention (2016):</strong> Every word attends to every other word simultaneously — removes sequential bottleneck → foundation for Transformers, BERT, GPT</li>
+    </ul>
+  </div>
+
+  <!-- QUESTIONS -->
+  <div class="card">
+    <h2>Questions</h2>
+
+    <div class="question">
+      <div class="q-header"><span class="q-num">Q1</span><span class="q-type">Definition</span></div>
+      <div class="q-text">What is the difference between stemming and lemmatization? Give one concrete example showing how they handle the word "studies" differently.</div>
+    </div>
+
+    <div class="question">
+      <div class="q-header"><span class="q-num">Q2</span><span class="q-type">Short answer</span></div>
+      <div class="q-text">List the 5 types of tokenization by granularity level. For each, name one use case where it's the right choice.</div>
+    </div>
+
+    <div class="question">
+      <div class="q-header"><span class="q-num">Q3</span><span class="q-type">Worked calculation — TF-IDF</span></div>
+      <div class="q-text">Given three documents:</div>
+      <ul>
+        <li>D1: "fraud seller buyer" (3 words)</li>
+        <li>D2: "fraud account ban" (3 words)</li>
+        <li>D3: "seller account review" (3 words)</li>
+      </ul>
+      <p style="margin-top:0.5rem">Calculate TF-IDF for the word <strong>"fraud"</strong> in D1.</p>
+      <p>Formulas: TF(t,d) = count(t in d) / total_terms(d) &nbsp;&nbsp; IDF(t) = log(N / df(t))</p>
+    </div>
+
+    <div class="question">
+      <div class="q-header"><span class="q-num">Q4</span><span class="q-type">Concept</span></div>
+      <div class="q-text">Explain why One-Hot Encoding is insufficient for NLP tasks that require understanding meaning. What does Word2Vec do differently that fixes this?</div>
+    </div>
+
+    <div class="question">
+      <div class="q-header"><span class="q-num">Q5</span><span class="q-type">Compare</span></div>
+      <div class="q-text">What is the difference between CBOW and Skip-Gram in Word2Vec? Which performs better on rare words, and why?</div>
+    </div>
+
+    <div class="question">
+      <div class="q-header"><span class="q-num">Q6</span><span class="q-type">Concept</span></div>
+      <div class="q-text">What is the vanishing gradient problem in RNNs? Explain in plain language — no equations needed. How does LSTM solve it?</div>
+    </div>
+
+    <div class="question">
+      <div class="q-header"><span class="q-num">Q7</span><span class="q-type">Fill in the blank</span></div>
+      <div class="q-text">Match each LSTM gate to its job:</div>
+      <table>
+        <tr><th>Gate</th><th>Job (fill in)</th></tr>
+        <tr><td>Forget Gate</td><td></td></tr>
+        <tr><td>Input Gate</td><td></td></tr>
+        <tr><td>Output Gate</td><td></td></tr>
+      </table>
+    </div>
+
+    <div class="question">
+      <div class="q-header"><span class="q-num">Q8</span><span class="q-type">Worked calculation — Cosine Similarity</span></div>
+      <div class="q-text">Two word vectors: A = [1, 0, 1] and B = [1, 1, 0].</div>
+      <p>Calculate cosine similarity: cos(θ) = (A · B) / (|A| × |B|)</p>
+      <p>Are these words similar, unrelated, or opposite? What does the score mean?</p>
+    </div>
+
+    <div class="question">
+      <div class="q-header"><span class="q-num">Q9</span><span class="q-type">Ordering</span></div>
+      <div class="q-text">Put the following attention mechanisms in chronological order (earliest to latest) and name the key contribution of each:</div>
+      <ul>
+        <li>Self-Attention (Cheng et al.)</li>
+        <li>Luong Attention</li>
+        <li>Bahdanau Attention</li>
+        <li>Hierarchical Attention (Yang et al.)</li>
+      </ul>
+    </div>
+
+    <div class="question">
+      <div class="q-header"><span class="q-num">Q10</span><span class="q-type">Hands-on (Python)</span></div>
+      <div class="q-text">Write the Python code to:</div>
+      <ol style="padding-left:1.4rem; margin-top:0.4rem">
+        <li>Tokenize the string "eBay sellers commit fraud regularly"</li>
+        <li>Apply Porter stemming to each token</li>
+        <li>Print the result</li>
+      </ol>
+      <p style="margin-top:0.4rem">You may use NLTK. What output do you expect for "regularly"?</p>
+    </div>
+
+  </div>
+
+  <!-- ANSWER KEY -->
+  <div class="answer-key">
+    <h2>Answer Key</h2>
+
+    <div class="answer">
+      <div class="num">Q1 — Stemming vs Lemmatization</div>
+      <div class="ans-text">
+        <p><strong>Stemming</strong> chops off suffixes/prefixes using heuristic rules, ignoring context. It's fast but may produce non-words.</p>
+        <p><strong>Lemmatization</strong> uses vocabulary, morphological analysis, and POS tagging to reduce words to their dictionary base form (lemma). Always produces valid words.</p>
+        <p><strong>Example with "studies":</strong></p>
+        <table>
+          <tr><th>Method</th><th>Result</th><th>Problem?</th></tr>
+          <tr><td>Porter Stemmer</td><td><span class="ak-code">studi</span></td><td>Not a real word!</td></tr>
+          <tr><td>Lemmatizer (noun)</td><td><span class="ak-code">study</span></td><td>Correct dictionary form</td></tr>
+        </table>
+        <p>Lemmatization needs to know POS — "studies" as noun → "study"; "studies" as verb → "study". Same result here but differs for irregular forms.</p>
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="num">Q2 — Tokenization Types</div>
+      <div class="ans-text">
+        <table>
+          <tr><th>Type</th><th>Use case</th></tr>
+          <tr><td><strong>Character</strong></td><td>Morphologically rich languages (Finnish, Arabic); OCR post-processing</td></tr>
+          <tr><td><strong>Subword</strong></td><td>Out-of-vocabulary handling in LLMs (GPT, BERT use BPE/WordPiece); multilingual models</td></tr>
+          <tr><td><strong>Word</strong></td><td>English NLP: search engines, text classification, most standard pipelines</td></tr>
+          <tr><td><strong>Phrase</strong></td><td>Named entity tasks where "New York" must stay together; multi-word expressions</td></tr>
+          <tr><td><strong>Sentence</strong></td><td>Document summarization, paragraph-level analysis, machine translation</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="num">Q3 — TF-IDF for "fraud" in D1</div>
+      <div class="ans-text">
+        <p><strong>Step 1: TF</strong></p>
+        <p>D1 = "fraud seller buyer" → "fraud" appears 1 time, total words = 3</p>
+        <p>TF("fraud", D1) = 1/3 = <strong>0.333</strong></p>
+        <p><strong>Step 2: IDF</strong></p>
+        <p>Total documents N = 3. Documents containing "fraud": D1 and D2 → df("fraud") = 2</p>
+        <p>IDF("fraud") = log(3/2) = log(1.5) = <strong>0.405</strong></p>
+        <p><strong>Step 3: TF-IDF</strong></p>
+        <p>TF-IDF("fraud", D1) = 0.333 × 0.405 = <strong>0.135</strong></p>
+        <div style="margin-top:0.5rem">
+          <p><strong>Interpretation:</strong> "fraud" is somewhat distinctive (appears in 2 of 3 docs) but not perfectly so. The word "seller" appears in only D1 and D3, so its IDF = log(3/2) = 0.405 as well. "account" appears in D2 and D3 — also IDF = 0.405. A word appearing in all 3 docs would get IDF = log(1) = 0.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="num">Q4 — One-Hot vs Word2Vec</div>
+      <div class="ans-text">
+        <p><strong>One-Hot problem:</strong> Every word gets a binary vector with a single 1. Cosine similarity between any two different words = 0. "cat" and "feline" are mathematically identical distance to "cat" and "spaceship" — no semantic relationships encoded at all.</p>
+        <p><strong>Word2Vec fix:</strong> Instead of binary vectors, learns dense continuous vectors (e.g., 100-300 dimensions) from the patterns of which words appear near each other in large text corpora. Words used in similar contexts end up with similar vectors. "cat" and "feline" will be very close in vector space; "cat" and "spaceship" will be far apart. This captures meaning through context patterns.</p>
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="num">Q5 — CBOW vs Skip-Gram</div>
+      <div class="ans-text">
+        <table>
+          <tr><th></th><th>CBOW</th><th>Skip-Gram</th></tr>
+          <tr><td>Input</td><td>Context words (surrounding)</td><td>Target word</td></tr>
+          <tr><td>Output</td><td>Target word (prediction)</td><td>Context words (prediction)</td></tr>
+          <tr><td>Direction</td><td>Many → One</td><td>One → Many</td></tr>
+        </table>
+        <p style="margin-top:0.5rem"><strong>Skip-Gram performs better on rare words</strong> because it generates many training examples per word — one target word produces multiple (target, context) pairs. CBOW averages context vectors, which dilutes rare word signal. Skip-Gram trains more extensively on each token, so rare tokens get better representations.</p>
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="num">Q6 — Vanishing Gradient + LSTM solution</div>
+      <div class="ans-text">
+        <p><strong>Vanishing gradient in plain language:</strong></p>
+        <p>During training, the network learns by calculating how much each earlier decision contributed to an error (backpropagation). In an RNN, this signal has to travel backwards through every time step. Each step multiplies the signal by a small number. After 50 or 100 steps, you're multiplying small numbers 50+ times — the signal shrinks to essentially zero. The network stops learning from things that happened early in the sequence.</p>
+        <p>Analogy: like a game of telephone where the message gets quieter and quieter until the person at the start can't hear any feedback about what they said wrong.</p>
+        <p><strong>LSTM solution:</strong></p>
+        <p>LSTM adds a <em>cell state</em> — a direct "conveyor belt" that carries information through the sequence with minimal transformation. The three gates control what gets added to, removed from, or read from this cell state. Because the cell state can be preserved almost unchanged across many steps, the gradient can flow back through it without shrinking. The network can now "remember" something from step 1 when it's at step 100.</p>
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="num">Q7 — LSTM Gates</div>
+      <div class="ans-text">
+        <table>
+          <tr><th>Gate</th><th>Job</th></tr>
+          <tr><td>Forget Gate</td><td>Decides what information to <strong>erase</strong> from the cell state — "is this old information still relevant?"</td></tr>
+          <tr><td>Input Gate</td><td>Decides what <strong>new information to write</strong> to the cell state — "what should I remember about this new input?"</td></tr>
+          <tr><td>Output Gate</td><td>Decides what to <strong>output</strong> from the cell state at this time step — "what part of my memory is relevant for producing output right now?"</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="num">Q8 — Cosine Similarity Calculation</div>
+      <div class="ans-text">
+        <p>A = [1, 0, 1], B = [1, 1, 0]</p>
+        <p><strong>Step 1: Dot product</strong> A · B = (1×1) + (0×1) + (1×0) = 1 + 0 + 0 = <strong>1</strong></p>
+        <p><strong>Step 2: Magnitudes</strong></p>
+        <p>|A| = √(1² + 0² + 1²) = √2 ≈ 1.414</p>
+        <p>|B| = √(1² + 1² + 0²) = √2 ≈ 1.414</p>
+        <p><strong>Step 3: Cosine similarity</strong></p>
+        <p>cos(θ) = 1 / (1.414 × 1.414) = 1 / 2 = <strong>0.5</strong></p>
+        <p><strong>Interpretation:</strong> Score of 0.5 means the vectors are moderately similar — they share some overlap but are not identical. In NLP terms, these words would be considered somewhat related but not synonyms. (0 = unrelated, 1 = identical direction)</p>
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="num">Q9 — Attention Chronological Order</div>
+      <div class="ans-text">
+        <table>
+          <tr><th>Order</th><th>Year</th><th>Name</th><th>Key contribution</th></tr>
+          <tr><td>1st</td><td>2014</td><td><strong>Bahdanau Attention</strong></td><td>First practical attention — additive scoring; let decoder focus on relevant input parts during neural machine translation</td></tr>
+          <tr><td>2nd</td><td>2015</td><td><strong>Luong Attention</strong></td><td>Dot-product scoring — simpler, more computationally efficient than Bahdanau</td></tr>
+          <tr><td>3rd</td><td>2016</td><td><strong>Self-Attention (Cheng)</strong></td><td>Every word attends to every other word simultaneously — enables full parallel computation; <em>forms the foundation of the 2017 Transformer architecture</em></td></tr>
+          <tr><td>4th</td><td>2016</td><td><strong>Hierarchical Attention (Yang)</strong></td><td>Attention at word AND sentence level — better for long documents like academic papers</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="num">Q10 — Python Code</div>
+      <div class="ans-text">
+        <pre>import nltk
+from nltk.tokenize import word_tokenize
+from nltk.stem import PorterStemmer
+
+text = "eBay sellers commit fraud regularly"
+tokens = word_tokenize(text)
+ps = PorterStemmer()
+
+stemmed = [ps.stem(t) for t in tokens]
+print(stemmed)</pre>
+        <p><strong>Expected output:</strong></p>
+        <pre>['ebay', 'seller', 'commit', 'fraud', 'regularli']</pre>
+        <p><strong>"regularly" → "regularli"</strong> — Porter Stemmer removes "-ly" and applies further rules, producing a non-word. This is a known limitation: stemming prioritizes speed over correctness.</p>
+        <p>If you need "regularly" → "regular", use lemmatization instead:</p>
+        <pre>from nltk.stem import WordNetLemmatizer
+lem = WordNetLemmatizer()
+lem.lemmatize("regularly", pos='r')  # 'r' = adverb → 'regularly' (no change)
+lem.lemmatize("regularly", pos='a')  # 'a' = adjective → 'regular'</pre>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>
