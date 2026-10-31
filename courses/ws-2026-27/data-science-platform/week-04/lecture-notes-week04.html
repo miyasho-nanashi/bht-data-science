@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSP Week 4 — Evaluation + Sampling and Validation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    line-height: 1.65;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 880px; margin: 0 auto; }
+
+  .header {
+    background: #1e3a5f;
+    color: white;
+    border-radius: 10px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .header h1 { font-size: 1.55rem; font-weight: 700; line-height: 1.25; }
+  .header .subtitle { font-size: 1rem; opacity: 0.85; margin-top: 0.3rem; font-weight: 500; }
+  .header .meta { font-size: 0.82rem; opacity: 0.65; margin-top: 0.4rem; }
+
+  /* Key concepts chip strip */
+  .concepts {
+    background: white;
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .concepts h2 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #1e3a5f;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip {
+    background: #e8f0fe;
+    color: #1e3a5f;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.25rem 0.7rem;
+    border-radius: 20px;
+  }
+
+  /* Section cards */
+  .card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .card h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e3a5f;
+    border-bottom: 2px solid #e8f0fe;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .card h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #333;
+    margin: 1.1rem 0 0.4rem;
+  }
+  .card h4 {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #555;
+    margin: 0.8rem 0 0.3rem;
+  }
+  p { margin-bottom: 0.7rem; font-size: 0.9rem; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin: 0.75rem 0;
+  }
+  th {
+    background: #e8f0fe;
+    color: #1e3a5f;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-weight: 700;
+  }
+  td { padding: 0.4rem 0.75rem; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #fafafa; }
+
+  pre, code {
+    font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+  }
+  pre {
+    background: #f8f9fc;
+    border: 1px solid #e0e6f0;
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+    font-size: 0.8rem;
+    overflow-x: auto;
+    margin: 0.75rem 0;
+    line-height: 1.55;
+  }
+  code {
+    background: #f0f4ff;
+    color: #2244aa;
+    font-size: 0.8rem;
+    padding: 0.1rem 0.3rem;
+    border-radius: 3px;
+  }
+  pre code { background: none; color: inherit; padding: 0; border-radius: 0; }
+
+  .callout {
+    background: #fffbe6;
+    border-left: 4px solid #f5a623;
+    border-radius: 0 8px 8px 0;
+    padding: 0.7rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.86rem;
+    color: #5a3e00;
+  }
+  .callout strong { color: #8a5000; }
+
+  .success {
+    background: #e8f5e9;
+    border-left: 4px solid #43a047;
+    border-radius: 0 8px 8px 0;
+    padding: 0.7rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.86rem;
+    color: #1b5e20;
+  }
+  .success strong { color: #2e7d32; }
+
+  .info {
+    background: #e3f2fd;
+    border-left: 4px solid #1976d2;
+    border-radius: 0 8px 8px 0;
+    padding: 0.7rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.86rem;
+    color: #0d3c61;
+  }
+  .info strong { color: #0d47a1; }
+
+  .formula-box {
+    background: #f4f0ff;
+    border: 1.5px solid #c5b8f8;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    text-align: center;
+    font-family: 'Menlo', 'Monaco', monospace;
+    font-size: 0.85rem;
+    color: #3a1a80;
+  }
+
+  .section-num {
+    display: inline-block;
+    background: #1e3a5f;
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    margin-right: 0.4rem;
+    vertical-align: middle;
+  }
+
+  /* Confusion matrix styling */
+  .cm-table th { text-align: center; }
+  .cm-table td { text-align: center; }
+  .cm-diag { background: #e8f5e9 !important; font-weight: 700; color: #1b5e20; }
+  .cm-err { background: #fff3e0 !important; color: #6d3a00; }
+
+  /* Split diagram */
+  .split-diagram {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .split-train {
+    flex: 6;
+    background: #1e3a5f;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 6px;
+    text-align: center;
+  }
+  .split-test {
+    flex: 4;
+    background: #c62828;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 6px;
+    text-align: center;
+  }
+  .split-val {
+    flex: 2;
+    background: #e65100;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 6px;
+    text-align: center;
+  }
+
+  /* CV folds diagram */
+  .folds-grid {
+    display: flex;
+    gap: 3px;
+    margin: 0.75rem 0;
+    font-size: 0.72rem;
+  }
+  .fold-cell {
+    flex: 1;
+    padding: 0.4rem 0;
+    text-align: center;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .fold-train { background: #e8f0fe; color: #1e3a5f; }
+  .fold-test { background: #1e3a5f; color: white; }
+
+  /* Result highlight */
+  .result-row {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin: 0.75rem 0;
+  }
+  .result-box {
+    flex: 1;
+    min-width: 120px;
+    background: #f0f4ff;
+    border: 2px solid #b0c8f8;
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem;
+    text-align: center;
+  }
+  .result-box .label { font-size: 0.75rem; color: #555; margin-bottom: 0.2rem; }
+  .result-box .value { font-size: 1.05rem; font-weight: 700; color: #1e3a5f; }
+
+  .formula-table th, .formula-table td { font-family: 'Menlo', 'Monaco', monospace; font-size: 0.8rem; }
+
+  @media print {
+    body { background: white; padding: 0; }
+    .page { max-width: 100%; }
+    .card { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>Data Science Platform — Week 4</h1>
+    <div class="subtitle">Improve Confidence: Evaluation + Sampling and Validation</div>
+    <div class="meta">Prof. Dr. Peter Erdelt &nbsp;|&nbsp; BHT Berlin &nbsp;|&nbsp; Oct 26, 2026 (Monday) &nbsp;|&nbsp; Slides ~110–146</div>
+  </div>
+
+  <!-- Key concepts -->
+  <div class="concepts">
+    <h2>Key Concepts This Week</h2>
+    <div class="chip-row">
+      <span class="chip">Accuracy</span>
+      <span class="chip">Confusion Matrix</span>
+      <span class="chip">Precision &amp; Recall</span>
+      <span class="chip">Overfitting</span>
+      <span class="chip">Split Validation</span>
+      <span class="chip">Stratified Sampling</span>
+      <span class="chip">Cross Validation (k-fold)</span>
+      <span class="chip">Bootstrap Validation</span>
+      <span class="chip">Bias / Variance Tradeoff</span>
+    </div>
+    <p style="margin-top:0.7rem;font-size:0.83rem;color:#555;">
+      This week in the lab: Exercise 2 (kNN workflow, same as Week 3 topic) + Exercise 3 (Sampling and Validation on Iris with RapidMiner).
+    </p>
+  </div>
+
+  <!-- Section 1: Evaluation recap -->
+  <div class="card">
+    <h2><span class="section-num">1</span> Evaluation of Classification (Part II recap)</h2>
+
+    <h3>Accuracy</h3>
+    <p>The most basic metric — fraction of predictions that were correct:</p>
+    <div class="formula-box">
+      Accuracy = (TP + TN) / (TP + TN + FP + FN)
+    </div>
+    <p><strong>Why accuracy alone isn't enough:</strong> On Iris (3 balanced classes), always guessing the most common class gives 33.3% — a baseline any useful model must beat. For highly imbalanced data (e.g. 1% fraud rate), a model that never predicts fraud scores 99% accuracy but is completely useless.</p>
+
+    <h3>Confusion Matrix</h3>
+    <p>For <strong>binary classification</strong> (e.g. Fraud / Not Fraud):</p>
+    <table class="cm-table">
+      <tr>
+        <th></th><th>Predicted Positive</th><th>Predicted Negative</th>
+      </tr>
+      <tr>
+        <td><strong>Actually Positive</strong></td>
+        <td class="cm-diag">TP</td>
+        <td class="cm-err">FN (missed)</td>
+      </tr>
+      <tr>
+        <td><strong>Actually Negative</strong></td>
+        <td class="cm-err">FP (false alarm)</td>
+        <td class="cm-diag">TN</td>
+      </tr>
+    </table>
+
+    <p>For <strong>3-class Iris</strong> (kNN k=5, stratified 60/40 split):</p>
+    <table class="cm-table">
+      <tr>
+        <th></th><th>Pred: Setosa</th><th>Pred: Versicolor</th><th>Pred: Virginica</th>
+      </tr>
+      <tr>
+        <td><strong>Act: Setosa</strong></td>
+        <td class="cm-diag">20</td><td>0</td><td>0</td>
+      </tr>
+      <tr>
+        <td><strong>Act: Versicolor</strong></td>
+        <td>0</td><td class="cm-diag">18</td><td class="cm-err">2</td>
+      </tr>
+      <tr>
+        <td><strong>Act: Virginica</strong></td>
+        <td>0</td><td class="cm-err">2</td><td class="cm-diag">18</td>
+      </tr>
+    </table>
+    <p style="font-size:0.83rem;color:#555;">Accuracy = (20+18+18)/60 = 93.3%. All errors are Versicolor ↔ Virginica — they overlap in feature space. Setosa is always identified perfectly (linearly separable).</p>
+
+    <h3>Derived Metrics</h3>
+    <table>
+      <tr><th>Metric</th><th>Formula</th><th>Meaning</th></tr>
+      <tr><td><strong>Precision</strong></td><td>TP / (TP + FP)</td><td>Of all my positive predictions, how many were actually positive?</td></tr>
+      <tr><td><strong>Recall</strong> (Sensitivity / TPR)</td><td>TP / (TP + FN)</td><td>Of all actual positives, how many did I catch?</td></tr>
+      <tr><td><strong>Specificity</strong> (TNR)</td><td>TN / (TN + FP)</td><td>Of all actual negatives, how many did I correctly call negative?</td></tr>
+      <tr><td><strong>FPR</strong></td><td>FP / (FP + TN)</td><td>Of all actual negatives, how many did I wrongly flag?</td></tr>
+      <tr><td><strong>F1 Score</strong></td><td>2 × (P × R) / (P + R)</td><td>Harmonic mean of Precision and Recall</td></tr>
+    </table>
+
+    <div class="info">
+      <strong>Fraud example (eBay):</strong> High <em>recall</em> matters most — a missed fraud ring does more damage than a wrongly suspended seller. But FPR matters too: constantly flagging legitimate sellers hurts revenue. The actual threshold is set by the business cost matrix: how expensive is each type of error?
+    </div>
+    <div class="callout">
+      <strong>Key tradeoff:</strong> Raise the fraud score threshold → higher Precision, lower Recall. Lower it → higher Recall, lower Precision. There's no free lunch; the threshold is a business decision.
+    </div>
+  </div>
+
+  <!-- Section 2: Overfitting -->
+  <div class="card">
+    <h2><span class="section-num">2</span> The Core Problem — Overfitting</h2>
+
+    <h3>What it is</h3>
+    <p>Overfitting happens when a model <strong>memorises the training data</strong> instead of learning the underlying pattern. It performs brilliantly on training data but fails on new data.</p>
+
+    <table>
+      <tr><th>Observation</th><th>Diagnosis</th></tr>
+      <tr><td>Training accuracy ≫ Test accuracy</td><td style="color:#c62828;font-weight:700;">Overfitting</td></tr>
+      <tr><td>Training accuracy ≈ Test accuracy</td><td style="color:#2e7d32;font-weight:700;">Healthy</td></tr>
+      <tr><td>Both low</td><td style="color:#e65100;font-weight:700;">Underfitting</td></tr>
+    </table>
+
+    <h3>The kNN k=1 case</h3>
+    <p>With k=1 on <em>training</em> data: every point's nearest neighbour is <em>itself</em> → every prediction is correct → training accuracy = <strong>100%</strong>.</p>
+    <p>On test data: too sensitive to individual noise points → accuracy drops. With k=5 or k=10, the majority vote smooths out noise and the model generalises better.</p>
+
+    <div class="success">
+      <strong>Exercise 3 observation:</strong> 10-fold CV with k=1 gave 96.00% ± 3.44%; k=10 gave 97.33% ± 3.44%. The slight edge for k=10 confirms that larger k reduces overfitting on this dataset.
+    </div>
+
+    <h3>Bias / Variance Tradeoff</h3>
+    <div class="formula-box">Total Error ≈ Bias² + Variance + Irreducible noise</div>
+    <table>
+      <tr><th>Problem</th><th>Bias</th><th>Variance</th><th>Symptom</th></tr>
+      <tr><td>Underfitting</td><td>High</td><td>Low</td><td>Model too simple — misses real patterns</td></tr>
+      <tr><td>Overfitting</td><td>Low</td><td>High</td><td>Model too complex — memorises noise</td></tr>
+      <tr><td>Just right</td><td>Low</td><td>Low</td><td>Generalises to new data</td></tr>
+    </table>
+
+    <div class="callout">
+      <strong>Fraud/risk analogy:</strong> Manual fraud rules at eBay are <em>too specific</em> (overfitting): "flag accounts created on Tuesdays from IPs in postal code 12345 with username starting with 'q'." Catches a past fraud ring but misses every future one. An overfitted ML model does the same — memorises past fraud but can't detect new patterns.
+    </div>
+  </div>
+
+  <!-- Section 3: The validation solution -->
+  <div class="card">
+    <h2><span class="section-num">3</span> The Solution — Proper Validation</h2>
+
+    <p>The core rule: <strong>evaluate the model only on data it has never seen during training.</strong></p>
+
+    <h3>Ideal: Three-Way Split (when data is plentiful)</h3>
+    <div class="split-diagram">
+      <div class="split-train">Training (~60–70%)<br><span style="font-size:0.7rem;opacity:0.8;">Model learns here</span></div>
+      <div class="split-val">Validation (~15–20%)<br><span style="font-size:0.7rem;opacity:0.8;">Tune hyperparams</span></div>
+      <div class="split-test">Test (~15–20%)<br><span style="font-size:0.7rem;opacity:0.8;">Final estimate — touch once!</span></div>
+    </div>
+
+    <p>In practice (small datasets), training + validation are combined using <strong>cross-validation</strong>. The test set is still kept separate and touched only once at the very end.</p>
+  </div>
+
+  <!-- Section 4: Holdout -->
+  <div class="card">
+    <h2><span class="section-num">4</span> Holdout (Split Validation)</h2>
+
+    <h3>How it works</h3>
+    <p>Split the dataset once — e.g. 60% training / 40% test. Train the model on the training half. Report accuracy on the test half.</p>
+
+    <h3>Three split strategies</h3>
+    <table>
+      <tr><th>Strategy</th><th>How</th><th>When</th><th>Risk</th></tr>
+      <tr><td><strong>Linear</strong></td><td>First 60% = train, last 40% = test</td><td>Randomised data</td><td>Disaster if data is ordered by class</td></tr>
+      <tr><td><strong>Shuffled</strong></td><td>Randomly shuffle rows, then split</td><td>General use</td><td>Can still skew class ratios by chance</td></tr>
+      <tr><td><strong>Stratified</strong></td><td>Each class split proportionally</td><td>Classification tasks</td><td>Best practice — preserves class balance</td></tr>
+    </table>
+
+    <h3>The Iris ordering disaster (Exercise 3, Task 1)</h3>
+    <p>Iris rows are sorted: 1–50 Setosa, 51–100 Versicolor, 101–150 Virginica.</p>
+
+    <p><strong>60/40 linear split:</strong></p>
+    <div class="split-diagram">
+      <div class="split-train">Training: rows 1–90<br><span style="font-size:0.7rem;opacity:0.8;">50 Setosa + 40 Versicolor + 0 Virginica</span></div>
+      <div class="split-test">Test: rows 91–150<br><span style="font-size:0.7rem;opacity:0.8;">10 Versicolor + 50 Virginica</span></div>
+    </div>
+
+    <div class="result-row">
+      <div class="result-box">
+        <div class="label">Linear sampling</div>
+        <div class="value" style="color:#c62828;">16.67%</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Stratified sampling</div>
+        <div class="value" style="color:#2e7d32;">96.67%</div>
+      </div>
+    </div>
+
+    <div class="success">
+      <strong>Why linear fails:</strong> The model barely trained on Virginica. At test time it predicts nearly everything as Versicolor → 16.67%. Stratified sampling fixes this by keeping class proportions equal: ~30 of each species in training, ~20 of each in test.
+    </div>
+
+    <div class="callout">
+      <strong>Rule:</strong> Always use stratified splitting for classification problems, especially when data is small or class-ordered.
+    </div>
+
+    <h3>Limitations of holdout</h3>
+    <p>Only one performance estimate — could be a lucky or unlucky split. Gives no information about variance. Test examples never contribute to training (wasted data on small datasets).</p>
+  </div>
+
+  <!-- Section 5: Cross Validation -->
+  <div class="card">
+    <h2><span class="section-num">5</span> Cross Validation (k-fold)</h2>
+
+    <h3>How it works</h3>
+    <p>Divide the dataset into <strong>k equal folds</strong>. For each fold, use it as the test set once and train on the remaining k−1 folds. Average accuracy over all k runs.</p>
+
+    <p>Example — 10-fold CV on 150 Iris rows (15 rows per fold):</p>
+    <div style="margin:0.75rem 0;">
+      <p style="font-size:0.8rem;color:#555;margin-bottom:0.3rem;">Fold 1 as test:</p>
+      <div class="folds-grid">
+        <div class="fold-cell fold-test">TEST</div>
+        <div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div>
+        <div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div>
+      </div>
+      <p style="font-size:0.8rem;color:#555;margin-top:0.5rem;margin-bottom:0.3rem;">Fold 5 as test:</p>
+      <div class="folds-grid">
+        <div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div>
+        <div class="fold-cell fold-test">TEST</div>
+        <div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div><div class="fold-cell fold-train">TR</div>
+      </div>
+    </div>
+    <p style="font-size:0.83rem;">Final result: <code>avg(acc₁, acc₂, …, acc₁₀) ± stddev</code> — gives both a mean estimate <em>and</em> a variance measure.</p>
+
+    <h3>Exercise 3 Results</h3>
+    <div class="result-row">
+      <div class="result-box">
+        <div class="label">10-fold CV, k=1</div>
+        <div class="value">96.00%</div>
+        <div class="label">± 3.44%</div>
+      </div>
+      <div class="result-box">
+        <div class="label">10-fold CV, k=10</div>
+        <div class="value">97.33%</div>
+        <div class="label">± 3.44%</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Nested CV + holdout<br>(k=10, 60/40)</div>
+        <div class="value">96.67%</div>
+        <div class="label">on test set</div>
+      </div>
+    </div>
+
+    <div class="success">
+      <strong>Nested CV (Task 2c):</strong> Outer 60/40 split → inner 10-fold CV on the 60% training half → apply best model on 40% test set. Test accuracy (96.67%) matches CV-tuned training performance — no overfitting. On a noisy real-world fraud dataset, you'd typically see a larger gap.
+    </div>
+
+    <h3>Advantage over holdout</h3>
+    <p>Every example is used for testing <em>exactly once</em> and for training k−1 times → better use of data. The ± variance estimate tells you how stable the model is across different data subsets — information holdout cannot provide.</p>
+  </div>
+
+  <!-- Section 6: Bootstrap -->
+  <div class="card">
+    <h2><span class="section-num">6</span> Bootstrap Validation</h2>
+
+    <h3>How it works</h3>
+    <p>Draw a sample of size n from the dataset <strong>with replacement</strong> — some rows appear multiple times, some not at all. Train on the bootstrap sample. Test on the rows never selected (out-of-bag = OOB). Repeat k times and average.</p>
+
+    <h3>Why ~37% is always out-of-bag</h3>
+    <div class="formula-box">
+      P(row never selected in n draws) = (1 − 1/n)ⁿ → 1/e ≈ 0.368 as n → ∞
+    </div>
+    <p>Regardless of n, roughly <strong>37% of rows</strong> are left out in each bootstrap — these form the test set.</p>
+
+    <h3>The ratio parameter</h3>
+    <table>
+      <tr><th>ratio</th><th>Bootstrap sample size</th><th>Effect</th></tr>
+      <tr><td>1.0</td><td>n rows (same as original)</td><td>Standard bootstrap</td></tr>
+      <tr><td>2.0</td><td>2n rows (more duplicates)</td><td>More training data — but still same OOB test set</td></tr>
+    </table>
+
+    <div class="result-row">
+      <div class="result-box">
+        <div class="label">Bootstrap ratio=1.0</div>
+        <div class="value">96.67%</div>
+        <div class="label">on 40% holdout</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Bootstrap ratio=2.0</div>
+        <div class="value">96.67%</div>
+        <div class="label">on 40% holdout</div>
+      </div>
+    </div>
+
+    <p style="font-size:0.83rem;color:#555;">Test accuracy doesn't change — the 40% holdout test set is independent of the bootstrap ratio. The ratio only affects the internal bootstrap training size.</p>
+
+    <div class="callout">
+      <strong>eBay analogy:</strong> You only have 50 labelled examples of counterfeit listing patterns (rare and expensive to label). Bootstrap lets you train on 50 examples × 10 runs with controlled diversity via resampling — more stable than a single 40/10 holdout split when data is scarce.
+    </div>
+
+    <h3>When to use which method</h3>
+    <table>
+      <tr><th>Situation</th><th>Best choice</th></tr>
+      <tr><td>Large dataset (n &gt; 1000)</td><td>Cross Validation — fast and efficient</td></tr>
+      <tr><td>Small dataset (n &lt; 100)</td><td>Bootstrap — more stable than CV with few folds</td></tr>
+      <tr><td>Imbalanced classes</td><td>Stratified CV or stratified Bootstrap</td></tr>
+      <tr><td>Need variance estimate</td><td>Both CV and Bootstrap provide it; holdout does not</td></tr>
+    </table>
+  </div>
+
+  <!-- Section 7: Summary table -->
+  <div class="card">
+    <h2><span class="section-num">7</span> Comparing the Three Validation Methods</h2>
+
+    <table>
+      <tr>
+        <th>Property</th>
+        <th>Holdout (Split)</th>
+        <th>Cross Validation</th>
+        <th>Bootstrap</th>
+      </tr>
+      <tr><td>Variance estimate?</td><td>No</td><td>Yes (±)</td><td>Yes (±)</td></tr>
+      <tr><td>Data efficiency</td><td>Low (test set unused for training)</td><td>High (every row trains k−1 times)</td><td>High (with OOB testing)</td></tr>
+      <tr><td>Computational cost</td><td>Low (train once)</td><td>Medium (train k times)</td><td>Medium (train k times)</td></tr>
+      <tr><td>Good for small n?</td><td>No</td><td>Somewhat</td><td>Yes (best)</td></tr>
+      <tr><td>Requires stratification?</td><td>Yes for classification</td><td>Built-in option</td><td>Built-in option</td></tr>
+    </table>
+  </div>
+
+  <!-- Section 8: Exercise results summary -->
+  <div class="card">
+    <h2><span class="section-num">8</span> Exercise Results Summary</h2>
+
+    <h3>Exercise 2 — Basic kNN Workflow</h3>
+    <p>Dataset: Iris (150 rows, 4 features, 3 classes). Operator: k-NN (k=5). Key lesson: training and testing on the same data gives artificially high accuracy (k=1 → 100% training, but lower test accuracy).</p>
+
+    <h3>Exercise 3 — Sampling and Validation</h3>
+    <table>
+      <tr><th>Task</th><th>Method</th><th>Key Result</th></tr>
+      <tr><td>1</td><td>Split Validation, k=5, 60/40</td><td>Linear: 16.67% → Stratified: 96.67%</td></tr>
+      <tr><td>2a</td><td>10-fold CV, k=1</td><td>96.00% ± 3.44%</td></tr>
+      <tr><td>2b</td><td>10-fold CV, k=10</td><td>97.33% ± 3.44%</td></tr>
+      <tr><td>2c</td><td>Nested CV + 60/40 holdout, k=10</td><td>96.67% on test set</td></tr>
+      <tr><td>3a</td><td>Bootstrap, ratio=1.0, k=10</td><td>96.67% on 40% holdout</td></tr>
+      <tr><td>3b</td><td>Bootstrap, ratio=2.0, k=10</td><td>96.67% on 40% holdout</td></tr>
+    </table>
+
+    <div class="success">
+      <strong>Overall conclusion:</strong> All validation methods converge on ~96–97% for kNN k=10 on the Iris dataset. The differences are in how much data each method uses and how stable the estimate is — not in the underlying model accuracy. Always use stratified sampling for classification.
+    </div>
+  </div>
+
+  <!-- Section 9: Key Formulas -->
+  <div class="card">
+    <h2><span class="section-num">9</span> Key Formulas</h2>
+
+    <table class="formula-table">
+      <tr><th>Formula</th><th>What it is</th></tr>
+      <tr><td>Accuracy = (TP+TN) / (TP+TN+FP+FN)</td><td>Fraction of correct predictions</td></tr>
+      <tr><td>Precision = TP / (TP+FP)</td><td>Of all positive predictions, how many were right</td></tr>
+      <tr><td>Recall = TP / (TP+FN)</td><td>Of all actual positives, how many did I catch</td></tr>
+      <tr><td>F1 = 2 × (P × R) / (P + R)</td><td>Harmonic mean of Precision and Recall</td></tr>
+      <tr><td>P(OOB) = (1−1/n)ⁿ → 1/e ≈ 0.368</td><td>Bootstrap: ~37% rows left out per run</td></tr>
+      <tr><td>Error ≈ Bias² + Variance + Noise</td><td>Decomposition of total model error</td></tr>
+    </table>
+  </div>
+
+  <!-- Section 10: Connections -->
+  <div class="card">
+    <h2><span class="section-num">10</span> Connections to Other Weeks and Courses</h2>
+    <table>
+      <tr><th>Course / Week</th><th>Connection</th></tr>
+      <tr><td>DSP Week 2</td><td>kNN algorithm intro — this week shows why training accuracy ≠ generalisation accuracy</td></tr>
+      <tr><td>DSP Week 3</td><td>Confusion matrix first appeared with Titanic + Iris; this week deepens it with Precision, Recall, FPR</td></tr>
+      <tr><td>Python for Data Science</td><td><code>sklearn.model_selection.cross_val_score</code>, <code>train_test_split(stratify=y)</code> implement exactly these concepts</td></tr>
+      <tr><td>Statistical Computing</td><td>Bias/variance tradeoff is a core statistical concept; bootstrap also used for confidence intervals</td></tr>
+      <tr><td>Mathematical Models</td><td>E[error] = Bias² + Variance + σ² is a formal decomposition using expectation E(X)</td></tr>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>
