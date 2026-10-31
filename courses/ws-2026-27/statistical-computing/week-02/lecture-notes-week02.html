@@ -185,6 +185,9 @@
   .toc li { margin: 0.2rem 0; }
   .toc a { color: var(--accent); text-decoration: none; }
   .toc a:hover { text-decoration: underline; }
+
+  h4 { font-size: 0.9rem; font-weight: 600; color: var(--heading); margin: 1rem 0 0.4rem; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
 </style>
 </head>
 <body>
@@ -496,6 +499,164 @@ pun_tab <span class="r-op">&lt;-</span> <span class="r-fn">xtabs</span>(Freq ~ a
       <tr><td>Colour</td><td>Nominal</td></tr>
       <tr><td>Overall satisfaction (1–5 stars)</td><td>Ordinal</td></tr>
     </table>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════ -->
+  <!-- PART 4: Lecture Reading — Categorical Describe          -->
+  <!-- ════════════════════════════════════════════════════════ -->
+
+  <h2><span class="section-num">4</span> Lecture Reading: Describing Categorical Data</h2>
+  <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem;">Source: Prof. Dr. Grömping, <em>Categorical Describe</em>, 2026-10-14. Reading material accompanying week 2.</p>
+
+  <!-- 4.1 reader dataset -->
+  <div class="card">
+    <h3>4.1 The <code>reader</code> Dataset (<code>catdata</code> package)</h3>
+    <pre><code>library(catdata)
+data(reader)
+str(reader)   # 4 vars (Age, Education, Sex, Subscribed) + Freq column</code></pre>
+    <p>The <code>reader</code> dataset is in <strong>frequency format</strong>: each row is a unique combination of categories, with a <code>Freq</code> column giving its count. It is <em>not</em> one row per person. Total n = sum of all Freq values.</p>
+
+    <h4 style="margin-top:1rem;">Creating <code>reader_f</code> — factor-coded version</h4>
+    <pre><code>reader_f &lt;- reader
+reader_f$Age        &lt;- factor(ifelse(reader$Age == 1, "14-29",
+                               ifelse(reader$Age == 2, "30-49", "50+")))
+reader_f$Education  &lt;- factor(paste0("L", 1:4)[reader$Education - 10])
+reader_f$Sex        &lt;- factor(ifelse(reader$Sex == 1, "male", "female"))
+reader_f$Subscribed &lt;- factor(ifelse(reader$Subscribed == 1, "yes", "no"))</code></pre>
+
+    <h4 style="margin-top:1rem;">Expanding to individual rows — <code>reader_ind</code></h4>
+    <pre><code># Repeat each row Freq times → one row per individual
+reader_ind &lt;- as.data.frame(
+  lapply(reader_f[, -5], function(obj) rep(obj, times = reader_f$Freq))
+)</code></pre>
+    <div class="callout info"><code>lapply</code> applies <code>rep(obj, times=Freq)</code> to each column (skipping Freq with <code>[,-5]</code>), producing one row per person. Use when functions need individual-level data rather than frequency-table format.</div>
+  </div>
+
+  <!-- 4.2 Formal notation -->
+  <div class="card">
+    <h3>4.2 Formal Notation for Categorical Frequency Tables</h3>
+
+    <h4>Univariate</h4>
+    <table>
+      <tr><th>Symbol</th><th>Meaning</th><th>R code</th></tr>
+      <tr><td>aⱼ</td><td>Category label (j = 1, …, k)</td><td>—</td></tr>
+      <tr><td>nⱼ</td><td>Absolute frequency (count)</td><td><code>table(x)</code></td></tr>
+      <tr><td>hⱼ = nⱼ/n</td><td>Relative frequency</td><td><code>prop.table(table(x))</code></td></tr>
+      <tr><td>Nⱼ = Σᵢ₌₁ʲ nᵢ</td><td>Cumulative absolute frequency</td><td><code>cumsum(table(x))</code></td></tr>
+      <tr><td>Hⱼ = Σᵢ₌₁ʲ hᵢ</td><td>Cumulative relative frequency</td><td><code>cumsum(prop.table(table(x)))</code></td></tr>
+    </table>
+
+    <h4 style="margin-top:1rem;">Bivariate</h4>
+    <table>
+      <tr><th>Symbol</th><th>Meaning</th></tr>
+      <tr><td>n<sub>jl</sub></td><td>Count in row j, column l (joint absolute frequency)</td></tr>
+      <tr><td>n<sub>j•</sub> = Σₗ n<sub>jl</sub></td><td>Row marginal total</td></tr>
+      <tr><td>n<sub>•l</sub> = Σⱼ n<sub>jl</sub></td><td>Column marginal total</td></tr>
+      <tr><td>n<sub>••</sub> = n</td><td>Grand total (all observations)</td></tr>
+    </table>
+    <p>Conditional relative frequencies: n<sub>jl</sub> / n<sub>j•</sub> (row %) or n<sub>jl</sub> / n<sub>•l</sub> (column %).</p>
+  </div>
+
+  <!-- 4.3 xtabs -->
+  <div class="card">
+    <h3>4.3 <code>xtabs()</code> — Formula-Based Tabulation</h3>
+    <p><code>xtabs()</code> uses R's formula syntax and is the preferred way to build tables from frequency-column data.</p>
+    <div class="two-col">
+      <div>
+        <pre><code># Univariate — with Freq column
+xtabs(Freq ~ Age, data = reader_f)
+
+# Bivariate — with Freq column
+tab2 &lt;- xtabs(Freq ~ Age + Education,
+              data = reader_f)
+
+# No Freq column (individual rows)
+xtabs(~ Age, data = reader_ind)</code></pre>
+      </div>
+      <div>
+        <pre><code># Row percentages (condition on Age)
+reltab &lt;- prop.table(tab2, margin = 1)
+round(reltab, 3)
+
+# Verify rows sum to 1
+addmargins(reltab, margin = 2)</code></pre>
+        <div class="callout tip"><strong>vs <code>table()</code>:</strong> Both return the same class of object. <code>xtabs()</code> handles the Freq column on the left of <code>~</code>; omit the LHS for individual-level data.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4.4 Default plots -->
+  <div class="card">
+    <h3>4.4 Default <code>plot()</code> Behaviour for Categorical Objects</h3>
+    <p>R's <code>plot()</code> auto-detects the object type:</p>
+    <table>
+      <tr><th>Object</th><th><code>plot()</code> produces</th><th>Notes</th></tr>
+      <tr><td><code>factor</code></td><td>Barplot</td><td>Bars with gaps, counts on y</td></tr>
+      <tr><td>Univariate <code>table</code></td><td>Vertical lines</td><td>NOT a barplot — use <code>barplot()</code> for bars</td></tr>
+      <tr><td>Bivariate <code>table</code></td><td>Mosaic plot</td><td>Tile area ∝ cell frequency</td></tr>
+    </table>
+    <pre><code>plot(reader_f$Age)            # factor → barplot
+tab1 &lt;- xtabs(Freq ~ Age, data = reader_f)
+plot(tab1)                    # table → vertical line plot (not bars!)
+barplot(tab1)                 # this gives actual bars
+plot(tab2)                    # bivariate table → mosaic plot</code></pre>
+    <div class="callout warn">Calling <code>plot()</code> on a univariate <code>table</code> does <strong>not</strong> produce a barplot — it draws vertical line segments. Always use <code>barplot()</code> when you want bars.</div>
+    <p>A <strong>mosaic plot</strong> is useful for spotting which category combinations are over- or under-represented relative to statistical independence.</p>
+  </div>
+
+  <!-- 4.5 Alternative charts -->
+  <div class="card">
+    <h3>4.5 Alternative Chart Types</h3>
+    <div class="two-col">
+      <div>
+        <h4>Horizontal bar chart</h4>
+        <pre><code>barplot(tab1,
+        horiz = TRUE,
+        las   = 1,
+        main  = "Age distribution",
+        xlab  = "frequency")
+# horiz=TRUE  → bars go left-right
+# las=1       → labels always horizontal</code></pre>
+        <p>Useful when category labels are long.</p>
+
+        <h4 style="margin-top:1rem;">Transposing with <code>t()</code></h4>
+        <pre><code># t() swaps rows and columns of the table
+# → swaps what is grouped vs stacked
+barplot(t(tab2), legend.text = TRUE)</code></pre>
+      </div>
+      <div>
+        <h4>Stacked bivariate bar chart</h4>
+        <pre><code>barplot(t(tab2),
+  legend.text = TRUE,
+  args.legend = list(
+    ncol = 1, x = "right",
+    inset = -0.1,
+    xpd = NA, bty = "n"))</code></pre>
+
+        <h4 style="margin-top:1rem;">Relative frequency (grouped)</h4>
+        <pre><code>reltab &lt;- prop.table(tab2, margin=1)
+barplot(t(reltab),
+        beside = TRUE,
+        legend = TRUE,
+        ylab   = "relative frequency")</code></pre>
+
+        <h4 style="margin-top:1rem;">Pie chart</h4>
+        <pre><code>pie(tab1)   # only for unordered nominal data</code></pre>
+        <div class="callout warn"><strong>Don't use pie charts for ordered categories.</strong> Order is lost in the circular layout, and human vision can't accurately compare angles. Prefer a barplot.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4.6 Bar chart axis rules -->
+  <div class="card" style="border-left: 4px solid #dc2626;">
+    <h3>4.6 Bar Chart Axis Rules</h3>
+    <div class="callout" style="background:#fff5f5;border-left:4px solid #dc2626;margin-bottom:0.8rem;">
+      <strong>Rule 1 — Start at zero:</strong> The y-axis of a bar chart must always start at <strong>0</strong>. Truncating the axis (e.g. starting at 50%) visually exaggerates differences and misrepresents the data.
+    </div>
+    <div class="callout" style="background:#fff5f5;border-left:4px solid #dc2626;">
+      <strong>Rule 2 — No axis interruption on stacked charts:</strong> Never interrupt the y-axis on a stacked bar chart. For a simple bar chart, an interruption is only permissible when clearly indicated and genuinely necessary.
+    </div>
+    <p>Violating these rules is not an aesthetic issue — it constitutes data misrepresentation.</p>
   </div>
 
 </div>

@@ -5,173 +5,38 @@
 <title>Statistical Computing Week 4 — Cheatsheet</title>
 <style>
   :root {
-    --c1: #1e3a5f;
-    --c2: #2563eb;
-    --c3: #0f766e;
-    --c4: #7c3aed;
-    --c5: #b45309;
-    --c6: #dc2626;
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --border: #cbd5e1;
-    --code-bg: #0f172a;
-    --code-fg: #e2e8f0;
-    font-size: 12px;
+    --c1:#1e3a5f;--c2:#2563eb;--c3:#0f766e;--c4:#7c3aed;--c5:#b45309;--c6:#dc2626;
+    --bg:#f8fafc;--card:#ffffff;--border:#cbd5e1;--code-bg:#0f172a;--code-fg:#e2e8f0;
+    font-size:12px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: var(--bg);
-    color: #1e293b;
-    padding: 0.6rem;
-    line-height: 1.45;
-  }
-
-  /* Header */
-  .header {
-    background: var(--c1);
-    color: #fff;
-    border-radius: 7px;
-    padding: 0.6rem 1rem;
-    margin-bottom: 0.6rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .header h1 { font-size: 1rem; font-weight: 700; }
-  .header .sub { font-size: 0.75rem; color: #94a3b8; }
-
-  /* Grid */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.5rem;
-  }
-  .col2 { grid-column: span 2; }
-  .col3 { grid-column: span 3; }
-
-  /* Cards */
-  .section {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    overflow: hidden;
-  }
-  .section-head {
-    padding: 0.3rem 0.6rem;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #fff;
-  }
-  .section-body { padding: 0.5rem 0.6rem; }
-
-  .s-navy   .section-head { background: var(--c1); }
-  .s-blue   .section-head { background: var(--c2); }
-  .s-teal   .section-head { background: var(--c3); }
-  .s-purple .section-head { background: var(--c4); }
-  .s-amber  .section-head { background: var(--c5); }
-  .s-red    .section-head { background: var(--c6); }
-
-  /* Code */
-  pre, code {
-    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
-    font-size: 0.78rem;
-  }
-  pre {
-    background: var(--code-bg);
-    color: var(--code-fg);
-    border-radius: 4px;
-    padding: 0.4rem 0.5rem;
-    margin: 0.25rem 0;
-    overflow-x: auto;
-    line-height: 1.5;
-  }
-  code {
-    background: #f1f5f9;
-    color: var(--c6);
-    padding: 0 3px;
-    border-radius: 2px;
-  }
-  pre code { background: none; color: inherit; }
-
-  /* Tables */
-  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin: 0.2rem 0; }
-  th { background: #f1f5f9; font-weight: 600; padding: 0.22rem 0.4rem; border: 1px solid #e2e8f0; text-align: left; }
-  td { padding: 0.2rem 0.4rem; border: 1px solid #e2e8f0; vertical-align: top; }
-  tr:nth-child(even) td { background: #f8fafc; }
-
-  /* Items */
-  .item { margin: 0.18rem 0; font-size: 0.8rem; }
-  .lbl  { font-weight: 600; color: var(--c2); }
-  .lbl-t { font-weight: 600; color: var(--c3); }
-  .lbl-p { font-weight: 600; color: var(--c4); }
-  .lbl-a { font-weight: 600; color: var(--c5); }
-
-  /* Callouts */
-  .note {
-    background: #fefce8;
-    border-left: 3px solid #eab308;
-    padding: 0.25rem 0.5rem;
-    font-size: 0.76rem;
-    border-radius: 0 3px 3px 0;
-    margin: 0.25rem 0;
-  }
-  .tip {
-    background: #f0fdf4;
-    border-left: 3px solid #22c55e;
-    padding: 0.25rem 0.5rem;
-    font-size: 0.76rem;
-    border-radius: 0 3px 3px 0;
-    margin: 0.25rem 0;
-  }
-  .rule {
-    background: #faf5ff;
-    border-left: 3px solid var(--c4);
-    padding: 0.25rem 0.5rem;
-    font-size: 0.76rem;
-    border-radius: 0 3px 3px 0;
-    margin: 0.25rem 0;
-  }
-
-  p { font-size: 0.8rem; margin: 0.15rem 0; }
-  strong { color: #0f172a; }
-
-  /* Formula */
-  .formula {
-    background: #f8f0ff;
-    border: 1px solid #d8b4fe;
-    border-radius: 3px;
-    padding: 0.2rem 0.4rem;
-    font-family: 'SF Mono', monospace;
-    font-size: 0.78rem;
-    text-align: center;
-    margin: 0.2rem 0;
-  }
-
-  /* ASCII diagram */
-  .diagram {
-    background: var(--code-bg);
-    color: var(--code-fg);
-    border-radius: 4px;
-    padding: 0.3rem 0.5rem;
-    font-family: 'SF Mono', monospace;
-    font-size: 0.75rem;
-    margin: 0.25rem 0;
-    white-space: pre;
-    overflow-x: auto;
-  }
-
-  /* Answer box */
-  .ans {
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    border-radius: 4px;
-    padding: 0.3rem 0.5rem;
-    font-size: 0.78rem;
-    margin: 0.2rem 0;
-  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:#1e293b;padding:0.6rem;line-height:1.45;}
+  .header{background:var(--c1);color:#fff;border-radius:7px;padding:0.6rem 1rem;margin-bottom:0.6rem;display:flex;justify-content:space-between;align-items:center;}
+  .header h1{font-size:1rem;font-weight:700;}
+  .header .sub{font-size:0.75rem;color:#94a3b8;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;}
+  .col2{grid-column:span 2;}.col3{grid-column:span 3;}
+  .section{background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+  .section-head{padding:0.3rem 0.6rem;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#fff;}
+  .section-body{padding:0.5rem 0.6rem;}
+  .s-navy .section-head{background:var(--c1);}.s-blue .section-head{background:var(--c2);}
+  .s-teal .section-head{background:var(--c3);}.s-purple .section-head{background:var(--c4);}
+  .s-amber .section-head{background:var(--c5);}.s-red .section-head{background:var(--c6);}
+  pre,code{font-family:'SF Mono','Fira Code','Cascadia Code',monospace;font-size:0.78rem;}
+  pre{background:var(--code-bg);color:var(--code-fg);border-radius:4px;padding:0.4rem 0.5rem;margin:0.25rem 0;overflow-x:auto;line-height:1.5;}
+  code{background:#f1f5f9;color:var(--c6);padding:0 3px;border-radius:2px;}
+  pre code{background:none;color:inherit;}
+  table{width:100%;border-collapse:collapse;font-size:0.78rem;margin:0.2rem 0;}
+  th{background:#f1f5f9;font-weight:600;padding:0.22rem 0.4rem;border:1px solid #e2e8f0;text-align:left;}
+  td{padding:0.2rem 0.4rem;border:1px solid #e2e8f0;vertical-align:top;}
+  tr:nth-child(even) td{background:#f8fafc;}
+  .item{margin:0.18rem 0;font-size:0.8rem;}
+  .note{background:#fefce8;border-left:3px solid #eab308;padding:0.25rem 0.5rem;font-size:0.76rem;border-radius:0 3px 3px 0;margin:0.25rem 0;}
+  .tip{background:#f0fdf4;border-left:3px solid #22c55e;padding:0.25rem 0.5rem;font-size:0.76rem;border-radius:0 3px 3px 0;margin:0.25rem 0;}
+  .rule{background:#faf5ff;border-left:3px solid var(--c4);padding:0.25rem 0.5rem;font-size:0.76rem;border-radius:0 3px 3px 0;margin:0.25rem 0;}
+  p{font-size:0.8rem;margin:0.15rem 0;}strong{color:#0f172a;}
+  .formula{background:#f8f0ff;border:1px solid #d8b4fe;border-radius:3px;padding:0.2rem 0.4rem;font-family:'SF Mono',monospace;font-size:0.78rem;text-align:center;margin:0.2rem 0;}
+  .ans{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:4px;padding:0.3rem 0.5rem;font-size:0.78rem;margin:0.2rem 0;}
 </style>
 </head>
 <body>
@@ -179,301 +44,207 @@
 <div class="header">
   <div>
     <h1>Statistical Computing — Week 4 Cheatsheet</h1>
-    <div class="sub">Summary Stats, Boxplots, Dispersion, ECDF &amp; Matrices | Prof. Dr. Grömping | 2026-10-28</div>
+    <div class="sub">Jointly Summarising Two Variables | Prof. Dr. Grömping | 2026-10-28</div>
   </div>
-  <div class="sub" style="text-align:right;">Exercise 03 + Exercise 04</div>
+  <div class="sub" style="text-align:right;">Exercise 05</div>
 </div>
 
 <div class="grid">
 
-  <!-- ── SUMMARY STATS FUNCTIONS ── -->
-  <div class="section s-blue">
-    <div class="section-head">Summary Statistics</div>
-    <div class="section-body">
-      <table>
-        <tr><th>Function</th><th>Computes</th><th>Units</th></tr>
-        <tr><td><code>mean(x)</code></td><td>Mean x̄</td><td>same as x</td></tr>
-        <tr><td><code>median(x)</code></td><td>Median</td><td>same as x</td></tr>
-        <tr><td><code>sd(x)</code></td><td>Std dev s</td><td>same as x</td></tr>
-        <tr><td><code>var(x)</code></td><td>Variance s²</td><td><strong>units²</strong></td></tr>
-        <tr><td><code>range(x)</code></td><td>c(min, max)</td><td>same as x</td></tr>
-        <tr><td><code>IQR(x)</code></td><td>Q3 − Q1</td><td>same as x</td></tr>
-        <tr><td><code>quantile(x, probs=0.25)</code></td><td>Percentile</td><td>same as x</td></tr>
-      </table>
-      <div class="note"><strong>na.rm=TRUE</strong> required if any NA present — <code>mean(x)</code> returns NA otherwise</div>
-      <div class="note"><strong>cv = sd/mean</strong> — dimensionless relative spread</div>
-      <div class="tip"><strong>Logical trick:</strong> <code>sum(x&lt;Q1)</code> = count below Q1; <code>mean(x&lt;Q1)</code> = proportion (TRUE=1, FALSE=0)</div>
-    </div>
-  </div>
-
-  <!-- ── MISSING VALUES ── -->
-  <div class="section s-teal">
-    <div class="section-head">Missing Values (NA)</div>
-    <div class="section-body">
-      <pre><code>is.na(x)         # TRUE where NA
-!is.na(x)        # TRUE where NOT NA
-x[!is.na(x)]     # remove NAs
-sum(is.na(x))    # count NAs
-
-mean(x)              # → NA (contaminated!)
-mean(x, na.rm=TRUE)  # ignores NA</code></pre>
-      <div class="note"><strong>Rule:</strong> any arithmetic on NA → NA. Check first with <code>sum(is.na(x))</code></div>
-      <pre><code># Find obs with NA in a column
-row.names(df)[is.na(df$col)]</code></pre>
-    </div>
-  </div>
-
-  <!-- ── CATEGORICAL ── -->
-  <div class="section s-purple">
-    <div class="section-head">Categorical Variables</div>
-    <div class="section-body">
-      <pre><code>table(x)                       # freq table
-which.max(table(x))            # mode
-table(x, useNA="always")       # include NAs!
-addmargins(table(x))           # add totals
-prop.table(table(x))           # relative freq
-
-summary(x)   # factor → freq table
-             # numeric → 6-number
-             # data frame → per column</code></pre>
-      <div class="note"><strong>summary()</strong> is generic — output depends on object type</div>
-    </div>
-  </div>
-
-  <!-- ── BOXPLOT ANATOMY + CODE ── -->
-  <div class="section s-amber col2">
-    <div class="section-head">Boxplots</div>
-    <div class="section-body" style="display:grid; grid-template-columns:auto 1fr; gap:0.5rem; align-items:start;">
+  <!-- CONTINGENCY TABLES -->
+  <div class="section s-blue col2">
+    <div class="section-head">Contingency Tables — Two Categorical Variables</div>
+    <div class="section-body" style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
       <div>
-        <div class="diagram">outlier    ┌────┬────┐    outlier
-   •  ├———┤    │    ├———┤  •
-      ↑   └────┴────┘   ↑
-  whisker Q1  M   Q3  whisker
-           └— IQR —┘</div>
-        <table style="margin-top:0.25rem;">
-          <tr><th>Element</th><th>Definition</th></tr>
-          <tr><td>Box</td><td>Q1 to Q3 (IQR)</td></tr>
-          <tr><td>Line</td><td>Median</td></tr>
-          <tr><td>Whisker</td><td>Furthest point within 1.5×IQR of box</td></tr>
-          <tr><td>Points</td><td>Beyond whiskers = outliers</td></tr>
+        <pre><code>library(carData)
+data(TitanicSurvival)
+summary(TitanicSurvival)
+
+# One-way
+table(TitanicSurvival$survived)
+prop.table(table(TitanicSurvival$survived))
+
+# Two-way — dnn labels rows/cols
+tab &lt;- table(
+  TitanicSurvival$survived,
+  TitanicSurvival$passengerClass,
+  dnn = c("Survived","Class"))</code></pre>
+      </div>
+      <div>
+        <pre><code># Overall proportions (total = 1)
+round(prop.table(tab), 3)
+
+# Row %: condition on rows (margin=1)
+# Each ROW sums to 1
+round(prop.table(tab, margin=1), 3)
+
+# Column %: condition on cols (margin=2)
+# Each COLUMN sums to 1
+round(prop.table(tab, margin=2), 3)</code></pre>
+        <table style="margin-top:0.3rem;">
+          <tr><th>Question direction</th><th>Use</th></tr>
+          <tr><td>class → survival?</td><td><code>margin=2</code></td></tr>
+          <tr><td>survival → class?</td><td><code>margin=1</code></td></tr>
         </table>
-      </div>
-      <div>
-        <pre><code># Formula: response ~ group
-boxplot(prestige ~ type,
-        data = Prestige,
-        col  = "lightblue")
-
-# Fix factor order
-Prestige$type &lt;- factor(Prestige$type,
-  levels = c("bc","wc","prof"))
-
-# Width ∝ group size
-boxplot(prestige ~ type,
-        data     = Prestige,
-        varwidth = TRUE)</code></pre>
-        <div class="tip"><code>varwidth=TRUE</code> — narrow box = small group; good when group sizes differ</div>
+        <div class="note"><strong>iii≠iv:</strong> "% of 3rd class who survived" ≠ "% of survivors from 3rd class" — different margins!</div>
       </div>
     </div>
   </div>
 
-  <!-- ── LINEAR TRANSFORMATION ── -->
-  <div class="section s-blue">
-    <div class="section-head">Linear Transformation yᵢ = a·xᵢ + b</div>
-    <div class="section-body">
-      <table>
-        <tr><th>Stat</th><th>Result</th></tr>
-        <tr><td>Mean ȳ</td><td>a·x̄ + b</td></tr>
-        <tr><td>Median</td><td>a·median + b</td></tr>
-        <tr><td>SD sᵧ</td><td>|a|·sₓ  (b has no effect!)</td></tr>
-        <tr><td>Var sᵧ²</td><td>a²·sₓ²  (b has no effect!)</td></tr>
-        <tr><td>IQR, Range</td><td>|a|·IQR, |a|·range  (b has no effect!)</td></tr>
-      </table>
-      <div class="rule"><strong>b shifts, a scales.</strong> b vanishes from all dispersion measures.</div>
-      <div class="formula">Min-max: a = 1/(max−min), b = −min/(max−min)</div>
-      <div class="formula">CV = s/x̄ — changes when b≠0</div>
-    </div>
-  </div>
-
-  <!-- ── DENSITY HIST + ECDF ── -->
+  <!-- BAR CHARTS -->
   <div class="section s-teal">
-    <div class="section-head">Density Histogram &amp; ECDF</div>
+    <div class="section-head">Bar Charts (Bivariate)</div>
     <div class="section-body">
-      <pre><code># Density histogram
-hist(x, freq=FALSE,
-     breaks=seq(0,26000,1000))
+      <pre><code># Stacked bars (default)
+barplot(table(survived, class),
+        legend=TRUE, main="...",
+        xlab="class", ylab="freq")
 
-# density = rel.freq / class width
-# = (nᵢ/n) / w
-# total area = 1</code></pre>
-      <pre><code># ECDF
-plot(ecdf(x),
-     do.points = FALSE,
-     verticals = TRUE)
-# F̂(x) = count(obs ≤ x) / n</code></pre>
-      <table style="margin-top:0.25rem;">
-        <tr><th>ECDF shape</th><th>Means</th></tr>
-        <tr><td>Steep region</td><td>Dense — many values</td></tr>
-        <tr><td>Flat region</td><td>Sparse — few values</td></tr>
-        <tr><td>S-curve (symmetric)</td><td>Symmetric distribution</td></tr>
-        <tr><td>Steep early, flat late</td><td>Right-skewed</td></tr>
-      </table>
+# Grouped bars
+barplot(table(survived, class),
+        beside=TRUE, legend=TRUE)
+
+# Rel. freq within class (col%)
+barplot(prop.table(tab, margin=2),
+        beside=TRUE, legend=TRUE,
+        ylab="relative frequencies")</code></pre>
+      <div class="note"><strong>1st var in table()</strong> = rows = bar segments. 2nd var = columns = x-axis groups. Reversing order swaps what's grouped vs stacked.</div>
+      <div class="tip"><code>beside=TRUE</code> → side-by-side. <code>legend=TRUE</code> → auto-legend. Always add title, axis labels.</div>
     </div>
   </div>
 
-  <!-- ── MATRICES ── -->
+  <!-- TAPPLY -->
   <div class="section s-purple col2">
-    <div class="section-head">Matrices</div>
-    <div class="section-body" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+    <div class="section-head">tapply() — Quantitative split by Qualitative</div>
+    <div class="section-body" style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
       <div>
-        <pre><code># Fill by column (default)
-matrix(1:6, nrow=2)
-# [1,] 1 3 5
-# [2,] 2 4 6
+        <pre><code>data(Prestige)
 
-# Fill by row
-matrix(1:6, nrow=2, byrow=TRUE)
-# [1,] 1 2 3
-# [2,] 4 5 6
+# "apply FUN to x, split by INDEX"
+tapply(Prestige$income,
+       INDEX = Prestige$type,
+       FUN   = median)
 
-dim(M)        # c(rows, cols)
-nrow(M); ncol(M)</code></pre>
-        <pre><code># Indexing [row, col]
-M[1, 3]      # one element
-M[2, ]       # entire row 2
-M[, 3]       # entire col 3
-M[-2, ]      # drop row 2
-M[, -1]      # drop col 1
-M[,c(1,3)]   # cols 1 and 3</code></pre>
+tapply(Prestige$income,
+       INDEX = Prestige$type,
+       FUN   = mean)
+
+# Extra args passed after FUN=
+tapply(Prestige$income,
+       INDEX = Prestige$type,
+       FUN   = mean, trim=0.1)
+
+# Returns a list (two values per group)
+tapply(Prestige$income,
+       INDEX = Prestige$type,
+       FUN   = quantile,
+       probs = c(0.25, 0.75))</code></pre>
       </div>
       <div>
-        <table>
-          <tr><th>Operation</th><th>Syntax</th></tr>
-          <tr><td>Element add</td><td><code>A + B</code></td></tr>
-          <tr><td>Scalar mult</td><td><code>2 * A</code></td></tr>
-          <tr><td>Elementwise mult</td><td><code>A * B</code></td></tr>
-          <tr><td><strong>Matrix mult</strong></td><td><code>A %*% C</code></td></tr>
-          <tr><td>Transpose</td><td><code>t(A)</code></td></tr>
-          <tr><td>Inverse</td><td><code>solve(D)</code></td></tr>
-        </table>
-        <div class="note"><strong>%*% rule:</strong> A (m×n) %*% C (n×p) → (m×p). Inner dims must match.</div>
-        <div class="note"><code>A*B</code> ≠ <code>A%*%B</code> ! (*=elementwise, %*%=true mat mult)</div>
-        <pre><code>solve(D) %*% D  # → identity matrix</code></pre>
-        <table style="margin-top:0.25rem;">
-          <tr><th></th><th>Matrix</th><th>Data Frame</th></tr>
-          <tr><td>Types</td><td>All numeric</td><td>Mixed OK</td></tr>
-          <tr><td>Math</td><td>%*% t() solve()</td><td>Not designed</td></tr>
-        </table>
+        <div class="note"><strong>trimmed mean:</strong> <code>mean(x, trim=0.1)</code> removes bottom+top 10% before computing. Robust to outliers.</div>
+        <div class="tip">tapply medians should match the lines in <code>boxplot(y~x)</code> — use as a sanity check.</div>
+        <pre><code># Two-way tapply: list of indexes
+tapply(TitanicSurvival$age,
+  INDEX=list(
+    TitanicSurvival$survived,
+    TitanicSurvival$passengerClass),
+  FUN=mean, na.rm=TRUE)
+# → matrix: rows=surv, cols=class</code></pre>
       </div>
     </div>
   </div>
 
-  <!-- ── EX 3.1 + 3.2 ── -->
+  <!-- SCATTER + CORRELATION -->
   <div class="section s-amber">
-    <div class="section-head">Ex 3.1 — Celsius → Fahrenheit (linear transform)</div>
+    <div class="section-head">Scatter Plot &amp; Correlation</div>
     <div class="section-body">
-      <p>T_F = 1.8×T_C + 32 &nbsp;|&nbsp; x̄_C = 15.2, median_C = 14.5</p>
-      <div class="ans">
-        <strong>Mean_F</strong> = 1.8×15.2+32 = <strong>59.36°F</strong><br>
-        <strong>Median_F</strong> = 1.8×14.5+32 = <strong>58.1°F</strong><br>
-        No original data needed — linear transform applies to summary stats directly
-      </div>
-    </div>
-  </div>
+      <pre><code># x = explanatory, y = response
+plot(Prestige$education,
+     Prestige$prestige,
+     main="Prestige vs Education",
+     xlab="years education",
+     ylab="prestige score",
+     pch=16, col="steelblue")
 
-  <!-- ── BOXPLOT BY HAND ── -->
-  <div class="section s-red col2">
-    <div class="section-head">Ex 3.2 — Boxplot by Hand (n=44)</div>
-    <div class="section-body" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
-      <div>
-        <div class="ans">
-          <strong>Median</strong> = avg(22nd, 23rd) = <strong>15</strong><br>
-          <strong>Q1</strong> = avg(11th, 12th) = <strong>11</strong><br>
-          <strong>Q3</strong> = avg(11th, 12th of upper half) = <strong>17</strong><br>
-          <strong>IQR</strong> = 17−11 = <strong>6</strong>
-        </div>
-        <div class="ans">
-          Lower fence = Q1−1.5×IQR = 11−9 = 2 → whisker = <strong>8</strong><br>
-          Upper fence = Q3+1.5×IQR = 17+9 = 26 → whisker = <strong>25</strong><br>
-          <strong>Outliers:</strong> 27, 35, 38, 40
-        </div>
-      </div>
-      <div>
-        <div class="diagram">8           25  27    35  38 40
-|            |   •     •   •  •
-├————┌────┬────┐————┤
-     11   15   17
-     Q1   M    Q3</div>
-      </div>
-    </div>
-  </div>
+cov(x, y)       # covariance (units²)
+cor(x, y)       # Pearson r (−1 to +1)
 
-  <!-- ── MATRIX EXERCISE ── -->
-  <div class="section s-navy">
-    <div class="section-head">Ex 5.1 — Matrix Arithmetic</div>
-    <div class="section-body">
-      <p>A=[[3,5],[2,8]], B=[[-2,0],[5,-1]], C=[[5,0],[4,5]]</p>
-      <div class="ans">
-        <strong>A+B</strong> = [[1,5],[7,7]]<br>
-        <strong>3B</strong> = [[-6,0],[15,-3]]<br>
-        <strong>AC</strong>: [1,1]=3×5+5×4=35; [1,2]=3×0+5×5=25; [2,1]=2×5+8×4=42; [2,2]=2×0+8×5=40<br>
-        → <strong>AC = [[35,25],[42,40]]</strong>
-      </div>
-    </div>
-  </div>
+# Verify: r = cov/(sd_x × sd_y)
+cov(x,y)/(sd(x)*sd(y))
 
-  <!-- ── ECDF BY HAND ── -->
-  <div class="section s-teal">
-    <div class="section-head">Ex 5.2 — ECDF by Hand (n=12)</div>
-    <div class="section-body">
-      <p>Sorted: 172,172,173,174,178,180,180,181,182,186,186,196</p>
-      <table>
-        <tr><th>x</th><th>F̂(x)</th><th>x</th><th>F̂(x)</th></tr>
-        <tr><td>172</td><td>2/12=0.167</td><td>181</td><td>8/12=0.667</td></tr>
-        <tr><td>173</td><td>3/12=0.250</td><td>182</td><td>9/12=0.750</td></tr>
-        <tr><td>174</td><td>4/12=0.333</td><td>186</td><td>11/12=0.917</td></tr>
-        <tr><td>178</td><td>5/12=0.417</td><td>196</td><td>12/12=1.000</td></tr>
-        <tr><td>180</td><td>7/12=0.583</td><td></td><td></td></tr>
+# Spearman (rank-based, robust)
+cor(x, y, method="spearman")</code></pre>
+      <table style="margin-top:0.3rem;">
+        <tr><th>|r|</th><th>Strength</th></tr>
+        <tr><td>0.9–1.0</td><td>Very strong</td></tr>
+        <tr><td>0.7–0.9</td><td>Strong</td></tr>
+        <tr><td>0.4–0.7</td><td>Moderate</td></tr>
+        <tr><td>0–0.4</td><td>Weak</td></tr>
       </table>
-      <div class="tip">Jump at x = (# obs with that value)/n. Step function — flat between observations.</div>
+      <div class="note">Spearman&gt;&gt;Pearson → real relationship but non-linear. Outliers distort Pearson, barely affect Spearman.</div>
     </div>
   </div>
 
-  <!-- ── EX 5.3-5.5 ── -->
-  <div class="section s-purple col2">
-    <div class="section-head">Ex 5.3-5.5 — Variance Matching + Stats by Hand + Proofs</div>
-    <div class="section-body" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+  <!-- MISSING VALUES -->
+  <div class="section s-red">
+    <div class="section-head">Missing Values — Investigating Missingness</div>
+    <div class="section-body">
+      <pre><code>mean(TitanicSurvival$age)          # → NA
+mean(TitanicSurvival$age,
+     na.rm=TRUE)                   # ignores NAs
+
+# Create missingness indicator
+TitanicSurvival$ageMissing &lt;-
+  is.na(TitanicSurvival$age)
+
+# Is missingness associated with class?
+tab_miss &lt;- table(
+  TitanicSurvival$ageMissing,
+  TitanicSurvival$passengerClass)
+# Proportion missing per class:
+round(prop.table(tab_miss, 2), 3)</code></pre>
+      <div class="rule"><strong>Key:</strong> If missingness correlates with another variable (MNAR), na.rm=TRUE biases your analysis. Always investigate before ignoring NAs.</div>
+    </div>
+  </div>
+
+  <!-- CORRELATION BY HAND -->
+  <div class="section s-navy col3">
+    <div class="section-head">Written Exercise — Correlation &amp; Regression by Hand: x={1,6,7,2,4}, y={2,14,13,5,6}</div>
+    <div class="section-body" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;">
       <div>
-        <p style="font-weight:700; margin-bottom:0.2rem;">Ex 5.3 — Variance matching</p>
-        <div class="ans">
-          a (1 to 1.5, tiny spread) → <strong>0.03</strong><br>
-          b (20 to 40, moderate) → <strong>50.62</strong><br>
-          c (−50 to 1293, huge) → <strong>201926.5</strong><br>
-          Large range → very large variance (squared!)
-        </div>
-        <p style="font-weight:700; margin:0.3rem 0 0.2rem;">Ex 5.4 — n=10, data in mm</p>
-        <div class="ans">
-          x̄ = 1600/10 = <strong>160 mm</strong><br>
-          s² = 6780/9 ≈ <strong>753.3 mm²</strong><br>
-          s = √753.3 ≈ <strong>27.4 mm</strong><br>
-          CV = 27.4/160 ≈ <strong>17.1%</strong><br>
-          Sorted median = (153+158)/2 = <strong>155.5 mm</strong><br>
-          Q1 = <strong>142 mm</strong> &nbsp; Q3 = <strong>185 mm</strong>
-        </div>
+        <p style="font-weight:700;margin-bottom:0.2rem;">Step 1: Means</p>
+        <div class="ans">x̄ = 20/5 = <strong>4</strong> &nbsp; ȳ = 40/5 = <strong>8</strong></div>
+        <p style="font-weight:700;margin:0.3rem 0 0.2rem;">Step 2: Deviations table</p>
+        <table>
+          <tr><th>xᵢ</th><th>yᵢ</th><th>xᵢ−x̄</th><th>(xᵢ−x̄)²</th><th>yᵢ−ȳ</th><th>(yᵢ−ȳ)²</th><th>product</th></tr>
+          <tr><td>1</td><td>2</td><td>−3</td><td>9</td><td>−6</td><td>36</td><td>18</td></tr>
+          <tr><td>6</td><td>14</td><td>2</td><td>4</td><td>6</td><td>36</td><td>12</td></tr>
+          <tr><td>7</td><td>13</td><td>3</td><td>9</td><td>5</td><td>25</td><td>15</td></tr>
+          <tr><td>2</td><td>5</td><td>−2</td><td>4</td><td>−3</td><td>9</td><td>6</td></tr>
+          <tr><td>4</td><td>6</td><td>0</td><td>0</td><td>−2</td><td>4</td><td>0</td></tr>
+          <tr><td><strong>Σ</strong></td><td></td><td>0</td><td><strong>26</strong></td><td>0</td><td><strong>110</strong></td><td><strong>51</strong></td></tr>
+        </table>
       </div>
       <div>
-        <p style="font-weight:700; margin-bottom:0.2rem;">Ex 5.5 — Proofs (yᵢ = axᵢ + b)</p>
-        <div class="ans">
-          <strong>Proof ȳ = ax̄ + b:</strong><br>
-          ȳ = (1/n)Σ(axᵢ+b) = a(1/n)Σxᵢ + b = ax̄ + b ✓
-        </div>
-        <div class="ans" style="margin-top:0.3rem;">
-          <strong>Proof sᵧ² = a²sₓ²:</strong><br>
-          yᵢ−ȳ = (axᵢ+b)−(ax̄+b) = a(xᵢ−x̄)<br>
-          (yᵢ−ȳ)² = a²(xᵢ−x̄)²<br>
-          sᵧ² = (1/(n−1))Σa²(xᵢ−x̄)² = a²sₓ² ✓<br>
-          <em>b cancels → vanishes from variance</em>
-        </div>
+        <p style="font-weight:700;margin-bottom:0.2rem;">Step 3: Variance &amp; SD</p>
+        <div class="ans">sₓ² = 26/4 = <strong>6.5</strong> &nbsp; sₓ ≈ <strong>2.550</strong><br>sᵧ² = 110/4 = <strong>27.5</strong> &nbsp; sᵧ ≈ <strong>5.244</strong></div>
+        <p style="font-weight:700;margin:0.3rem 0 0.2rem;">Step 4: Covariance</p>
+        <div class="formula">cov(X,Y) = 51/4 = <strong>12.75</strong></div>
+        <p style="font-weight:700;margin:0.3rem 0 0.2rem;">Step 5: Pearson's r</p>
+        <div class="formula">r = 12.75/(2.550×5.244) ≈ <strong>0.953</strong></div>
+        <div class="tip">Very strong positive linear relationship</div>
+      </div>
+      <div>
+        <p style="font-weight:700;margin-bottom:0.2rem;">Step 6: Regression line</p>
+        <div class="formula">b₁ = cov/sₓ² = 12.75/6.5 ≈ <strong>1.962</strong></div>
+        <div class="formula">b₀ = ȳ − b₁x̄ = 8−7.846 ≈ <strong>0.154</strong></div>
+        <div class="formula">ŷ = 0.154 + 1.962·x</div>
+        <div class="formula">R² = r² = 0.953² ≈ <strong>0.908</strong></div>
+        <div class="ans">Slope: +1 unit x → +1.96 units y<br>R²: model explains 91% of variance in y</div>
+        <pre style="margin-top:0.3rem;"><code>x &lt;- c(1,6,7,2,4)
+y &lt;- c(2,14,13,5,6)
+cor(x,y); cov(x,y)
+lm(y~x)</code></pre>
       </div>
     </div>
   </div>

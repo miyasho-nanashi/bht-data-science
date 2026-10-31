@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Statistical Computing Week 4 — Summary Statistics, Boxplots &amp; Matrices</title>
+<style>
+  :root {
+    --navy: #1e3a5f;
+    --blue: #2563eb;
+    --teal: #0f766e;
+    --purple: #7c3aed;
+    --amber: #b45309;
+    --red: #dc2626;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+    --code-bg: #0f172a;
+    --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 1.5rem;
+  }
+
+  /* Header */
+  .page-header {
+    background: var(--navy);
+    color: white;
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .page-header h1 { font-size: 1.5rem; margin-bottom: 0.3rem; }
+  .page-header .meta { color: #94a3b8; font-size: 0.9rem; display: flex; gap: 2rem; flex-wrap: wrap; }
+  .page-header .meta span::before { content: "· "; }
+  .page-header .meta span:first-child::before { content: ""; }
+
+  /* Section cards */
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 1.2rem;
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 0.7rem 1.2rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: white;
+  }
+  .section-body { padding: 1.2rem; }
+
+  .h-navy   { background: var(--navy); }
+  .h-blue   { background: var(--blue); }
+  .h-teal   { background: var(--teal); }
+  .h-purple { background: var(--purple); }
+  .h-amber  { background: var(--amber); }
+  .h-red    { background: var(--red); }
+
+  /* Code blocks */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  code {
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    background: #f1f5f9;
+    color: var(--red);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 0.87em;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  /* Inline comments in code */
+  .comment { color: #64748b; font-style: italic; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+  th { background: #f1f5f9; padding: 0.5rem 0.8rem; border: 1px solid #e2e8f0; text-align: left; font-weight: 600; }
+  td { padding: 0.45rem 0.8rem; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  /* Callouts */
+  .callout {
+    border-radius: 6px;
+    padding: 0.7rem 1rem;
+    margin: 0.8rem 0;
+    font-size: 0.9rem;
+  }
+  .callout-tip   { background: #f0fdf4; border-left: 4px solid #22c55e; }
+  .callout-warn  { background: #fefce8; border-left: 4px solid #eab308; }
+  .callout-info  { background: #eff6ff; border-left: 4px solid var(--blue); }
+  .callout-rule  { background: #faf5ff; border-left: 4px solid var(--purple); }
+
+  .callout strong { font-weight: 700; }
+
+  /* Typography */
+  h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--navy); }
+  h3 { font-size: 0.95rem; font-weight: 700; margin: 1rem 0 0.4rem; color: var(--text); }
+  p { margin: 0.5rem 0; }
+  ul, ol { margin: 0.5rem 0 0.5rem 1.4rem; }
+  li { margin-bottom: 0.2rem; }
+
+  strong { font-weight: 700; }
+
+  /* Formula display */
+  .formula {
+    background: #f8f0ff;
+    border: 1px solid #d8b4fe;
+    border-radius: 6px;
+    padding: 0.6rem 1rem;
+    font-family: 'SF Mono', monospace;
+    font-size: 0.9rem;
+    margin: 0.6rem 0;
+    text-align: center;
+  }
+
+  /* ASCII diagram */
+  .diagram {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.85rem;
+    margin: 0.8rem 0;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* Proof steps */
+  .proof {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 0.8rem 1rem;
+    font-family: 'SF Mono', monospace;
+    font-size: 0.88rem;
+    margin: 0.6rem 0;
+    line-height: 1.8;
+  }
+
+  /* Answer box */
+  .answer {
+    background: #f0fdf4;
+    border: 2px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 0.8rem 1.2rem;
+    margin: 0.8rem 0;
+  }
+  .answer .ans-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #16a34a;
+    margin-bottom: 0.3rem;
+  }
+
+  /* Section dividers */
+  hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+
+  /* Two-column layout */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Key concept highlight */
+  .key {
+    display: inline-block;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-weight: 600;
+    font-size: 0.87rem;
+  }
+
+  /* Worked example */
+  .example {
+    background: #f8fafc;
+    border-left: 4px solid var(--blue);
+    border-radius: 0 6px 6px 0;
+    padding: 0.8rem 1rem;
+    margin: 0.8rem 0;
+  }
+  .example .ex-label { font-size: 0.8rem; color: var(--blue); font-weight: 700; margin-bottom: 0.3rem; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Statistical Computing — Week 3</h1>
+  <div class="meta">
+    <span>Prof. Dr. Ulrike Grömping</span>
+    <span>BHT Berlin WiSe 2026/27</span>
+    <span>2026-10-21</span>
+    <span>Exercise 03: Summary Statistics &amp; Boxplots</span>
+    <span>Exercise 04: Dispersion, ECDF &amp; Matrices</span>
+  </div>
+</div>
+
+
+<!-- ── SETUP ── -->
+<div class="section">
+  <div class="section-header h-navy">Setup: Clearing the Environment</div>
+  <div class="section-body">
+    <pre><code>rm(list = ls(all.names = TRUE))</code></pre>
+    <p>Clears <strong>all</strong> objects from the global environment before starting — including hidden objects starting with <code>.</code>. Good practice at the top of every script.</p>
+    <pre><code>library(carData)       # load the package
+data(Prestige)         # load dataset into workspace
+?Prestige              # read the documentation</code></pre>
+    <p><strong>The Prestige dataset:</strong> 102 Canadian occupations (1971 census). Variables: <code>education</code>, <code>income</code>, <code>women</code>, <code>prestige</code> (all continuous), <code>census</code> (numeric but actually nominal!), <code>type</code> (categorical: <code>"bc"</code> blue collar / <code>"wc"</code> white collar / <code>"prof"</code> professional).</p>
+  </div>
+</div>
+
+
+<!-- ── SUMMARY STATISTICS ── -->
+<div class="section">
+  <div class="section-header h-blue">Summary Statistics for Numeric Variables</div>
+  <div class="section-body">
+
+    <table>
+      <tr><th>Function</th><th>What it computes</th><th>Units</th></tr>
+      <tr><td><code>mean(x)</code></td><td>Arithmetic mean x̄</td><td>Same as x</td></tr>
+      <tr><td><code>median(x)</code></td><td>Middle value</td><td>Same as x</td></tr>
+      <tr><td><code>sd(x)</code></td><td>Sample standard deviation sₓ</td><td>Same as x</td></tr>
+      <tr><td><code>var(x)</code></td><td>Sample variance sₓ²</td><td><strong>Units²</strong> (e.g. dollars²)</td></tr>
+      <tr><td><code>quantile(x, probs=0.25)</code></td><td>Specific quantile (here Q1)</td><td>Same as x</td></tr>
+    </table>
+
+    <div class="callout callout-warn">
+      <strong>SD vs Variance:</strong> SD is in the same units as the data — interpretable. Variance is in <em>squared</em> units — useful mathematically but hard to read. R uses the <strong>sample formula with n−1</strong> in the denominator.
+    </div>
+
+    <pre><code>mean(Prestige$income)
+median(Prestige$income)
+sd(Prestige$income)
+var(Prestige$income)
+sqrt(var(Prestige$income))     # == sd() — verify the relationship
+
+quantile(Prestige$income, probs = c(0.25, 0.75))  # Q1 and Q3</code></pre>
+
+    <h3>Logical Vectors as Numbers: Clever Counting</h3>
+    <p>In R, <code>TRUE = 1</code> and <code>FALSE = 0</code>. Arithmetic on logical vectors gives counts and proportions:</p>
+
+    <pre><code>q1 &lt;- quantile(Prestige$income, probs = 0.25)
+
+# How many incomes are below Q1?
+sum(Prestige$income &lt; q1)    # counts TRUEs (each TRUE = 1)
+
+# What proportion are below Q1?
+mean(Prestige$income &lt; q1)   # mean of 0/1 = proportion of TRUEs</code></pre>
+
+    <div class="callout callout-tip">
+      <strong>Expected ~25%</strong> below Q1 by definition. A slight deviation is normal with real discrete data (ties at the boundary).
+    </div>
+  </div>
+</div>
+
+
+<!-- ── MISSING VALUES ── -->
+<div class="section">
+  <div class="section-header h-teal">Missing Values (NA)</div>
+  <div class="section-body">
+
+    <pre><code>x &lt;- c(1:5, NA, 10:15, 100)
+
+is.na(x)       # logical vector: TRUE where x is NA
+!is.na(x)      # TRUE where x is NOT missing
+x[!is.na(x)]  # keep only non-missing values
+
+mean(x)                  # → NA  (ANY NA contaminates the result)
+mean(x, na.rm = TRUE)    # → ignores NA, computes mean of the rest
+mean(x[!is.na(x)])       # → identical; na.rm is just shorthand</code></pre>
+
+    <div class="callout callout-rule">
+      <strong>Rule:</strong> Any arithmetic on <code>NA</code> propagates <code>NA</code>. Always use <code>na.rm=TRUE</code> for summaries on real data. First check: <code>sum(is.na(x))</code>.
+    </div>
+  </div>
+</div>
+
+
+<!-- ── CATEGORICAL SUMMARIES ── -->
+<div class="section">
+  <div class="section-header h-purple">Summarising Categorical Variables</div>
+  <div class="section-body">
+
+    <pre><code>table(Prestige$type)                          # frequency table
+which.max(table(Prestige$type))               # mode (most common category)
+table(Prestige$type, useNA = "always")        # include NAs in count!
+addmargins(table(Prestige$type, useNA="always")) # add total
+prop.table(table(Prestige$type))             # relative frequencies
+
+# Find jobs where type is NA
+row.names(Prestige)[is.na(Prestige$type)]</code></pre>
+
+    <div class="callout callout-warn">
+      <strong>Gotcha:</strong> <code>census</code> is stored as a number but is actually a nominal variable (census codes have no meaningful order). Computing <code>median(Prestige$census)</code> gives a number — but the result is meaningless.
+    </div>
+
+    <h3>The <code>summary()</code> Command</h3>
+    <p><code>summary()</code> is a <strong>generic function</strong> — it adapts to the object type:</p>
+    <pre><code>summary(Prestige$income)  # numeric  → 6-number: Min/Q1/Median/Mean/Q3/Max
+summary(Prestige$type)    # factor   → frequency table + NA count
+summary(Prestige)         # data frame → per-column summary (each column's type)</code></pre>
+    <p>Great first step when exploring any new dataset.</p>
+  </div>
+</div>
+
+
+<!-- ── BOXPLOTS ── -->
+<div class="section">
+  <div class="section-header h-amber">Boxplots</div>
+  <div class="section-body">
+
+    <h3>Anatomy of a Boxplot</h3>
+    <div class="diagram">     outlier          ┌──────┬──────┐             • outlier
+       •     ├————————┤      │      ├————————┤    •
+             ↑        └──────┴──────┘         ↑
+       lower whisker  Q1   Median  Q3   upper whisker
+                       └—— IQR ——┘</div>
+
+    <ul>
+      <li><strong>Box:</strong> Q1 to Q3 (the interquartile range, IQR)</li>
+      <li><strong>Line in box:</strong> Median</li>
+      <li><strong>Whiskers:</strong> Extend to the furthest data point <em>within 1.5×IQR</em> of the box</li>
+      <li><strong>Points beyond whiskers:</strong> Outliers — plotted individually</li>
+    </ul>
+
+    <h3>R Code</h3>
+    <pre><code># Basic boxplot — formula syntax: response ~ grouping variable
+boxplot(prestige ~ type,
+        data = Prestige,
+        xlab = "job type",
+        col  = "lightblue")</code></pre>
+
+    <div class="callout callout-info">
+      <strong>Formula syntax:</strong> <code>prestige ~ type</code> means "prestige split by type". Read as "prestige <em>depends on</em> type". The <code>~</code> is used throughout R for model formulas.
+    </div>
+
+    <pre><code># Fix factor level ordering (natural ordinal order: bc &lt; wc &lt; prof)
+Prestige$type &lt;- factor(Prestige$type, levels = c("bc", "wc", "prof"))
+
+# varwidth=TRUE: box width proportional to group sample size
+boxplot(prestige ~ type,
+        data     = Prestige,
+        col      = "lightblue",
+        varwidth = TRUE)</code></pre>
+
+    <div class="callout callout-tip">
+      <strong>varwidth=TRUE</strong> draws narrow boxes for small groups — visually encodes sample size, preventing misleading comparisons when groups differ in size.
+    </div>
+  </div>
+</div>
+
+
+<!-- ── DISPERSION ── -->
+<div class="section">
+  <div class="section-header h-blue">Dispersion — Range, IQR, Variance, SD</div>
+  <div class="section-body">
+
+    <pre><code>range(Prestige$income)    # → c(min, max)
+IQR(Prestige$income)      # → Q3 - Q1
+
+var(x)    # s² = 1/(n-1) × Σ(xᵢ - x̄)²
+sd(x)     # s  = √s²</code></pre>
+
+    <h3>Computing from Definition</h3>
+    <pre><code>n    &lt;- length(Prestige$income)
+xbar &lt;- mean(Prestige$income)
+s2   &lt;- sum((Prestige$income - xbar)^2) / (n - 1)  # variance
+s    &lt;- sqrt(s2)                                      # SD</code></pre>
+
+    <h3>Linear Transformation Effects</h3>
+    <p>For <strong>yᵢ = a·xᵢ + b</strong>:</p>
+    <table>
+      <tr><th>Statistic</th><th>After transformation</th><th>Note</th></tr>
+      <tr><td>Mean ȳ</td><td>a·x̄ + b</td><td>b shifts it</td></tr>
+      <tr><td>Median</td><td>a·median(x) + b</td><td>b shifts it</td></tr>
+      <tr><td>SD sᵧ</td><td>|a|·sₓ</td><td>b has <strong>no effect</strong></td></tr>
+      <tr><td>Variance sᵧ²</td><td>a²·sₓ²</td><td>b has <strong>no effect</strong></td></tr>
+      <tr><td>IQR, Range</td><td>|a|·IQR(x), |a|·range(x)</td><td>b has <strong>no effect</strong></td></tr>
+    </table>
+
+    <div class="callout callout-rule">
+      <strong>Key insight:</strong> Adding a constant <em>shifts</em> the distribution but does NOT change spread. Multiplying by <em>a</em> scales everything. So b vanishes from all dispersion measures.
+    </div>
+
+    <h3>Min-Max Normalisation (scale to [0, 1])</h3>
+    <pre><code>a &lt;- 1 / (max(Prestige$income) - min(Prestige$income))
+b &lt;- -min(Prestige$income) / (max(Prestige$income) - min(Prestige$income))
+Prestige$income01 &lt;- a * Prestige$income + b
+range(Prestige$income01)   # → 0  1  ✓</code></pre>
+
+    <h3>Coefficient of Variation (CV)</h3>
+    <div class="formula">CV = sₓ / x̄ &nbsp; (dimensionless — relative measure of spread)</div>
+    <pre><code>cv &lt;- function(x) sd(x) / mean(x)
+cv(Prestige$income)     # original scale
+cv(Prestige$income01)   # normalised — CV changes because mean changes</code></pre>
+
+    <h3>The ±2 SD Rule</h3>
+    <pre><code>xbar &lt;- mean(Prestige$income)
+s    &lt;- sd(Prestige$income)
+
+in_range &lt;- Prestige$income &gt;= xbar - 2*s &amp; Prestige$income &lt;= xbar + 2*s
+sum(in_range)    # count
+mean(in_range)   # proportion — expect ~0.95 for bell-shaped data</code></pre>
+  </div>
+</div>
+
+
+<!-- ── DENSITY HISTOGRAM ── -->
+<div class="section">
+  <div class="section-header h-teal">Histogram with Probability Density</div>
+  <div class="section-body">
+
+    <pre><code># freq=FALSE: y-axis = probability density (not counts)
+hist(Prestige$income,
+     freq   = FALSE,
+     breaks = seq(0, 26000, 1000),
+     main   = "Prestige data: Income distribution",
+     xlab   = "Income in US$")</code></pre>
+
+    <h3>What is density?</h3>
+    <ul>
+      <li><strong>Total area</strong> of all bars = 1 (probability distribution)</li>
+      <li><strong>Area of one bar</strong> = relative frequency of that class = nᵢ/n</li>
+      <li>Since all bars have the same width w: <strong>density = (nᵢ/n) / w</strong></li>
+    </ul>
+
+    <div class="example">
+      <div class="ex-label">Example</div>
+      <p>If 25 of 102 occupations fall in the 3000–4000 income class (width = 1000):</p>
+      <p>density = (25/102) / 1000 = 0.000245 ≈ 2.45 × 10⁻⁴</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── ECDF ── -->
+<div class="section">
+  <div class="section-header h-purple">Empirical Cumulative Distribution Function (ECDF)</div>
+  <div class="section-body">
+
+    <div class="formula">F̂ₙ(x) = (number of observations ≤ x) / n</div>
+
+    <pre><code>plot(ecdf(Prestige$income),
+     do.points = FALSE,    # remove big dots at each step
+     verticals = TRUE)     # draw vertical lines at jumps</code></pre>
+
+    <h3>Reading an ECDF</h3>
+    <table>
+      <tr><th>ECDF shape</th><th>What it means</th></tr>
+      <tr><td>Steep rise in a region</td><td>Many values there (high density)</td></tr>
+      <tr><td>Flat region</td><td>Few values there (low density)</td></tr>
+      <tr><td>Symmetric S-shape</td><td>Roughly symmetric distribution</td></tr>
+      <tr><td>Steep early, then flat</td><td>Right-skewed (most values small, few large)</td></tr>
+    </table>
+
+    <div class="callout callout-info">
+      <strong>Income ECDF:</strong> rises steeply between 2000–10000, then shallow → <strong>right-skewed</strong>.<br>
+      <strong>Education ECDF:</strong> roughly symmetric S-shape → <strong>symmetric distribution</strong>.
+    </div>
+  </div>
+</div>
+
+
+<!-- ── MATRICES ── -->
+<div class="section">
+  <div class="section-header h-navy">Matrices in R</div>
+  <div class="section-body">
+
+    <h3>Creating Matrices</h3>
+    <pre><code># matrix() fills by COLUMN (default)
+M &lt;- matrix(1:6, nrow=2)
+#      [,1] [,2] [,3]
+# [1,]   1    3    5
+# [2,]   2    4    6
+
+# byrow=TRUE fills by ROW
+M &lt;- matrix(1:6, nrow=2, byrow=TRUE)
+#      [,1] [,2] [,3]
+# [1,]   1    2    3
+# [2,]   4    5    6
+
+dim(M)   # c(2, 3)  — 2 rows, 3 columns
+nrow(M)  # 2
+ncol(M)  # 3</code></pre>
+
+    <h3>Matrix Indexing: <code>M[row, col]</code></h3>
+    <pre><code>M[1, 3]          # row 1, col 3
+M[2, ]           # entire row 2 (leave col blank = all cols)
+M[, 3]           # entire column 3 (leave row blank = all rows)
+M[-2, ]          # drop row 2 (all other rows)
+M[, -1]          # drop column 1
+M[1:2, 1]        # rows 1-2, col 1
+M[2, c(1,3)]     # row 2, columns 1 and 3</code></pre>
+
+    <h3>Matrix Arithmetic</h3>
+    <table>
+      <tr><th>Operation</th><th>R syntax</th><th>Requirement</th></tr>
+      <tr><td>Element-wise add</td><td><code>A + B</code></td><td>Same dimensions</td></tr>
+      <tr><td>Scalar multiply</td><td><code>2 * A</code></td><td>Any matrix</td></tr>
+      <tr><td>Element-wise multiply</td><td><code>A * B</code></td><td>Same dimensions</td></tr>
+      <tr><td><strong>Matrix multiply</strong></td><td><code>A %*% C</code></td><td>A cols = C rows</td></tr>
+      <tr><td>Transpose</td><td><code>t(A)</code></td><td>Any matrix</td></tr>
+      <tr><td>Inverse</td><td><code>solve(D)</code></td><td>Square, invertible</td></tr>
+    </table>
+
+    <div class="callout callout-warn">
+      <strong>Matrix multiply rule:</strong> A (m×n) <code>%*%</code> C (n×p) → result is (m×p). The inner dimensions must match (n = n). Don't confuse <code>A*B</code> (elementwise) with <code>A%*%B</code> (true matrix product).
+    </div>
+
+    <pre><code>D &lt;- matrix(1:4, nrow=2)
+solve(D)           # D⁻¹
+solve(D) %*% D     # → identity matrix (1s on diagonal, 0s elsewhere)</code></pre>
+
+    <h3>Data Frame vs Matrix</h3>
+    <table>
+      <tr><th>Feature</th><th>Matrix</th><th>Data Frame</th></tr>
+      <tr><td>Element types</td><td>All must be same (numeric)</td><td>Columns can have mixed types</td></tr>
+      <tr><td>Subsetting</td><td><code>M[row, col]</code></td><td><code>df[row, col]</code>, <code>df$col</code>, <code>df[,"col"]</code></td></tr>
+      <tr><td>Use for</td><td>Linear algebra</td><td>Storing a dataset</td></tr>
+      <tr><td>Arithmetic</td><td><code>%*%</code>, <code>t()</code>, <code>solve()</code></td><td>Not designed for matrix math</td></tr>
+    </table>
+  </div>
+</div>
+
+
+<!-- ── WRITTEN EXERCISES ── -->
+<div class="section">
+  <div class="section-header h-amber">Written Exercise Answers</div>
+  <div class="section-body">
+
+    <h3>Exercise 3.1 — Linear Transformation of Mean and Median</h3>
+    <p>Formula: T_F = 1.8 × T_C + 32 &nbsp;|&nbsp; Given: mean = 15.2°C, median = 14.5°C</p>
+
+    <div class="answer">
+      <div class="ans-label">Answer</div>
+      <p><strong>Mean in °F:</strong> ȳ = 1.8 × 15.2 + 32 = 27.36 + 32 = <strong>59.36°F</strong></p>
+      <p><strong>Median in °F:</strong> mȳ = 1.8 × 14.5 + 32 = 26.1 + 32 = <strong>58.1°F</strong></p>
+      <p><strong>Why no original data needed:</strong> Both mean and median satisfy ȳ = a·x̄ + b exactly. Applying the linear transformation to the summary statistic gives the same result as computing it on all transformed values.</p>
+    </div>
+
+    <hr>
+
+    <h3>Exercise 3.2 — Boxplot by Hand (n=44 student estimates)</h3>
+    <p>Data sorted: 8, 9, 10,10,10,10,10,10, 11,11,11,11, 12,12, 13,13,13, 14,14,14, 15×8, 16,16,16, 17,17,17,17, 18,18, 20, 22, 25, 27, 35, 38, 40</p>
+
+    <div class="answer">
+      <div class="ans-label">Answer</div>
+      <p><strong>Median</strong> = average of 22nd and 23rd values = (15 + 15)/2 = <strong>15</strong></p>
+      <p><strong>Q1</strong> = median of lower 22 values = (11 + 11)/2 = <strong>11</strong></p>
+      <p><strong>Q3</strong> = median of upper 22 values = (17 + 17)/2 = <strong>17</strong></p>
+      <p><strong>IQR</strong> = 17 − 11 = <strong>6</strong></p>
+      <p><strong>Whisker boundaries:</strong> lower = Q1 − 1.5×6 = 11 − 9 = 2 → smallest data ≥ 2 → <strong>lower whisker = 8</strong></p>
+      <p>upper = Q3 + 1.5×6 = 17 + 9 = 26 → largest data ≤ 26 → <strong>upper whisker = 25</strong></p>
+      <p><strong>Outliers:</strong> 27, 35, 38, 40 (all beyond 25)</p>
+    </div>
+
+    <div class="diagram">   8                           25   27       35    38   40
+   |                            |    •        •     •    •
+   ├————————┌──────┬──────┐—————┤
+            11    15    17
+            Q1    M     Q3</div>
+
+    <hr>
+
+    <h3>Exercise 5.1 — Matrix Arithmetic</h3>
+    <p>A = [[3,5],[2,8]], &nbsp; B = [[-2,0],[5,-1]], &nbsp; C = [[5,0],[4,5]]</p>
+
+    <div class="answer">
+      <div class="ans-label">Answer</div>
+      <p><strong>A + B:</strong></p>
+      <div class="proof">[3+(-2)  5+0 ]   [1  5]
+[2+5     8+(-1)] = [7  7]</div>
+      <p><strong>3B:</strong></p>
+      <div class="proof">3 × [[-2,0],[5,-1]] = [[-6,0],[15,-3]]</div>
+      <p><strong>AC</strong> (2×2 matrix multiply):</p>
+      <div class="proof">AC[1,1] = 3×5 + 5×4 = 15 + 20 = 35
+AC[1,2] = 3×0 + 5×5 =  0 + 25 = 25
+AC[2,1] = 2×5 + 8×4 = 10 + 32 = 42
+AC[2,2] = 2×0 + 8×5 =  0 + 40 = 40
+
+AC = [[35, 25], [42, 40]]</div>
+    </div>
+
+    <hr>
+
+    <h3>Exercise 5.2 — ECDF by Hand (n=12)</h3>
+    <p>Data sorted: 172, 172, 173, 174, 178, 180, 180, 181, 182, 186, 186, 196</p>
+
+    <div class="answer">
+      <div class="ans-label">F̂₁₂(x) = count(obs ≤ x) / 12</div>
+      <table>
+        <tr><th>x</th><th>Count ≤ x</th><th>F̂₁₂(x)</th></tr>
+        <tr><td>172</td><td>2</td><td>2/12 = 0.167</td></tr>
+        <tr><td>173</td><td>3</td><td>3/12 = 0.250</td></tr>
+        <tr><td>174</td><td>4</td><td>4/12 = 0.333</td></tr>
+        <tr><td>178</td><td>5</td><td>5/12 = 0.417</td></tr>
+        <tr><td>180</td><td>7</td><td>7/12 = 0.583</td></tr>
+        <tr><td>181</td><td>8</td><td>8/12 = 0.667</td></tr>
+        <tr><td>182</td><td>9</td><td>9/12 = 0.750</td></tr>
+        <tr><td>186</td><td>11</td><td>11/12 = 0.917</td></tr>
+        <tr><td>196</td><td>12</td><td>12/12 = 1.000</td></tr>
+      </table>
+      <p>ECDF is a step function: flat between jumps, jumps at each observed value. Jump size = (# obs with that value) / n.</p>
+    </div>
+
+    <hr>
+
+    <h3>Exercise 5.3 — Variance Matching</h3>
+    <div class="answer">
+      <div class="ans-label">Answer</div>
+      <table>
+        <tr><th>Variable</th><th>Data range</th><th>Variance</th></tr>
+        <tr><td>a</td><td>1, 1.1, 1.2, 1.3, 1.4, 1.5 — tiny spread</td><td><strong>0.03</strong></td></tr>
+        <tr><td>b</td><td>20, 22, 24, ..., 40 — moderate spread (~20 units)</td><td><strong>50.62</strong></td></tr>
+        <tr><td>c</td><td>−50, 20, ..., 1293 — enormous spread (&gt;1000 units)</td><td><strong>201926.5</strong></td></tr>
+      </table>
+      <p>Variance is the average <em>squared</em> deviation — if the range is large, variance grows very fast.</p>
+    </div>
+
+    <hr>
+
+    <h3>Exercise 5.4 — Descriptive Statistics by Hand (n=10, in mm)</h3>
+    <p>Data: 185, 148, 172, 126, 197, 198, 121, 158, 153, 142</p>
+
+    <div class="answer">
+      <div class="ans-label">Answer</div>
+      <p><strong>Mean:</strong> x̄ = 1600/10 = <strong>160 mm</strong></p>
+      <table>
+        <tr><th>xᵢ</th><th>xᵢ − 160</th><th>(xᵢ − 160)²</th></tr>
+        <tr><td>185</td><td>25</td><td>625</td></tr>
+        <tr><td>148</td><td>−12</td><td>144</td></tr>
+        <tr><td>172</td><td>12</td><td>144</td></tr>
+        <tr><td>126</td><td>−34</td><td>1156</td></tr>
+        <tr><td>197</td><td>37</td><td>1369</td></tr>
+        <tr><td>198</td><td>38</td><td>1444</td></tr>
+        <tr><td>121</td><td>−39</td><td>1521</td></tr>
+        <tr><td>158</td><td>−2</td><td>4</td></tr>
+        <tr><td>153</td><td>−7</td><td>49</td></tr>
+        <tr><td>142</td><td>−18</td><td>324</td></tr>
+        <tr><td><strong>Sum</strong></td><td>0 ✓</td><td><strong>6780</strong></td></tr>
+      </table>
+      <p><strong>s²</strong> = 6780 / (10−1) = 6780/9 ≈ <strong>753.3 mm²</strong></p>
+      <p><strong>s</strong> = √753.3 ≈ <strong>27.4 mm</strong></p>
+      <p><strong>CV</strong> = 27.4 / 160 ≈ <strong>17.1%</strong></p>
+      <p>Sorted: 121, 126, 142, 148, 153, 158, 172, 185, 197, 198</p>
+      <p><strong>Median</strong> = (153 + 158)/2 = <strong>155.5 mm</strong></p>
+      <p><strong>Q1</strong> = median of {121,126,142,148,153} = <strong>142 mm</strong></p>
+      <p><strong>Q3</strong> = median of {158,172,185,197,198} = <strong>185 mm</strong></p>
+    </div>
+
+    <hr>
+
+    <h3>Exercise 5.5 — Linear Transformation Proofs</h3>
+    <div class="answer">
+      <div class="ans-label">Proof a: ȳ = ax̄ + b</div>
+      <div class="proof">ȳ = (1/n) Σᵢ yᵢ
+   = (1/n) Σᵢ (axᵢ + b)
+   = (1/n)(a Σᵢ xᵢ + nb)
+   = a·(1/n)Σᵢ xᵢ + b
+   = ax̄ + b  ✓</div>
+    </div>
+    <div class="answer">
+      <div class="ans-label">Proof b: sᵧ² = a²sₓ²</div>
+      <div class="proof">Step 1 — one deviation:
+(yᵢ − ȳ)² = (axᵢ + b − (ax̄ + b))²
+           = (a(xᵢ − x̄))²
+           = a²(xᵢ − x̄)²
+
+Step 2 — sum over all i:
+sᵧ² = (1/(n−1)) Σᵢ (yᵢ − ȳ)²
+    = (1/(n−1)) Σᵢ a²(xᵢ − x̄)²
+    = a² · (1/(n−1)) Σᵢ (xᵢ − x̄)²
+    = a²sₓ²  ✓
+
+Key: b cancels in (yᵢ − ȳ), so it disappears from variance.</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── READING MATERIAL ── -->
+<div class="section">
+  <div class="section-header h-teal">Part 15: Lecture Reading — Describing Univariate Continuous Data (Grömping, 2026-10-21)</div>
+  <div class="section-body">
+    <p><em>Reading material accompanying week 3: extends the exercise content with the <code>swiss</code> dataset, advanced visualisation techniques (KDE, strip charts), transformations, and skewness/kurtosis.</em></p>
+  </div>
+</div>
+
+<!-- 15.1 swiss dataset -->
+<div class="section">
+  <div class="section-header h-navy">15.1 The swiss Dataset</div>
+  <div class="section-body">
+    <pre><code>data(swiss)
+?swiss
+str(swiss)</code></pre>
+    <p><strong>47 Swiss provinces (1888 census)</strong>. Row names are province names.</p>
+    <table>
+      <tr><th>Variable</th><th>Description</th></tr>
+      <tr><td><code>Fertility</code></td><td>Standardised fertility measure (key variable in this reading)</td></tr>
+      <tr><td><code>Agriculture</code></td><td>% males involved in agriculture</td></tr>
+      <tr><td><code>Examination</code></td><td>% draftees receiving highest army examination mark</td></tr>
+      <tr><td><code>Education</code></td><td>% education beyond primary school</td></tr>
+      <tr><td><code>Catholic</code></td><td>% Catholic (vs Protestant)</td></tr>
+      <tr><td><code>Infant.Mortality</code></td><td>Infant mortality per 1000 live births</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 15.2 Quantiles -->
+<div class="section">
+  <div class="section-header h-blue">15.2 Quantiles and the quantile() Function</div>
+  <div class="section-body">
+    <p>The <strong>p-th quantile</strong> is the value below which p × 100% of the data falls.</p>
+    <pre><code>sort(swiss$Fertility)       # see ordered data
+
+# Default: 0%, 25%, 50%, 75%, 100%
+quantile(swiss$Fertility)
+
+# Any specific quantile
+quantile(swiss$Fertility, probs = 0.3)            # 30th percentile
+quantile(swiss$Fertility, probs = c(0.1, 0.9))   # 10th and 90th
+
+# Tukey's five-number summary (uses hinges, slightly different from type=7)
+fivenum(swiss$Fertility)</code></pre>
+    <div class="callout callout-info">
+      <strong>Nine quantile types:</strong> R's <code>quantile()</code> has 9 interpolation methods (<code>type=1</code> to <code>type=9</code>). Default is <code>type=7</code>. Specify with <code>quantile(x, probs=0.25, type=6)</code>. <code>fivenum()</code> uses Tukey hinges (different formula, same idea).
+    </div>
+  </div>
+</div>
+
+<!-- 15.3 bxp -->
+<div class="section">
+  <div class="section-header h-purple">15.3 Boxplot from a Stored Object — bxp()</div>
+  <div class="section-body">
+    <pre><code># Standard boxplot
+boxplot(swiss$Fertility, main = "Swiss Fertility")
+
+# Store without plotting, then draw with bxp()
+bp &lt;- boxplot(swiss$Fertility, plot = FALSE)
+bxp(bp, main = "Swiss Fertility via bxp()")</code></pre>
+    <p><code>bxp()</code> draws a boxplot from the list object returned by <code>boxplot(..., plot=FALSE)</code>. Useful when you want to fine-tune the cosmetics programmatically.</p>
+  </div>
+</div>
+
+<!-- 15.4 Histogram -->
+<div class="section">
+  <div class="section-header h-amber">15.4 Histogram Revisited — nclass</div>
+  <div class="section-body">
+    <pre><code>hist(swiss$Fertility)               # frequency count (default)
+hist(swiss$Fertility, freq = FALSE) # probability density (area = 1)
+hist(swiss$Fertility,
+     freq   = FALSE,
+     nclass = 10,                   # suggest number of bins
+     main   = "Fertility distribution",
+     xlab   = "Fertility")</code></pre>
+    <div class="callout callout-info">
+      <code>nclass</code> <em>suggests</em> the number of bins — R may choose a nearby value for clean breaks. Alternative to <code>breaks</code>.
+    </div>
+  </div>
+</div>
+
+<!-- 15.5 KDE -->
+<div class="section">
+  <div class="section-header h-blue">15.5 Kernel Density Estimates (KDE)</div>
+  <div class="section-body">
+    <p>A <strong>KDE</strong> is a smooth curve fitted to the data — like a smoothed histogram. It estimates the probability density of the underlying distribution.</p>
+    <pre><code>d &lt;- density(swiss$Fertility)        # compute KDE
+plot(d, main = "KDE of Fertility")   # plot the smooth curve
+
+# Add filled area under the curve (semi-transparent blue)
+polygon(d, col = rgb(0.5, 0.7, 1, 0.4))
+
+# Overlay KDE on histogram (both must use freq=FALSE for same scale)
+hist(swiss$Fertility, freq = FALSE, main = "Fertility")
+lines(density(swiss$Fertility), col = "blue", lwd = 2)</code></pre>
+    <h3>Bandwidth Control — the adjust Parameter</h3>
+    <pre><code>plot(density(swiss$Fertility, adjust = 0.5))  # under-smoothed: spiky
+plot(density(swiss$Fertility, adjust = 2))    # over-smoothed: blurry</code></pre>
+    <div class="callout callout-rule">
+      <code>adjust</code> multiplies the default bandwidth. Values &lt; 1 give more detail (more wiggly); values &gt; 1 give more smoothing (less wiggly). Default <code>adjust=1</code> is a good starting point.
+    </div>
+  </div>
+</div>
+
+<!-- 15.6 Stripchart + Rug -->
+<div class="section">
+  <div class="section-header h-teal">15.6 Individual Data Points — stripchart() and rug()</div>
+  <div class="section-body">
+    <div class="two-col">
+      <div>
+        <h3>Strip Chart</h3>
+        <pre><code>stripchart(swiss$Fertility,
+           method = "jitter",   # jitter separates overlaps
+           main   = "Fertility stripchart",
+           xlab   = "Fertility")</code></pre>
+        <p>Plots every observation as a point along a 1D axis. <code>method="jitter"</code> adds random vertical noise to separate overlapping points.</p>
+      </div>
+      <div>
+        <h3>Rug</h3>
+        <pre><code># After hist() or plot(density(...))
+rug(swiss$Fertility)  # tick marks at each data point</code></pre>
+        <p><code>rug()</code> adds vertical tick marks along the x-axis at each observation. Shows where data actually falls — useful to spot gaps or clusters that smooth plots obscure.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 15.7 Location -->
+<div class="section">
+  <div class="section-header h-navy">15.7 Location Statistics</div>
+  <div class="section-body">
+    <table>
+      <tr><th>Statistic</th><th>R code</th><th>Notes</th></tr>
+      <tr><td>Mean</td><td><code>mean(x)</code></td><td>Sensitive to outliers</td></tr>
+      <tr><td>Median</td><td><code>median(x)</code></td><td>Robust — middle value</td></tr>
+      <tr><td>Mode (estimated)</td><td><code>d$x[which.max(d$y)]</code></td><td>Peak of the KDE; <code>d &lt;- density(x)</code></td></tr>
+      <tr><td>Trimmed mean</td><td><code>mean(x, trim=0.1)</code></td><td>Remove 10% from each end</td></tr>
+    </table>
+    <pre><code>mean(swiss$Fertility)
+median(swiss$Fertility)
+
+# Estimated mode: x-value at the peak of the density curve
+d &lt;- density(swiss$Fertility)
+d$x[which.max(d$y)]</code></pre>
+  </div>
+</div>
+
+<!-- 15.8 Dispersion -->
+<div class="section">
+  <div class="section-header h-red">15.8 Dispersion Statistics</div>
+  <div class="section-body">
+    <table>
+      <tr><th>Statistic</th><th>R code</th><th>Notes</th></tr>
+      <tr><td>Range</td><td><code>range(x)</code></td><td>Returns <code>c(min, max)</code></td></tr>
+      <tr><td>IQR</td><td><code>IQR(x)</code></td><td>Q3 − Q1</td></tr>
+      <tr><td>MAD</td><td><code>mad(x)</code></td><td>Median |deviation| × 1.4826</td></tr>
+      <tr><td>Sample SD</td><td><code>sd(x)</code></td><td>√(Σ(xᵢ−x̄)²/(n−1))</td></tr>
+      <tr><td>Sample variance</td><td><code>var(x)</code></td><td>sd²</td></tr>
+      <tr><td>CV</td><td><code>sd(x)/mean(x)</code></td><td>Dimensionless, relative spread</td></tr>
+    </table>
+    <pre><code>range(swiss$Fertility)
+IQR(swiss$Fertility)
+mad(swiss$Fertility)      # robust alternative to sd
+sd(swiss$Fertility)
+sd(swiss$Fertility) / mean(swiss$Fertility)   # CV</code></pre>
+    <div class="callout callout-info">
+      <strong>MAD (Median Absolute Deviation):</strong> MAD = median(|xᵢ − median(x)|) × 1.4826 &nbsp; The factor 1.4826 scales it to be comparable to SD for normally distributed data. MAD is more robust to outliers than even the IQR.
+    </div>
+  </div>
+</div>
+
+<!-- 15.9 Transformations -->
+<div class="section">
+  <div class="section-header h-purple">15.9 Transformations</div>
+  <div class="section-body">
+
+    <h3>Proportional &amp; Linear</h3>
+    <pre><code># Proportional: scale to [0,1]
+swiss$FertProp &lt;- swiss$Fertility / max(swiss$Fertility)
+
+# Centering: mean → 0, SD unchanged
+center &lt;- swiss$Fertility - mean(swiss$Fertility)
+
+# Standardisation (z-score): mean = 0, SD = 1
+zscores &lt;- scale(swiss$Fertility)
+mean(zscores); sd(zscores)</code></pre>
+
+    <h3>Power Transformations — Symmetrising Right-Skewed Data</h3>
+    <p>For right-skewed data, a power p &lt; 1 compresses large values relative to small ones, reducing skewness.</p>
+    <table>
+      <tr><th>Transform</th><th>R code</th><th>Use when</th></tr>
+      <tr><td>Log</td><td><code>log(x)</code></td><td>Multiplicative data, wide range</td></tr>
+      <tr><td>Square root</td><td><code>sqrt(x)</code></td><td>Count data, moderate skew</td></tr>
+      <tr><td>Reciprocal</td><td><code>1/x</code></td><td>Very strong right skew</td></tr>
+    </table>
+    <pre><code>hist(swiss$Fertility, freq = FALSE, main = "Original")
+hist(log(swiss$Fertility), freq = FALSE, main = "Log-transformed")
+hist(sqrt(swiss$Fertility), freq = FALSE, main = "Square root")</code></pre>
+
+    <h3>Geometric Mean and Log Transform</h3>
+    <div class="formula">GM = exp(mean(log(x))) = (x₁ × x₂ × … × xₙ)^(1/n)</div>
+    <pre><code>exp(mean(log(swiss$Fertility)))   # geometric mean</code></pre>
+    <div class="callout callout-tip">
+      <strong>Fraud/risk analogy:</strong> Transaction amounts at eBay span many orders of magnitude (a $2 sticker vs a $20,000 watch). The geometric mean is more meaningful than the arithmetic mean for such multiplicative data — it gives the "typical" transaction after log-scaling, robust to the extreme high-value outliers.
+    </div>
+  </div>
+</div>
+
+<!-- 15.10 Skewness -->
+<div class="section">
+  <div class="section-header h-amber">15.10 Skewness</div>
+  <div class="section-body">
+    <table>
+      <tr><th>Skew direction</th><th>Shape</th><th>Mean vs Median</th><th>g value</th></tr>
+      <tr><td>Right (positive)</td><td>Long right tail, mass on left</td><td>Mean &gt; Median</td><td>g &gt; 0</td></tr>
+      <tr><td>Left (negative)</td><td>Long left tail, mass on right</td><td>Mean &lt; Median</td><td>g &lt; 0</td></tr>
+      <tr><td>Symmetric</td><td>Both tails roughly equal</td><td>Mean ≈ Median</td><td>g ≈ 0</td></tr>
+    </table>
+
+    <h3>g Statistic (Sample Skewness)</h3>
+    <div class="formula">g = [n / ((n−1)(n−2))] × Σᵢ [(xᵢ − x̄) / sₓ]³</div>
+    <pre><code>library(e1071)
+skewness(swiss$Fertility)
+
+# Or compute manually:
+n &lt;- length(swiss$Fertility)
+z &lt;- (swiss$Fertility - mean(swiss$Fertility)) / sd(swiss$Fertility)
+g &lt;- n / ((n-1) * (n-2)) * sum(z^3)</code></pre>
+    <div class="callout callout-rule">
+      |g| &lt; 0.5 → roughly symmetric &nbsp;|&nbsp; |g| &gt; 1 → strong skewness
+    </div>
+
+    <h3>Symmetry Plot</h3>
+    <p>Plots upper deviations from the median against lower deviations. Points on the 45° diagonal → symmetric. Points <strong>above</strong> the line → right skew; <strong>below</strong> → left skew.</p>
+    <pre><code>symplot &lt;- function(x, main = "Symmetry plot", ...) {
+  x     &lt;- sort(x[!is.na(x)])
+  m     &lt;- median(x)
+  n     &lt;- length(x)
+  upper &lt;- x[ceiling(n/2 + 1):n] - m
+  lower &lt;- m - x[1:floor(n/2)]
+  upper &lt;- rev(upper)
+  lower &lt;- lower[1:length(upper)]
+  plot(lower, upper, asp = 1,
+       xlab = "distance below median",
+       ylab = "distance above median",
+       main = main, ...)
+  abline(0, 1, col = "red")
+}
+
+symplot(swiss$Fertility)</code></pre>
+  </div>
+</div>
+
+<!-- 15.11 Kurtosis -->
+<div class="section">
+  <div class="section-header h-red">15.11 Kurtosis</div>
+  <div class="section-body">
+    <p>Kurtosis measures how heavy or light the tails are compared to a normal distribution.</p>
+    <table>
+      <tr><th>Excess kurtosis</th><th>Tail weight</th><th>Term</th></tr>
+      <tr><td>= 0</td><td>Normal tails</td><td>Mesokurtic</td></tr>
+      <tr><td>&gt; 0</td><td>Heavier than normal — more outlier-prone</td><td>Leptokurtic</td></tr>
+      <tr><td>&lt; 0</td><td>Lighter than normal — fewer outliers</td><td>Platykurtic</td></tr>
+    </table>
+    <pre><code>library(e1071)
+kurtosis(swiss$Fertility)   # excess kurtosis (normal = 0)</code></pre>
+    <div class="callout callout-warn">
+      <strong>Practical note:</strong> Skewness and kurtosis statistics are sensitive to outliers and need large n to be reliable. For the sample sizes typical in this course, visualisation (histogram, KDE, symmetry plot) is more informative than the numbers alone.
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

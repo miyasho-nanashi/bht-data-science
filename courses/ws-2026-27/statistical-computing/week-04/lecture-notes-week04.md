@@ -1,587 +1,366 @@
-# Statistical Computing — Week 4: Summary Statistics, Boxplots & Matrices
+# Statistical Computing — Week 4: Jointly Summarising Two Variables
 
 **Course:** Statistical Computing | **Lecturer:** Prof. Dr. Ulrike Grömping  
-**Date:** 2026-10-28 (Week 4 — exercise session 2)  
-**Exercises covered:** Exercise 03 (Summary Statistics & Boxplots) + Exercise 04 (Dispersion & Matrices)
+**Date:** 2026-10-28 (Week 4 — exercise session 3)  
+**Exercise covered:** Exercise 05 (Jointly summarising two variables)
 
 ---
 
-## Setup: Clearing the Environment
+## Setup
 
 ```r
 rm(list = ls(all.names = TRUE))
+library(carData)
+data(TitanicSurvival)
 ```
 
-This clears **all** objects from the global environment before starting — including hidden objects starting with `.`. Good practice at the top of every script to ensure you're working with a clean slate (no leftover variables from a previous session).
+`rm(list = ls(all.names = TRUE))` — clears **all** objects from the global environment (including hidden `.` objects). Essential at the start of each script so you're never accidentally using a variable from a previous session.
 
 ---
 
-## Part 1: The Prestige Dataset
+## Part 1: Contingency Tables (Two Categorical Variables)
+
+### The TitanicSurvival Dataset
 
 ```r
-library(carData)       # load the package
-data(Prestige)         # load the dataset into the workspace
-?Prestige              # read the documentation
+?TitanicSurvival     # read documentation
+summary(TitanicSurvival)
 ```
 
-The Prestige dataset: 102 Canadian occupations (1971 census), with variables:
-- `education` — avg years of education (continuous)
-- `income` — avg income in dollars (continuous)
-- `women` — % female workers (continuous)
-- `prestige` — Pineo-Porter prestige score (continuous)
-- `census` — Census occupational code (numeric, but actually nominal!)
-- `type` — occupation type: `"bc"` (blue collar), `"wc"` (white collar), `"prof"` (professional) — categorical
+Variables: `survived` (yes/no), `sex` (female/male), `passengerClass` (1st/2nd/3rd), `age` (continuous, has NAs).
+
+**Plausibility check via `summary()`:** does the class distribution look reasonable? Are the proportions consistent with historical records? (~32% survived, 1st class ~25% of passengers, etc.)
+
+### Building Contingency Tables
 
 ```r
-dim(Prestige)     # 102 rows, 6 columns
-names(Prestige)   # variable names
-str(Prestige)     # types + first values per column
+# One-way: how many survived vs died?
+tab_surv <- table(TitanicSurvival$survived)
+prop.table(tab_surv)   # relative frequencies
+
+# Two-way contingency table
+# dnn = "dimension names" labels the rows and columns
+tab <- table(TitanicSurvival$survived,
+             TitanicSurvival$passengerClass,
+             dnn = c("Survived", "Class"))
+tab
+```
+
+### Three Types of Relative Frequency
+
+```r
+# Overall: what proportion of ALL passengers are in each cell?
+round(prop.table(tab), 3)
+
+# Row %: conditioned on survival (rows sum to 1)
+round(prop.table(tab, margin = 1), 3)
+
+# Column %: conditioned on class (columns sum to 1)
+round(prop.table(tab, margin = 2), 3)
+```
+
+**Which margin to use?**
+
+Depends on which variable is the "cause" (explanatory) and which is the "effect" (response):
+
+- **"Did passenger class affect survival chances?"** → Condition on class → `margin=2` (column %)
+- **"Of survivors, where did they come from?"** → Condition on survival → `margin=1` (row %)
+
+### Reading the Four Key Questions
+
+Using column percentages (class → survival direction):
+
+| Question | Where to look | Answer |
+|----------|--------------|--------|
+| i) Proportion who were 1st class AND survived | Overall table (no margin) | Cell [yes, 1st] / total |
+| ii) Of 1st class, proportion survived | Column % for 1st class | `prop.table(tab, 2)[yes, 1st]` |
+| iii) Of 3rd class, proportion survived | Column % for 3rd class | `prop.table(tab, 2)[yes, 3rd]` |
+| iv) Of survivors, proportion were 3rd class | Row % for "yes" row | `prop.table(tab, 1)[yes, 3rd]` |
+
+> **Key concept:** iii) and iv) are different questions answered by different margins. "What fraction of 3rd class survived?" ≠ "What fraction of survivors were 3rd class?" — this is conditional probability in action.
+
+Typical results (approximately):
+- 1st class survival rate: ~62% survived
+- 3rd class survival rate: ~25% survived
+- Of those who survived: ~32% were 3rd class
+
+---
+
+## Part 2: Bar Charts for Two Categorical Variables
+
+```r
+# Single variable
+barplot(table(TitanicSurvival$survived),
+        main = "Titanic survival",
+        ylab = "Frequency")
+
+# Two variables — stacked (default)
+barplot(table(TitanicSurvival$survived, TitanicSurvival$passengerClass),
+        main  = "Titanic: survival by class",
+        xlab  = "Passenger class",
+        ylab  = "Frequency",
+        legend = TRUE)
+
+# beside=TRUE → grouped (side by side)
+barplot(table(TitanicSurvival$survived, TitanicSurvival$passengerClass),
+        beside = TRUE,
+        legend = TRUE,
+        main   = "Titanic: survival by class",
+        xlab   = "Passenger class",
+        ylab   = "Frequency")
+```
+
+### Effect of Variable Order in `table()`
+
+```r
+# survived first → bars represent classes, split by survival
+table(TitanicSurvival$survived, TitanicSurvival$passengerClass)
+# → 3 groups (1st/2nd/3rd), each bar split survived/not
+
+# passengerClass first → bars represent survived/not, split by class
+table(TitanicSurvival$passengerClass, TitanicSurvival$survived)
+# → 2 groups (no/yes), each bar split by class
+```
+
+The first variable in `table()` becomes the **rows**, which are the **bar segments**. The second becomes the **columns**, which become the **bar groups** on the x-axis.
+
+### Relative Frequency Bar Charts (Two Key Variants)
+
+**Variant 1: Relative survival within each class** (column %, class on x-axis)
+
+Answers: "Within each class, what fraction survived vs died?"
+
+```r
+# Use column proportions: prop.table(tab, margin=2)
+tab2 <- table(TitanicSurvival$survived, TitanicSurvival$passengerClass)
+col_props <- prop.table(tab2, margin = 2)
+
+barplot(col_props,
+        beside = TRUE,
+        legend = TRUE,
+        main   = "titanic data: passenger survival",
+        xlab   = "passenger class",
+        ylab   = "relative frequencies",
+        args.legend = list(title = "Survival"))
+```
+
+**Variant 2: Class composition within survival groups** (row %, survival on x-axis)
+
+Answers: "Of those who survived/died, what class distribution did they have?"
+
+```r
+# Use row proportions: prop.table(tab, margin=1)
+tab3 <- table(TitanicSurvival$passengerClass, TitanicSurvival$survived)
+row_props <- prop.table(tab3, margin = 2)
+
+barplot(row_props,
+        beside = TRUE,
+        legend = TRUE,
+        main   = "titanic data: passenger survival",
+        xlab   = "passenger class",
+        ylab   = "relative frequencies",
+        args.legend = list(title = "Survival"))
 ```
 
 ---
 
-## Part 2: Summary Statistics for Numeric Variables
+## Part 3: Qualitative + Quantitative — `tapply()`
 
-### Core Functions
-
-| Function | What it computes | Units |
-|----------|-----------------|-------|
-| `mean(x)` | Arithmetic mean x̄ | Same as x |
-| `median(x)` | Middle value | Same as x |
-| `sd(x)` | Sample standard deviation sₓ | Same as x |
-| `var(x)` | Sample variance sₓ² | Units² (e.g. dollars²) |
-| `quantile(x, probs=0.25)` | Specific quantile | Same as x |
-
-> **SD vs Variance:** The standard deviation (sd) is in the same units as the data and is therefore much more interpretable. The variance is in squared units — useful mathematically but hard to interpret directly. Note: R uses the **sample** formula with n−1 in the denominator.
+The tool for computing a statistic on a quantitative variable **split by** a categorical variable.
 
 ```r
-mean(Prestige$income)
-median(Prestige$income)
-sd(Prestige$income)
-var(Prestige$income)
-sqrt(var(Prestige$income))      # same as sd() — confirms the relationship
+library(carData)
+data(Prestige)
 
-# Specific quantiles
-quantile(Prestige$income, probs = c(0.25, 0.75))  # Q1 and Q3
+# Read as: "apply median() to income, split by type"
+tapply(Prestige$income, INDEX = Prestige$type, FUN = median)
+
+# Other summary functions work the same way
+tapply(Prestige$income, INDEX = Prestige$type, FUN = mean)
+tapply(Prestige$income, INDEX = Prestige$type, FUN = sd)
+
+# Pass extra arguments to the function (after FUN=)
+tapply(Prestige$income, INDEX = Prestige$type, FUN = mean, trim = 0.1)
+
+# Q1 and Q3 per group (quantile returns 2 values → list output)
+tapply(Prestige$income, INDEX = Prestige$type,
+       FUN = quantile, probs = c(0.25, 0.75))
 ```
 
-### Logical Vectors as Numbers: Clever Counting
+### Trimmed Mean
 
-In R, `TRUE = 1` and `FALSE = 0`. This means you can use arithmetic on logical vectors:
+`mean(x, trim = 0.1)` — removes the lowest 10% and highest 10% of values before computing the mean. Robust to extreme outliers. Useful when a few very high incomes (e.g. top executives) would pull the regular mean upward.
+
+**When trimmed mean ≪ regular mean:** indicates outliers or right-skew pulling the mean up.
 
 ```r
-# How many incomes are below Q1?
-sum(Prestige$income < quantile(Prestige$income, probs = 0.25))
-# → counts the TRUEs (each TRUE = 1)
-
-# What proportion are below Q1?
-mean(Prestige$income < quantile(Prestige$income, probs = 0.25))
-# → mean of 0s and 1s = proportion of TRUEs
-```
-
-You'd expect ~25% below Q1 by definition. Slight deviation is normal with real data.
-
----
-
-## Part 3: Missing Values (NA)
-
-```r
-x <- c(1:5, NA, 10:15, 100)
-
-is.na(x)       # logical vector: TRUE where x is NA
-!is.na(x)      # TRUE where x is NOT NA
-x[!is.na(x)]   # remove NAs: keep only non-missing values
-
-# Functions behave differently with NAs:
-mean(x)                  # → NA (contaminated by NA)
-mean(x, na.rm = TRUE)    # → ignores NA, computes mean of the rest
-mean(x[!is.na(x)])       # → identical result; na.rm is just shorthand
-```
-
-> **Rule:** Any arithmetic on NA propagates NA. Always use `na.rm=TRUE` when summarising data that may have missing values. Check for NAs first with `sum(is.na(x))`.
-
----
-
-## Part 4: Summarising Categorical Variables
-
-```r
-# Frequency table
-table(Prestige$type)
-
-# Mode: which category appears most often?
-which.max(table(Prestige$type))
-
-# Include NAs in the count (important — by default they're excluded!)
-table(Prestige$type, useNA = "always")
-
-# Add row/column totals
-addmargins(table(Prestige$type, useNA = "always"))
-
-# Relative frequencies
-prop.table(table(Prestige$type))
-
-# Find jobs where type is NA
-row.names(Prestige)[is.na(Prestige$type)]
-```
-
-> **Gotcha:** `census` is stored as a number but is actually a nominal variable (census codes have no meaningful order or arithmetic). Computing the median of census codes gives a number but the result is meaningless.
-
----
-
-## Part 5: The `summary()` Command
-
-`summary()` is a **generic function** — it does different things depending on the object type:
-
-```r
-summary(Prestige$income)  # numeric → 6-number summary: Min/Q1/Median/Mean/Q3/Max
-summary(Prestige$type)    # factor  → frequency table + NA count
-summary(Prestige)         # data.frame → applies appropriate summary to each column
-```
-
-This is a great first step when exploring any new dataset.
-
----
-
-## Part 6: Boxplots
-
-### Anatomy of a Boxplot
-
-```
-                 ←—————————— whisker (upper)————————→
-     outlier              ┌──────┬──────┐              • outlier
-       •      ├————————————┤  IQR │      ├————————————┤   •
-              ↑           └──────┴──────┘              ↑
-       lower whisker     Q1    Median  Q3        upper whisker
-```
-
-- **Box:** Q1 to Q3 (the interquartile range, IQR)
-- **Line:** Median
-- **Whiskers:** Extend to the furthest data point within 1.5×IQR of the box
-- **Points:** Observations beyond the whiskers — extreme values / outliers
-
-### R Code
-
-```r
-# Basic boxplot
-boxplot(prestige ~ type,
-        data = Prestige,
-        xlab = "job type",
+# Box plot: visual complement to tapply()
+boxplot(income ~ type, data = Prestige,
+        main = "Income by occupation type",
+        xlab = "Type", ylab = "Income ($)",
         col  = "lightblue")
+# Check: tapply medians should match the lines in each box
 ```
 
-The `~` is a **model formula**: `prestige ~ type` means "prestige split by type".  
-Read as: *"prestige depends on type"*.
+---
+
+## Part 4: Two Quantitative Variables — Scatter Plot, Covariance, Correlation
+
+### Scatter Plots
 
 ```r
-# Fix factor level ordering (ordinal variable: bc < wc < prof)
-Prestige$type <- factor(Prestige$type, levels = c("bc", "wc", "prof"))
-
-# varwidth=TRUE: box width proportional to group sample size
-boxplot(prestige ~ type,
-        data     = Prestige,
-        col      = "lightblue",
-        varwidth = TRUE)
+# education (explanatory) on x, prestige (response) on y
+plot(Prestige$education, Prestige$prestige,
+     main = "Prestige vs Education",
+     xlab = "Average years of education",
+     ylab = "Prestige score",
+     pch  = 16,      # filled circles
+     col  = "steelblue")
 ```
 
-`varwidth=TRUE` makes narrow boxes for small groups — useful when group sizes differ substantially (prevents misleading visual comparison).
+**Which variable goes on which axis?**
+- **x-axis:** explanatory (cause) — what you control or hypothesize drives the outcome
+- **y-axis:** response (effect) — what you're trying to predict/explain
+- Here: more education → higher prestige, so education = x.
 
-### Boxplot Warnings
-
-- Few observations → box is meaningless
-- Extreme outliers can compress the boxes, making the main body hard to read
-- `varwidth=TRUE` helps visualise group size differences
-
----
-
-## Part 7: Dispersion — Range, IQR, Variance, SD
+### Covariance and Pearson Correlation
 
 ```r
-range(Prestige$income)   # → c(min, max)
-IQR(Prestige$income)     # → Q3 - Q1
+cov(Prestige$education, Prestige$prestige)   # covariance (units: years × prestige points)
+cor(Prestige$education, Prestige$prestige)   # Pearson r (dimensionless, −1 to +1)
 
-var(x)    # variance: s² = (1/(n-1)) × Σ(xᵢ - x̄)²
-sd(x)     # standard deviation: s = √(s²)
+# Verify: r = cov(x,y) / (sd(x) × sd(y))
+cov(Prestige$education, Prestige$prestige) /
+  (sd(Prestige$education) * sd(Prestige$prestige))
 ```
 
-**Computing from definition:**
-```r
-n    <- length(Prestige$income)
-xbar <- mean(Prestige$income)
-s2   <- sum((Prestige$income - xbar)^2) / (n - 1)  # sample variance
-s    <- sqrt(s2)                                      # sample SD
-```
+### Interpreting Pearson's r
 
-**Rule of thumb: IQR ≈ sd** — they're measuring similar things (spread) from different angles. Not always true, but a useful sanity check.
+| r value | Interpretation |
+|---------|---------------|
+| +0.9 to +1.0 | Very strong positive |
+| +0.7 to +0.9 | Strong positive |
+| +0.4 to +0.7 | Moderate positive |
+| +0.2 to +0.4 | Weak positive |
+| ~0 | No linear relationship |
+| Negative values | Same but inverse direction |
 
----
+**Education–Prestige:** r ≈ 0.85 → strong positive linear relationship. More education strongly predicts higher prestige.
 
-## Part 8: Histogram with Probability Density
+**Education–Income:** r ≈ 0.58 → moderate positive. Income has more spread (outliers like doctors, lawyers) that weaken the linear relationship.
 
-```r
-# Default: frequency on y-axis
-hist(Prestige$income, breaks = 15)
-
-# Probability density on y-axis (freq=FALSE)
-hist(Prestige$income,
-     freq   = FALSE,
-     breaks = seq(0, 26000, 1000),
-     main   = "Prestige data: Income distribution",
-     xlab   = "Income in US$")
-```
-
-### What does density mean on a histogram?
-
-When `freq=FALSE`, the y-axis shows **probability density**, not counts:
-
-- **Total area** of all bars = 1 (it's a probability distribution)
-- **Area of one bar** = relative frequency of that class = (count in class) / n
-- Since all bars have the same width w: `density = relative_frequency / w`
-
-Formula: **density = (nᵢ/n) / w**  
-where nᵢ = count in class, n = total, w = class width
-
-Example: for the modal (most common) class with 25 jobs out of 102, class width = 1000:
-`density = (25/102) / 1000 = 0.0002451 ≈ 2.45 × 10⁻⁴`
-
----
-
-## Part 9: Linear Transformation Effects on Statistics
-
-For the transformation **yᵢ = a·xᵢ + b**:
-
-| Statistic | Transformed |
-|-----------|------------|
-| Mean | ȳ = a·x̄ + b |
-| Median | mȳ = a·mₓ + b |
-| Standard deviation | sᵧ = \|a\| · sₓ |
-| Variance | sᵧ² = a² · sₓ² |
-| IQR | IQRᵧ = \|a\| · IQRₓ |
-| Range | rangeᵧ = \|a\| · rangeₓ |
-
-**Key insight:** adding a constant b *shifts* the distribution but does NOT change spread (sd, IQR, range). Multiplying by a *scales* everything.
-
-**Min-max normalisation** (scale to [0, 1]):
-```r
-a <- 1 / (max(x) - min(x))
-b <- -min(x) / (max(x) - min(x))
-Prestige$income01 <- a * Prestige$income + b
-range(Prestige$income01)   # → c(0, 1) ✓
-```
-
----
-
-## Part 10: Coefficient of Variation
-
-**CV = sₓ / x̄** — dimensionless, relative measure of spread:
+### Spearman's Rank Correlation
 
 ```r
-cv <- function(x) sd(x) / mean(x)
-cv(Prestige$income)
-cv(Prestige$income01)
+cor(Prestige$education, Prestige$income, method = "spearman")
 ```
 
-CV changes under linear transformation (because b changes the mean without changing sd). Two variables with different scales can be compared using CV.
+Spearman's ρ (rho) correlates the **ranks** of the values rather than the values themselves. More robust to:
+- Outliers (extreme incomes don't distort it as much)
+- Non-linear (but monotone) relationships
+
+**When Spearman ρ >> Pearson r:** the relationship exists but is non-linear (e.g. exponential). The outliers in income inflate the perceived non-linearity for Pearson.
 
 ---
 
-## Part 11: Interpreting the Standard Deviation
+## Part 5: Missing Values in Context
 
-The ±2sd rule (empirical rule for roughly bell-shaped data):
-- **~68%** of data lies within ±1 sd of the mean
-- **~95%** of data lies within ±2 sd of the mean
-- **~99.7%** of data lies within ±3 sd of the mean
+The `age` variable in TitanicSurvival has NAs — but the pattern of missingness matters.
 
 ```r
-xbar <- mean(Prestige$income)
-s    <- sd(Prestige$income)
+mean(TitanicSurvival$age)             # → NA (contains NAs)
+mean(TitanicSurvival$age, na.rm=TRUE) # → mean of known ages only
 
-# Count values within [x̄ - 2s, x̄ + 2s]
-in_range <- Prestige$income >= xbar - 2*s & Prestige$income <= xbar + 2*s
-sum(in_range)            # count
-mean(in_range)           # proportion → should be ~0.95
+# Mean age by survival status
+tapply(TitanicSurvival$age, INDEX = TitanicSurvival$survived,
+       FUN = mean, na.rm = TRUE)
+
+# Mean age by class AND survival (two-way tapply using a list index)
+tapply(TitanicSurvival$age,
+       INDEX = list(TitanicSurvival$survived, TitanicSurvival$passengerClass),
+       FUN = mean, na.rm = TRUE)
 ```
 
----
-
-## Part 12: Empirical Cumulative Distribution Function (ECDF)
-
-The ECDF F̂ₙ(x) = (number of observations ≤ x) / n
+### Investigating Missingness — Is It Random?
 
 ```r
-plot(ecdf(Prestige$income))                              # default (with dots)
-plot(ecdf(Prestige$income),
-     do.points = FALSE,    # remove big dots at each step
-     verticals = TRUE)     # draw vertical lines at jumps
+# Create a logical variable: is age missing?
+TitanicSurvival$ageMissing <- is.na(TitanicSurvival$age)
+
+# Contingency table: missingness vs class
+tab_miss <- table(TitanicSurvival$ageMissing,
+                  TitanicSurvival$passengerClass)
+tab_miss
+
+# Proportion missing within each class
+round(prop.table(tab_miss, margin = 2), 3)
 ```
 
-**Reading an ECDF:**
-- **Steep rise** in a region → many values there (high density)
-- **Flat region** → few values there
-- **Symmetric S-shape** → roughly symmetric distribution
-- **Steep early, then flat** → right-skewed distribution (most values small, few large)
+**Why this matters:** If 3rd class passengers are much more likely to have missing ages, then `na.rm=TRUE` analyses of age are biased — the "mean age" you compute is the mean age of passengers *whose age was recorded*, not of all passengers. For 3rd class, many ages may be missing, so the computed 3rd class mean age may be unrepresentative.
 
-Income ECDF: rises steeply between 2000–10000, then shallow → **right-skewed** (most earn low, a few earn much).  
-Education ECDF: roughly symmetric S-shape → **symmetric distribution**.
+> **Key principle (Missing Data):** Missing Not At Random (MNAR) — when missingness correlates with other variables — introduces bias. Simply dropping NAs is only safe when missingness is completely random.
 
 ---
 
-## Part 13: Matrices in R
+## Part 6: Written Exercise — Correlation Coefficient by Hand
 
-### Creating Matrices
+Data (n=5):
 
+| x | y |
+|---|---|
+| 1 | 2 |
+| 6 | 14 |
+| 7 | 13 |
+| 2 | 5 |
+| 4 | 6 |
+
+**Step 1 — Means:**  
+x̄ = (1+6+7+2+4)/5 = 20/5 = **4**  
+ȳ = (2+14+13+5+6)/5 = 40/5 = **8**
+
+**Step 2 — Deviations table:**
+
+| xᵢ | yᵢ | xᵢ−x̄ | (xᵢ−x̄)² | yᵢ−ȳ | (yᵢ−ȳ)² | (xᵢ−x̄)(yᵢ−ȳ) |
+|----|-----|--------|----------|------|---------|--------------|
+| 1 | 2 | −3 | 9 | −6 | 36 | 18 |
+| 6 | 14 | 2 | 4 | 6 | 36 | 12 |
+| 7 | 13 | 3 | 9 | 5 | 25 | 15 |
+| 2 | 5 | −2 | 4 | −3 | 9 | 6 |
+| 4 | 6 | 0 | 0 | −2 | 4 | 0 |
+| **Sum** | | 0 | **26** | 0 | **110** | **51** |
+
+**Step 3 — Variance and SD:**  
+sₓ² = 26/(5−1) = 6.5 → sₓ = √6.5 ≈ **2.550**  
+sᵧ² = 110/(5−1) = 27.5 → sᵧ = √27.5 ≈ **5.244**
+
+**Step 4 — Covariance:**  
+cov(X,Y) = 51/(5−1) = 51/4 = **12.75**
+
+**Step 5 — Pearson's r:**  
+r = cov(X,Y) / (sₓ · sᵧ) = 12.75 / (2.550 × 5.244) = 12.75 / 13.373 ≈ **0.953**
+
+**Interpretation:** Very strong positive linear relationship. As x increases, y increases nearly proportionally.
+
+### Regression Line (least-squares)
+
+**Slope:** b₁ = cov(X,Y) / sₓ² = 12.75 / 6.5 ≈ **1.962**
+
+**Intercept:** b₀ = ȳ − b₁·x̄ = 8 − 1.962×4 = 8 − 7.846 ≈ **0.154**
+
+**Regression line: ŷ = 0.154 + 1.962·x**
+
+**Interpretation of slope:** For each additional unit of x, y increases by approximately **1.96 units** on average.
+
+**Coefficient of determination:** R² = r² = 0.953² ≈ **0.908**
+
+**Interpretation:** The linear model explains approximately **91% of the variance** in y. Very good fit.
+
+**Verify in R:**
 ```r
-# matrix() fills by COLUMN (default)
-M <- matrix(1:6, nrow=2)
-#      [,1] [,2] [,3]
-# [1,]   1    3    5
-# [2,]   2    4    6
-
-# byrow=TRUE fills by ROW
-M <- matrix(1:6, nrow=2, byrow=TRUE)
-#      [,1] [,2] [,3]
-# [1,]   1    2    3
-# [2,]   4    5    6
-
-dim(M)        # rows × columns: c(2, 3)
-nrow(M)       # 2
-ncol(M)       # 3
+x <- c(1, 6, 7, 2, 4)
+y <- c(2, 14, 13, 5, 6)
+cor(x, y)
+cov(x, y)
+cov(x, y) / (sd(x) * sd(y))     # same as cor()
+lm(y ~ x)                         # regression line coefficients
 ```
-
-### Matrix Indexing: `M[row, col]`
-
-```r
-M <- matrix(1:6, nrow=2)
-
-M[1, 3]           # row 1, col 3 → 5
-M[1:2, 1]         # rows 1-2, col 1
-M[2, c(1,3)]      # row 2, cols 1 and 3
-
-M[2, ]            # entire row 2
-M[, 3]            # entire column 3 (returned as a vector)
-
-M[-2, ]           # drop row 2 (all other rows)
-M[, -1]           # drop column 1 (all other columns)
-```
-
-### Matrix Arithmetic
-
-```r
-A <- matrix(1:6, nrow=2)
-B <- matrix(5:10, nrow=2)
-C <- matrix(5:10, nrow=3)   # 3×2 matrix
-
-A + B       # element-wise addition (same dimensions required)
-2 * A       # scalar multiplication
-
-A * B       # element-wise multiplication (same dimensions)
-A %*% C     # TRUE matrix multiplication (A is 2×3, C is 3×2 → result is 2×2)
-
-t(A)        # transpose: rows become columns
-```
-
-**Matrix multiplication rule:** A (m×n) `%*%` C (n×p) → result is (m×p).  
-The inner dimensions must match.
-
-```r
-# Matrix inverse: solve()
-D <- matrix(1:4, nrow=2)
-solve(D)           # D⁻¹
-solve(D) %*% D     # → identity matrix (1s on diagonal, 0s elsewhere)
-```
-
-### Data Frame vs Matrix
-
-| Feature | Matrix | Data Frame |
-|---------|--------|-----------|
-| Element types | All must be same type (numeric) | Columns can have mixed types |
-| Access | `M[row, col]` | `df[row, col]`, `df$col`, `df[, "col"]` |
-| Use for | Math operations (linear algebra) | Storing dataset with variables |
-| Arithmetic | `+`, `*`, `%*%`, `t()`, `solve()` | Not designed for matrix math |
-
-```r
-# Data frame subsetting (same [.,.] notation as matrix)
-data(iris)
-iris[10, ]              # 10th row
-iris[1:10, 4]           # first 10 rows, 4th column
-iris[1:10, "Species"]   # first 10 rows, column named "Species"
-iris$Species[1:10]      # same result using $
-```
-
----
-
-## Part 14: Written Exercise Answers
-
-### Exercise 3.1 — Linear Transformation of Mean and Median
-
-Formula: T_F = 1.8 × T_C + 32
-
-Given: mean = 15.2°C, median = 14.5°C
-
-- **Mean in Fahrenheit:** ȳ = 1.8 × 15.2 + 32 = 27.36 + 32 = **59.36°F**
-- **Median in Fahrenheit:** mȳ = 1.8 × 14.5 + 32 = 26.1 + 32 = **58.1°F**
-
-**Why don't you need the original data?**  
-Because mean and median are both linear — applying a linear transformation to the summary statistic gives the same result as computing the statistic on the transformed data. The formula ȳ = a·x̄ + b holds exactly.
-
----
-
-### Exercise 3.2 — Boxplot by Hand (44 student estimates)
-
-Data (sorted, n=44):  
-8, 9, **10×6**, **11×4**, **12×2**, **13×3**, **14×3**, **15×8**, **16×3**, **17×4**, 18, 18, 20, 22, 25, 27, 35, 38, 40
-
-**Median** (average of 22nd and 23rd values):  
-Position 21-28 = 15. So 22nd = 15, 23rd = 15 → **Median = 15**
-
-**Q1** (median of lower 22 values: positions 1–22):  
-11th value = 11, 12th value = 11 → **Q1 = (11+11)/2 = 11**
-
-**Q3** (median of upper 22 values: positions 23–44):  
-11th of upper half = 17, 12th = 17 → **Q3 = (17+17)/2 = 17**
-
-**IQR = Q3 − Q1 = 17 − 11 = 6**
-
-**Whisker boundaries:**
-- Lower: Q1 − 1.5×IQR = 11 − 9 = 2 → smallest data ≥ 2 → **lower whisker = 8**
-- Upper: Q3 + 1.5×IQR = 17 + 9 = 26 → largest data ≤ 26 → **upper whisker = 25**
-
-**Outliers (beyond whiskers):** 27, 35, 38, 40
-
-```
-   8                          25    27      35    38  40
-   |                           |     •       •     •   •
-   ├————————┌──────┬──────┐————┤
-            11    15    17
-            Q1    M     Q3
-```
-
----
-
-### Exercise 5.1 — Matrix Arithmetic
-
-Let A = [[3,5],[2,8]],  B = [[-2,0],[5,-1]],  C = [[5,0],[4,5]]
-
-**A + B:**
-```
-[3+(-2)  5+0 ]   [1  5]
-[2+5     8+(-1)] = [7  7]
-```
-
-**3B:**
-```
-3 × [[-2,0],[5,-1]] = [[-6,0],[15,-3]]
-```
-
-**AC** (2×2 matrix multiplication):
-```
-AC[1,1] = 3×5 + 5×4 = 15 + 20 = 35
-AC[1,2] = 3×0 + 5×5 = 0  + 25 = 25
-AC[2,1] = 2×5 + 8×4 = 10 + 32 = 42
-AC[2,2] = 2×0 + 8×5 = 0  + 40 = 40
-
-AC = [[35, 25], [42, 40]]
-```
-
----
-
-### Exercise 5.2 — ECDF by Hand (n=12)
-
-Data sorted: 172, 172, 173, 174, 178, 180, 180, 181, 182, 186, 186, 196
-
-F̂₁₂(x) = (number of observations ≤ x) / 12:
-
-| x | Count ≤ x | F̂₁₂(x) |
-|---|-----------|---------|
-| 172 | 2 | 2/12 = 0.167 |
-| 173 | 3 | 3/12 = 0.250 |
-| 174 | 4 | 4/12 = 0.333 |
-| 178 | 5 | 5/12 = 0.417 |
-| 180 | 7 | 7/12 = 0.583 |
-| 181 | 8 | 8/12 = 0.667 |
-| 182 | 9 | 9/12 = 0.750 |
-| 186 | 11 | 11/12 = 0.917 |
-| 196 | 12 | 12/12 = 1.000 |
-
-The ECDF is a step function: flat between jumps, jumps at each observed value. Size of each jump = 1/n (= 1/12) per unique observation, or k/n if k observations share that value.
-
----
-
-### Exercise 5.3 — Variance Matching
-
-| Variable | Data | Reasoning | Variance |
-|----------|------|-----------|---------|
-| a | 1, 1.1, ..., 1.5 | All values between 1 and 1.5 — tiny spread | **0.03** |
-| b | 20, 22, ..., 40 | Values span ~20 units — moderate spread | **50.62** |
-| c | −50, 20, ..., 1293 | Values span >1000 units — enormous spread | **201926.5** |
-
-Rule: variance is the average squared deviation from the mean. If the range is large, the variance is very large (squared!).
-
----
-
-### Exercise 5.4 — Descriptive Statistics by Hand
-
-Data (n=10): 185, 148, 172, 126, 197, 198, 121, 158, 153, 142 (in mm)
-
-**Mean:** x̄ = (185+148+172+126+197+198+121+158+153+142)/10 = 1600/10 = **160 mm**
-
-**Variance** (squared deviations from 160):
-
-| xᵢ | xᵢ−160 | (xᵢ−160)² |
-|----|--------|----------|
-| 185 | 25 | 625 |
-| 148 | −12 | 144 |
-| 172 | 12 | 144 |
-| 126 | −34 | 1156 |
-| 197 | 37 | 1369 |
-| 198 | 38 | 1444 |
-| 121 | −39 | 1521 |
-| 158 | −2 | 4 |
-| 153 | −7 | 49 |
-| 142 | −18 | 324 |
-| **Sum** | | **6780** |
-
-**s² = 6780 / (10−1) = 6780/9 ≈ 753.3 mm²**
-
-**Standard deviation: s = √753.3 ≈ 27.4 mm**
-
-**CV = s/x̄ = 27.4/160 ≈ 0.171 = 17.1%**
-
-Sorted: 121, 126, 142, 148, 153, 158, 172, 185, 197, 198
-
-**Median** = average of 5th and 6th = (153 + 158)/2 = **155.5 mm**
-
-**Q1** (median of lower 5: 121, 126, 142, 148, 153) = **142 mm**
-
-**Q3** (median of upper 5: 158, 172, 185, 197, 198) = **185 mm**
-
----
-
-### Exercise 5.5 — Linear Transformation Proofs
-
-**a. Prove ȳ = ax̄ + b:**
-
-ȳ = (1/n) Σᵢ yᵢ = (1/n) Σᵢ (axᵢ + b) = (1/n)(a Σᵢ xᵢ + nb) = a·(1/n)Σᵢ xᵢ + b = **ax̄ + b** ✓
-
-**b. Prove sᵧ² = a²sₓ²:**
-
-Start with one observation:
-(yᵢ − ȳ)² = (axᵢ + b − (ax̄ + b))² = (a(xᵢ − x̄))² = a²(xᵢ − x̄)²
-
-Sum over all i:
-sᵧ² = (1/(n−1)) Σᵢ (yᵢ − ȳ)² = (1/(n−1)) Σᵢ a²(xᵢ − x̄)² = a² · (1/(n−1)) Σᵢ (xᵢ − x̄)² = **a²sₓ²** ✓
-
-**Key takeaway:** The constant b vanishes in the variance — it shifts the distribution but doesn't change its spread.
-
----
-
-### Exercise 5.6 — Match Histogram, Boxplot, ECDF
-
-The shapes of all three visualisations must be consistent with the same underlying distribution:
-
-| Histogram | Key shape | Boxplot | ECDF |
-|-----------|-----------|---------|------|
-| a — roughly uniform, many bars | Wide flat spread, symmetric | A — wide box, outliers on both sides | i — nearly linear S-shape |
-| b — right-skewed, peak left | Small box low, long upper tail | B — low box, cluster of upper outliers | ii — steep rise early, flattens |
-| c — long right tail, sparse | Large box, median left | C — large box, median shifted left | iii — gradually rises |
-| d — bimodal or irregular | Large spread, flat box | D — large IQR | iv — two-step S-curve |
-| e — right-skewed with left outlier | Box right of centre, left outlier | E — left outlier dot | v — flat at start, steep then flat |
