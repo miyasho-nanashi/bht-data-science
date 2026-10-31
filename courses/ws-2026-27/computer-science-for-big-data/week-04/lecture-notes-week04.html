@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS for Big Data — Week 4 Lecture Notes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f6fa; color: #1a1a2e; line-height: 1.7; padding: 2rem; }
+  .container { max-width: 860px; margin: 0 auto; }
+  header { background: #1a1a2e; color: #fff; border-radius: 10px; padding: 2rem; margin-bottom: 2rem; }
+  header h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  header p { color: #a0aec0; font-size: 0.95rem; }
+  .toc { background: #fff; border-radius: 10px; padding: 1.5rem 2rem; margin-bottom: 2rem; border-left: 4px solid #4a90e2; }
+  .toc h2 { font-size: 1rem; color: #4a90e2; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .toc ol { padding-left: 1.2rem; }
+  .toc li { margin: 0.3rem 0; font-size: 0.95rem; }
+  .toc a { color: #2d3748; text-decoration: none; }
+  .toc a:hover { color: #4a90e2; }
+  section { background: #fff; border-radius: 10px; padding: 1.8rem 2rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  h2 { font-size: 1.25rem; color: #1a1a2e; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; margin-bottom: 1.2rem; }
+  h3 { font-size: 1rem; color: #2d3748; margin: 1.2rem 0 0.5rem; font-weight: 600; }
+  p { margin-bottom: 0.8rem; font-size: 0.95rem; }
+  code { background: #eef2ff; color: #3730a3; padding: 0.1em 0.4em; border-radius: 4px; font-family: 'SF Mono', Consolas, monospace; font-size: 0.88em; }
+  pre { background: #1a1a2e; color: #e2e8f0; border-radius: 8px; padding: 1.2rem 1.4rem; margin: 0.8rem 0 1rem; overflow-x: auto; font-family: 'SF Mono', Consolas, monospace; font-size: 0.85em; line-height: 1.6; }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0 1rem; font-size: 0.9rem; }
+  th { background: #eef2ff; color: #3730a3; padding: 0.6rem 0.9rem; text-align: left; font-weight: 600; }
+  td { padding: 0.55rem 0.9rem; border-bottom: 1px solid #e2e8f0; }
+  tr:last-child td { border-bottom: none; }
+  .tag { display: inline-block; background: #4a90e2; color: #fff; font-size: 0.75rem; padding: 0.2em 0.6em; border-radius: 20px; font-weight: 600; margin-bottom: 0.8rem; }
+  .tag.green { background: #16a34a; }
+  .tag.purple { background: #7c3aed; }
+  .tag.orange { background: #ea580c; }
+  .qa-block { background: #f0fdf4; border-left: 4px solid #22c55e; border-radius: 0 8px 8px 0; padding: 1rem 1.2rem; margin: 0.8rem 0; }
+  .qa-block .q { font-weight: 600; color: #15803d; margin-bottom: 0.3rem; }
+  .qa-block .a { color: #1a2e1a; font-size: 0.93rem; }
+  .highlight { background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 0 8px 8px 0; padding: 0.8rem 1.2rem; margin: 0.8rem 0; font-size: 0.93rem; }
+  ul, ol { padding-left: 1.4rem; margin: 0.5rem 0 0.8rem; font-size: 0.95rem; }
+  li { margin: 0.25rem 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>CS for Big Data — Week 4</h1>
+  <p>BHT Berlin &nbsp;|&nbsp; WS 2026/27 &nbsp;|&nbsp; Oct 26, 2026 &nbsp;|&nbsp; A5: VSCode · Docker · Containers</p>
+</header>
+
+<div class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#a5">A5 — VSCode Setup</a></li>
+    <li><a href="#encoding">Character Encoding (UTF-8, LF)</a></li>
+    <li><a href="#containers">Containers: Docker &amp; Kubernetes</a></li>
+    <li><a href="#devcontainer">VSCode Dev Container</a></li>
+    <li><a href="#qa">Key Q&amp;A</a></li>
+  </ol>
+</div>
+
+<!-- A5 VSCode -->
+<section id="a5">
+  <span class="tag">A5</span>
+  <h2>VSCode Setup</h2>
+
+  <h3>Starting VSCode from the Terminal</h3>
+  <pre><code>cd ~/workspaces/hello-world
+code .          # opens VSCode in the current directory</code></pre>
+  <p>VSCode opens the project and automatically detects <code>.devcontainer/</code>.</p>
+
+  <h3>System-wide Settings</h3>
+  <p>File: <code>~/Library/Application Support/Code/User/settings.json</code></p>
+  <pre><code>{
+    "files.autoSave": "afterDelay",    // auto-save after 800ms
+    "files.autoSaveDelay": 800,
+    "files.eol": "\n"                  // LF line endings (not CRLF)
+}</code></pre>
+
+  <h3>Key Bindings</h3>
+  <p>File: <code>~/Library/Application Support/Code/User/keybindings.json</code></p>
+  <pre><code>[
+    { "key": "ctrl+t ctrl+d", "command": "workbench.action.terminal.moveIntoNewWindow" },
+    { "key": "ctrl+t ctrl+a", "command": "workbench.action.terminal.moveToTerminalPanel" }
+]</code></pre>
+  <table>
+    <tr><th>Key</th><th>Action</th></tr>
+    <tr><td><code>Ctrl+T Ctrl+D</code></td><td>Detach terminal into its own window</td></tr>
+    <tr><td><code>Ctrl+T Ctrl+A</code></td><td>Re-attach terminal back into VSCode</td></tr>
+  </table>
+
+  <h3>Validation Checklist</h3>
+  <ul>
+    <li>Status bar bottom-right shows <strong>UTF-8</strong> and <strong>LF</strong></li>
+    <li><code>code .</code> launches VSCode from terminal</li>
+    <li>Dev container connected — bottom-left shows container name</li>
+    <li>Terminal detach/re-attach key bindings work</li>
+  </ul>
+</section>
+
+<!-- Encoding -->
+<section id="encoding">
+  <span class="tag green">Encoding</span>
+  <h2>Character Encoding</h2>
+
+  <h3>Why Encoding Matters</h3>
+  <p>A file is just bytes. Encoding is the agreement on what those bytes mean as characters.</p>
+  <table>
+    <tr><th>Encoding</th><th>Characters</th><th>Bytes/char</th><th>Year</th></tr>
+    <tr><td>ASCII</td><td>128 (English only)</td><td>1</td><td>1963</td></tr>
+    <tr><td>UTF-8</td><td>1.1 million+ (all scripts)</td><td>1–4 (variable)</td><td>1992</td></tr>
+  </table>
+  <p>UTF-8 is backwards-compatible with ASCII — any ASCII file is valid UTF-8.</p>
+
+  <h3>Line Endings</h3>
+  <table>
+    <tr><th>System</th><th>Line ending</th><th>Bytes</th></tr>
+    <tr><td>Unix / Mac / Linux</td><td><code>LF (\n)</code></td><td>1 byte</td></tr>
+    <tr><td>Windows</td><td><code>CRLF (\r\n)</code></td><td>2 bytes</td></tr>
+  </table>
+  <div class="highlight">Mixed line endings cause invisible bugs in scripts and messy git diffs. Always use LF for code.</div>
+
+  <h3>VSCode Status Bar</h3>
+  <p>The bottom-right of VSCode shows the current file's encoding and line ending. Click either to change it.</p>
+</section>
+
+<!-- Docker -->
+<section id="containers">
+  <span class="tag purple">Docker</span>
+  <h2>Containers: Docker &amp; Kubernetes</h2>
+
+  <h3>The Problem Containers Solve</h3>
+  <div class="highlight">"It works on my machine." — the most common problem in software teams before containers.</div>
+  <p>Software depends on specific OS versions, library versions, and runtime versions. Without containers, the same code behaves differently on different machines.</p>
+
+  <h3>What is a Container?</h3>
+  <p>A container is an <strong>isolated, self-contained unit</strong> that packages the application code, its runtime (Python, Java…), all dependencies, and OS-level configuration. Containers share the host OS kernel but are isolated from each other.</p>
+
+  <h3>Container vs Virtual Machine</h3>
+  <table>
+    <tr><th></th><th>Virtual Machine</th><th>Container</th></tr>
+    <tr><td>Includes</td><td>Full OS + kernel</td><td>App + dependencies only</td></tr>
+    <tr><td>Size</td><td>GBs</td><td>MBs</td></tr>
+    <tr><td>Start time</td><td>Minutes</td><td>Seconds</td></tr>
+  </table>
+
+  <h3>Docker</h3>
+  <table>
+    <tr><th>Concept</th><th>Meaning</th></tr>
+    <tr><td><strong>Image</strong></td><td>Read-only blueprint — like a class definition</td></tr>
+    <tr><td><strong>Container</strong></td><td>Running instance of an image — like an object</td></tr>
+    <tr><td><strong>Dockerfile</strong></td><td>Script that defines how to build an image</td></tr>
+    <tr><td><strong>Docker Hub</strong></td><td>Public registry of pre-built images</td></tr>
+  </table>
+  <pre><code>FROM python:3.12-slim       # base image from Docker Hub
+WORKDIR /workspace          # set working directory
+RUN apt-get install -y git  # install tools permanently
+RUN pip install --upgrade pip</code></pre>
+  <table>
+    <tr><th>Instruction</th><th>Effect</th></tr>
+    <tr><td><code>FROM</code></td><td>Base image to start from</td></tr>
+    <tr><td><code>ENV</code></td><td>Set environment variables</td></tr>
+    <tr><td><code>WORKDIR</code></td><td>Set working directory inside container</td></tr>
+    <tr><td><code>RUN</code></td><td>Execute a shell command during build</td></tr>
+  </table>
+
+  <h3>Why Docker Was an Important Invention</h3>
+  <p>Before Docker (pre-2013), deploying software meant manually configuring each server and dealing with "dependency hell" — conflicting library versions with no guarantee the dev environment matched production.</p>
+  <p>Docker (2013) made containers easy for everyone — one <code>Dockerfile</code> describes the entire environment, reproducibly, on any machine.</p>
+
+  <h3>Kubernetes</h3>
+  <p>Kubernetes (K8s) is an <strong>orchestration system</strong> for running many containers at scale across many machines.</p>
+  <table>
+    <tr><th>Docker</th><th>Kubernetes</th></tr>
+    <tr><td>Runs one container</td><td>Manages thousands of containers</td></tr>
+    <tr><td>Single machine</td><td>Across a cluster of machines</td></tr>
+    <tr><td>Manual restart on failure</td><td>Auto-restarts failed containers</td></tr>
+    <tr><td>Manual scaling</td><td>Auto-scales based on load</td></tr>
+  </table>
+  <div class="highlight"><strong>Fraud detection example:</strong> A risk scoring service might run as 50 container instances behind a load balancer. Kubernetes automatically restarts any that crash and scales to 100 during peak traffic — no manual intervention.</div>
+</section>
+
+<!-- Dev Container -->
+<section id="devcontainer">
+  <span class="tag orange">Dev Container</span>
+  <h2>VSCode Dev Container</h2>
+
+  <h3>What is a Dev Container?</h3>
+  <p>A dev container is a Docker container configured for development. VSCode connects to it — all editing, compiling, and running happens inside the container but the IDE experience feels local.</p>
+
+  <h3>devcontainer.json</h3>
+  <pre><code>{
+    "name": "Python Light-Dev",
+    "build": { "dockerfile": "Dockerfile" },
+    "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+    "workspaceFolder": "/workspace",
+    "postCreateCommand": "pip install -r requirements.txt"
+}</code></pre>
+
+  <h3>Java Dev Container</h3>
+  <pre><code>cd ~/workspaces/hello-world
+code .   # VSCode detects .devcontainer/ → "Reopen in Container"
+
+# Inside the container:
+root@ed171a40bdcc:/workspaces/hello-world# javac HelloWorld.java && java HelloWorld
+Hello, World (with Javadoc)!</code></pre>
+  <p>Image: <code>eclipse-temurin:25-jdk</code> — Java 25 LTS, pulled from Docker Hub.</p>
+
+  <h3>Python Dev Container (py-fun)</h3>
+  <pre><code>cd ~/workspaces/py-fun
+code .   # Reopen in Container → builds from Dockerfile
+
+# Inside the container:
+root@e3ec511a8009:/workspace# make install
+root@e3ec511a8009:/workspace# make run
+same Calculator instance
+ 1: c1.add(1, 2)  -> 3
+ 2: c2.add(8, 3)  -> 11</code></pre>
+  <p>Built from <code>python:3.12-slim</code> — lightweight Debian + Python 3.12.</p>
+
+  <h3>Important: Container Resets on Rebuild</h3>
+  <div class="highlight">Anything installed manually with <code>apt-get install</code> inside a container is lost when the container is rebuilt. Add it permanently to the <code>Dockerfile</code>:
+  <pre style="margin-top:0.5rem"><code>RUN apt-get install -y git make</code></pre>
+  </div>
+</section>
+
+<!-- Q&A -->
+<section id="qa">
+  <span class="tag green">Q&amp;A</span>
+  <h2>Key Questions &amp; Answers</h2>
+
+  <div class="qa-block">
+    <div class="q">Why use containers instead of just installing Python locally?</div>
+    <div class="a">Containers pin exact versions. The professor's container has Python 3.12 — everyone gets Python 3.12, not whatever version happens to be on their laptop. Reproducible across all machines.</div>
+  </div>
+  <div class="qa-block">
+    <div class="q">What happens when you rebuild a container?</div>
+    <div class="a">Everything installed manually (e.g. apt-get install make) is lost. Permanent additions must go in the Dockerfile so they survive rebuilds.</div>
+  </div>
+  <div class="qa-block">
+    <div class="q">Difference between a Docker image and a container?</div>
+    <div class="a">Image = blueprint (like a class). Container = running instance (like an object). Multiple containers can run from the same image simultaneously.</div>
+  </div>
+  <div class="qa-block">
+    <div class="q">What is Kubernetes used for?</div>
+    <div class="a">Running and managing many containers across many machines — auto-scaling, auto-healing, load balancing. Docker runs one container; Kubernetes orchestrates thousands.</div>
+  </div>
+  <div class="qa-block">
+    <div class="q">Why is LF (not CRLF) the correct line ending for code?</div>
+    <div class="a">Unix/Linux/Mac all use LF. CRLF is Windows-only. Code that runs in containers (Linux) must use LF, otherwise scripts get "\r: command not found" errors.</div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>
