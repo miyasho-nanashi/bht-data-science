@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python for Data Science — Week 4 Cheatsheet</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; background: #f5f5f5; color: #1a1a1a; padding: 16px; }
+  h1 { font-size: 18px; font-weight: 700; text-align: center; margin-bottom: 4px; color: #1a1a1a; }
+  .subtitle { text-align: center; font-size: 11px; color: #555; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .card { background: #fff; border-radius: 6px; padding: 10px 12px; border-top: 3px solid #ccc; }
+  .card.red    { border-top-color: #F44336; }
+  .card.blue   { border-top-color: #2196F3; }
+  .card.green  { border-top-color: #4CAF50; }
+  .card.orange { border-top-color: #FF9800; }
+  .card.purple { border-top-color: #9C27B0; }
+  .card.teal   { border-top-color: #009688; }
+  .card.indigo { border-top-color: #3F51B5; }
+  .card.brown  { border-top-color: #795548; }
+  .card.grey   { border-top-color: #607D8B; }
+  h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  pre { background: #f0f0f0; border-radius: 4px; padding: 6px 8px; font-size: 10.5px; line-height: 1.5; overflow-x: auto; margin: 5px 0; font-family: 'Consolas', 'Monaco', monospace; }
+  .note { background: #e8f5e9; border-left: 3px solid #4CAF50; padding: 5px 8px; margin: 5px 0; font-size: 10.5px; border-radius: 0 4px 4px 0; }
+  .warn { background: #fdecea; border-left: 3px solid #F44336; padding: 5px 8px; margin: 5px 0; font-size: 10.5px; border-radius: 0 4px 4px 0; }
+  .tip  { background: #e3f2fd; border-left: 3px solid #2196F3; padding: 5px 8px; margin: 5px 0; font-size: 10.5px; border-radius: 0 4px 4px 0; }
+  ul { padding-left: 14px; margin: 4px 0; }
+  li { margin: 2px 0; font-size: 10.5px; line-height: 1.4; }
+  table { width: 100%; border-collapse: collapse; margin: 5px 0; font-size: 10px; }
+  th { background: #f0f0f0; padding: 4px 6px; text-align: left; font-weight: 600; }
+  td { padding: 3px 6px; border-bottom: 1px solid #eee; }
+  .span2 { grid-column: span 2; }
+  .span3 { grid-column: span 3; }
+  .correct { color: #2e7d32; font-weight: 700; }
+  .wrong   { color: #c62828; font-weight: 700; }
+  .badge { display: inline-block; border-radius: 3px; padding: 0 5px; font-size: 9px; font-weight: 700; }
+  .badge.g { background: #e8f5e9; color: #1b5e20; }
+  .badge.r { background: #fdecea; color: #b71c1c; }
+</style>
+</head>
+<body>
+
+<h1>Python for Data Science — Week 4 Cheatsheet</h1>
+<p class="subtitle">Errors · Modules · File IO | Quiz format: no interpreter, no AI allowed</p>
+
+<div class="grid">
+
+  <!-- THREE ERROR TYPES -->
+  <div class="card red">
+    <h2>🚨 Three Error Types</h2>
+    <table>
+      <tr><th>Type</th><th>When</th><th>Catch?</th></tr>
+      <tr><td><strong>Syntax</strong></td><td>Before run</td><td class="wrong">No</td></tr>
+      <tr><td><strong>Runtime</strong></td><td>During run</td><td class="correct">Yes</td></tr>
+      <tr><td><strong>Semantic</strong></td><td>During run</td><td class="wrong">No error</td></tr>
+    </table>
+    <pre># Syntax — invalid Python, no execution
+if x > 0         # SyntaxError: missing ':'
+    print("hi")
+
+# Runtime — crashes while running
+x = 10 / 0      # ZeroDivisionError
+
+# Semantic — runs fine, wrong result
+def avg(lst):
+    return sum(lst) / len(lst) + 1  # +1 is the bug</pre>
+    <div class="warn"><strong>Semantic errors</strong> are the hardest — no error message, just a wrong answer. Use print statements or tests to find them.</div>
+  </div>
+
+  <!-- RUNTIME ERRORS -->
+  <div class="card orange">
+    <h2>⚡ Common Runtime Errors</h2>
+    <table>
+      <tr><th>Error</th><th>Trigger</th></tr>
+      <tr><td><code>NameError</code></td><td>Undefined variable</td></tr>
+      <tr><td><code>TypeError</code></td><td>Wrong type in operation</td></tr>
+      <tr><td><code>IndexError</code></td><td>List index out of range</td></tr>
+      <tr><td><code>ZeroDivisionError</code></td><td>Divide by zero</td></tr>
+      <tr><td><code>ValueError</code></td><td>Right type, bad value</td></tr>
+    </table>
+    <pre>print(x)          # NameError (x undefined)
+"hi" + 5          # TypeError
+lst[99]           # IndexError (3-item list)
+1 / 0             # ZeroDivisionError
+int("abc")        # ValueError</pre>
+  </div>
+
+  <!-- TRY / EXCEPT -->
+  <div class="card blue">
+    <h2>🛡 try / except</h2>
+    <pre># Catch any exception
+try:
+    result = 10 / 0
+except:
+    print("error!")
+
+# Catch specific type (preferred)
+try:
+    result = 10 / 0
+except ZeroDivisionError:
+    print("divide by zero")
+
+# Access the message
+try:
+    x = undefined
+except NameError as err:
+    print(f"Caught: {err}")
+
+# Multiple exception types
+try:
+    ...
+except (TypeError, ValueError) as err:
+    print(err)</pre>
+    <div class="note"><code>try/except</code> only catches <strong>runtime</strong> errors — not syntax (program never starts) or semantic (no error raised).</div>
+  </div>
+
+  <!-- RAISE + WARNINGS -->
+  <div class="card purple">
+    <h2>📢 raise &amp; warnings</h2>
+    <pre># raise — hard error, stops execution
+def sqrt(x):
+    if x < 0:
+        raise ValueError(
+            f"sqrt needs ≥0, got {x}"
+        )
+    return x ** 0.5
+
+sqrt(-1)
+# ValueError: sqrt needs ≥0, got -1</pre>
+    <pre># warnings.warn — soft, continues running
+import warnings
+
+def process_score(score):
+    if score > 1.0:
+        warnings.warn(
+            f"Score {score} > 1.0",
+            UserWarning
+        )
+    return score</pre>
+    <table>
+      <tr><th></th><th>raise</th><th>warn</th></tr>
+      <tr><td>Execution</td><td>Stops</td><td>Continues</td></tr>
+      <tr><td>Use for</td><td>Invalid input</td><td>Suspicious but ok</td></tr>
+    </table>
+  </div>
+
+  <!-- IMPORTS -->
+  <div class="card green">
+    <h2>📦 Import Styles</h2>
+    <table>
+      <tr><th>Style</th><th>Syntax</th><th></th></tr>
+      <tr><td>Explicit</td><td><code>import math</code></td><td><span class="badge g">BEST</span></td></tr>
+      <tr><td>Alias</td><td><code>import numpy as np</code></td><td><span class="badge g">OK</span></td></tr>
+      <tr><td>Named</td><td><code>from math import cos</code></td><td><span class="badge g">OK</span></td></tr>
+      <tr><td>Wildcard</td><td><code>from math import *</code></td><td><span class="badge r">BAD</span></td></tr>
+    </table>
+    <pre># BEST — always clear where it came from
+import math
+math.sqrt(16)    # 4.0
+
+# OK — standard alias convention
+import numpy as np
+np.array([1,2,3])
+
+# OK — named import
+from math import cos, pi
+cos(pi)          # -1.0
+
+# BAD — name shadowing!
+from math import *</pre>
+    <div class="warn"><strong>Name shadowing:</strong> if you define <code>cos()</code> then do <code>from math import *</code>, your function is silently overwritten by <code>math.cos</code>.</div>
+  </div>
+
+  <!-- CUSTOM MODULE -->
+  <div class="card teal">
+    <h2>🔧 Custom Modules</h2>
+    <p style="margin-bottom:5px">Any <code>.py</code> file is a module you can import:</p>
+    <pre># mymodule.py
+def greet(name):
+    return f"Hello, {name}!"
+
+PI = 3.14159</pre>
+    <pre># main.py (same directory)
+import mymodule
+
+mymodule.greet("Alice")  # "Hello, Alice!"
+mymodule.PI              # 3.14159</pre>
+    <div class="note">Put reusable functions in a module rather than copy-pasting them across notebooks.</div>
+  </div>
+
+  <!-- FILE IO MODES -->
+  <div class="card indigo">
+    <h2>📂 File IO Modes</h2>
+    <table>
+      <tr><th>Mode</th><th>Meaning</th></tr>
+      <tr><td><code>'r'</code></td><td>Read text <strong>(default)</strong></td></tr>
+      <tr><td><code>'w'</code></td><td>Write text (create/overwrite)</td></tr>
+      <tr><td><code>'rb'</code></td><td>Read binary (bytes)</td></tr>
+      <tr><td><code>'rt'</code></td><td>Read text, explicit (= <code>'r'</code>)</td></tr>
+    </table>
+    <pre># Default is text reading 'r'
+f = open("data.txt")     # same as open("data.txt","r")
+content = f.read()
+f.close()                # must close manually</pre>
+    <div class="warn"><strong>Default mode = <code>'r'</code> (text), NOT binary!</strong> Binary requires explicit <code>'rb'</code>.</div>
+    <pre># PREFERRED: context manager
+with open("data.txt") as f:
+    content = f.read()
+# closed automatically — even on error</pre>
+  </div>
+
+  <!-- FILE IO READ/WRITE -->
+  <div class="card brown">
+    <h2>🗄 Reading &amp; Writing Files</h2>
+    <pre># Read all text as one string
+with open("input.txt") as f:
+    text = f.read()
+
+# Read line by line (memory efficient)
+with open("input.txt") as f:
+    for line in f:
+        print(line.strip())
+
+# Write text
+with open("output.txt", "w") as f:
+    f.write("hello\n")
+
+# Read binary (bytes)
+with open("image.png", "rb") as f:
+    data = f.read()   # type is bytes
+
+# Decode bytes → str
+text = data.decode("utf8")</pre>
+    <div class="warn"><strong>UTF-8 partial decode can fail!</strong> UTF-8 = variable 1–4 bytes/char. If a chunk cuts a multi-byte char, <code>.decode('utf8')</code> raises <code>UnicodeDecodeError</code>.</div>
+  </div>
+
+  <!-- QUIZ 4 WATCH-OUTS -->
+  <div class="card grey span3">
+    <h2>⚠️ Quiz 4 Watch-outs (Errors &amp; File IO)</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+
+      <div>
+        <div class="tip"><strong>Q1 — Three error types:</strong><br>
+        <strong>1. Syntax</strong> — parse time, won't run<br>
+        <strong>2. Runtime</strong> — during run, catchable<br>
+        <strong>3. Semantic</strong> — wrong result, no error</div>
+        <div class="note"><strong>Q2 — What does try/except catch?</strong><br>
+        Only <strong>runtime errors</strong>. Not syntax (won't start), not semantic (no exception raised).</div>
+      </div>
+
+      <div>
+        <div class="note"><strong>Q3 — Best import style?</strong><br>
+        <span class="badge g">BEST</span> <code>import math</code><br>
+        <span class="badge r">BAD</span> <code>from math import *</code> — name shadowing!</div>
+        <pre># Shadow example — easy to miss
+def cos(x): return "mine"
+from math import *  # cos is now math.cos!</pre>
+      </div>
+
+      <div>
+        <div class="note"><strong>Q4 — True/False for File IO:</strong></div>
+        <ul>
+          <li><span class="correct">✓ TRUE</span> — Bytes need <code>.decode('utf8')</code> to read as text</li>
+          <li><span class="correct">✓ TRUE</span> — <code>with open() as f:</code> closes automatically</li>
+          <li><span class="wrong">✗ FALSE</span> — "Default mode is binary" → default is <code>'r'</code> (TEXT!)</li>
+        </ul>
+        <pre style="margin-top:5px">open("f.txt")      # 'r' = text (default)
+open("f.bin","rb") # binary — explicit!</pre>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
