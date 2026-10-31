@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probabilities for 2 Events — Week 4 Cheatsheet</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f0f2f5;
+    color: #1a1a1a;
+    line-height: 1.55;
+    padding: 1.25rem 1rem;
+  }
+  .page { max-width: 960px; margin: 0 auto; }
+
+  .header {
+    background: #1a2a4a;
+    color: white;
+    border-radius: 10px;
+    padding: 1.1rem 1.75rem;
+    margin-bottom: 1.1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .header h1 { font-size: 1.25rem; font-weight: 700; }
+  .header .meta { font-size: 0.78rem; opacity: 0.65; }
+
+  .section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #1a2a4a;
+    margin: 1.1rem 0 0.45rem;
+    padding-left: 0.5rem;
+    border-left: 3px solid #2962ff;
+  }
+
+  .grid { display: grid; gap: 0.55rem; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .card {
+    background: white;
+    border-radius: 8px;
+    padding: 0.7rem 0.9rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    border-top: 3px solid #2962ff;
+    font-size: 0.82rem;
+  }
+  .card.green { border-top-color: #2e7d32; }
+  .card.red   { border-top-color: #c62828; }
+  .card.orange{ border-top-color: #e65100; }
+  .card.teal  { border-top-color: #00695c; }
+  .card h4 { font-size: 0.88rem; font-weight: 700; color: #1a2a4a; margin-bottom: 0.3rem; }
+  .card .plain { font-size: 0.8rem; color: #333; margin-bottom: 0.2rem; }
+
+  .formula-box {
+    background: white;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    font-size: 0.82rem;
+  }
+
+  .rule-list { list-style: none; padding: 0; }
+  .rule-list li { font-size: 0.8rem; padding: 0.22rem 0; border-bottom: 1px dashed #eee; }
+  .rule-list li:last-child { border-bottom: none; }
+  .rule-list .r  { font-weight: 700; color: #2962ff; margin-right: 0.4rem; }
+  .rule-list .rg { font-weight: 700; color: #2e7d32; margin-right: 0.4rem; }
+
+  .sym-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.81rem;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  }
+  .sym-table th { background: #1a2a4a; color: white; padding: 0.4rem 0.7rem; text-align: left; font-size: 0.78rem; }
+  .sym-table td { padding: 0.32rem 0.7rem; border-bottom: 1px solid #eee; vertical-align: top; }
+  .sym-table tr:last-child td { border-bottom: none; }
+  .sym-table .sym { font-size: 0.95rem; font-weight: 700; color: #2962ff; white-space: nowrap; }
+  .sym-table tr:nth-child(even) td { background: #f8f9fc; }
+
+  .t2x2 { border-collapse: collapse; font-size: 0.8rem; text-align: center; width: 100%; margin-top: 0.4rem; }
+  .t2x2 th { background: #1a2a4a; color: white; padding: 0.25rem 0.5rem; font-size: 0.76rem; }
+  .t2x2 td { padding: 0.25rem 0.5rem; border: 1px solid #ddd; }
+  .t2x2 .ci { background: #e3f2fd; font-weight: 700; color: #1565c0; }
+  .t2x2 .cm { background: #e8f5e9; font-weight: 700; color: #2e7d32; }
+  .t2x2 .ct { background: #fff3e0; font-weight: 700; color: #e65100; }
+  .t2x2 .ch { background: #1a2a4a; color: white; padding: 0.25rem 0.5rem; font-size: 0.76rem; }
+
+  .step-box { display: grid; gap: 0.35rem; margin-top: 0.4rem; }
+  .step {
+    border-left: 3px solid #2962ff;
+    border-radius: 0 5px 5px 0;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.79rem;
+    background: #f8f9fc;
+  }
+  .step .n { font-weight: 700; color: #2962ff; margin-right: 0.3rem; }
+  .step.g { border-left-color: #2e7d32; background: #f1f8f2; }
+  .step.g .n { color: #2e7d32; }
+  .step.o { border-left-color: #e65100; background: #fff8f5; }
+  .step.o .n { color: #e65100; }
+  .step.p { border-left-color: #6a1b9a; background: #f9f5fc; }
+  .step.p .n { color: #6a1b9a; }
+  .step.r { border-left-color: #c62828; background: #fff5f5; }
+  .step.r .n { color: #c62828; }
+
+  .warn-box {
+    background: #fff8e1;
+    border: 1.5px solid #f9a825;
+    border-radius: 8px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.8rem;
+  }
+  .warn-box h4 { font-size: 0.8rem; font-weight: 700; color: #e65100; margin-bottom: 0.3rem; }
+
+  .highlight { background: #e3f2fd; border-radius: 5px; padding: 0.3rem 0.6rem; font-size: 0.82rem; font-weight: 700; color: #1a2a4a; margin: 0.3rem 0; }
+  .highlight.green { background: #e8f5e9; color: #2e7d32; }
+  .highlight.red   { background: #ffebee; color: #c62828; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <h1>Probabilities for 2 Events — Cheatsheet</h1>
+      <div class="meta">Mathematical Models · BHT Berlin · WS 2026/27 · Exercise Sheet 3 (Week 4)</div>
+    </div>
+    <div class="meta" style="text-align:right;">Prof. Müller<br>Oct 2026</div>
+  </div>
+
+  <!-- CORE FORMULAS -->
+  <div class="section-title">Core Formula Map — Memorise These 4, Derive Everything Else</div>
+  <table class="sym-table">
+    <tr><th style="width:32%">Formula</th><th style="width:38%">Plain English</th><th>When to use</th></tr>
+    <tr>
+      <td><span class="sym">P(A<sup>C</sup>) = 1 − P(A)</span></td>
+      <td>"Not A" = what's left after A is removed</td>
+      <td>Always — to find the complement row/column in the table</td>
+    </tr>
+    <tr>
+      <td><span class="sym">P(A∪B) = P(A) + P(B) − P(A∩B)</span></td>
+      <td>Add both, subtract the overlap (counted twice otherwise)</td>
+      <td>Find P(A∪B); or <strong>rearrange to find P(A∩B)</strong></td>
+    </tr>
+    <tr>
+      <td><span class="sym">P(A|B) = P(A∩B) / P(B)</span></td>
+      <td>Restrict the universe to B; what fraction of B is also A?</td>
+      <td>Given conditional → find intersection; or given both → find P(B)</td>
+    </tr>
+    <tr>
+      <td><span class="sym">Independence: P(A∩B) = P(A)·P(B)</span></td>
+      <td>Knowing B happened tells you nothing about A</td>
+      <td>When problem says "A and B are independent"</td>
+    </tr>
+  </table>
+
+  <div class="grid grid-2" style="margin-top:0.55rem;">
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">Derived on the fly (rearrangements):</div>
+      <ul class="rule-list">
+        <li><span class="r">P(A∩B) =</span> P(A|B) · P(B) — rearrange P(A|B)</li>
+        <li><span class="r">P(B) =</span> P(A∩B) / P(A|B) — rearrange again</li>
+        <li><span class="r">P(A∩B) =</span> P(A) + P(B) − P(A∪B) — rearrange union</li>
+        <li><span class="r">P(A∖B) =</span> P(A) − P(A∩B) — A minus the overlap</li>
+        <li><span class="r">P(A∩B<sup>C</sup>) =</span> P(A) − P(A∩B) — same thing</li>
+      </ul>
+    </div>
+    <div class="warn-box">
+      <h4>⚠ Consistency check — when a scenario is impossible</h4>
+      <div style="font-size:0.79rem;">
+        After filling the 2×2 table, every cell must be ≥ 0.<br><br>
+        If you get a <strong>negative cell value</strong> → the given numbers are inconsistent → <strong>no valid probability table exists</strong>.<br><br>
+        Also: any inner cell ≤ its row total AND ≤ its column total. Violating this = impossible.
+      </div>
+    </div>
+  </div>
+
+  <!-- 2x2 TABLE -->
+  <div class="section-title">The 2×2 Probability Table — Your Main Tool</div>
+  <div class="grid grid-2">
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.5rem;">Structure — 9 values, all interlinked:</div>
+      <table class="t2x2">
+        <tr>
+          <th></th><th>B</th><th>B<sup>C</sup></th><th>Row total</th>
+        </tr>
+        <tr>
+          <td class="ch">A</td>
+          <td class="ci">P(A∩B)</td>
+          <td class="ci">P(A∩B<sup>C</sup>)</td>
+          <td class="cm">P(A)</td>
+        </tr>
+        <tr>
+          <td class="ch">A<sup>C</sup></td>
+          <td class="ci">P(A<sup>C</sup>∩B)</td>
+          <td class="ci">P(A<sup>C</sup>∩B<sup>C</sup>)</td>
+          <td class="cm">P(A<sup>C</sup>)</td>
+        </tr>
+        <tr>
+          <td class="ch">Col total</td>
+          <td class="cm">P(B)</td>
+          <td class="cm">P(B<sup>C</sup>)</td>
+          <td class="ct">1</td>
+        </tr>
+      </table>
+      <div style="font-size:0.75rem;color:#555;margin-top:0.4rem;">
+        Blue = 4 joint probabilities (the 4 inner cells)<br>
+        Green = marginal probabilities (row/column totals)<br>
+        Orange = grand total (always 1)
+      </div>
+    </div>
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">Fill sequence — always this order:</div>
+      <div class="step-box">
+        <div class="step"><span class="n">1.</span> Write in everything given directly (P(A), P(A∩B), etc.)</div>
+        <div class="step g"><span class="n">2.</span> If P(A|B) given but P(B) not: <strong>P(B) = P(A∩B) / P(A|B)</strong></div>
+        <div class="step g"><span class="n">3.</span> If P(A∪B) given but P(A∩B) not: <strong>P(A∩B) = P(A)+P(B)−P(A∪B)</strong></div>
+        <div class="step g"><span class="n">4.</span> If independent: <strong>P(A∩B) = P(A)·P(B)</strong></div>
+        <div class="step o"><span class="n">5.</span> Fill complements: P(A<sup>C</sup>) = 1−P(A), P(B<sup>C</sup>) = 1−P(B)</div>
+        <div class="step p"><span class="n">6.</span> Fill inner cells by subtraction: P(A∩B<sup>C</sup>) = P(A) − P(A∩B), etc.</div>
+        <div class="step r"><span class="n">7.</span> Verify every row &amp; column sums to its total. Negative? Impossible.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXERCISE 1 -->
+  <div class="section-title">Exercise 1 — Completed Tables: P(A∩B) = 0.3, P(A) = 0.6</div>
+  <div class="grid grid-3">
+
+    <div class="card green">
+      <h4>(a) A, B independent</h4>
+      <div class="plain">P(A∩B) = P(A)·P(B)<br>0.3 = 0.6 × P(B) → <strong>P(B) = 0.5</strong></div>
+      <table class="t2x2">
+        <tr><th></th><th>B</th><th>B<sup>C</sup></th><th>Σ</th></tr>
+        <tr><td class="ch">A</td><td class="ci">0.30</td><td class="ci">0.30</td><td class="cm">0.6</td></tr>
+        <tr><td class="ch">A<sup>C</sup></td><td class="ci">0.20</td><td class="ci">0.20</td><td class="cm">0.4</td></tr>
+        <tr><td class="ch">Σ</td><td class="cm">0.50</td><td class="cm">0.50</td><td class="ct">1</td></tr>
+      </table>
+      <div style="font-size:0.75rem;color:#555;margin-top:0.3rem;">Note: A∩B<sup>C</sup> = P(A)−P(A∩B) = 0.3</div>
+    </div>
+
+    <div class="card">
+      <h4>(b) P(A|B) = 0.5</h4>
+      <div class="plain">P(B) = P(A∩B)/P(A|B)<br>= 0.3/0.5 → <strong>P(B) = 0.6</strong></div>
+      <table class="t2x2">
+        <tr><th></th><th>B</th><th>B<sup>C</sup></th><th>Σ</th></tr>
+        <tr><td class="ch">A</td><td class="ci">0.30</td><td class="ci">0.30</td><td class="cm">0.6</td></tr>
+        <tr><td class="ch">A<sup>C</sup></td><td class="ci">0.30</td><td class="ci">0.10</td><td class="cm">0.4</td></tr>
+        <tr><td class="ch">Σ</td><td class="cm">0.60</td><td class="cm">0.40</td><td class="ct">1</td></tr>
+      </table>
+      <div style="font-size:0.75rem;color:#555;margin-top:0.3rem;">A<sup>C</sup>∩B<sup>C</sup> = P(B<sup>C</sup>)−P(A∩B<sup>C</sup>) = 0.4−0.3 = 0.1</div>
+    </div>
+
+    <div class="card red">
+      <h4>(c) P(A|B) = 0.4 → IMPOSSIBLE</h4>
+      <div class="plain">P(B) = 0.3/0.4 = 0.75<br>P(B<sup>C</sup>) = 0.25<br>P(A∩B<sup>C</sup>) = 0.6 − 0.3 = <strong>0.3</strong></div>
+      <div class="highlight red">0.3 &gt; P(B<sup>C</sup>) = 0.25 — impossible!</div>
+      <div style="font-size:0.76rem;color:#555;margin-top:0.3rem;">A∩B<sup>C</sup> ⊆ B<sup>C</sup>, so its probability can never exceed P(B<sup>C</sup>). The given values are inconsistent — no valid table exists.</div>
+    </div>
+
+  </div>
+
+  <!-- EXERCISE 2 -->
+  <div class="section-title">Exercise 2 — Non-Fair Die: Finding Missing Probability &amp; Conditional</div>
+  <div class="grid grid-2">
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.4rem;">Die: Ω = {1,2,3,4,5,6} — convert everything to 30ths:</div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.8rem;text-align:center;">
+        <tr style="background:#1a2a4a;color:white;">
+          <th style="padding:0.25rem 0.4rem;">Outcome</th>
+          <th>1</th><th>2</th><th style="background:#2e7d32;">3</th><th>4</th><th style="background:#5c6bc0;">5</th><th style="background:#e65100;">6</th>
+        </tr>
+        <tr>
+          <td style="background:#f5f5f5;font-weight:700;padding:0.25rem 0.4rem;">Prob</td>
+          <td>1/5</td><td>1/6</td><td style="background:#e8f5e9;">2/15</td><td>2/15</td><td style="background:#e8eaf6;">1/6</td><td style="background:#fff3e0;"><strong>1/5</strong></td>
+        </tr>
+        <tr style="background:#f8f9fc;">
+          <td style="font-weight:700;padding:0.25rem 0.4rem;">= /30</td>
+          <td>6</td><td>5</td><td style="background:#e8f5e9;">4</td><td>4</td><td style="background:#e8eaf6;">5</td><td style="background:#fff3e0;"><strong>6</strong></td>
+        </tr>
+      </table>
+      <div class="step-box" style="margin-top:0.5rem;">
+        <div class="step"><span class="n">a.</span> p<sub>6</sub> = 1 − (6+5+4+4+5)/30 = 1 − 24/30 = <strong>6/30 = 1/5</strong></div>
+        <div class="step g"><span class="n">b.</span> P(&gt;4) = P(5)+P(6) = 5/30+6/30 = <strong>11/30 ≈ 0.3667</strong></div>
+        <div class="step g"><span class="n">c.</span> P(odd) = P(1)+P(3)+P(5) = 6/30+4/30+5/30 = <strong>15/30 = 1/2</strong></div>
+        <div class="step p"><span class="n">d.</span> P(5|odd) = P(5∩odd)/P(odd) = P(5)/P(odd) = (5/30)/(15/30) = 5/15 = <strong>1/3 ≈ 0.333</strong></div>
+      </div>
+    </div>
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">Key patterns — discrete probability space:</div>
+      <ul class="rule-list">
+        <li><span class="r">Sum rule:</span> All probabilities must sum to 1 → use to find any unknown p</li>
+        <li><span class="r">P(event):</span> Sum the individual outcome probabilities belonging to that event</li>
+        <li><span class="r">Common denominator:</span> Convert fractions first (here: 30ths) to add cleanly</li>
+        <li><span class="rg">P(A|B):</span> "Restrict to B" — only outcomes in B count, normalise by P(B)</li>
+        <li><span class="rg">When A⊆B:</span> P(A∩B) = P(A) → P(A|B) = P(A)/P(B) directly</li>
+      </ul>
+      <div style="background:#e8eaf6;border-radius:6px;padding:0.4rem 0.6rem;margin-top:0.4rem;font-size:0.78rem;">
+        <strong>Intuition for (d):</strong> "Given the result is odd, what's P(5)?"<br>
+        You now live in the world where only {1,3,5} exists.<br>
+        P(5) = 5/30, P(odd) = 15/30 → 5 is <strong>1/3 of all odd outcomes</strong>.
+      </div>
+    </div>
+  </div>
+
+  <!-- EXERCISE 3 -->
+  <div class="section-title">Exercise 3 — Reverse Inclusion-Exclusion: P(A)=0.375, P(B)=0.625, P(A∪B)=0.75</div>
+  <div class="grid grid-2">
+    <div class="formula-box">
+      <div class="step-box">
+        <div class="step"><span class="n">1.</span> Find P(A∩B) — rearrange the union formula:<br>P(A∩B) = P(A)+P(B)−P(A∪B) = 0.375+0.625−0.75 = <strong>0.25</strong></div>
+        <div class="step g"><span class="n">2.</span> P(A|B) = P(A∩B)/P(B) = 0.25/0.625 = <strong>0.4</strong></div>
+        <div class="step g"><span class="n">3.</span> P(B|A) = P(A∩B)/P(A) = 0.25/0.375 = <strong>2/3 ≈ 0.6667</strong></div>
+      </div>
+      <table class="t2x2" style="margin-top:0.6rem;">
+        <tr><th></th><th>B</th><th>B<sup>C</sup></th><th>Σ</th></tr>
+        <tr><td class="ch">A</td><td class="ci">0.25</td><td class="ci">0.125</td><td class="cm">0.375</td></tr>
+        <tr><td class="ch">A<sup>C</sup></td><td class="ci">0.375</td><td class="ci">0.25</td><td class="cm">0.625</td></tr>
+        <tr><td class="ch">Σ</td><td class="cm">0.625</td><td class="cm">0.375</td><td class="ct">1</td></tr>
+      </table>
+    </div>
+    <div class="warn-box" style="align-self:start;">
+      <h4>Key insight: rearrange the union formula</h4>
+      <div style="font-size:0.79rem;">
+        Normally: P(A∪B) = P(A) + P(B) − P(A∩B)<br><br>
+        But when <strong>P(A∪B) is given and P(A∩B) is unknown</strong>, flip it:<br><br>
+        <strong style="font-size:0.9rem;">P(A∩B) = P(A) + P(B) − P(A∪B)</strong><br><br>
+        This is the key unlock — once you have P(A∩B), both conditionals are a single division away.
+      </div>
+    </div>
+  </div>
+
+  <!-- EXERCISE 4 -->
+  <div class="section-title">Exercise 4 — Medical Diagnostics: Translating Words → Probability Symbols</div>
+  <div class="grid grid-2">
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.4rem;">Translate the sentence into a formula first:</div>
+      <table style="width:100%;font-size:0.8rem;border-collapse:collapse;">
+        <tr style="background:#e3f2fd;">
+          <td style="padding:0.3rem 0.5rem;font-weight:700;">"If D holds, P(positive test) = 96%"</td>
+          <td style="padding:0.3rem 0.5rem;color:#1565c0;font-weight:700;white-space:nowrap;">P(T | D) = 0.96</td>
+        </tr>
+        <tr>
+          <td style="padding:0.3rem 0.5rem;font-weight:700;">"If D does not hold, P(negative) = 94%"</td>
+          <td style="padding:0.3rem 0.5rem;color:#1565c0;font-weight:700;white-space:nowrap;">P(T<sup>C</sup> | D<sup>C</sup>) = 0.94</td>
+        </tr>
+        <tr style="background:#e3f2fd;">
+          <td style="padding:0.3rem 0.5rem;font-weight:700;">"Probability of D = 1%"</td>
+          <td style="padding:0.3rem 0.5rem;color:#1565c0;font-weight:700;white-space:nowrap;">P(D) = 0.01</td>
+        </tr>
+      </table>
+      <div class="step-box" style="margin-top:0.5rem;">
+        <div class="step"><span class="n">a.</span> P(D∩T) = P(T|D) · P(D) = 0.96 × 0.01 = <strong>0.0096</strong></div>
+        <div class="step g"><span class="n">b.</span> P(D<sup>C</sup>) = 1 − 0.01 = 0.99<br>P(D<sup>C</sup>∩T<sup>C</sup>) = P(T<sup>C</sup>|D<sup>C</sup>) · P(D<sup>C</sup>) = 0.94 × 0.99 = <strong>0.9306</strong></div>
+      </div>
+    </div>
+
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">Full 2×2 table (D = disease, T = positive test):</div>
+      <table class="t2x2">
+        <tr><th></th><th>T (positive)</th><th>T<sup>C</sup> (negative)</th><th>Σ</th></tr>
+        <tr><td class="ch">D (disease)</td><td class="ci">0.0096</td><td class="ci">0.0004</td><td class="cm">0.01</td></tr>
+        <tr><td class="ch">D<sup>C</sup> (no disease)</td><td class="ci">0.0594</td><td class="ci">0.9306</td><td class="cm">0.99</td></tr>
+        <tr><td class="ch">Σ</td><td class="cm">0.069</td><td class="cm">0.931</td><td class="ct">1</td></tr>
+      </table>
+      <div style="font-size:0.76rem;color:#555;margin-top:0.35rem;">
+        D<sup>C</sup>∩T: P(T|D<sup>C</sup>) = 1−0.94 = 0.06 → 0.06 × 0.99 = 0.0594<br>
+        D∩T<sup>C</sup>: 0.01 − 0.0096 = 0.0004
+      </div>
+      <div style="background:#fff8e1;border:1px solid #f9a825;border-radius:5px;padding:0.4rem 0.6rem;margin-top:0.4rem;font-size:0.77rem;">
+        <strong>Real-world insight:</strong> Only 0.0096/(0.0096+0.0594) ≈ 14% of positive tests are true positives — because the disease is rare (1%). This is why mass screening is tricky. → connects to Bayes' Theorem (coming later).
+      </div>
+    </div>
+  </div>
+
+  <!-- WHAT TO MEMORISE -->
+  <div class="section-title">Summary — What to Memorise vs. What to Derive</div>
+  <div class="grid grid-2">
+    <div class="card teal">
+      <h4>Memorise (4 formulas + 1 rule):</h4>
+      <div class="highlight green">P(A<sup>C</sup>) = 1 − P(A)</div>
+      <div class="highlight green">P(A∪B) = P(A) + P(B) − P(A∩B)</div>
+      <div class="highlight green">P(A|B) = P(A∩B) / P(B)</div>
+      <div class="highlight green">Independence: P(A∩B) = P(A) · P(B)</div>
+      <div class="highlight" style="background:#fff3e0;color:#e65100;">Any cell in the 2×2 table must be ≥ 0 and ≤ its row/column total</div>
+    </div>
+    <div class="card orange">
+      <h4>Derive on the fly (rearrangements):</h4>
+      <ul class="rule-list">
+        <li><span class="r">P(B) =</span> P(A∩B) / P(A|B) — rearrange P(A|B)</li>
+        <li><span class="r">P(A∩B) =</span> P(A|B) · P(B) — multiplication rule</li>
+        <li><span class="r">P(A∩B) =</span> P(A) + P(B) − P(A∪B) — reverse union</li>
+        <li><span class="r">P(A∖B) =</span> P(A) − P(A∩B) — from the table row</li>
+        <li><span class="r">Inner cells =</span> row total − other cell in same row</li>
+      </ul>
+      <div style="background:#f5f5f5;border-radius:5px;padding:0.4rem 0.6rem;margin-top:0.4rem;font-size:0.77rem;color:#333;">
+        <strong>The unlock sequence:</strong><br>
+        1. Find P(A∩B) first (from P(A|B), P(A∪B), or independence)<br>
+        2. Then fill the table by subtraction<br>
+        3. Both conditionals are then a single division
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

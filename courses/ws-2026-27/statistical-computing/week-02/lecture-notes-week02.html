@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Statistical Computing — Week 2: R Basics &amp; Frequency Data</title>
+<style>
+  :root {
+    --bg: #f9f9f7;
+    --card: #ffffff;
+    --border: #e2e2dd;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --code-bg: #1e1e2e;
+    --code-fg: #cdd6f4;
+    --warn-bg: #fffbeb;
+    --warn-border: #f59e0b;
+    --tip-bg: #f0fdf4;
+    --tip-border: #22c55e;
+    --heading: #1a1a2e;
+    --muted: #6b7280;
+    --table-head: #f3f4f6;
+    font-size: 15px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: #1f2937;
+    line-height: 1.65;
+    padding: 2rem 1rem 4rem;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  /* Header */
+  .course-header {
+    background: var(--heading);
+    color: #fff;
+    border-radius: 10px;
+    padding: 1.6rem 2rem;
+    margin-bottom: 2rem;
+  }
+  .course-header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .course-header .meta { font-size: 0.85rem; color: #9ca3af; }
+  .course-header .meta span { margin-right: 1.5rem; }
+
+  /* Section headings */
+  h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--heading);
+    margin: 2.2rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--accent);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  h2 .section-num {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-size: 0.8rem;
+  }
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--heading);
+    margin: 1.6rem 0 0.6rem;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Code blocks */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 7px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    margin: 0.8rem 0;
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+  }
+  code {
+    background: #f1f5f9;
+    color: #d63384;
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-size: 0.87em;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  /* R syntax highlighting inside pre */
+  .r-fn   { color: #89b4fa; }  /* functions */
+  .r-str  { color: #a6e3a1; }  /* strings */
+  .r-num  { color: #fab387; }  /* numbers */
+  .r-op   { color: #cba6f7; }  /* operators <- */
+  .r-cmt  { color: #6c7086; font-style: italic; }  /* comments */
+  .r-kw   { color: #f38ba8; }  /* keywords like TRUE/FALSE */
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin: 0.8rem 0;
+  }
+  th {
+    background: var(--table-head);
+    font-weight: 600;
+    text-align: left;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid var(--border);
+  }
+  td {
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #fafafa; }
+
+  /* Callouts */
+  .callout {
+    border-left: 4px solid;
+    border-radius: 0 6px 6px 0;
+    padding: 0.8rem 1rem;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+  }
+  .callout.warn { background: var(--warn-bg); border-color: var(--warn-border); }
+  .callout.tip  { background: var(--tip-bg);  border-color: var(--tip-border);  }
+  .callout.info { background: var(--accent-light); border-color: var(--accent); }
+  .callout strong { display: block; margin-bottom: 0.2rem; }
+
+  /* Definition pairs */
+  .def { display: flex; gap: 0.6rem; margin: 0.3rem 0; font-size: 0.9rem; }
+  .def-term { font-weight: 600; color: var(--accent); min-width: 130px; }
+
+  /* Answer boxes */
+  .answer-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #7c3aed;
+    border-radius: 0 6px 6px 0;
+    padding: 0.9rem 1.1rem;
+    margin: 0.8rem 0;
+    font-size: 0.9rem;
+  }
+  .answer-box .label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #7c3aed;
+    margin-bottom: 0.4rem;
+  }
+
+  /* Inline emphasis */
+  strong { color: #111827; }
+  em { color: var(--muted); }
+
+  p { margin: 0.5rem 0; }
+  ul, ol { margin: 0.5rem 0 0.5rem 1.4rem; }
+  li { margin: 0.25rem 0; }
+
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.4rem;
+    margin-bottom: 2rem;
+    font-size: 0.88rem;
+  }
+  .toc h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.6rem; }
+  .toc ol { margin-left: 1rem; }
+  .toc li { margin: 0.2rem 0; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="course-header">
+    <h1>Statistical Computing — Week 2</h1>
+    <p style="font-size:1.05rem; color:#e5e7eb; margin:0.2rem 0 0.7rem;">R Basics &amp; Frequency Data</p>
+    <div class="meta">
+      <span>📅 2026-10-14</span>
+      <span>👩‍🏫 Prof. Dr. Ulrike Grömping</span>
+      <span>📚 Exercise 01 + Exercise 02</span>
+    </div>
+  </div>
+
+  <div class="toc">
+    <h4>Contents</h4>
+    <ol>
+      <li><a href="#part1">R Fundamentals — expressions, arithmetic, vectors, subsetting</a></li>
+      <li><a href="#part2">Frequency Data — loading data, four frequency types, graphics, bivariate</a></li>
+      <li><a href="#part3">Statistical Concepts — population/sample, variable types</a></li>
+      <li><a href="#answers">Written Exercise Answers (4.1 – 4.4)</a></li>
+    </ol>
+  </div>
+
+  <!-- PART 1 -->
+  <h2 id="part1"><span class="section-num">1</span> R Fundamentals (Exercise 01)</h2>
+
+  <h3>Expressions vs Assignments</h3>
+  <div class="card">
+    <div class="def"><span class="def-term">Expression</span><span>Displays result, <em>not stored</em>: <code>2 + 2</code> → prints <code>4</code></span></div>
+    <div class="def"><span class="def-term">Assignment</span><span>Stores result, <em>nothing printed</em>: <code>a &lt;- 2 + 2</code></span></div>
+    <div class="def"><span class="def-term">Run code</span><span><strong>Ctrl+Enter</strong> in RStudio sends the current line to the console</span></div>
+  </div>
+
+  <h3>Arithmetic &amp; Operator Precedence</h3>
+  <div class="card">
+    <table>
+      <tr><th>Operator</th><th>Meaning</th><th>Priority</th></tr>
+      <tr><td><code>(...)</code></td><td>Parentheses</td><td>1 — highest</td></tr>
+      <tr><td><code>^</code></td><td>Power</td><td>2</td></tr>
+      <tr><td><code>:</code></td><td>Sequence</td><td>3</td></tr>
+      <tr><td><code>* /</code></td><td>Multiply / Divide</td><td>4</td></tr>
+      <tr><td><code>+ -</code></td><td>Add / Subtract</td><td>5 — lowest</td></tr>
+    </table>
+    <div class="callout warn" style="margin-top:0.8rem;">
+      <strong>⚠️ Gotcha: <code>1:5^2</code></strong>
+      This evaluates as <code>1:25</code> (a sequence from 1 to 25), <em>not</em> <code>c(1,4,9,16,25)</code>. Because <code>^</code> has higher priority than <code>:</code>, it computes <code>5^2 = 25</code> first, then <code>1:25</code>. Use <code>(1:5)^2</code> to get squares.
+    </div>
+  </div>
+
+  <h3>Mathematical Functions</h3>
+  <div class="card">
+    <table>
+      <tr><th>Function</th><th>What it does</th><th>Example → Result</th></tr>
+      <tr><td><code>sqrt(x)</code></td><td>√x</td><td><code>sqrt(729)</code> → <code>27</code></td></tr>
+      <tr><td><code>exp(x)</code></td><td>eˣ</td><td><code>exp(5)</code> → <code>148.41</code></td></tr>
+      <tr><td><code>log(x)</code></td><td>ln(x) — natural log</td><td><code>log(2)</code> → <code>0.693</code></td></tr>
+      <tr><td><code>log(x, base=2)</code></td><td>log₂(x)</td><td><code>log(64, base=2)</code> → <code>6</code></td></tr>
+      <tr><td><code>log10(x)</code></td><td>log₁₀(x)</td><td><code>log10(1000)</code> → <code>3</code></td></tr>
+      <tr><td><code>abs(x)</code></td><td>|x|</td><td><code>abs(-5)</code> → <code>5</code></td></tr>
+    </table>
+    <div class="callout tip" style="margin-top:0.8rem;">
+      <strong>💡 Inverse functions cancel out</strong>
+      <code>log(exp(5))</code> → <code>5</code> (ln and e cancel). <code>log(64, base=2)</code> → <code>6</code> because 2⁶ = 64.
+    </div>
+  </div>
+
+  <h3>Creating Vectors</h3>
+  <pre><code><span class="r-cmt"># c() — combine values into a vector</span>
+<span class="r-fn">c</span>(<span class="r-num">0</span>, <span class="r-num">4</span>, <span class="r-num">9</span>, <span class="r-num">100</span>)
+
+<span class="r-cmt"># : — integer sequence</span>
+<span class="r-num">1</span>:<span class="r-num">10</span>                    <span class="r-cmt"># 1 2 3 4 5 6 7 8 9 10</span>
+
+<span class="r-cmt"># seq(from, to, by) — flexible sequence</span>
+<span class="r-fn">seq</span>(<span class="r-num">0</span>, <span class="r-num">10</span>, <span class="r-num">2</span>)           <span class="r-cmt"># 0 2 4 6 8 10 (even numbers)</span>
+
+<span class="r-cmt"># rep() — repeat values</span>
+<span class="r-fn">rep</span>(<span class="r-fn">c</span>(<span class="r-num">1</span>,<span class="r-num">2</span>,<span class="r-num">3</span>), each=<span class="r-num">3</span>)  <span class="r-cmt"># 1 1 1 2 2 2 3 3 3</span>
+<span class="r-fn">rep</span>(<span class="r-fn">c</span>(<span class="r-num">1</span>,<span class="r-num">2</span>,<span class="r-num">3</span>), times=<span class="r-num">3</span>) <span class="r-cmt"># 1 2 3 1 2 3 1 2 3</span>
+
+<span class="r-cmt"># Vectors can be combined</span>
+x <span class="r-op">&lt;-</span> <span class="r-fn">c</span>(<span class="r-num">0</span>, <span class="r-num">4</span>, <span class="r-num">9</span>, <span class="r-num">100</span>, <span class="r-num">-1</span>)
+y <span class="r-op">&lt;-</span> <span class="r-fn">c</span>(x, <span class="r-num">10</span>, <span class="r-num">11</span>, x)   <span class="r-cmt"># length 12</span>
+<span class="r-fn">length</span>(y)               <span class="r-cmt"># 12</span></code></pre>
+
+  <h3>Vector Types</h3>
+  <div class="card">
+    <table>
+      <tr><th>Type</th><th>Example</th><th>Notes</th></tr>
+      <tr><td><strong>numeric</strong></td><td><code>c(1, 2.5, -3)</code></td><td>Default. Includes integers and decimals.</td></tr>
+      <tr><td><strong>character</strong></td><td><code>c("yes", "no")</code></td><td>Always in quotes.</td></tr>
+      <tr><td><strong>logical</strong></td><td><code>c(TRUE, FALSE)</code></td><td>Only <code>TRUE</code> / <code>FALSE</code>.</td></tr>
+      <tr><td><strong>factor</strong></td><td><code>factor(c("low","high"))</code></td><td>Categorical. Has levels (order matters).</td></tr>
+    </table>
+    <div class="callout warn" style="margin-top:0.8rem;">
+      <strong>⚠️ Factor level order</strong>
+      Default is alphabetical — which is often wrong for ordered categories. Fix it:
+      <pre style="margin-top:0.5rem;"><code>factor(<span class="r-fn">c</span>(<span class="r-str">"low"</span>, <span class="r-str">"high"</span>, <span class="r-str">"medium"</span>),
+       levels = <span class="r-fn">c</span>(<span class="r-str">"low"</span>, <span class="r-str">"medium"</span>, <span class="r-str">"high"</span>))</code></pre>
+    </div>
+  </div>
+
+  <h3>Vector Arithmetic &amp; Recycling</h3>
+  <pre><code>x <span class="r-op">&lt;-</span> <span class="r-fn">c</span>(<span class="r-num">0</span>, <span class="r-num">4</span>, <span class="r-num">9</span>, <span class="r-num">100</span>, <span class="r-num">-1</span>)
+<span class="r-num">2</span> * x        <span class="r-cmt"># → 0  8  18  200  -2    (element-wise)</span>
+x^<span class="r-num">2</span>          <span class="r-cmt"># → 0  16  81  10000  1</span>
+<span class="r-fn">sqrt</span>(x)      <span class="r-cmt"># → 0  2  3  10  NaN   (NaN for negative)</span>
+<span class="r-fn">log</span>(x)       <span class="r-cmt"># → -Inf  1.386  2.197  4.605  NaN</span>
+
+<span class="r-cmt"># Recycling: shorter vector repeats</span>
+<span class="r-fn">c</span>(<span class="r-num">1</span>,<span class="r-num">2</span>,<span class="r-num">3</span>,<span class="r-num">4</span>,<span class="r-num">5</span>,<span class="r-num">6</span>) + <span class="r-fn">c</span>(<span class="r-num">10</span>,<span class="r-num">20</span>)  <span class="r-cmt"># → 11 22 13 24 15 26</span></code></pre>
+
+  <h3>Subsetting Vectors</h3>
+  <pre><code>x <span class="r-op">&lt;-</span> <span class="r-fn">c</span>(<span class="r-num">10</span>, <span class="r-num">20</span>, <span class="r-num">30</span>, <span class="r-num">40</span>, <span class="r-num">50</span>)
+
+<span class="r-cmt">### Positional subsetting (R is 1-indexed!)</span>
+x[<span class="r-num">1</span>]             <span class="r-cmt"># 10 — first element</span>
+x[<span class="r-num">1</span>:<span class="r-num">3</span>]           <span class="r-cmt"># 10 20 30</span>
+x[<span class="r-fn">c</span>(<span class="r-num">1</span>,<span class="r-num">3</span>,<span class="r-num">5</span>)]     <span class="r-cmt"># 10 30 50</span>
+
+<span class="r-cmt">### Logical subsetting</span>
+x >= <span class="r-num">30</span>                          <span class="r-cmt"># FALSE FALSE TRUE TRUE TRUE</span>
+x[x >= <span class="r-num">30</span>]                       <span class="r-cmt"># 30 40 50</span>
+x[<span class="r-fn">c</span>(<span class="r-kw">TRUE</span>,<span class="r-kw">FALSE</span>,<span class="r-kw">TRUE</span>,<span class="r-kw">FALSE</span>,<span class="r-kw">TRUE</span>)] <span class="r-cmt"># 10 30 50</span>
+
+<span class="r-cmt">### Combining conditions</span>
+x[x &lt; <span class="r-num">20</span> | x > <span class="r-num">40</span>]   <span class="r-cmt"># OR:  → 10 50</span>
+x[x > <span class="r-num">10</span> &amp; x &lt; <span class="r-num">40</span>]   <span class="r-cmt"># AND: → 20 30</span></code></pre>
+  <div class="callout info">
+    <strong>💡 Fibonacci exercise</strong>
+    To get the 11th Fibonacci number: <code>fibonacci[10] + fibonacci[9]</code>. Then append it: <code>fibonacci &lt;- c(fibonacci, 89)</code>.
+  </div>
+
+  <!-- PART 2 -->
+  <h2 id="part2"><span class="section-num">2</span> Frequency Data (Exercise 02)</h2>
+
+  <h3>Loading and Inspecting a Data Frame</h3>
+  <pre><code>Gotham <span class="r-op">&lt;-</span> <span class="r-fn">read.csv</span>(file = <span class="r-str">"data/GU.csv"</span>)  <span class="r-cmt"># read CSV file</span>
+
+<span class="r-fn">nrow</span>(Gotham)    <span class="r-cmt"># number of rows (observations / people)</span>
+<span class="r-fn">ncol</span>(Gotham)    <span class="r-cmt"># number of columns (variables)</span>
+<span class="r-fn">dim</span>(Gotham)     <span class="r-cmt"># both: rows × columns</span>
+<span class="r-fn">class</span>(Gotham)   <span class="r-cmt"># "data.frame"</span>
+<span class="r-fn">names</span>(Gotham)   <span class="r-cmt"># variable names</span>
+<span class="r-fn">str</span>(Gotham)     <span class="r-cmt"># compact overview: type + first values per column</span>
+
+Gotham$Income          <span class="r-cmt"># access the Income column using $</span>
+<span class="r-fn">class</span>(Gotham$Income)   <span class="r-cmt"># type of that variable</span></code></pre>
+
+  <h3>Four Types of Frequency</h3>
+  <div class="card">
+    <table>
+      <tr><th>Type</th><th>Symbol</th><th>R Code</th></tr>
+      <tr><td><strong>Absolute</strong></td><td>nᵢ</td><td><code>table(x)</code></td></tr>
+      <tr><td><strong>Relative</strong></td><td>hᵢ</td><td><code>prop.table(table(x))</code></td></tr>
+      <tr><td><strong>Cumulative absolute</strong></td><td>Nᵢ</td><td><code>cumsum(table(x))</code></td></tr>
+      <tr><td><strong>Cumulative relative</strong></td><td>Hᵢ</td><td><code>cumsum(prop.table(table(x)))</code></td></tr>
+    </table>
+  </div>
+
+  <p><strong>All four combined in one table:</strong></p>
+  <pre><code>tab <span class="r-op">&lt;-</span> <span class="r-fn">table</span>(Gotham$DegreeSubject)
+
+<span class="r-fn">cbind</span>(
+  n_i = tab,
+  h_i = <span class="r-fn">round</span>(<span class="r-fn">prop.table</span>(tab), <span class="r-num">3</span>) * <span class="r-num">100</span>,
+  N_i = <span class="r-fn">cumsum</span>(tab),
+  H_i = <span class="r-fn">round</span>(<span class="r-fn">cumsum</span>(<span class="r-fn">prop.table</span>(tab)), <span class="r-num">3</span>) * <span class="r-num">100</span>
+)</code></pre>
+
+  <div class="callout warn">
+    <strong>⚠️ When do cumulative frequencies make sense?</strong>
+    Only for <strong>ordinal or discrete</strong> variables — where category order is meaningful. For a nominal variable like <code>DegreeSubject</code> (no natural order), cumulative sums are arbitrary and uninterpretable. The order of rows would be random, so the running total means nothing.
+  </div>
+
+  <h3>Graphics for Frequency Data</h3>
+  <pre><code><span class="r-cmt"># Bar chart — for categorical or discrete variables</span>
+<span class="r-fn">barplot</span>(<span class="r-fn">table</span>(Gotham$DegreeSubject),
+        main = <span class="r-str">"26 Gotham City Uni Students"</span>,
+        sub  = <span class="r-str">"Degree Subject"</span>,
+        ylab = <span class="r-str">"Frequency"</span>,
+        col  = <span class="r-fn">c</span>(<span class="r-str">"lightgreen"</span>, <span class="r-str">"lightpink"</span>, <span class="r-str">"lightblue"</span>, <span class="r-str">"orange"</span>))
+
+<span class="r-cmt"># Histogram — for continuous variables (groups values into bins)</span>
+<span class="r-fn">hist</span>(Gotham$Income,
+     main = <span class="r-str">"Income Distribution"</span>,
+     xlab = <span class="r-str">"Annual Income"</span>,
+     col  = <span class="r-str">"lightblue"</span>)</code></pre>
+
+  <div class="card">
+    <strong>Bar chart vs Histogram</strong>
+    <table style="margin-top:0.6rem;">
+      <tr><th></th><th>Bar chart</th><th>Histogram</th></tr>
+      <tr><td>Use for</td><td>Categorical / discrete</td><td>Continuous</td></tr>
+      <tr><td>Bars</td><td>Separated (gaps between)</td><td>Touching (bins are adjacent)</td></tr>
+      <tr><td>X-axis</td><td>Category labels</td><td>Value ranges</td></tr>
+    </table>
+    <p style="margin-top:0.6rem; font-size:0.88rem; color:#6b7280;">A bar chart on <code>Income</code> gives hundreds of individual bars (one per unique value) — it communicates nothing. A histogram groups values into meaningful ranges.</p>
+  </div>
+
+  <h3>Bivariate Frequency Tables</h3>
+  <pre><code><span class="r-fn">require</span>(vcd)
+<span class="r-fn">data</span>(<span class="r-str">"Punishment"</span>)
+?Punishment              <span class="r-cmt"># documentation</span>
+
+<span class="r-cmt"># Cross-table of absolute frequencies</span>
+pun_tab <span class="r-op">&lt;-</span> <span class="r-fn">xtabs</span>(Freq ~ attitude + education, data = Punishment)
+
+<span class="r-cmt"># Relative frequencies</span>
+<span class="r-fn">prop.table</span>(pun_tab)              <span class="r-cmt"># overall proportions (grand total = 1)</span>
+<span class="r-fn">prop.table</span>(pun_tab, margin = <span class="r-num">1</span>) <span class="r-cmt"># row %: each row sums to 1</span>
+<span class="r-fn">prop.table</span>(pun_tab, margin = <span class="r-num">2</span>) <span class="r-cmt"># col %: each column sums to 1</span>
+
+<span class="r-cmt"># Graphical displays</span>
+<span class="r-fn">barplot</span>(pun_tab, beside = <span class="r-kw">TRUE</span>)  <span class="r-cmt"># grouped bar chart</span>
+<span class="r-fn">mosaicplot</span>(pun_tab)              <span class="r-cmt"># mosaic plot (area ∝ frequency)</span></code></pre>
+
+  <div class="callout info">
+    <strong>💡 Which margin to use?</strong>
+    Think: which variable is the <em>cause</em>, which is the <em>consequence</em>?<br>
+    <strong>Education → shapes → Attitude</strong> (not the other way).<br>
+    So condition on education (the cause) → <strong>column percentages</strong> (<code>margin = 2</code>).<br>
+    This answers: "among people with <em>high</em> education, what % oppose punishment?"
+  </div>
+
+  <!-- PART 3 -->
+  <h2 id="part3"><span class="section-num">3</span> Statistical Concepts</h2>
+
+  <h3>Population, Sample, n</h3>
+  <div class="card">
+    <table>
+      <tr><th>Term</th><th>German</th><th>Meaning</th></tr>
+      <tr><td><strong>Population</strong></td><td>Grundgesamtheit</td><td>All units of interest — the complete set (1251 students)</td></tr>
+      <tr><td><strong>Sample</strong></td><td>Stichprobe</td><td>The subset actually observed (the 500 surveyed)</td></tr>
+      <tr><td><strong>Sample size</strong></td><td>Stichprobenumfang</td><td>Count of observations in the sample: n = 500</td></tr>
+    </table>
+  </div>
+
+  <h3>Variable Types</h3>
+  <div class="card">
+    <table>
+      <tr><th>Type</th><th>Description</th><th>Ordered?</th><th>Examples</th></tr>
+      <tr><td><strong>Nominal</strong></td><td>Named categories, no meaningful order</td><td>No</td><td>Manufacturer, colour, DegreeSubject</td></tr>
+      <tr><td><strong>Binary</strong></td><td>Exactly 2 categories (special nominal)</td><td>—</td><td>Built-in speakers (yes/no)</td></tr>
+      <tr><td><strong>Ordinal</strong></td><td>Ordered categories, but gaps between levels are unequal</td><td>Yes</td><td>Satisfaction 1–5 stars</td></tr>
+      <tr><td><strong>Discrete</strong></td><td>Countable integers</td><td>Yes</td><td>Number of USB ports, siblings</td></tr>
+      <tr><td><strong>Continuous</strong></td><td>Any real value in a range</td><td>Yes</td><td>Diagonal (inches), response time (ms)</td></tr>
+    </table>
+    <div class="callout tip" style="margin-top:0.8rem;">
+      <strong>💡 Why it matters</strong>
+      Variable type determines valid methods: cumulative frequencies → ordinal/discrete only. Arithmetic mean → continuous/discrete only. You can't compute the mean of "colour" or "manufacturer."
+    </div>
+  </div>
+
+  <!-- ANSWERS -->
+  <h2 id="answers"><span class="section-num">4</span> Written Exercise Answers</h2>
+
+  <h3>Exercise 4.1 — Fill in the gaps</h3>
+  <div class="answer-box">
+    <div class="label">Answer</div>
+    <p>"The <strong>population</strong> consists of all 1251 students, whereas the students who took part in the survey is a <strong>sample</strong>. The <strong>sample size</strong> is n = 500."</p>
+  </div>
+
+  <h3>Exercise 4.2 — Frequency table by hand (25 garage customers)</h3>
+  <div class="answer-box">
+    <div class="label">Answer</div>
+    <p>Data: s,a,s,s,u,s,s,a,a,s,s,a,u,a,a,s,u,a,a,u,a,a,s,s,a</p>
+    <p style="margin:0.5rem 0;"><strong>Count:</strong> s = 9, a = 11, u = 5 → total = 25 ✓</p>
+    <p style="margin-bottom:0.4rem;">Ordered by satisfaction level (u → a → s) so cumulative frequencies are meaningful:</p>
+    <table>
+      <tr><th>Category</th><th>nᵢ</th><th>hᵢ</th><th>Nᵢ</th><th>Hᵢ</th></tr>
+      <tr><td>u (unsatisfied)</td><td>5</td><td>0.20</td><td>5</td><td>0.20</td></tr>
+      <tr><td>a (average)</td><td>11</td><td>0.44</td><td>16</td><td>0.64</td></tr>
+      <tr><td>s (satisfied)</td><td>9</td><td>0.36</td><td>25</td><td>1.00</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>25</strong></td><td><strong>1.00</strong></td><td></td><td></td></tr>
+    </table>
+    <p style="margin-top:0.5rem; font-size:0.88rem;">H(a) = 0.64 → <strong>64% of customers rated the service as average or worse.</strong></p>
+  </div>
+
+  <h3>Exercise 4.3 — Bivariate row percentages (corporal punishment)</h3>
+  <div class="answer-box">
+    <div class="label">Answer</div>
+    <p>Row totals: elementary = 946, secondary = 363, high = 147</p>
+    <table style="margin:0.5rem 0;">
+      <tr><th>Education</th><th>no (%)</th><th>moderate (%)</th><th>Total</th></tr>
+      <tr><td>elementary</td><td>205/946 = <strong>21.7%</strong></td><td>741/946 = <strong>78.3%</strong></td><td>100%</td></tr>
+      <tr><td>secondary</td><td>133/363 = <strong>36.6%</strong></td><td>230/363 = <strong>63.4%</strong></td><td>100%</td></tr>
+      <tr><td>high</td><td>72/147 = <strong>49.0%</strong></td><td>75/147 = <strong>51.0%</strong></td><td>100%</td></tr>
+    </table>
+    <p style="font-size:0.88rem;"><strong>Interpretation:</strong> Higher education is associated with less support for corporal punishment. Among those with elementary education, 78% hold a moderate (supportive) attitude; this falls to just 51% for those with university education. The pattern is clear and monotone across all three education levels.</p>
+  </div>
+
+  <h3>Exercise 4.4 — Variable types (PC monitors)</h3>
+  <div class="answer-box">
+    <div class="label">Answer</div>
+    <table>
+      <tr><th>Variable</th><th>Type</th></tr>
+      <tr><td>Manufacturer</td><td>Nominal</td></tr>
+      <tr><td>Type of screen</td><td>Nominal</td></tr>
+      <tr><td>Diagonal dimension (inches)</td><td>Continuous</td></tr>
+      <tr><td>Response time (ms)</td><td>Continuous</td></tr>
+      <tr><td>Connections (HDMI etc.)</td><td>Nominal</td></tr>
+      <tr><td>Number of USB ports</td><td>Discrete</td></tr>
+      <tr><td>Refresh rate (Hz)</td><td>Continuous</td></tr>
+      <tr><td>Built-in speakers (yes/no)</td><td>Binary</td></tr>
+      <tr><td>Features</td><td>Nominal</td></tr>
+      <tr><td>Colour</td><td>Nominal</td></tr>
+      <tr><td>Overall satisfaction (1–5 stars)</td><td>Ordinal</td></tr>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

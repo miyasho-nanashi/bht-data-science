@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python for Data Science — Week 3 Cheatsheet</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; background: #f5f5f5; color: #1a1a1a; padding: 16px; }
+  h1 { font-size: 18px; font-weight: 700; text-align: center; margin-bottom: 4px; color: #1a1a1a; }
+  .subtitle { text-align: center; font-size: 11px; color: #555; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .card { background: #fff; border-radius: 6px; padding: 10px 12px; border-top: 3px solid #ccc; }
+  .card.blue   { border-top-color: #2196F3; }
+  .card.green  { border-top-color: #4CAF50; }
+  .card.purple { border-top-color: #9C27B0; }
+  .card.orange { border-top-color: #FF9800; }
+  .card.teal   { border-top-color: #009688; }
+  .card.red    { border-top-color: #F44336; }
+  .card.indigo { border-top-color: #3F51B5; }
+  .card.brown  { border-top-color: #795548; }
+  .card.grey   { border-top-color: #607D8B; }
+  h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  pre { background: #f0f0f0; border-radius: 4px; padding: 6px 8px; font-size: 10.5px; line-height: 1.5; overflow-x: auto; margin: 5px 0; font-family: 'Consolas', 'Monaco', monospace; }
+  .note { background: #fff8e1; border-left: 3px solid #FFC107; padding: 5px 8px; margin: 5px 0; font-size: 10.5px; border-radius: 0 4px 4px 0; }
+  .warn { background: #fdecea; border-left: 3px solid #F44336; padding: 5px 8px; margin: 5px 0; font-size: 10.5px; border-radius: 0 4px 4px 0; }
+  ul { padding-left: 14px; margin: 4px 0; }
+  li { margin: 2px 0; font-size: 10.5px; line-height: 1.4; }
+  table { width: 100%; border-collapse: collapse; margin: 5px 0; font-size: 10px; }
+  th { background: #f0f0f0; padding: 4px 6px; text-align: left; font-weight: 600; }
+  td { padding: 3px 6px; border-bottom: 1px solid #eee; }
+  .span2 { grid-column: span 2; }
+  .span3 { grid-column: span 3; }
+  .tag { display: inline-block; background: #e3f2fd; color: #1565c0; border-radius: 3px; padding: 1px 5px; font-size: 9.5px; font-weight: 600; margin-right: 3px; }
+</style>
+</head>
+<body>
+
+<h1>Python for Data Science — Week 3 Cheatsheet</h1>
+<p class="subtitle">Control Flow · Functions · Classes · Comprehensions · Iterators · Generators | Quiz format: no interpreter allowed</p>
+
+<div class="grid">
+
+  <!-- CONTROL FLOW -->
+  <div class="card blue">
+    <h2>🔀 Control Flow</h2>
+    <pre>if x == 0:
+    print("zero")
+elif x > 0:
+    print("positive")
+else:
+    print("negative")</pre>
+    <div class="note"><strong>Truth value:</strong> Falsy = <code>None, 0, 0.0, "", [], {}, set()</code>. Everything else is truthy.</div>
+    <pre>if my_list:        # True if non-empty
+    ...
+
+"y" in "Python"    # True — works on strings, lists, sets</pre>
+    <pre>for N in [2,3,5]:
+    print(N)
+
+for i in range(5):       # 0,1,2,3,4
+for i in range(1,10,2):  # 1,3,5,7,9</pre>
+    <pre>i = 0
+while i < 10:
+    i += 1</pre>
+    <pre>for x in items:
+    if bad: break     # exit loop entirely
+    if skip: continue # skip to next iteration</pre>
+  </div>
+
+  <!-- FUNCTIONS -->
+  <div class="card green">
+    <h2>🔧 Functions</h2>
+    <pre>def add(a, b):
+    """Docstring: explains what it does"""
+    return a + b
+
+result = add(1, 2)  # 3</pre>
+    <div class="note"><strong>Pass-by-reference:</strong> integers are immutable — reassigning inside a function doesn't affect the caller. Lists mutated in-place <em>do</em> affect the caller.</div>
+    <pre>def greet(name, greeting="Hello"):
+    print(f"{greeting}, {name}!")
+
+greet("Alice")          # Hello, Alice!
+greet("Bob", "Hi")      # Hi, Bob!</pre>
+    <pre># *args = tuple of extra positional args
+def total(*args):
+    return sum(args)
+total(1,2,3)   # 6
+
+# **kwargs = dict of keyword args
+def info(**kwargs):
+    for k, v in kwargs.items():
+        print(k, v)
+info(name="Alice", age=25)</pre>
+    <pre># Lambda: anonymous one-liner
+sq = lambda x: x**2
+sq(5)          # 25</pre>
+    <div class="note"><strong>Default args evaluated once at definition.</strong> Never use a mutable (list/dict) as a default — it persists between calls.</div>
+  </div>
+
+  <!-- CLASSES -->
+  <div class="card purple">
+    <h2>🏛 Classes (OOP Basics)</h2>
+    <pre>class Person:
+    def __init__(self, name, age):
+        self.name = name   # instance attribute
+        self.age = age
+
+    def is_adult(self):    # self is always first
+        return self.age > 18
+
+p = Person("Alice", 25)
+p.name        # "Alice"
+p.is_adult()  # True</pre>
+    <pre># Inheritance
+class Student(Person):
+    pass           # inherits everything
+
+# Override a method
+class GradStudent(Person):
+    def is_adult(self):
+        return True  # always True</pre>
+    <pre># __repr__: shown in REPL / print
+def __repr__(self):
+    return f"Person({self.name!r})"
+
+# __call__: makes object callable like a function
+def __call__(self, other):
+    print(f"{self.name} meets {other.name}")</pre>
+    <div class="note"><code>self</code> must be the first parameter of every method. <code>__init__</code> runs automatically when the object is created.</div>
+  </div>
+
+  <!-- COMPREHENSIONS -->
+  <div class="card orange">
+    <h2>📋 Comprehensions</h2>
+    <table>
+      <tr><th>Type</th><th>Syntax</th><th>Returns</th></tr>
+      <tr><td>List</td><td><code>[expr for x in it]</code></td><td>list</td></tr>
+      <tr><td>List+filter</td><td><code>[expr for x in it if cond]</code></td><td>list</td></tr>
+      <tr><td>Set</td><td><code>{expr for x in it}</code></td><td>set (unique)</td></tr>
+      <tr><td>Dict</td><td><code>{k: v for x in it}</code></td><td>dict</td></tr>
+      <tr><td>Generator</td><td><code>(expr for x in it)</code></td><td>generator object</td></tr>
+    </table>
+    <pre>[n**2 for n in range(12)]
+# [0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121]
+
+[n**2 for n in range(12) if n % 3 == 0]
+# [0, 9, 36, 81]
+
+{n: n**2 for n in range(5)}
+# {0:0, 1:1, 2:4, 3:9, 4:16}
+
+gen = (n**2 for n in range(12))  # lazy!</pre>
+    <div class="note"><strong>( ) ≠ tuple.</strong> <code>(n**2 for n in range(5))</code> is a <em>generator</em>, not a tuple. Tuples need commas: <code>(1,)</code></div>
+  </div>
+
+  <!-- ITERATORS -->
+  <div class="card teal">
+    <h2>⏭ Iterators</h2>
+    <pre>it = iter([1, 2, 3])  # create iterator from list
+next(it)   # 1
+next(it)   # 2
+next(it)   # 3
+next(it)   # raises StopIteration !</pre>
+    <ul>
+      <li>Must have <code>__iter__</code> (returns self) and <code>__next__</code></li>
+      <li>Once exhausted, cannot be restarted (unlike a list)</li>
+    </ul>
+    <pre># Custom iterator
+class Squares:
+    def __init__(self, start, stop):
+        self.start = start; self.stop = stop
+    def __iter__(self): return self
+    def __next__(self):
+        if self.start >= self.stop:
+            raise StopIteration
+        sq = self.start**2
+        self.start += 1
+        return sq
+
+[i for i in Squares(1, 5)]  # [1, 4, 9, 16]</pre>
+  </div>
+
+  <!-- BUILT-IN ITERATORS -->
+  <div class="card indigo">
+    <h2>🛠 Built-in Iterators</h2>
+    <pre># enumerate: index + value together
+for i, val in enumerate(["a","b","c"]):
+    print(i, val)   # 0 a / 1 b / 2 c
+
+# zip: pair up two sequences
+for l, r in zip([2,4], [3,5]):
+    print(l, r)     # 2 3 / 4 5
+
+# unzip
+letters, nums = zip(*[('a',1),('b',2)])
+# letters=('a','b')  nums=(1,2)
+
+# map: apply function to each element (lazy)
+list(map(lambda x: x**2, [1,2,3]))
+# [1, 4, 9]
+
+# filter: keep elements where func is True (lazy)
+list(filter(lambda x: x>2, [1,2,3,4]))
+# [3, 4]</pre>
+  </div>
+
+  <!-- ITERTOOLS -->
+  <div class="card brown">
+    <h2>🔬 itertools</h2>
+    <pre>from itertools import permutations, combinations
+from itertools import product, chain
+
+# permutations: all orderings (order matters)
+list(permutations(range(3)))
+# (0,1,2) (0,2,1) (1,0,2) (1,2,0) (2,0,1) (2,1,0)
+
+# combinations: selections (order doesn't matter)
+list(combinations(range(4), 2))
+# (0,1)(0,2)(0,3)(1,2)(1,3)(2,3)
+
+# product: cartesian product (every combo)
+list(product([0,1], ['a','b']))
+# (0,'a')(0,'b')(1,'a')(1,'b')
+
+# chain: join iterables sequentially
+list(chain([1,2], ['a','b']))
+# [1, 2, 'a', 'b']
+
+# chain.from_iterable: flatten nested list
+list(chain.from_iterable([[1,2],[3,4],[5]]))
+# [1, 2, 3, 4, 5]</pre>
+  </div>
+
+  <!-- GENERATORS -->
+  <div class="card red">
+    <h2>⚡ Generators</h2>
+    <pre># Generator function uses yield instead of return
+def squares(start, stop):
+    for n in range(start, stop):
+        yield n**2   # pauses here, resumes on next()
+
+gen = squares(1, 5)
+next(gen)   # 1
+next(gen)   # 4
+next(gen)   # 9
+next(gen)   # 16
+next(gen)   # StopIteration</pre>
+    <table>
+      <tr><th></th><th>List comp <code>[ ]</code></th><th>Generator <code>( )</code></th></tr>
+      <tr><td>Compute</td><td>All at once</td><td>One at a time</td></tr>
+      <tr><td>Memory</td><td>High</td><td>Low (lazy)</td></tr>
+      <tr><td>Reusable</td><td>Yes</td><td>No (exhausted)</td></tr>
+    </table>
+    <div class="note">Use generators for large datasets, streaming, or infinite sequences — they don't load everything into memory.</div>
+  </div>
+
+  <!-- QUIZ WATCH-OUTS -->
+  <div class="card grey">
+    <h2>⚠️ Quiz Watch-outs (from Quiz 3)</h2>
+    <pre># *args collects positional args as a TUPLE
+def f(*a):
+    return [b for b in a if type(b) is str]
+f(1, "hi", 2.0, "bye")  # ["hi", "bye"]</pre>
+    <pre># type(b) is str — exact type check
+# type(True) is int → True  (bool is subclass of int!)
+# type("x") is str → True
+
+# Slicing reminder: fruit[1:] means index 1 onward
+fruit = ['banana', 'pineapple', 'apple']
+fruit[1:]    # ['pineapple', 'apple']
+fruit[1:2]   # ['pineapple']  (one item, still a list!)
+fruit[-1]    # 'apple'  (last item, NOT a list)</pre>
+    <div class="warn"><strong>Iterator facts for quiz:</strong><br>
+    • Iterators are <em>lazy</em> — compute one value at a time<br>
+    • Once exhausted, you can't restart without recreating<br>
+    • <code>for</code> loops call <code>iter()</code> and <code>next()</code> automatically<br>
+    • A list is <em>iterable</em> but not an <em>iterator</em> until you call <code>iter()</code> on it</div>
+    <pre># from module import * ← bad practice (pollutes namespace)
+# import module        ← best practice
+# Name shadowing: if you define cos(), it hides math.cos()</pre>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Statistical Computing Week 2 — Cheatsheet</title>
+<style>
+  :root {
+    --c1: #1e3a5f; /* dark navy */
+    --c2: #2563eb; /* blue accent */
+    --c3: #0f766e; /* teal */
+    --c4: #7c3aed; /* purple */
+    --c5: #b45309; /* amber */
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --code-bg: #0f172a;
+    --code-fg: #e2e8f0;
+    font-size: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: #1e293b;
+    padding: 0.6rem;
+    line-height: 1.45;
+  }
+
+  /* Page header */
+  .header {
+    background: var(--c1);
+    color: #fff;
+    border-radius: 7px;
+    padding: 0.6rem 1rem;
+    margin-bottom: 0.6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .header h1 { font-size: 1rem; font-weight: 700; }
+  .header .sub { font-size: 0.75rem; color: #94a3b8; }
+
+  /* Grid layout */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+  .col2 { grid-column: span 2; }
+
+  /* Section cards */
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .section-head {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #fff;
+  }
+  .section-body { padding: 0.5rem 0.6rem; }
+
+  /* Section colors */
+  .s-blue .section-head   { background: var(--c2); }
+  .s-teal .section-head   { background: var(--c3); }
+  .s-purple .section-head { background: var(--c4); }
+  .s-amber .section-head  { background: var(--c5); }
+  .s-navy .section-head   { background: var(--c1); }
+
+  /* Code */
+  pre, code {
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.78rem;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 4px;
+    padding: 0.4rem 0.5rem;
+    margin: 0.3rem 0;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  code {
+    background: #f1f5f9;
+    color: #dc2626;
+    padding: 0 3px;
+    border-radius: 2px;
+  }
+  pre code { background: none; color: inherit; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin: 0.2rem 0; }
+  th { background: #f1f5f9; font-weight: 600; padding: 0.25rem 0.4rem; border: 1px solid #e2e8f0; text-align: left; }
+  td { padding: 0.22rem 0.4rem; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  /* Mini items */
+  .item { margin: 0.2rem 0; font-size: 0.8rem; }
+  .item code { font-size: 0.76rem; }
+  .lbl { font-weight: 600; color: var(--c2); }
+  .lbl-t { font-weight: 600; color: var(--c3); }
+  .lbl-p { font-weight: 600; color: var(--c4); }
+
+  /* Callout */
+  .note {
+    background: #fefce8;
+    border-left: 3px solid #eab308;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.76rem;
+    border-radius: 0 3px 3px 0;
+    margin: 0.3rem 0;
+  }
+  .tip {
+    background: #f0fdf4;
+    border-left: 3px solid #22c55e;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.76rem;
+    border-radius: 0 3px 3px 0;
+    margin: 0.3rem 0;
+  }
+
+  strong { color: #0f172a; }
+  p { font-size: 0.8rem; margin: 0.2rem 0; }
+
+  /* Frequency table styling */
+  .freq-table td:nth-child(1) { font-weight: 600; }
+  .freq-table td:nth-child(n+2) { font-family: 'SF Mono', monospace; font-size: 0.74rem; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Statistical Computing — Week 2 Cheatsheet</h1>
+    <div class="sub">R Basics &amp; Frequency Data | Prof. Dr. Grömping | 2026-10-14</div>
+  </div>
+  <div class="sub" style="text-align:right;">Exercise 01 + Exercise 02</div>
+</div>
+
+<div class="grid">
+
+  <!-- ── EXPRESSIONS & ARITHMETIC ── -->
+  <div class="section s-blue">
+    <div class="section-head">Expressions &amp; Arithmetic</div>
+    <div class="section-body">
+      <div class="item"><span class="lbl">Expression:</span> displays result, not stored: <code>2 + 2</code></div>
+      <div class="item"><span class="lbl">Assignment:</span> stores, nothing printed: <code>a &lt;- 2 + 2</code></div>
+      <div class="item" style="margin-top:0.4rem;"><span class="lbl">Operators:</span> <code>+ - * / ^</code></div>
+      <div class="note"><strong>Precedence (high→low):</strong> <code>( ) &gt; ^ &gt; : &gt; * / &gt; + -</code><br>
+        <strong>Gotcha:</strong> <code>1:5^2</code> = <code>1:25</code>, not squares! Use <code>(1:5)^2</code></div>
+      <table>
+        <tr><th>Function</th><th>Does</th><th>Example</th></tr>
+        <tr><td><code>sqrt(x)</code></td><td>√x</td><td><code>sqrt(729)</code>→27</td></tr>
+        <tr><td><code>exp(x)</code></td><td>eˣ</td><td><code>exp(5)</code>→148.4</td></tr>
+        <tr><td><code>log(x)</code></td><td>ln(x)</td><td><code>log(2)</code>→0.693</td></tr>
+        <tr><td><code>log(x,2)</code></td><td>log₂(x)</td><td><code>log(64,2)</code>→6</td></tr>
+        <tr><td><code>log10(x)</code></td><td>log₁₀(x)</td><td><code>log10(1000)</code>→3</td></tr>
+        <tr><td><code>abs(x)</code></td><td>|x|</td><td><code>abs(-5)</code>→5</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── VECTORS ── -->
+  <div class="section s-teal">
+    <div class="section-head">Creating Vectors</div>
+    <div class="section-body">
+      <pre><code>c(1, 2, 3)          # combine
+1:10                # 1 2 3 … 10
+seq(0, 10, 2)       # 0 2 4 6 8 10
+rep(c(1,2), each=3) # 1 1 1 2 2 2
+rep(c(1,2), times=3)# 1 2 1 2 1 2
+length(y)           # count elements</code></pre>
+      <table style="margin-top:0.3rem;">
+        <tr><th>Type</th><th>Example</th></tr>
+        <tr><td>numeric</td><td><code>c(1, 2.5, -3)</code></td></tr>
+        <tr><td>character</td><td><code>c("yes", "no")</code></td></tr>
+        <tr><td>logical</td><td><code>c(TRUE, FALSE)</code></td></tr>
+        <tr><td>factor</td><td><code>factor(c("low","high"))</code></td></tr>
+      </table>
+      <div class="note" style="margin-top:0.3rem;"><strong>Factor levels:</strong> default = alphabetical. Fix with <code>levels=c("low","medium","high")</code></div>
+    </div>
+  </div>
+
+  <!-- ── SUBSETTING ── -->
+  <div class="section s-purple">
+    <div class="section-head">Vector Arithmetic &amp; Subsetting</div>
+    <div class="section-body">
+      <pre><code>x <- c(10, 20, 30, 40, 50)
+# Arithmetic (element-wise)
+2 * x       # 20 40 60 80 100
+x^2         # 100 400 900 …
+# Recycling: shorter vector repeats
+
+# Positional (1-indexed!)
+x[1]          # 10
+x[1:3]        # 10 20 30
+x[c(1,3,5)]   # 10 30 50
+
+# Logical
+x[x >= 30]    # 30 40 50
+x[x<20|x>40]  # OR:  10 50
+x[x>10&x<40]  # AND: 20 30</code></pre>
+    </div>
+  </div>
+
+  <!-- ── DATA FRAMES ── -->
+  <div class="section s-blue">
+    <div class="section-head">Data Frames</div>
+    <div class="section-body">
+      <pre><code>df <- read.csv("data/GU.csv")
+nrow(df)        # rows (observations)
+ncol(df)        # columns (variables)
+dim(df)         # rows × columns
+class(df)       # "data.frame"
+names(df)       # column names
+str(df)         # types + first values
+df$Income       # access column
+class(df$Income)# type of column</code></pre>
+    </div>
+  </div>
+
+  <!-- ── FOUR FREQUENCIES ── -->
+  <div class="section s-teal col2">
+    <div class="section-head">Four Types of Frequency</div>
+    <div class="section-body">
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;">
+        <div>
+          <table class="freq-table">
+            <tr><th>Type</th><th>Symbol</th><th>R Code</th></tr>
+            <tr><td>Absolute</td><td>nᵢ</td><td><code>table(x)</code></td></tr>
+            <tr><td>Relative</td><td>hᵢ</td><td><code>prop.table(table(x))</code></td></tr>
+            <tr><td>Cum. absolute</td><td>Nᵢ</td><td><code>cumsum(table(x))</code></td></tr>
+            <tr><td>Cum. relative</td><td>Hᵢ</td><td><code>cumsum(prop.table(table(x)))</code></td></tr>
+          </table>
+          <div class="note" style="margin-top:0.3rem;"><strong>Cumulative only makes sense</strong> for ordinal/discrete variables — not for nominal (no natural order).</div>
+        </div>
+        <div>
+          <pre><code>tab <- table(x)
+
+# All four at once
+cbind(
+  n_i = tab,
+  h_i = round(prop.table(tab),3)*100,
+  N_i = cumsum(tab),
+  H_i = round(cumsum(prop.table(tab)),3)*100
+)
+
+# cbind = columns side by side
+# rbind = rows stacked on top</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── GRAPHICS ── -->
+  <div class="section s-purple">
+    <div class="section-head">Graphics</div>
+    <div class="section-body">
+      <pre><code># Bar chart — categorical/discrete
+barplot(table(x),
+  main="Title", ylab="Freq",
+  col=c("lightgreen","lightblue"))
+
+# Histogram — continuous
+hist(x, main="Title", xlab="x")</code></pre>
+      <table style="margin-top:0.3rem;">
+        <tr><th></th><th>Barplot</th><th>Hist</th></tr>
+        <tr><td>Variable</td><td>Categorical/discrete</td><td>Continuous</td></tr>
+        <tr><td>Bars</td><td>Separated</td><td>Touching</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── BIVARIATE ── -->
+  <div class="section s-amber">
+    <div class="section-head">Bivariate Frequency Tables (vcd package)</div>
+    <div class="section-body">
+      <pre><code>require(vcd); data("Punishment")
+
+# Cross-table
+tab <- xtabs(Freq ~ attitude + education,
+             data = Punishment)
+
+# Relative frequencies
+prop.table(tab)           # overall (total=1)
+prop.table(tab, margin=1) # row %
+prop.table(tab, margin=2) # col %
+
+# Plots
+barplot(tab, beside=TRUE) # grouped bars
+mosaicplot(tab)           # area ∝ freq</code></pre>
+      <div class="tip"><strong>Which margin?</strong> Condition on the <em>cause</em>. Education → attitude, so use <code>margin=2</code> (col %). Asks: "within each education group, what % oppose punishment?"</div>
+    </div>
+  </div>
+
+  <!-- ── VARIABLE TYPES ── -->
+  <div class="section s-navy col2">
+    <div class="section-head">Variable Types &amp; Statistical Concepts</div>
+    <div class="section-body">
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;">
+        <div>
+          <table>
+            <tr><th>Type</th><th>Description</th><th>Example</th></tr>
+            <tr><td><strong>Nominal</strong></td><td>Categories, no order</td><td>Manufacturer, colour</td></tr>
+            <tr><td><strong>Binary</strong></td><td>2 values only</td><td>Speakers yes/no</td></tr>
+            <tr><td><strong>Ordinal</strong></td><td>Ordered, unequal gaps</td><td>Stars 1–5</td></tr>
+            <tr><td><strong>Discrete</strong></td><td>Countable integers</td><td># USB ports</td></tr>
+            <tr><td><strong>Continuous</strong></td><td>Any real value in range</td><td>Size (inches), time (ms)</td></tr>
+          </table>
+        </div>
+        <div>
+          <div class="item" style="margin-bottom:0.4rem;"><span class="lbl">Population</span> — all units of interest (Grundgesamtheit)</div>
+          <div class="item" style="margin-bottom:0.4rem;"><span class="lbl">Sample</span> — subset actually observed (Stichprobe)</div>
+          <div class="item" style="margin-bottom:0.4rem;"><span class="lbl">n</span> — sample size (Stichprobenumfang)</div>
+          <div class="note"><strong>Ex 4.1:</strong> 1251 students total (population). 500 surveyed (sample). n = 500.</div>
+          <div class="note" style="margin-top:0.3rem;"><strong>Cumulative freq rule:</strong> only for ordinal/discrete, never for nominal.</div>
+          <div class="note" style="margin-top:0.3rem;"><strong>Mean rule:</strong> only for continuous/discrete, never for nominal/ordinal.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── EXERCISE ANSWERS ── -->
+  <div class="section s-amber">
+    <div class="section-head">Ex 4.2 — Frequency Table by Hand</div>
+    <div class="section-body">
+      <p style="font-size:0.75rem; margin-bottom:0.3rem;">25 garage customers: s=9, a=11, u=5 (total=25)</p>
+      <table class="freq-table">
+        <tr><th>Cat</th><th>nᵢ</th><th>hᵢ</th><th>Nᵢ</th><th>Hᵢ</th></tr>
+        <tr><td>u (unsat.)</td><td>5</td><td>0.20</td><td>5</td><td>0.20</td></tr>
+        <tr><td>a (avg)</td><td>11</td><td>0.44</td><td>16</td><td>0.64</td></tr>
+        <tr><td>s (sat.)</td><td>9</td><td>0.36</td><td>25</td><td>1.00</td></tr>
+        <tr><td><strong>Total</strong></td><td><strong>25</strong></td><td><strong>1.00</strong></td><td></td><td></td></tr>
+      </table>
+      <div class="tip" style="margin-top:0.3rem;">H(a)=0.64 → 64% rated <em>average or worse</em></div>
+    </div>
+  </div>
+
+  <!-- ── EX 4.3 ── -->
+  <div class="section s-purple col2">
+    <div class="section-head">Ex 4.3 — Bivariate Row Percentages (corporal punishment)</div>
+    <div class="section-body">
+      <div style="display:grid; grid-template-columns: auto 1fr; gap:0.5rem; align-items: start;">
+        <table style="width:auto;">
+          <tr><th>Education</th><th>no (%)</th><th>moderate (%)</th></tr>
+          <tr><td>elementary (n=946)</td><td>205/946 = <strong>21.7%</strong></td><td>741/946 = <strong>78.3%</strong></td></tr>
+          <tr><td>secondary (n=363)</td><td>133/363 = <strong>36.6%</strong></td><td>230/363 = <strong>63.4%</strong></td></tr>
+          <tr><td>high (n=147)</td><td>72/147 = <strong>49.0%</strong></td><td>75/147 = <strong>51.0%</strong></td></tr>
+        </table>
+        <div class="tip"><strong>Interpretation:</strong> Higher education → less support for corporal punishment. Elementary: 78% supportive → High: only 51% supportive. Clear monotone trend.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

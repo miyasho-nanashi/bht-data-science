@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python for Data Science — Weeks 1–3 Recap</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --accent: #6366f1;
+    --accent-light: #eef2ff;
+    --code-bg: #1e293b;
+    --code-fg: #e2e8f0;
+    --heading: #1e293b;
+    --body: #334155;
+    --muted: #64748b;
+    --w1: #0ea5e9;
+    --w1-light: #e0f2fe;
+    --w2: #10b981;
+    --w2-light: #d1fae5;
+    --w3: #f59e0b;
+    --w3-light: #fef3c7;
+    --tag-green: #dcfce7;
+    --tag-green-text: #166534;
+    --tag-amber: #fef3c7;
+    --tag-amber-text: #92400e;
+    --tag-blue: #dbeafe;
+    --tag-blue-text: #1e40af;
+    --tag-red: #fee2e2;
+    --tag-red-text: #991b1b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--body);
+    background: var(--bg);
+    padding: 24px 16px 60px;
+  }
+  .page { max-width: 920px; margin: 0 auto; }
+
+  /* Header */
+  .page-header {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+  .page-header h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+  .page-header .sub { font-size: 15px; color: #94a3b8; margin-bottom: 12px; }
+  .week-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .pill-w1 { background: var(--w1); color: white; }
+  .pill-w2 { background: var(--w2); color: white; }
+  .pill-w3 { background: var(--w3); color: white; }
+
+  /* Week section header */
+  .week-header {
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin: 24px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .week-header-w1 { background: var(--w1-light); border: 2px solid var(--w1); }
+  .week-header-w2 { background: var(--w2-light); border: 2px solid var(--w2); }
+  .week-header-w3 { background: var(--w3-light); border: 2px solid var(--w3); }
+  .week-badge {
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-weight: 800;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .badge-w1 { background: var(--w1); color: white; }
+  .badge-w2 { background: var(--w2); color: white; }
+  .badge-w3 { background: var(--w3); color: white; }
+  .week-header-title { font-size: 16px; font-weight: 700; color: var(--heading); }
+  .week-header-sub { font-size: 12.5px; color: var(--muted); }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--heading);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  /* Card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 640px) { .card-grid { grid-template-columns: 1fr; } }
+
+  /* Code */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: "JetBrains Mono", "Fira Code", Menlo, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 8px 0;
+  }
+  code {
+    font-family: "JetBrains Mono", "Fira Code", Menlo, monospace;
+    font-size: 12px;
+    background: #f1f5f9;
+    color: #7c3aed;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+  .cm { color: #64748b; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin: 8px 0;
+  }
+  th {
+    background: #334155;
+    color: white;
+    font-weight: 600;
+    padding: 7px 10px;
+    text-align: left;
+  }
+  td { padding: 6px 10px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Callout */
+  .callout {
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    font-size: 12.5px;
+    border-left: 4px solid;
+  }
+  .callout-tip { background: var(--tag-green); border-color: #16a34a; color: var(--tag-green-text); }
+  .callout-warn { background: var(--tag-amber); border-color: #d97706; color: var(--tag-amber-text); }
+  .callout-info { background: var(--tag-blue); border-color: #3b82f6; color: var(--tag-blue-text); }
+  .callout-label { font-weight: 700; margin-bottom: 2px; }
+
+  /* Truth tags */
+  .truth-row { display: flex; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+  .truth-tag { border-radius: 5px; padding: 2px 8px; font-size: 11.5px; font-weight: 600; font-family: monospace; }
+  .false-tag { background: var(--tag-red); color: var(--tag-red-text); }
+  .true-tag { background: var(--tag-green); color: var(--tag-green-text); }
+
+  p { margin: 6px 0; }
+  ul, ol { padding-left: 18px; margin: 6px 0; }
+  li { margin: 3px 0; }
+  h4 { font-size: 13px; font-weight: 600; color: var(--heading); margin: 12px 0 6px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+  /* Exam tip banner */
+  .exam-banner {
+    background: linear-gradient(135deg, #7c3aed, #6366f1);
+    color: white;
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin-bottom: 24px;
+    font-size: 13px;
+  }
+  .exam-banner strong { display: block; font-size: 14px; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- Header -->
+<div class="page-header">
+  <h1>Python for Data Science — Weeks 1–3 Recap</h1>
+  <div class="sub">Felix Biessmann · BHT Berlin · WiSe 2026/27 · Oct 5 – Oct 21, 2026</div>
+  <div class="week-pills">
+    <span class="pill pill-w1">Week 1 — Setup & Syntax</span>
+    <span class="pill pill-w2">Week 2 — Numbers & Types</span>
+    <span class="pill pill-w3">Week 3 — Control Flow, Functions & Iterators</span>
+  </div>
+</div>
+
+<!-- Exam tip -->
+<div class="exam-banner">
+  <strong>Exam format: Quiz-style — no Jupyter, no interpreter, no AI allowed</strong>
+  Focus on memorizing exact syntax. The exam tests whether you can read/write Python by eye. Patterns marked with ⚠️ are common gotchas that appear in multiple choice.
+</div>
+
+<!-- ══════════════════════════════════════════════════════ WEEK 1 -->
+<div class="week-header week-header-w1">
+  <span class="week-badge badge-w1">WEEK 1</span>
+  <div>
+    <div class="week-header-title">Setup, Environments & Syntax</div>
+    <div class="week-header-sub">Oct 5, 2026 — Installing Python · Virtual Envs · IPython · Jupyter · Syntax basics</div>
+  </div>
+</div>
+
+<div class="card-grid">
+  <div class="card">
+    <div class="card-title">Ways to Run Python</div>
+    <table>
+      <tr><th>Option</th><th>Command</th><th>Key Trait</th></tr>
+      <tr><td>Python shell</td><td><code>python</code></td><td>Interactive, very basic</td></tr>
+      <tr><td>IPython shell</td><td><code>ipython</code></td><td>Docs, debug, tab-complete</td></tr>
+      <tr><td>Script</td><td><code>python file.py</code></td><td>Reproducible, version control</td></tr>
+      <tr><td>Jupyter</td><td><code>jupyter lab</code></td><td>Inline plots, shareable</td></tr>
+    </table>
+    <div class="callout callout-warn" style="margin-top:8px">
+      <div class="callout-label">⚠️ Hidden state</div>
+      Notebook cells can run out of order. Variables may have unexpected values. Restart kernel to clear.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Virtual Environments</div>
+    <pre><span class="cm"># Create and activate (built-in venv)</span>
+python3 -m venv venv
+source venv/bin/activate
+
+<span class="cm"># Install packages</span>
+pip install jupyter matplotlib numpy
+
+<span class="cm"># My setup (already done)</span>
+source ~/venvs/ds-python/bin/activate
+jupyter lab</pre>
+    <p style="font-size:12px;color:var(--muted)">The <code>(ds-python)</code> prefix in the terminal = env is active</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">IPython Magic Commands</div>
+  <table>
+    <tr><th>Command</th><th>What it does</th><th>Example</th></tr>
+    <tr><td><code>object?</code></td><td>Show docs / type / signature</td><td><code>print?</code></td></tr>
+    <tr><td><code>%timeit expr</code></td><td>Benchmark a line (many runs)</td><td><code>%timeit x = 4 + 5</code></td></tr>
+    <tr><td><code>%debug</code></td><td>Open debugger at last error</td><td>After a crash, inspect vars</td></tr>
+    <tr><td><code>%paste</code></td><td>Paste clipboard (fixes indentation)</td><td>Paste code from browser</td></tr>
+    <tr><td><code>%run file.py</code></td><td>Run a script from IPython</td><td><code>%run analysis.py</code></td></tr>
+    <tr><td><code>!command</code></td><td>Run a shell command from notebook</td><td><code>!ls</code>, <code>!python file.py</code></td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <div class="card-title">Python Syntax Basics</div>
+  <pre><span class="cm"># Comments — no multi-line syntax, use # on each line</span>
+x = 1 + 2      <span class="cm"># no semicolon needed (unlike Java/C)</span>
+x = 1; y = 2   <span class="cm"># two statements on one line (valid but not Pythonic)</span>
+
+<span class="cm"># Multiline — backslash or grouping</span>
+x = 1 + 2 + \
+    3 + 4
+y = [1, 2,
+     3, 4]     <span class="cm"># preferred — grouping inside brackets</span>
+
+<span class="cm"># Indentation is mandatory — after every colon, indent the block</span>
+for i in range(10):
+    if i &lt; 5:
+        print("Lower")
+    else:
+        print("Higher")</pre>
+  <div class="callout callout-warn">
+    <div class="callout-label">⚠️ Indentation rules</div>
+    Don't mix tabs and spaces. Use 4 spaces (PEP 8). Inconsistent indentation = <code>IndentationError</code>.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ WEEK 2 -->
+<div class="week-header week-header-w2">
+  <span class="week-badge badge-w2">WEEK 2</span>
+  <div>
+    <div class="week-header-title">Numbers, Types & Arithmetic</div>
+    <div class="week-header-sub">Oct 12, 2026 — int · float · complex · operators · type conversion · math module</div>
+  </div>
+</div>
+
+<div class="card-grid">
+  <div class="card">
+    <div class="card-title">Three Number Types</div>
+    <table>
+      <tr><th>Type</th><th>Description</th><th>Example</th></tr>
+      <tr><td><code>int</code></td><td>Whole numbers</td><td><code>42</code>, <code>-19</code>, <code>0</code></td></tr>
+      <tr><td><code>float</code></td><td>Decimal numbers</td><td><code>3.14</code>, <code>-0.001</code>, <code>2.0</code></td></tr>
+      <tr><td><code>complex</code></td><td>Real + imaginary (<code>j</code>)</td><td><code>2 + 3j</code>, <code>-1j</code></td></tr>
+    </table>
+    <pre>type(42)    <span class="cm"># &lt;class 'int'&gt;</span>
+type(3.14)  <span class="cm"># &lt;class 'float'&gt;</span>
+type(2+3j)  <span class="cm"># &lt;class 'complex'&gt;</span></pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Arithmetic Operators</div>
+    <table>
+      <tr><th>Op</th><th>Name</th><th>Example</th><th>Result</th></tr>
+      <tr><td><code>+</code></td><td>Add</td><td><code>3 + 2</code></td><td><code>5</code></td></tr>
+      <tr><td><code>-</code></td><td>Subtract</td><td><code>5 - 3</code></td><td><code>2</code></td></tr>
+      <tr><td><code>*</code></td><td>Multiply</td><td><code>3 * 2</code></td><td><code>6</code></td></tr>
+      <tr><td><code>/</code></td><td>True divide</td><td><code>5 / 2</code></td><td><code>2.5</code> (always float)</td></tr>
+      <tr><td><code>//</code></td><td>Floor divide</td><td><code>5 // 2</code></td><td><code>2</code> (rounds down)</td></tr>
+      <tr><td><code>%</code></td><td>Modulo</td><td><code>5 % 2</code></td><td><code>1</code> (remainder)</td></tr>
+      <tr><td><code>**</code></td><td>Exponent</td><td><code>2 ** 3</code></td><td><code>8</code></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="card-grid">
+  <div class="card">
+    <div class="card-title">Type Conversion</div>
+    <pre><span class="cm"># Implicit — Python does it automatically</span>
+5 / 2       <span class="cm"># → 2.5  (int / int = float!)</span>
+3 + 1.0     <span class="cm"># → 4.0  (int + float = float)</span>
+
+<span class="cm"># Explicit — you control it</span>
+int(3.9)    <span class="cm"># → 3   ⚠️ TRUNCATES (not rounds)</span>
+int("42")   <span class="cm"># → 42</span>
+float(5)    <span class="cm"># → 5.0</span>
+str(42)     <span class="cm"># → "42"</span></pre>
+    <div class="callout callout-warn">
+      <div class="callout-label">⚠️ int() truncates, doesn't round</div>
+      <code>int(3.9)</code> = <code>3</code>, not <code>4</code>. Use <code>round()</code> to round.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Useful Built-ins & f-strings</div>
+    <pre><span class="cm"># Built-in functions</span>
+abs(-5)         <span class="cm"># 5</span>
+round(3.145, 2) <span class="cm"># 3.15</span>
+max(3, 7)       <span class="cm"># 7</span>
+min(3, 7)       <span class="cm"># 3</span>
+pow(2, 3)       <span class="cm"># 8  (same as 2 ** 3)</span>
+
+<span class="cm"># Variable swap — no temp variable needed!</span>
+a, b = 5, 10
+a, b = b, a
+
+<span class="cm"># f-strings</span>
+x = 3.14159
+f"Value is {x}"       <span class="cm"># "Value is 3.14159"</span>
+f"Rounded: {x:.2f}"   <span class="cm"># "Rounded: 3.14"</span></pre>
+  </div>
+</div>
+
+<div class="card-grid">
+  <div class="card">
+    <div class="card-title">Decimal Module (Precision)</div>
+    <pre><span class="cm"># Float drift problem</span>
+0.1 + 0.2   <span class="cm"># → 0.30000000000000004 !</span>
+
+<span class="cm"># Fix with Decimal</span>
+from decimal import Decimal, getcontext
+getcontext().prec = 4
+Decimal("0.1") + Decimal("0.2")   <span class="cm"># → 0.3</span></pre>
+    <div class="callout callout-info">
+      <div class="callout-label">When to use</div>
+      Financial calculations, anywhere rounding precision matters.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">math Module</div>
+    <pre>import math
+
+math.sqrt(16)    <span class="cm"># 4.0</span>
+math.floor(3.9)  <span class="cm"># 3</span>
+math.ceil(3.1)   <span class="cm"># 4</span>
+math.pi          <span class="cm"># 3.141592653589793</span>
+math.e           <span class="cm"># 2.718281828459045</span></pre>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ WEEK 3 -->
+<div class="week-header week-header-w3">
+  <span class="week-badge badge-w3">WEEK 3</span>
+  <div>
+    <div class="week-header-title">Control Flow · Functions · Classes · Comprehensions · Iterators · Generators</div>
+    <div class="week-header-sub">Oct 21, 2026 — Most content this week; heavy on the exam</div>
+  </div>
+</div>
+
+<!-- Control Flow -->
+<div class="card">
+  <div class="card-title">Control Flow — if / elif / else</div>
+  <div class="card-grid" style="margin:0">
+    <div>
+      <pre>if x > 10:
+    print("big")
+elif x > 3:
+    print("medium")
+else:
+    print("small")</pre>
+      <h4>Truth value testing</h4>
+      <div class="truth-row">
+        <span class="truth-tag false-tag">None</span>
+        <span class="truth-tag false-tag">0</span>
+        <span class="truth-tag false-tag">""</span>
+        <span class="truth-tag false-tag">[]</span>
+        <span class="truth-tag false-tag">{}</span>
+        <span class="truth-tag true-tag">anything else</span>
+      </div>
+    </div>
+    <div>
+      <h4>Operators</h4>
+      <pre>and, or, not
+in, not in
+
+<span class="cm"># Examples</span>
+if age >= 18 and age &lt; 65:
+    ...
+
+"x" in "example"  <span class="cm"># True</span>
+5 in range(10)    <span class="cm"># True</span></pre>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Loops — for / while / break / continue</div>
+  <div class="card-grid" style="margin:0">
+    <div>
+      <pre><span class="cm"># for loop with range</span>
+for i in range(5):       <span class="cm"># 0,1,2,3,4</span>
+    print(i)
+
+for i in range(2, 8, 2): <span class="cm"># 2,4,6</span>
+    print(i)
+
+for i in range(5, 0, -1):<span class="cm"># 5,4,3,2,1</span>
+    print(i)
+
+<span class="cm"># while loop</span>
+i = 0
+while i &lt; 5:
+    print(i)
+    i += 1     <span class="cm"># must increment!</span></pre>
+    </div>
+    <div>
+      <pre><span class="cm"># break — exit loop now</span>
+for i in range(10):
+    if i == 5:
+        break
+    print(i)  <span class="cm"># 0,1,2,3,4</span>
+
+<span class="cm"># continue — skip this iteration</span>
+for i in range(10):
+    if i % 2 == 0:
+        continue
+    print(i)  <span class="cm"># 1,3,5,7,9</span>
+
+<span class="cm"># Nested loops</span>
+for i in range(3):
+    for j in range(3):
+        print(i, j)</pre>
+    </div>
+  </div>
+</div>
+
+<!-- Functions -->
+<div class="card">
+  <div class="card-title">Functions</div>
+  <div class="card-grid" style="margin:0">
+    <div>
+      <pre><span class="cm"># Basic function</span>
+def add(a, b):
+    """Add two numbers."""
+    return a + b
+
+<span class="cm"># Default arguments</span>
+def greet(name, msg="Hello"):
+    print(f"{msg}, {name}!")
+
+greet("Alice")       <span class="cm"># Hello, Alice!</span>
+greet("Bob", "Hi")   <span class="cm"># Hi, Bob!</span>
+
+<span class="cm"># Lambda — one expression</span>
+square = lambda x: x ** 2
+sellers.sort(key=lambda x: x[1])</pre>
+    </div>
+    <div>
+      <pre><span class="cm"># *args — variable positional (tuple)</span>
+def multiply(*args):
+    result = 1
+    for n in args:
+        result *= n
+    return result
+
+multiply(2, 3, 4)   <span class="cm"># 24</span>
+
+<span class="cm"># **kwargs — variable keyword (dict)</span>
+def info(**kwargs):
+    for k, v in kwargs.items():
+        print(f"{k}: {v}")
+
+info(name="Alice", age=30)</pre>
+    </div>
+  </div>
+  <div class="callout callout-warn" style="margin-top:10px">
+    <div class="callout-label">⚠️ Pass-by-reference — integers don't mutate</div>
+    <code>def f(x): x = x + 1</code> — reassignment is local. The caller's variable is unchanged. Lists/dicts <em>are</em> mutated if you call methods like <code>.append()</code>.
+  </div>
+</div>
+
+<!-- Classes -->
+<div class="card">
+  <div class="card-title">Classes (OOP)</div>
+  <div class="card-grid" style="margin:0">
+    <div>
+      <pre><span class="cm"># Define a class</span>
+class Dog:
+    def __init__(self, name):   <span class="cm"># constructor</span>
+        self.name = name        <span class="cm"># instance attr</span>
+
+    def bark(self):
+        return f"{self.name}: woof!"
+
+    def __repr__(self):
+        return f"Dog({self.name!r})"
+
+fido = Dog("Fido")
+fido.bark()   <span class="cm"># "Fido: woof!"</span>
+fido          <span class="cm"># Dog('Fido')</span></pre>
+    </div>
+    <div>
+      <pre><span class="cm"># Inheritance</span>
+class Animal:
+    def __init__(self, name):
+        self.name = name
+    def speak(self):
+        return "..."
+
+class Cat(Animal):        <span class="cm"># inherits Animal</span>
+    def speak(self):      <span class="cm"># override</span>
+        return "meow"
+
+<span class="cm"># __call__ — callable object</span>
+class Scorer:
+    def __init__(self, t):
+        self.t = t
+    def __call__(self, x):
+        return x > self.t
+
+flag = Scorer(0.7)
+flag(0.9)   <span class="cm"># True</span></pre>
+    </div>
+  </div>
+  <table style="margin-top:10px">
+    <tr><th>Method</th><th>Triggered by</th><th>Use for</th></tr>
+    <tr><td><code>__init__(self, ...)</code></td><td><code>Dog("Fido")</code></td><td>Set instance attributes</td></tr>
+    <tr><td><code>__repr__(self)</code></td><td>REPL / <code>repr(obj)</code></td><td>Readable string representation</td></tr>
+    <tr><td><code>__call__(self, ...)</code></td><td><code>obj(...)</code></td><td>Make object callable like a function</td></tr>
+  </table>
+</div>
+
+<!-- Comprehensions -->
+<div class="card">
+  <div class="card-title">Comprehensions</div>
+  <pre><span class="cm"># List comprehension</span>
+squares = [x**2 for x in range(10)]
+
+<span class="cm"># With filter</span>
+evens = [x for x in range(20) if x % 2 == 0]
+high_risk = [s for s in sellers if s['risk_score'] > 0.8]
+
+<span class="cm"># Set comprehension (unique values)</span>
+unique_lengths = {len(w) for w in ["cat", "dog", "elephant"]}  <span class="cm"># {3, 8}</span>
+
+<span class="cm"># Dict comprehension</span>
+squared = {x: x**2 for x in range(5)}     <span class="cm"># {0:0, 1:1, 2:4, 3:9, 4:16}</span>
+
+<span class="cm"># Generator expression (lazy — no memory)</span>
+gen = (x**2 for x in range(1_000_000))    <span class="cm"># compute on demand with next()</span></pre>
+  <table style="margin-top:8px">
+    <tr><th>Type</th><th>Syntax</th><th>Returns</th><th>Lazy?</th></tr>
+    <tr><td>List</td><td><code>[expr for x in it if cond]</code></td><td>list</td><td>No</td></tr>
+    <tr><td>Set</td><td><code>{expr for x in it}</code></td><td>set</td><td>No</td></tr>
+    <tr><td>Dict</td><td><code>{k: v for x in it}</code></td><td>dict</td><td>No</td></tr>
+    <tr><td>Generator</td><td><code>(expr for x in it)</code></td><td>iterator</td><td>Yes</td></tr>
+  </table>
+</div>
+
+<!-- Iterators -->
+<div class="card">
+  <div class="card-title">Iterators & Built-ins</div>
+  <div class="card-grid" style="margin:0">
+    <div>
+      <pre><span class="cm"># iter() and next()</span>
+it = iter([1, 2, 3])
+next(it)   <span class="cm"># 1</span>
+next(it)   <span class="cm"># 2</span>
+next(it)   <span class="cm"># 3</span>
+next(it)   <span class="cm"># StopIteration</span>
+
+<span class="cm"># enumerate — index + value</span>
+for i, x in enumerate(["a","b","c"]):
+    print(i, x)
+<span class="cm"># 0 a  1 b  2 c</span>
+
+<span class="cm"># zip — parallel iteration</span>
+for a, b in zip([1,2,3], ["x","y","z"]):
+    print(a, b)
+<span class="cm"># 1 x  2 y  3 z</span></pre>
+    </div>
+    <div>
+      <pre><span class="cm"># map — apply to each (lazy)</span>
+list(map(lambda x: x**2, [1,2,3,4]))
+<span class="cm"># [1, 4, 9, 16]</span>
+
+<span class="cm"># filter — keep matching (lazy)</span>
+list(filter(lambda x: x > 2, [1,2,3,4]))
+<span class="cm"># [3, 4]</span>
+
+<span class="cm"># itertools</span>
+from itertools import (
+    permutations, combinations,
+    product, chain)
+
+list(combinations([1,2,3], 2))
+<span class="cm"># [(1,2),(1,3),(2,3)]</span>
+
+list(chain([1,2],[3,4]))
+<span class="cm"># [1,2,3,4]</span></pre>
+    </div>
+  </div>
+  <h4 style="margin-top:12px">itertools Summary</h4>
+  <table>
+    <tr><th>Function</th><th>What it produces</th><th>Order matters?</th></tr>
+    <tr><td><code>permutations(it, r)</code></td><td>All r-length ordered arrangements</td><td>Yes — (1,2) ≠ (2,1)</td></tr>
+    <tr><td><code>combinations(it, r)</code></td><td>All r-length unordered selections</td><td>No — (1,2) only once</td></tr>
+    <tr><td><code>product(*iters)</code></td><td>Cartesian product (nested loops)</td><td>Every pairing</td></tr>
+    <tr><td><code>chain(*iters)</code></td><td>Concatenate iterables</td><td>Sequential</td></tr>
+  </table>
+</div>
+
+<!-- Generators -->
+<div class="card">
+  <div class="card-title">Generators — yield</div>
+  <div class="card-grid" style="margin:0">
+    <div>
+      <pre><span class="cm"># Generator function</span>
+def squares(start, stop):
+    for n in range(start, stop):
+        yield n ** 2  <span class="cm"># pause + emit</span>
+
+gen = squares(1, 5)
+next(gen)   <span class="cm"># 1</span>
+next(gen)   <span class="cm"># 4</span>
+next(gen)   <span class="cm"># 9</span>
+next(gen)   <span class="cm"># 16</span>
+
+<span class="cm"># Use in a for loop</span>
+for sq in squares(1, 5):
+    print(sq)</pre>
+    </div>
+    <div>
+      <pre><span class="cm"># Generator expression (compact)</span>
+gen = (x**2 for x in range(10))
+
+<span class="cm"># Custom iterator class</span>
+class Squares:
+    def __init__(self, s, e):
+        self.s, self.e = s, e
+    def __iter__(self):
+        return self
+    def __next__(self):
+        if self.s >= self.e:
+            raise StopIteration
+        sq = self.s ** 2
+        self.s += 1
+        return sq</pre>
+    </div>
+  </div>
+  <table style="margin-top:10px">
+    <tr><th></th><th>List <code>[...]</code></th><th>Generator <code>(...)</code> / <code>yield</code></th></tr>
+    <tr><td>Compute</td><td>All at once</td><td>One at a time (lazy)</td></tr>
+    <tr><td>Memory</td><td>Stores all values</td><td>Almost none</td></tr>
+    <tr><td>Reusable</td><td>Yes</td><td>No — one pass only</td></tr>
+  </table>
+</div>
+
+<!-- Master Quick Reference -->
+<div class="card" style="background: #1e293b; color: #e2e8f0; border: none;">
+  <div class="card-title" style="color: #7dd3fc; border: none;">
+    <span style="background:#3b82f6">◈</span> &nbsp; Master Syntax Quick Reference — Weeks 1–3
+  </div>
+  <div class="card-grid" style="margin:0; gap:12px">
+    <div>
+      <pre style="background:#0f172a; margin:0; font-size:11.5px"><span class="cm"># WEEK 1 — Basics</span>
+# comment
+x = 1 + 2      # no semicolon
+a, b = b, a    # swap
+
+import math
+%timeit expr
+object?
+!shell_cmd</pre>
+    </div>
+    <div>
+      <pre style="background:#0f172a; margin:0; font-size:11.5px"><span class="cm"># WEEK 2 — Numbers</span>
+int()  float()  str()
+int(3.9)   # 3 (truncates)
+5 / 2      # 2.5 (float)
+5 // 2     # 2 (floor)
+2 ** 3     # 8
+f"{x:.2f}" # format</pre>
+    </div>
+    <div>
+      <pre style="background:#0f172a; margin:0; font-size:11.5px"><span class="cm"># WEEK 3 — Control</span>
+if cond:
+elif cond:
+else:
+
+for x in iterable:
+for i in range(s, e, step):
+while cond:
+
+break       # exit loop
+continue    # skip iter</pre>
+    </div>
+    <div>
+      <pre style="background:#0f172a; margin:0; font-size:11.5px"><span class="cm"># WEEK 3 — Functions</span>
+def name(a, *args,
+         b=default, **kw):
+    """docstring"""
+    return value
+
+lambda x: expression
+
+class Name(Parent):
+    def __init__(self, ...):
+        self.x = ...
+    def __repr__(self): ...
+    def __call__(self, ...): ...</pre>
+    </div>
+    <div>
+      <pre style="background:#0f172a; margin:0; font-size:11.5px"><span class="cm"># WEEK 3 — Comprehensions</span>
+[expr for x in it]
+[expr for x in it if c]
+{expr for x in it}
+{k: v for x in it}
+(expr for x in it)  # generator
+
+enumerate(it)
+zip(it1, it2)
+map(func, it)
+filter(func, it)</pre>
+    </div>
+    <div>
+      <pre style="background:#0f172a; margin:0; font-size:11.5px"><span class="cm"># WEEK 3 — Generators</span>
+def gen():
+    yield value    # pause+emit
+
+it = iter(lst)
+next(it)           # next value
+# StopIteration when done
+
+from itertools import (
+    permutations, combinations,
+    product, chain)</pre>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

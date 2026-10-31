@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python for Data Science — Week 3: Control Flow, Functions & Iterators</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #1e293b;
+    --code-fg: #e2e8f0;
+    --heading: #1e293b;
+    --body: #334155;
+    --muted: #64748b;
+    --tag-green: #dcfce7;
+    --tag-green-text: #166534;
+    --tag-amber: #fef3c7;
+    --tag-amber-text: #92400e;
+    --tag-red: #fee2e2;
+    --tag-red-text: #991b1b;
+    --tag-blue: #dbeafe;
+    --tag-blue-text: #1e40af;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--body);
+    background: var(--bg);
+    padding: 24px 16px 60px;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  /* Header */
+  .page-header {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+  }
+  .page-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .page-header .meta { font-size: 13px; color: #94a3b8; }
+  .page-header .meta span { margin-right: 18px; }
+
+  /* Section cards */
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--heading);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 8px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-num {
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Sub-sections */
+  .subsection { margin-top: 20px; }
+  .subsection:first-child { margin-top: 0; }
+  h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--heading);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+  }
+  h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--heading);
+    margin: 14px 0 8px;
+  }
+
+  /* Code blocks */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 10px 0;
+  }
+  code {
+    font-family: "JetBrains Mono", "Fira Code", Menlo, monospace;
+    font-size: 12.5px;
+    background: #f1f5f9;
+    color: #c026d3;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  /* Comments in code */
+  .cm { color: #64748b; }
+  .kw { color: #7dd3fc; }
+  .st { color: #86efac; }
+  .nb { color: #fbbf24; }
+  .op { color: #f472b6; }
+  .nu { color: #fb923c; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 12px 0;
+  }
+  th {
+    background: var(--accent);
+    color: white;
+    font-weight: 600;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  td { padding: 7px 12px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Callout boxes */
+  .callout {
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 13.5px;
+    border-left: 4px solid;
+  }
+  .callout-tip { background: var(--tag-green); border-color: #16a34a; color: var(--tag-green-text); }
+  .callout-warn { background: var(--tag-amber); border-color: #d97706; color: var(--tag-amber-text); }
+  .callout-info { background: var(--tag-blue); border-color: #3b82f6; color: var(--tag-blue-text); }
+  .callout-label { font-weight: 700; margin-bottom: 3px; }
+
+  /* Truth table */
+  .truth-row { display: flex; gap: 10px; margin: 8px 0; flex-wrap: wrap; }
+  .truth-tag {
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: monospace;
+  }
+  .false-tag { background: var(--tag-red); color: var(--tag-red-text); }
+  .true-tag { background: var(--tag-green); color: var(--tag-green-text); }
+
+  /* Summary box */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  @media (max-width: 600px) { .summary-grid { grid-template-columns: 1fr; } }
+  .summary-card {
+    background: var(--accent-light);
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .summary-card h4 { color: var(--accent); margin: 0 0 8px; font-size: 13px; }
+  .summary-card pre { font-size: 11.5px; margin: 0; }
+
+  p { margin: 8px 0; }
+  ul, ol { padding-left: 20px; margin: 8px 0; }
+  li { margin: 3px 0; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- Header -->
+<div class="page-header">
+  <h1>Python for Data Science — Week 3</h1>
+  <div style="font-size:16px; color:#cbd5e1; margin-bottom:10px;">Control Flow · Functions · Classes · Comprehensions · Iterators · Generators</div>
+  <div class="meta">
+    <span>📅 Oct 21, 2026</span>
+    <span>👨‍🏫 Felix Biessmann</span>
+    <span>📍 BHT Berlin, WiSe 2026/27</span>
+  </div>
+</div>
+
+<!-- 1. Control Flow -->
+<div class="section">
+  <div class="section-title"><span class="section-num">1</span> Control Flow</div>
+
+  <div class="subsection">
+    <h3>if / elif / else</h3>
+    <pre>x = 5
+if x > 10:
+    print("big")
+elif x > 3:
+    print("medium")   <span class="cm"># &lt;-- runs this branch</span>
+else:
+    print("small")</pre>
+
+    <h4>Truth Value Testing</h4>
+    <p>Python tests objects as True or False — you don't need <code>== True</code> or <code>== False</code>.</p>
+    <div class="truth-row">
+      <span class="truth-tag false-tag">None</span>
+      <span class="truth-tag false-tag">0</span>
+      <span class="truth-tag false-tag">0.0</span>
+      <span class="truth-tag false-tag">""</span>
+      <span class="truth-tag false-tag">[]</span>
+      <span class="truth-tag false-tag">{}</span>
+      <span class="truth-tag false-tag">set()</span>
+      <span style="padding:3px 6px;align-self:center;color:var(--muted);font-size:13px;">← Falsy &nbsp;|&nbsp; Truthy →</span>
+      <span class="truth-tag true-tag">anything else</span>
+    </div>
+
+    <pre><span class="cm"># Check if a list has data — no need for len(values) > 0</span>
+values = []
+if values:
+    print("has data")
+else:
+    print("empty")   <span class="cm"># &lt;-- prints this</span></pre>
+
+    <h4>Chained Conditions</h4>
+    <pre>age = 25
+if age >= 18 and age &lt; 65:
+    print("working age")
+
+if not age > 100:
+    print("probably human")</pre>
+
+    <h4>in Operator</h4>
+    <pre>"fraud" in ["fraud", "spam", "abuse"]   <span class="cm"># True</span>
+5 in range(10)                            <span class="cm"># True</span>
+"x" not in "hello"                        <span class="cm"># True</span></pre>
+  </div>
+
+  <hr>
+
+  <div class="subsection">
+    <h3>for loops</h3>
+    <pre>for fruit in ["apple", "banana", "cherry"]:
+    print(fruit)</pre>
+
+    <h4>range()</h4>
+    <table>
+      <tr><th>Syntax</th><th>What it produces</th><th>Example</th></tr>
+      <tr><td><code>range(stop)</code></td><td>0 up to stop (exclusive)</td><td><code>range(5)</code> → 0,1,2,3,4</td></tr>
+      <tr><td><code>range(start, stop)</code></td><td>start up to stop</td><td><code>range(2, 6)</code> → 2,3,4,5</td></tr>
+      <tr><td><code>range(start, stop, step)</code></td><td>step can be negative</td><td><code>range(0,10,2)</code> → 0,2,4,6,8</td></tr>
+    </table>
+
+    <pre><span class="cm"># Countdown</span>
+for i in range(10, 0, -1):
+    print(i)   <span class="cm"># 10, 9, 8, ..., 1</span></pre>
+
+    <h4>break vs continue</h4>
+    <table>
+      <tr><th>Keyword</th><th>Effect</th><th>Example</th></tr>
+      <tr><td><code>break</code></td><td>Exit loop immediately</td><td>Stop searching after first match</td></tr>
+      <tr><td><code>continue</code></td><td>Skip this iteration, keep going</td><td>Skip invalid entries</td></tr>
+    </table>
+    <pre><span class="cm"># break — stops at 5</span>
+for i in range(10):
+    if i == 5:
+        break
+    print(i)   <span class="cm"># prints 0, 1, 2, 3, 4</span>
+
+<span class="cm"># continue — skips even numbers</span>
+for i in range(10):
+    if i % 2 == 0:
+        continue
+    print(i)   <span class="cm"># prints 1, 3, 5, 7, 9</span></pre>
+  </div>
+
+  <hr>
+
+  <div class="subsection">
+    <h3>while loops</h3>
+    <pre>i = 0
+while i &lt; 5:
+    print(i)
+    i += 1    <span class="cm"># don't forget this — or infinite loop!</span></pre>
+  </div>
+</div>
+
+<!-- 2. Functions -->
+<div class="section">
+  <div class="section-title"><span class="section-num">2</span> Functions</div>
+
+  <div class="subsection">
+    <h3>Defining Functions</h3>
+    <pre>def add(a, b):
+    """Add two numbers and return the sum."""  <span class="cm"># docstring</span>
+    return a + b
+
+result = add(3, 4)   <span class="cm"># 7</span></pre>
+
+    <div class="callout callout-info">
+      <div class="callout-label">Docstring</div>
+      The first string literal inside a function. Shows up when you type <code>add?</code> in IPython. Write it when the function's purpose isn't obvious from the name.
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="subsection">
+    <h3>Pass-by-Reference Behavior</h3>
+    <p>Integers are <strong>immutable</strong> — reassigning inside a function creates a new local object and leaves the caller's variable unchanged.</p>
+    <pre>def increment(x):
+    x = x + 1    <span class="cm"># local x; caller's a is untouched</span>
+
+a = 5
+increment(a)
+print(a)     <span class="cm"># still 5!</span></pre>
+
+    <div class="callout callout-warn">
+      <div class="callout-label">Watch out with lists/dicts</div>
+      Mutable objects <em>are</em> modified in-place if you call methods like <code>.append()</code> inside a function. Only reassignment with <code>=</code> is local.
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="subsection">
+    <h3>Default Arguments</h3>
+    <pre>def greet(name, greeting="Hello"):   <span class="cm"># greeting has a default</span>
+    print(f"{greeting}, {name}!")
+
+greet("Alice")          <span class="cm"># Hello, Alice!</span>
+greet("Bob", "Hi")      <span class="cm"># Hi, Bob!</span></pre>
+    <div class="callout callout-warn">
+      <div class="callout-label">Never use mutable defaults</div>
+      <code>def f(lst=[]):</code> — the same list object is reused across all calls. Use <code>None</code> and create the object inside.
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="subsection">
+    <h3>*args and **kwargs</h3>
+    <pre><span class="cm"># *args — accepts any number of positional arguments (tuple inside)</span>
+def multiply(*args):
+    result = 1
+    for n in args:
+        result *= n
+    return result
+
+multiply(2, 3, 4)   <span class="cm"># 24</span>
+
+<span class="cm"># **kwargs — accepts any number of keyword arguments (dict inside)</span>
+def info(**kwargs):
+    for key, value in kwargs.items():
+        print(f"{key}: {value}")
+
+info(name="Alice", role="seller")
+<span class="cm"># name: Alice
+# role: seller</span></pre>
+  </div>
+
+  <hr>
+
+  <div class="subsection">
+    <h3>Lambda Functions</h3>
+    <p>Anonymous one-line functions — useful inline (sorting, map, filter).</p>
+    <pre>square = lambda x: x ** 2
+square(5)   <span class="cm"># 25</span>
+
+<span class="cm"># Sort sellers by risk score</span>
+sellers = [("alice", 0.9), ("bob", 0.2), ("carol", 0.7)]
+sellers.sort(key=lambda x: x[1])
+<span class="cm"># [("bob", 0.2), ("carol", 0.7), ("alice", 0.9)]</span></pre>
+    <div class="callout callout-info">
+      <div class="callout-label">Syntax</div>
+      <code>lambda args: expression</code> — exactly one expression, implicit return, no statements.
+    </div>
+  </div>
+</div>
+
+<!-- 3. Classes -->
+<div class="section">
+  <div class="section-title"><span class="section-num">3</span> Classes (OOP Basics)</div>
+
+  <div class="subsection">
+    <h3>Basic Class</h3>
+    <pre>class Dog:
+    def __init__(self, name, breed):   <span class="cm"># constructor</span>
+        self.name = name               <span class="cm"># instance attribute</span>
+        self.breed = breed
+
+    def bark(self):
+        return f"{self.name} says woof!"
+
+    def __repr__(self):                <span class="cm"># what IPython/REPL shows</span>
+        return f"Dog(name={self.name!r}, breed={self.breed!r})"
+
+fido = Dog("Fido", "Labrador")
+fido.bark()   <span class="cm"># "Fido says woof!"</span>
+fido          <span class="cm"># Dog(name='Fido', breed='Labrador')</span></pre>
+
+    <table>
+      <tr><th>Special method</th><th>When it runs</th><th>What to put in it</th></tr>
+      <tr><td><code>__init__(self, ...)</code></td><td>Object creation (<code>Dog(...)</code>)</td><td>Assign instance attributes</td></tr>
+      <tr><td><code>__repr__(self)</code></td><td>REPL display / <code>repr()</code></td><td>Return a readable string</td></tr>
+      <tr><td><code>__call__(self, ...)</code></td><td>Calling the object (<code>obj()</code>)</td><td>Make the object behave like a function</td></tr>
+    </table>
+  </div>
+
+  <hr>
+
+  <div class="subsection">
+    <h3>Inheritance</h3>
+    <pre>class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return f"{self.name} makes a sound"
+
+class Cat(Animal):          <span class="cm"># Cat inherits from Animal</span>
+    def speak(self):        <span class="cm"># overrides parent method</span>
+        return f"{self.name} says meow"
+
+cat = Cat("Whiskers")
+cat.speak()    <span class="cm"># "Whiskers says meow"</span>
+cat.name       <span class="cm"># "Whiskers" — inherited attribute</span></pre>
+  </div>
+
+  <hr>
+
+  <div class="subsection">
+    <h3>__call__ — Callable Objects</h3>
+    <pre>class RiskScorer:
+    def __init__(self, threshold):
+        self.threshold = threshold
+
+    def __call__(self, score):
+        return "HIGH" if score > self.threshold else "LOW"
+
+classify = RiskScorer(0.7)
+classify(0.9)    <span class="cm"># "HIGH"</span>
+classify(0.3)    <span class="cm"># "LOW"</span></pre>
+    <div class="callout callout-tip">
+      <div class="callout-label">Why __call__?</div>
+      Makes an object behave like a function while keeping internal state (e.g. the threshold). Used in ML for transforms, scorers, and callbacks.
+    </div>
+  </div>
+</div>
+
+<!-- 4. Comprehensions -->
+<div class="section">
+  <div class="section-title"><span class="section-num">4</span> Comprehensions</div>
+
+  <table style="margin-bottom:16px">
+    <tr><th>Type</th><th>Syntax</th><th>Returns</th></tr>
+    <tr><td>List</td><td><code>[expr for x in it]</code></td><td>list</td></tr>
+    <tr><td>List (filtered)</td><td><code>[expr for x in it if cond]</code></td><td>list</td></tr>
+    <tr><td>Set</td><td><code>{expr for x in it}</code></td><td>set (unique values)</td></tr>
+    <tr><td>Dict</td><td><code>{k: v for x in it}</code></td><td>dict</td></tr>
+    <tr><td>Generator</td><td><code>(expr for x in it)</code></td><td>lazy iterator</td></tr>
+  </table>
+
+  <pre><span class="cm"># List comprehension</span>
+squares = [x**2 for x in range(10)]
+<span class="cm"># [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]</span>
+
+<span class="cm"># With filter</span>
+evens = [x for x in range(20) if x % 2 == 0]
+<span class="cm"># [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]</span>
+
+<span class="cm"># Set comprehension — unique word lengths</span>
+unique_lengths = {len(word) for word in ["cat", "dog", "elephant"]}
+<span class="cm"># {3, 8}</span>
+
+<span class="cm"># Dict comprehension</span>
+squared = {x: x**2 for x in range(5)}
+<span class="cm"># {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}</span>
+
+<span class="cm"># Generator — lazy, one value at a time</span>
+gen = (x**2 for x in range(1_000_000))   <span class="cm"># no memory used yet</span>
+next(gen)   <span class="cm"># 0</span>
+next(gen)   <span class="cm"># 1</span></pre>
+
+  <div class="callout callout-info">
+    <div class="callout-label">Fraud example</div>
+    Filter high-risk sellers in one line:<br>
+    <code>high_risk = [s for s in sellers if s['risk_score'] > 0.8]</code>
+  </div>
+</div>
+
+<!-- 5. Iterators -->
+<div class="section">
+  <div class="section-title"><span class="section-num">5</span> Iterators</div>
+
+  <div class="subsection">
+    <h3>iter() and next()</h3>
+    <pre>lst = [1, 2, 3]
+it = iter(lst)   <span class="cm"># create an iterator</span>
+next(it)         <span class="cm"># 1</span>
+next(it)         <span class="cm"># 2</span>
+next(it)         <span class="cm"># 3</span>
+next(it)         <span class="cm"># raises StopIteration</span></pre>
+  </div>
+
+  <hr>
+
+  <div class="subsection">
+    <h3>Custom Iterator Class</h3>
+    <pre>class Squares:
+    def __init__(self, start, stop):
+        self.start = start
+        self.stop = stop
+
+    def __iter__(self):
+        return self           <span class="cm"># return self since state tracked here</span>
+
+    def __next__(self):
+        if self.start >= self.stop:
+            raise StopIteration
+        sq = self.start ** 2
+        self.start += 1
+        return sq
+
+for sq in Squares(1, 5):
+    print(sq)    <span class="cm"># 1, 4, 9, 16</span></pre>
+  </div>
+
+  <hr>
+
+  <div class="subsection">
+    <h3>Built-in Iterators</h3>
+
+    <h4>enumerate — index + value</h4>
+    <pre>for i, fruit in enumerate(["apple", "banana", "cherry"]):
+    print(i, fruit)
+<span class="cm"># 0 apple
+# 1 banana
+# 2 cherry</span></pre>
+
+    <h4>zip — parallel iteration</h4>
+    <pre>names  = ["alice", "bob", "carol"]
+scores = [0.9, 0.2, 0.7]
+for name, score in zip(names, scores):
+    print(name, score)
+<span class="cm"># alice 0.9
+# bob 0.2
+# carol 0.7</span></pre>
+
+    <h4>map — apply function to every element (lazy)</h4>
+    <pre>list(map(lambda x: x**2, [1, 2, 3, 4]))
+<span class="cm"># [1, 4, 9, 16]</span></pre>
+
+    <h4>filter — keep elements where function returns True (lazy)</h4>
+    <pre>list(filter(lambda x: x > 2, [1, 2, 3, 4]))
+<span class="cm"># [3, 4]</span></pre>
+  </div>
+
+  <hr>
+
+  <div class="subsection">
+    <h3>itertools Module</h3>
+    <pre>from itertools import permutations, combinations, product, chain
+
+<span class="cm"># All ordered arrangements of 2 from [1,2,3]</span>
+list(permutations([1,2,3], 2))
+<span class="cm"># [(1,2),(1,3),(2,1),(2,3),(3,1),(3,2)]</span>
+
+<span class="cm"># All unordered selections of 2 (order doesn't matter)</span>
+list(combinations([1,2,3], 2))
+<span class="cm"># [(1,2),(1,3),(2,3)]</span>
+
+<span class="cm"># Cartesian product</span>
+list(product([1,2], ["a","b"]))
+<span class="cm"># [(1,"a"),(1,"b"),(2,"a"),(2,"b")]</span>
+
+<span class="cm"># Flatten / join multiple iterables</span>
+list(chain([1,2], [3,4], [5]))
+<span class="cm"># [1, 2, 3, 4, 5]</span>
+
+<span class="cm"># Flatten a nested list</span>
+nested = [[1,2],[3,4],[5]]
+list(chain.from_iterable(nested))
+<span class="cm"># [1, 2, 3, 4, 5]</span></pre>
+
+    <table>
+      <tr><th>Function</th><th>What it does</th><th>Note</th></tr>
+      <tr><td><code>permutations(it, r)</code></td><td>All ordered arrangements of r items</td><td>(1,2) and (2,1) both appear</td></tr>
+      <tr><td><code>combinations(it, r)</code></td><td>All unordered selections of r items</td><td>(1,2) only — not (2,1)</td></tr>
+      <tr><td><code>product(*iters)</code></td><td>Cartesian product (nested for-loops)</td><td>Every combination across iterables</td></tr>
+      <tr><td><code>chain(*iters)</code></td><td>Flatten / join iterables</td><td>Use <code>chain.from_iterable</code> for nested lists</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 6. Generators -->
+<div class="section">
+  <div class="section-title"><span class="section-num">6</span> Generators</div>
+
+  <p>A generator function uses <code>yield</code> instead of <code>return</code>. It <strong>pauses</strong> at each <code>yield</code> and resumes when <code>next()</code> is called.</p>
+
+  <pre>def squares(start, stop):
+    for n in range(start, stop):
+        yield n ** 2          <span class="cm"># pause here, emit value, resume next call</span>
+
+gen = squares(1, 5)
+next(gen)   <span class="cm"># 1</span>
+next(gen)   <span class="cm"># 4</span>
+next(gen)   <span class="cm"># 9</span>
+next(gen)   <span class="cm"># 16</span>
+next(gen)   <span class="cm"># raises StopIteration</span>
+
+<span class="cm"># Or use in a for loop (handles StopIteration automatically)</span>
+for sq in squares(1, 5):
+    print(sq)</pre>
+
+  <h4>Generator expression (compact syntax)</h4>
+  <pre>gen = (x**2 for x in range(10))   <span class="cm"># parentheses, not brackets</span></pre>
+
+  <table>
+    <tr><th></th><th>List comprehension <code>[...]</code></th><th>Generator expression <code>(...)</code></th></tr>
+    <tr><td>Compute</td><td>All at once</td><td>One at a time (lazy)</td></tr>
+    <tr><td>Memory</td><td>Stores all values</td><td>Almost none</td></tr>
+    <tr><td>Reusable</td><td>Yes</td><td>No — exhausted after one pass</td></tr>
+    <tr><td>Use when</td><td>Need random access or reuse</td><td>Large data, streaming, single pass</td></tr>
+  </table>
+
+  <div class="callout callout-tip">
+    <div class="callout-label">Why generators?</div>
+    Processing a dataset too large to fit in memory? A generator reads and yields one item at a time. Think streaming fraud events from Kinesis — you don't buffer the whole window, you score each record as it arrives.
+  </div>
+</div>
+
+<!-- Quick Reference -->
+<div class="section">
+  <div class="section-title"><span class="section-num">✓</span> Key Syntax Quick Reference</div>
+  <div class="summary-grid">
+    <div class="summary-card">
+      <h4>Control Flow</h4>
+      <pre>if cond:
+elif cond:
+else:
+
+for x in iterable:
+for i in range(s, e, step):
+while cond:
+
+break       # exit loop
+continue    # next iteration</pre>
+    </div>
+    <div class="summary-card">
+      <h4>Functions</h4>
+      <pre>def name(arg, *args,
+         kw=default, **kwargs):
+    """docstring"""
+    return value
+
+lambda x: expression</pre>
+    </div>
+    <div class="summary-card">
+      <h4>Classes</h4>
+      <pre>class Name(Parent):
+    def __init__(self, ...):
+        self.attr = ...
+    def __repr__(self):
+        return ...
+    def __call__(self, ...):
+        return ...</pre>
+    </div>
+    <div class="summary-card">
+      <h4>Comprehensions</h4>
+      <pre>[expr for x in it]
+[expr for x in it if c]
+{expr for x in it}
+{k: v for x in it}
+(expr for x in it)</pre>
+    </div>
+    <div class="summary-card">
+      <h4>Iterators</h4>
+      <pre>iter(obj); next(obj)
+
+enumerate(it)
+zip(it1, it2)
+map(func, it)
+filter(func, it)
+
+from itertools import (
+    permutations, combinations,
+    product, chain)</pre>
+    </div>
+    <div class="summary-card">
+      <h4>Generators</h4>
+      <pre>def gen_func():
+    yield value    # pause + emit
+
+gen = gen_func()
+next(gen)
+
+# Expression form:
+gen = (expr for x in it)</pre>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
