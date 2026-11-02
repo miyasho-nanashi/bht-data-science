@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS for Big Data — Week 5 Lecture Notes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f6fa; color: #1a1a2e; line-height: 1.7; padding: 2rem; }
+  .container { max-width: 860px; margin: 0 auto; }
+  header { background: #1a1a2e; color: #fff; border-radius: 10px; padding: 2rem; margin-bottom: 2rem; }
+  header h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  header p { color: #a0aec0; font-size: 0.95rem; }
+  .toc { background: #fff; border-radius: 10px; padding: 1.5rem 2rem; margin-bottom: 2rem; border-left: 4px solid #4a90e2; }
+  .toc h2 { font-size: 1rem; color: #4a90e2; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .toc ol { padding-left: 1.2rem; }
+  .toc li { margin: 0.3rem 0; font-size: 0.95rem; }
+  .toc a { color: #2d3748; text-decoration: none; }
+  .toc a:hover { color: #4a90e2; }
+  section { background: #fff; border-radius: 10px; padding: 1.8rem 2rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  h2 { font-size: 1.25rem; color: #1a1a2e; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; margin-bottom: 1.2rem; }
+  h3 { font-size: 1rem; color: #2d3748; margin: 1.2rem 0 0.5rem; font-weight: 600; }
+  p { margin-bottom: 0.8rem; font-size: 0.95rem; }
+  code { background: #eef2ff; color: #3730a3; padding: 0.1em 0.4em; border-radius: 4px; font-family: 'SF Mono', Consolas, monospace; font-size: 0.88em; }
+  pre { background: #1a1a2e; color: #e2e8f0; border-radius: 8px; padding: 1.2rem 1.4rem; margin: 0.8rem 0 1rem; overflow-x: auto; font-family: 'SF Mono', Consolas, monospace; font-size: 0.85em; line-height: 1.6; }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0 1rem; font-size: 0.9rem; }
+  th { background: #eef2ff; color: #3730a3; padding: 0.6rem 0.9rem; text-align: left; font-weight: 600; }
+  td { padding: 0.55rem 0.9rem; border-bottom: 1px solid #e2e8f0; }
+  tr:last-child td { border-bottom: none; }
+  .tag { display: inline-block; background: #4a90e2; color: #fff; font-size: 0.75rem; padding: 0.2em 0.6em; border-radius: 20px; font-weight: 600; margin-bottom: 0.8rem; }
+  .tag.green { background: #16a34a; }
+  .tag.purple { background: #7c3aed; }
+  .tag.orange { background: #ea580c; }
+  .highlight { background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 0 8px 8px 0; padding: 0.8rem 1.2rem; margin: 0.8rem 0; font-size: 0.93rem; }
+  ul, ol { padding-left: 1.4rem; margin: 0.5rem 0 0.8rem; font-size: 0.95rem; }
+  li { margin: 0.25rem 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>CS for Big Data — Week 5</h1>
+  <p>BHT Berlin &nbsp;|&nbsp; WS 2026/27 &nbsp;|&nbsp; Nov 2, 2026 &nbsp;|&nbsp; Assignment B: Structured Python Project</p>
+</header>
+
+<div class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#questions">Step 1 — Conceptual Questions</a></li>
+    <li><a href="#setup">Build Setup (Steps 2–4)</a></li>
+    <li><a href="#calculator">Calculator Implementation (Steps 5–7)</a></li>
+    <li><a href="#git">Git Commit Log (Step 8)</a></li>
+  </ol>
+</div>
+
+<!-- Step 1 Questions -->
+<section id="questions">
+  <span class="tag">Step 1</span>
+  <h2>Conceptual Questions</h2>
+
+  <h3>1. What is a project scaffold?</h3>
+  <p>The initial directory and file structure that organises a project before any real code is written — defines where source code, tests, docs, and build files live.</p>
+  <pre><code>py-fun/
+├── main.py            ← entry point
+├── makefile           ← build automation
+├── requirements.txt   ← dependencies
+├── setup.py           ← packaging config
+├── src/calculator/    ← source code
+├── tests/calculator/  ← tests (mirrors src/)
+└── docs/              ← documentation</code></pre>
+
+  <h3>2. What is a software build process?</h3>
+  <p>The automated sequence of steps that transforms raw source code into a finished, distributable artefact — install dependencies → run tests → build docs → package.</p>
+
+  <h3>3. When does it start and end?</h3>
+  <p><strong>Starts:</strong> when triggered — <code>make build</code>, a git push, or a scheduled nightly run.<br>
+  <strong>Ends:</strong> with success (artefact produced, all tests pass) or failure (any step breaks the chain).</p>
+
+  <h3>4. What are build steps and outputs?</h3>
+  <table>
+    <tr><th>Step</th><th>Command</th><th>Output</th></tr>
+    <tr><td>Install dependencies</td><td><code>make install</code></td><td>packages in site-packages</td></tr>
+    <tr><td>Run tests</td><td><code>make tests</code></td><td>pass/fail report</td></tr>
+    <tr><td>Build docs</td><td><code>cd docs; make html</code></td><td><code>docs/_build/html/</code></td></tr>
+    <tr><td>Package</td><td><code>make package</code></td><td><code>py-fun-SNAPSHOT-0.1.0.tar</code></td></tr>
+  </table>
+
+  <h3>5. What is make?</h3>
+  <p><code>make</code> is a Unix build tool that reads a <code>makefile</code> and executes named goals (tasks) with their shell command recipes. Goals can depend on other goals, forming a build chain. You type <code>make install</code> instead of remembering long pip commands.</p>
+
+  <h3>6. What is requirements.txt?</h3>
+  <p>Lists Python packages the project depends on. Used with:</p>
+  <pre><code>pip install -r requirements.txt   # installs everything at once</code></pre>
+  <p>On a build server or fresh container, this single command reproduces the entire dependency environment.</p>
+
+  <h3>7. What is a Build Server?</h3>
+  <p>A dedicated machine (e.g. GitHub Actions, Jenkins) that automatically runs the full build on every code change — clone, install, test, package, report. <strong>Python implication:</strong> nothing is pre-installed, so <code>requirements.txt</code> must be complete or the build fails.</p>
+
+  <h3>8. What are Nightly Builds?</h3>
+  <p>Scheduled automated builds that run once per day (overnight). They catch problems that accumulate over time — dependency drift, test rot, integration issues — even when no developer is actively pushing code.</p>
+
+  <h3>9. Scripts vs Modules vs Packages vs Libraries</h3>
+  <table>
+    <tr><th>Term</th><th>What it is</th><th>Example</th></tr>
+    <tr><td><strong>Script</strong></td><td>Run directly (<code>python file.py</code>)</td><td><code>main.py</code></td></tr>
+    <tr><td><strong>Module</strong></td><td>Imported by other code</td><td><code>src/calculator/calculator.py</code></td></tr>
+    <tr><td><strong>Package</strong></td><td>Folder with <code>__init__.py</code></td><td><code>src/calculator/</code></td></tr>
+    <tr><td><strong>Library</strong></td><td>Distributed via pip</td><td><code>pytest</code>, <code>sphinx</code></td></tr>
+  </table>
+
+  <h3>10. What is __init__.py used for?</h3>
+  <p>Makes a directory a Python package (importable). Also controls the public API by choosing what to export:</p>
+  <pre><code># src/calculator/__init__.py
+from .calculator import Calculator   # callers can import Calculator directly
+from .main import main</code></pre>
+</section>
+
+<!-- Build Setup -->
+<section id="setup">
+  <span class="tag green">Steps 2–4</span>
+  <h2>Build Setup</h2>
+
+  <h3>Terminal commands — from scratch</h3>
+  <pre><code># Create scaffold
+mkdir ~/workspaces/py-fun && cd ~/workspaces/py-fun
+mkdir -p src/calculator tests/calculator docs
+
+# Initialize git
+git init
+git commit --allow-empty -m "root commit (empty)"
+
+# Add files from professor's repo
+curl -sL https://raw.githubusercontent.com/sgra64/py-fun/main/.gitignore -o .gitignore
+git add .gitignore && git commit -m "add .gitignore"
+
+# Git submodules on separate branch
+git switch -c git-modules
+git submodule add -f https://github.com/sgra64/gitmodule-vscode-py .vscode
+git commit -m "add git-submodule: .vscode"
+git submodule add -f https://github.com/sgra64/dev-container-python .devcontainer
+git commit -m "add git-submodule: .devcontainer"
+git switch main</code></pre>
+
+  <h3>Why git submodules on a separate branch?</h3>
+  <p>The submodules (<code>.vscode</code>, <code>.devcontainer</code>) are pointers to the professor's repos — not copied files. Putting them on a dedicated <code>git-modules</code> branch keeps the main branch clean and demonstrates the concept separately.</p>
+
+  <h3>Running the build</h3>
+  <pre><code>make install   # installs requirements.txt dependencies
+make run       # runs python main.py</code></pre>
+</section>
+
+<!-- Calculator -->
+<section id="calculator">
+  <span class="tag purple">Steps 5–7</span>
+  <h2>Calculator Implementation</h2>
+
+  <h3>Singleton pattern</h3>
+  <p>Only one Calculator instance ever exists — <code>c1</code> and <code>c2</code> are the same object:</p>
+  <pre><code>def __new__(cls):
+    if cls._instance is None:
+        cls._instance = super().__new__(cls)
+    return cls._instance</code></pre>
+
+  <h3>Multi-language number names</h3>
+  <pre><code>_NAMES = {
+    'one': 1, 'two': 2,      # English
+    'ein': 1, 'zwei': 2,     # German
+    'uno': 1, 'dos': 2,      # Spanish
+    'один': 1, 'два': 2,     # Russian (Cyrillic)
+    '一': 1, '二': 2,         # Chinese
+}</code></pre>
+
+  <h3>Latin numeral parser</h3>
+  <p>Checks 2-char pairs (IX, XL, CM) before single chars to handle subtractive notation correctly:</p>
+  <pre><code>_LATIN_PAIRS  = {'CM': 900, 'XC': 90, 'XL': 40, 'IX': 9, 'IV': 4}
+_LATIN_SINGLE = {'M': 1000, 'D': 500, 'C': 100, 'L': 50, 'X': 10, 'V': 5, 'I': 1}</code></pre>
+
+  <h3>Prime factorization — trial division</h3>
+  <pre><code>def factorize(self, n):
+    d = 2
+    while d * d <= n:
+        while n % d == 0:
+            factors.append(d)
+            n //= d
+        d += 1
+    if n > 1:
+        factors.append(n)   # n is prime</code></pre>
+
+  <h3>Full make run output (23 expressions)</h3>
+  <pre><code>same Calculator instance
+ 1: c1.add(1, 2)              -> 3
+ 2: c2.add(8, 3)              -> 11
+ 3: c1.add("1", "1")          -> 2        ← string → int, not concatenation
+ 4: c1.add("1", "1.600")      -> 2.6
+ 5: c1.add("three", "1.600")  -> 4.6
+ 6: c1.add("cinco", "siete")  -> 12
+ 7: c1.add("семь", "восемь")  -> 15
+ 8: c1.add("III", "   VIII")  -> 11
+ 9: c1.add("三", "五")         -> 8
+10: c1.add("0", "X")          -> 10
+11: c2.add("ocho", "nueve")   -> 17
+12: c2.sub("ocho", "nueve")   -> -1
+13: c2.mul("ocho", "nueve")   -> 72
+14: c2.div("ocho", "dos")     -> 4.0
+15: c2.factorize("три")       -> [3]
+16: c2.factorize("X")         -> [2, 5]
+17: c2.factorize("ocho")      -> [2, 2, 2]
+18: c2.factorize(3+5)         -> [2, 2, 2]
+19: c2.factorize(27)          -> [3, 3, 3]
+20: c2.factorize(1092)        -> [2, 2, 3, 7, 13]
+21: c2.factorize(32768)       -> [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+22: c2.factorize(10952347)    -> [7, 23, 59, 1153]
+23: c2.factorize(100000039)   -> [100000039]   ← prime number</code></pre>
+</section>
+
+<!-- Git log -->
+<section id="git">
+  <span class="tag orange">Step 8</span>
+  <h2>Git Commit Log</h2>
+
+  <pre><code>* add main.py, src/main.py, src/__init__.py, results.txt   ← HEAD (main)
+* add docs
+* add setup.py
+* add src
+* add makefile, requirements.txt
+| * add git-submodule: .devcontainer   ← git-modules branch
+| * add git-submodule: .vscode
+|/
+* add .gitignore
+* root commit (empty)</code></pre>
+
+  <p>Two branches: <code>main</code> has all assignment code. <code>git-modules</code> demonstrates git submodules — each submodule is a pointer to the professor's repo, not a copy of the files.</p>
+
+  <h3>Push to remote (Step 9)</h3>
+  <pre><code>git remote add origin https://github.com/miyasho-nanashi/py-fun.git
+git push --force -u origin main
+git push --force origin git-modules</code></pre>
+</section>
+
+</div>
+</body>
+</html>
