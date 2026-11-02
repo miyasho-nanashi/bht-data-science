@@ -1,0 +1,3 @@
+[submodule "courses/ws-2026-27/computer-science-for-big-data/week-05/py-fun"]
+	path = courses/ws-2026-27/computer-science-for-big-data/week-05/py-fun
+	url = https://github.com/miyasho-nanashi/py-fun.git
