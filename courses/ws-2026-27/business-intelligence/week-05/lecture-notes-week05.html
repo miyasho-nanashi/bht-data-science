@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BI Week 5 — Aggregate Functions, CUBE, Window Functions</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f1117;
+    color: #e2e8f0;
+    line-height: 1.65;
+    padding: 32px 16px;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  .header {
+    background: linear-gradient(135deg, #1a1f2e 0%, #0d1526 100%);
+    border: 1px solid #2d3a52;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+  }
+  .header h1 { font-size: 1.6rem; font-weight: 700; color: #60a5fa; margin-bottom: 6px; }
+  .header .subtitle { font-size: 0.9rem; color: #94a3b8; }
+  .header .meta { margin-top: 12px; display: flex; gap: 20px; flex-wrap: wrap; }
+  .meta-pill {
+    background: #1e2a3d; border: 1px solid #2d3a52;
+    border-radius: 6px; padding: 4px 12px;
+    font-size: 0.8rem; color: #93c5fd;
+  }
+  .toc {
+    background: #161b27; border: 1px solid #2d3a52;
+    border-radius: 10px; padding: 16px 24px;
+    margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .toc-item {
+    background: #1e2a3d; border: 1px solid #2d3a52;
+    border-radius: 6px; padding: 5px 14px;
+    font-size: 0.82rem; color: #93c5fd; font-weight: 600;
+  }
+  .card {
+    background: #161b27; border: 1px solid #2d3a52;
+    border-radius: 10px; padding: 24px 28px; margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.1rem; font-weight: 700; color: #60a5fa;
+    border-bottom: 1px solid #2d3a52; padding-bottom: 10px; margin-bottom: 18px;
+  }
+  .card h3 { font-size: 0.95rem; font-weight: 600; color: #93c5fd; margin: 16px 0 8px; }
+  .card p { margin-bottom: 12px; font-size: 0.92rem; color: #cbd5e1; }
+  .card ul { padding-left: 20px; color: #cbd5e1; font-size: 0.9rem; margin: 8px 0; }
+  .card li { margin-bottom: 5px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.87rem; }
+  th { background: #1e2a3d; color: #93c5fd; text-align: left; padding: 9px 14px; border: 1px solid #2d3a52; font-weight: 600; }
+  td { padding: 8px 14px; border: 1px solid #1e2a3d; color: #cbd5e1; vertical-align: top; }
+  tr:nth-child(even) td { background: #111724; }
+  tr:nth-child(odd) td { background: #161b27; }
+  td strong { color: #e2e8f0; }
+  td code { background: #0d1526; padding: 1px 5px; border-radius: 3px; font-family: 'Fira Code', monospace; font-size: 0.83rem; color: #86efac; }
+  .check { color: #4ade80; font-weight: 700; }
+  .cross { color: #f87171; font-weight: 700; }
+
+  pre {
+    background: #0d1526; border: 1px solid #1e3a5f;
+    border-radius: 8px; padding: 16px 18px; overflow-x: auto;
+    margin: 14px 0; font-family: 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+    font-size: 0.82rem; color: #86efac; line-height: 1.55;
+  }
+  pre .kw { color: #60a5fa; font-weight: 600; }
+  pre .fn { color: #fbbf24; }
+  pre .cm { color: #6b7280; font-style: italic; }
+  pre .st { color: #f9a8d4; }
+  pre .op { color: #c084fc; }
+
+  .formula {
+    background: #0d1a2d; border-left: 3px solid #3b82f6;
+    border-radius: 0 6px 6px 0; padding: 12px 18px; margin: 12px 0;
+    font-family: 'Fira Code', monospace; font-size: 0.9rem; color: #93c5fd;
+  }
+  .insight {
+    background: #0d1f0d; border-left: 3px solid #22c55e;
+    border-radius: 0 6px 6px 0; padding: 10px 16px; margin: 12px 0;
+    font-size: 0.88rem; color: #86efac;
+  }
+  .insight strong { color: #4ade80; }
+  .note {
+    background: #1a1500; border-left: 3px solid #fbbf24;
+    border-radius: 0 6px 6px 0; padding: 10px 16px; margin: 12px 0;
+    font-size: 0.88rem; color: #fcd34d;
+  }
+  .danger {
+    background: #1a0d0d; border-left: 3px solid #f87171;
+    border-radius: 0 6px 6px 0; padding: 10px 16px; margin: 12px 0;
+    font-size: 0.88rem; color: #fca5a5;
+  }
+
+  .exam-card {
+    background: #1a0d1a; border: 1px solid #5b21b6;
+    border-radius: 10px; padding: 22px 26px;
+  }
+  .exam-card h2 { color: #a78bfa; border-color: #5b21b6; }
+  .exam-q { margin-bottom: 16px; }
+  .exam-q .q { font-size: 0.9rem; font-weight: 600; color: #c4b5fd; margin-bottom: 4px; }
+  .exam-q .a { font-size: 0.88rem; color: #ddd6fe; padding-left: 16px; border-left: 2px solid #5b21b6; }
+
+  .ref-card {
+    background: #0d1a2d; border: 1px solid #1e3a5f;
+    border-radius: 10px; padding: 20px 24px;
+  }
+  .ref-card h2 { color: #60a5fa; border-color: #1e3a5f; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+  <h1>Business Intelligence — Week 5</h1>
+  <div class="subtitle">Aggregate Functions · CUBE &amp; GROUPING SETS · Analytical Window Functions</div>
+  <div class="meta">
+    <span class="meta-pill">BHT Berlin, WS 2026/27</span>
+    <span class="meta-pill">Prof. Dr. habil. Alexander Löser</span>
+    <span class="meta-pill">Nov 2, 2026</span>
+  </div>
+</div>
+
+<div class="toc">
+  <span class="toc-item">1. Aggregate Functions</span>
+  <span class="toc-item">2. CUBE &amp; GROUPING SETS</span>
+  <span class="toc-item">3. Window Functions (OVER)</span>
+  <span class="toc-item">4. RANK / DENSERANK</span>
+  <span class="toc-item">5. Dynamic Windows</span>
+  <span class="toc-item">6. Exam Checkpoints</span>
+</div>
+
+<!-- Section 1 -->
+<div class="card">
+  <h2>1. Aggregate Functions</h2>
+
+  <h3>1.1 Three Function Types</h3>
+  <table>
+    <tr><th>Type</th><th>What it does</th><th>Examples</th></tr>
+    <tr><td><strong>Scalar</strong></td><td>Row-by-row arithmetic</td><td><code>amount * price * tax_rate</code></td></tr>
+    <tr><td><strong>Aggregate</strong></td><td>Compresses many rows → one value</td><td><code>SUM()</code>, <code>AVG()</code>, <code>MIN()</code>, <code>MAX()</code>, <code>COUNT()</code></td></tr>
+    <tr><td><strong>Order-based</strong></td><td>KPIs that depend on ordering</td><td><code>MEDIAN()</code>, <code>TOP(n)</code>, cumulation</td></tr>
+  </table>
+
+  <div class="formula">H : 2^(dom(X₁) × ... × dom(Xₙ)) → dom(Y) — maps a <em>set</em> of tuples to one value</div>
+
+  <h3>1.2 Measure Type → Allowed Aggregations</h3>
+  <p>The type of measure determines which aggregate functions are valid to apply.</p>
+  <table>
+    <tr><th>Type</th><th>What it represents</th><th>Valid aggregate functions</th></tr>
+    <tr><td><strong>Flow</strong> (stack)</td><td>Event at time T — something that happens</td><td>All: SUM, AVG, MIN, MAX, COUNT</td></tr>
+    <tr><td><strong>Floor</strong> (state)</td><td>Snapshot at time T — a count or level</td><td>All, <strong>except</strong> SUM over time dimension</td></tr>
+    <tr><td><strong>Value Per Unit</strong></td><td>Property at time T — a rate or price</td><td><strong>Only</strong> MIN, MAX, AVG — <span class="cross">never SUM</span></td></tr>
+  </table>
+
+  <div class="danger">Summing exchange rates or item prices across regions = meaningless number. €3 (Berlin) + €4 (Hamburg) ≠ €7 "total price."</div>
+
+  <table>
+    <caption style="color:#94a3b8;font-size:0.8rem;text-align:left;padding:4px 0 6px;">Type Compatibility Matrix</caption>
+    <tr><th></th><th>Flow (stack)</th><th>Floor</th><th>Value Per Unit</th></tr>
+    <tr><td><strong>MIN / MAX</strong></td><td class="check">✅</td><td class="check">✅</td><td class="check">✅</td></tr>
+    <tr><td><strong>SUM</strong></td><td class="check">✅</td><td>Time dim: <span class="cross">❌</span> / Other: <span class="check">✅</span></td><td class="cross">❌ Never</td></tr>
+    <tr><td><strong>AVG</strong></td><td class="check">✅</td><td class="check">✅</td><td class="check">✅</td></tr>
+  </table>
+
+  <div class="insight"><strong>AOL project examples:</strong><br>
+  Query count = Flow (SUM over any dimension ✅)<br>
+  Active users per day = Floor (SUM by day ✅, SUM over years ❌)<br>
+  Average query length = Value Per Unit (only AVG/MIN/MAX)
+  </div>
+
+  <h3>1.3 Two Key Properties</h3>
+  <p><strong>Disjunction:</strong> Each measure value contributes <em>exactly once</em> to a result — no double-counting.</p>
+  <p><strong>Completeness:</strong> Higher-level aggregates are fully computable from lower-level values (Rheinhessen + Saale-Unstrut + Moselle + other = total).</p>
+
+  <h3>1.4 Aggregation Function Classification</h3>
+  <table>
+    <tr><th>Class</th><th>Definition</th><th>Examples</th></tr>
+    <tr><td><strong>Distributive</strong></td><td>Can aggregate sub-results: <code>f(X) = f(f(X₁), f(X₂)...)</code></td><td>SUM, COUNT, MIN, MAX</td></tr>
+    <tr><td><strong>Algebraic</strong></td><td>Computable from a fixed set of sub-aggregates</td><td>AVG (SUM ÷ COUNT), STDDEV, MaxN</td></tr>
+    <tr><td><strong>Holistic</strong></td><td>Requires raw data — no sub-result shortcut</td><td>MEDIAN, RANK, PERCENTILE</td></tr>
+  </table>
+  <div class="note">Holistic functions must scan all 36M AOL rows every time — expensive. Distributive functions can pre-aggregate and combine (cheap).</div>
+
+  <h3>1.5 Statistical Functions in Exasol (SQL:2003)</h3>
+  <table>
+    <tr><th>Function</th><th>Computes</th></tr>
+    <tr><td><code>VAR_POP(x)</code></td><td>Population variance</td></tr>
+    <tr><td><code>STDDEV_POP(x)</code></td><td>Population standard deviation</td></tr>
+    <tr><td><code>COVAR_POP(x, y)</code></td><td>Covariance — is there a linear relationship?</td></tr>
+    <tr><td><code>CORR(x, y)</code></td><td>Pearson correlation coefficient r ∈ [−1, 1]</td></tr>
+  </table>
+  <p>Each has a <code>_SAMP</code> variant (Bessel correction: divides by n−1).</p>
+
+  <pre><span class="cm">-- Covariance: is there a relationship between units sold and price?</span>
+<span class="kw">SELECT</span> <span class="fn">COVAR_POP</span>(V_NumbersSold, P_Salesprice)
+<span class="kw">FROM</span> Sales, product
+<span class="kw">WHERE</span> V_Product_ID = P_ID
+<span class="cm">-- Value ≈ 0 → statistical accident (no relationship)</span>
+
+<span class="cm">-- Correlation: normalized strength per product group</span>
+<span class="kw">SELECT</span> <span class="fn">CORR</span>(P_Salesprice, P_purchaseprice), P_Productgroup
+<span class="kw">FROM</span> Sales, product
+<span class="kw">WHERE</span> V_Product_ID = P_ID
+<span class="kw">GROUP BY</span> P_Productgroup
+<span class="cm">-- |r| ≥ 0.5 → moderate to strong linear correlation</span></pre>
+</div>
+
+<!-- Section 2 -->
+<div class="card">
+  <h2>2. CUBE and GROUPING SETS</h2>
+
+  <h3>2.1 CUBE Operator</h3>
+  <p>Generates <strong>all possible</strong> grouping combinations from the listed attributes.</p>
+
+  <pre><span class="kw">SELECT</span> pg_id, SHOP_ID, <span class="fn">SUM</span>(amount * price)
+<span class="kw">FROM</span> sales S ...
+<span class="kw">GROUP BY CUBE</span>(S.pg_id, S.shop_id, T.year_id)</pre>
+
+  <p>3 attributes → 2³ = 8 grouping combinations: every possible combination of "use this attribute" vs "aggregate to ALL".</p>
+
+  <div class="note">CUBE is expensive: N attributes → 2^N combinations. Total output rows = ∏ (Cᵢ + 1) where Cᵢ = distinct values of attribute i.</div>
+
+  <h3>2.2 ROLLUP vs CUBE</h3>
+  <table>
+    <tr><th>Operator</th><th>Groupings</th><th>Use when</th></tr>
+    <tr><td><code>ROLLUP(A,B,C)</code></td><td>N+1 = 4 (hierarchy path only)</td><td>Strict hierarchy — ICD taxonomy, time rollup</td></tr>
+    <tr><td><code>CUBE(A,B,C)</code></td><td>2^N = 8 (all combinations)</td><td>Independent dimensions — day × hour heatmap</td></tr>
+    <tr><td><code>GROUPING SETS(...)</code></td><td>Exactly what you specify</td><td>Custom mix — only specific groupings needed</td></tr>
+  </table>
+
+  <h3>2.3 GROUPING SETS — The Parent Operator</h3>
+  <p>CUBE and ROLLUP are both special cases of GROUPING SETS. It explicitly lists the desired grouping combinations.</p>
+
+  <pre><span class="cm">-- These two are exactly equivalent:</span>
+<span class="kw">GROUP BY ROLLUP</span>(T.year_id, T.month_id, T.day_id)
+
+<span class="kw">GROUP BY GROUPING SETS</span> (
+    (T.year_id, T.month_id, T.day_id),
+    (T.year_id, T.month_id),
+    (T.year_id),
+    ()
+)</pre>
+
+  <pre><span class="cm">-- Custom mix: only by product group OR by shop (not their cross-product)</span>
+<span class="kw">SELECT</span> pg_id, SHOP_ID, <span class="fn">SUM</span>(amount * price)
+<span class="kw">FROM</span> S sales
+<span class="kw">GROUP BY GROUPING SETS</span> ((S.pg_id), (S.shop_id))</pre>
+
+  <p>Output: beer/ALL, Wine/ALL, ALL/Kreuzberg, ALL/Charlottenburg — no (beer, Kreuzberg) row.</p>
+
+  <div class="insight">
+    <strong>Key insight:</strong> GROUPING SETS needs only one table scan (vs multiple GROUP BY UNION queries). Much more efficient on 36M row fact tables.
+  </div>
+
+  <h3>2.4 Nested Operations</h3>
+  <pre><span class="cm">-- Roll up time hierarchy, then CUBE product × shop at each level</span>
+<span class="kw">GROUP BY ROLLUP</span>(year, month, day, <span class="kw">CUBE</span>(pg_id, shop_id))</pre>
+</div>
+
+<!-- Section 3 -->
+<div class="card">
+  <h2>3. Analytical Window Functions (OVER)</h2>
+
+  <p>Window functions compute aggregates <strong>per row without collapsing rows</strong>. The key difference from GROUP BY.</p>
+
+  <h3>3.1 OVER() — Ratio to Total</h3>
+  <pre><span class="cm">-- Old way: two table scans</span>
+<span class="kw">SELECT</span> S.day_id, <span class="fn">SUM</span>(amount) <span class="kw">AS</span> day_sum, day_sum / T.all_sum
+<span class="kw">FROM</span> sales S, (<span class="kw">SELECT</span> <span class="fn">SUM</span>(amount) <span class="kw">AS</span> all_sum <span class="kw">FROM</span> sales S) T
+<span class="kw">GROUP BY</span> S.day_id;
+
+<span class="cm">-- Better: single scan with OVER()</span>
+<span class="kw">SELECT</span> S.day_id, <span class="fn">SUM</span>(amount) <span class="kw">AS</span> day_sum,
+       <span class="fn">SUM</span>(amount) <span class="kw">OVER</span> () <span class="kw">AS</span> all_sum,
+       day_sum / all_sum <span class="kw">AS</span> ratio
+<span class="kw">FROM</span> S sales
+<span class="kw">GROUP BY</span> S.day_id;</pre>
+
+  <h3>3.2 OVER() Variations</h3>
+  <table>
+    <tr><th>Syntax</th><th>Window scope</th></tr>
+    <tr><td><code>OVER()</code></td><td>All tuples — grand total</td></tr>
+    <tr><td><code>OVER(PARTITION BY x)</code></td><td>All tuples within same partition of x</td></tr>
+    <tr><td><code>OVER(ORDER BY x)</code></td><td>From first tuple up to current (cumulative)</td></tr>
+    <tr><td><code>OVER(PARTITION BY x ORDER BY y)</code></td><td>Cumulative within each partition</td></tr>
+  </table>
+
+  <h3>3.3 PARTITION BY — Ratio to Partition</h3>
+  <pre><span class="kw">SELECT</span> S.day_id,
+       <span class="fn">SUM</span>(amount) <span class="kw">AS</span> day_sum,
+       <span class="fn">SUM</span>(amount) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> <span class="fn">YEAR</span>(S.day_id)) <span class="kw">AS</span> year_sum,
+       day_sum / year_sum <span class="kw">AS</span> ratio
+<span class="kw">FROM</span> sales S
+<span class="kw">GROUP BY</span> S.day_id;</pre>
+  <p>Each row shows its day's sales <em>and</em> the running year total — ratio automatically computed per year.</p>
+
+  <h3>3.4 ORDER BY inside OVER — Cumulative Sums</h3>
+  <pre><span class="kw">SELECT</span> S.day_id, <span class="fn">SUM</span>(amount) <span class="kw">AS</span> day_sum,
+       <span class="fn">SUM</span>(amount) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> S.day_id) <span class="kw">AS</span> cum_sum,
+       <span class="fn">SUM</span>(amount) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> S.month_id
+                         <span class="kw">ORDER BY</span> S.day_id) <span class="kw">AS</span> cumm_sum
+<span class="kw">FROM</span> sales S
+<span class="kw">GROUP BY</span> S.day_id;</pre>
+
+  <table style="font-size:0.82rem;">
+    <tr><th>day_id</th><th>day_sum</th><th>cum_sum (total)</th><th>cumm_sum (per month)</th></tr>
+    <tr><td>01/01/1999</td><td>500</td><td>500</td><td>500</td></tr>
+    <tr><td>02/01/1999</td><td>500</td><td>1,000</td><td>1,000</td></tr>
+    <tr><td>03/01/1999</td><td>1,000</td><td>2,000</td><td>2,000</td></tr>
+    <tr><td>01/02/1999</td><td>1,500</td><td>3,500</td><td style="color:#60a5fa;">1,500 ← resets</td></tr>
+    <tr><td>02/02/1999</td><td>1,500</td><td>5,000</td><td>3,000</td></tr>
+  </table>
+</div>
+
+<!-- Section 4 -->
+<div class="card">
+  <h2>4. RANK and DENSERANK</h2>
+
+  <pre><span class="cm">-- Rank days by sales volume (highest = rank 1)</span>
+<span class="kw">SELECT</span> D.day_id, D.dsum,
+       <span class="fn">DENSERANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> dsum <span class="kw">DESC</span>) <span class="kw">AS</span> rank
+<span class="kw">FROM</span> daysum D
+<span class="kw">ORDER BY</span> D.day_id;</pre>
+
+  <table>
+    <tr><th>Function</th><th>Tie behavior</th><th>Gap?</th></tr>
+    <tr><td><code>RANK()</code></td><td>Ties share same rank</td><td>Yes: 1, 1, 3, 4… (2 skipped)</td></tr>
+    <tr><td><code>DENSERANK()</code></td><td>Ties share same rank</td><td>No: 1, 1, 2, 3…</td></tr>
+    <tr><td><code>NTILE(n)</code></td><td>Divides rows into n equal buckets</td><td>—</td></tr>
+  </table>
+
+  <table style="font-size:0.82rem;margin-top:14px;">
+    <tr><th>day_id</th><th>dsum</th><th>rank (DENSERANK)</th></tr>
+    <tr><td>01/10/2001</td><td>4,000</td><td>1</td></tr>
+    <tr><td>01/02/1999</td><td>1,500</td><td>2</td></tr>
+    <tr><td>02/02/1999</td><td>1,500</td><td>2</td></tr>
+    <tr><td>03/01/1999</td><td>1,000</td><td>3</td></tr>
+    <tr><td>01/01/2000</td><td>600</td><td>4</td></tr>
+    <tr><td>01/01/1999</td><td>500</td><td>5</td></tr>
+    <tr><td>02/01/1999</td><td>500</td><td>5</td></tr>
+    <tr><td>05/05/2000</td><td>400</td><td>6</td></tr>
+  </table>
+
+  <div class="insight"><strong>AOL use:</strong> <code>DENSERANK() OVER (PARTITION BY icd_broad_category ORDER BY search_count DESC)</code> → rank top mental health keywords within each ICD category.</div>
+</div>
+
+<!-- Section 5 -->
+<div class="card">
+  <h2>5. Dynamic Windows (ROWS BETWEEN)</h2>
+
+  <p>Explicitly define a frame for computing rolling aggregates.</p>
+
+  <table>
+    <tr><th>Frame keyword</th><th>Meaning</th></tr>
+    <tr><td><code>UNBOUNDED PRECEDING</code></td><td>From the very first row</td></tr>
+    <tr><td><code>k PRECEDING</code></td><td>k rows before current</td></tr>
+    <tr><td><code>CURRENT ROW</code></td><td>Current row itself</td></tr>
+    <tr><td><code>k FOLLOWING</code></td><td>k rows after current</td></tr>
+    <tr><td><code>UNBOUNDED FOLLOWING</code></td><td>To the very last row</td></tr>
+  </table>
+
+  <pre><span class="kw">SELECT</span> D.day_id, D.dsum,
+    <span class="cm">-- 3-day symmetric window (1 before, current, 1 after)</span>
+    <span class="fn">AVG</span>(amount) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> D.day_id
+                      <span class="kw">ROWS BETWEEN</span> 1 <span class="kw">PRECEDING AND</span> 1 <span class="kw">FOLLOWING</span>) <span class="kw">AS</span> three_day_avg,
+    <span class="cm">-- Average within the month (all rows in this month's partition)</span>
+    <span class="fn">AVG</span>(amount) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> <span class="fn">month</span>(D.day_id)) <span class="kw">AS</span> month_avg,
+    <span class="cm">-- 30-day trailing average</span>
+    <span class="fn">AVG</span>(amount) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> D.day_id
+                      <span class="kw">ROWS BETWEEN</span> 30 <span class="kw">PRECEDING AND CURRENT ROW</span>) <span class="kw">AS</span> prev_30_avg
+<span class="kw">FROM</span> daysum D
+<span class="kw">ORDER BY</span> D.day_id;</pre>
+
+  <div class="insight"><strong>Mental health project Q4 (event detection):</strong> Use <code>ROWS BETWEEN 6 PRECEDING AND CURRENT ROW</code> for 7-day rolling average. Any day > 2× the rolling average = candidate spike event.</div>
+
+  <h3>Full Window Function Template</h3>
+  <pre>aggregate_fn <span class="kw">OVER</span> (
+    [<span class="kw">PARTITION BY</span> partition_expr]   <span class="cm">-- defines groups</span>
+    [<span class="kw">ORDER BY</span> sort_expr]             <span class="cm">-- defines order</span>
+    [<span class="kw">ROWS BETWEEN</span> frame_start        <span class="cm">-- defines window</span>
+              <span class="kw">AND</span> frame_end]
+)
+
+<span class="cm">frame_start / frame_end:</span>
+    <span class="kw">UNBOUNDED PRECEDING</span>
+    n <span class="kw">PRECEDING</span>
+    <span class="kw">CURRENT ROW</span>
+    n <span class="kw">FOLLOWING</span>
+    <span class="kw">UNBOUNDED FOLLOWING</span></pre>
+</div>
+
+<!-- Section 6: Exam -->
+<div class="exam-card">
+  <h2>6. Exam Checkpoints</h2>
+
+  <div class="exam-q">
+    <div class="q">1. Name three aggregate function types with AOL examples.</div>
+    <div class="a">
+      Distributive: <code>COUNT(*)</code> per day (query events — Flow type)<br>
+      Algebraic: <code>AVG(query_length)</code> needs SUM + COUNT sub-aggregates<br>
+      Holistic: <code>MEDIAN(session_length)</code> — must process raw data, can't shortcut
+    </div>
+  </div>
+
+  <div class="exam-q">
+    <div class="q">2. Differences between ROLLUP, CUBE, GROUPING SETS — when to use in AOL?</div>
+    <div class="a">
+      ROLLUP: ICD-10 taxonomy (keyword → condition → category) — one hierarchy path<br>
+      CUBE: day_of_week × hour cross-heatmap — all combinations of independent dims<br>
+      GROUPING SETS: custom mix — e.g. (ICD category only) + (day_of_week only) without their cross-product<br>
+      Relationship: ROLLUP and CUBE are special forms of GROUPING SETS
+    </div>
+  </div>
+
+  <div class="exam-q">
+    <div class="q">3. Examples for partitioning AOL data.</div>
+    <div class="a">
+      <code>PARTITION BY anonid</code> → per-user session analysis<br>
+      <code>PARTITION BY month</code> → within-month aggregates<br>
+      <code>PARTITION BY icd_broad_category</code> → per mental health category rankings
+    </div>
+  </div>
+
+  <div class="exam-q">
+    <div class="q">4. Where does ranking in partitions make sense in AOL?</div>
+    <div class="a">
+      Top keywords per ICD category: <code>DENSERANK() OVER (PARTITION BY icd_category ORDER BY count DESC)</code><br>
+      Query position within a user session: <code>ROW_NUMBER() OVER (PARTITION BY anonid ORDER BY querytime)</code>
+    </div>
+  </div>
+
+  <div class="exam-q">
+    <div class="q">5. Apply window functions to a session model.</div>
+    <div class="a">
+      <pre style="margin:6px 0;"><span class="kw">SELECT</span> anonid, query, querytime,
+    <span class="fn">LAG</span>(query) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> anonid <span class="kw">ORDER BY</span> querytime) <span class="kw">AS</span> prev_query,
+    <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> anonid <span class="kw">ORDER BY</span> querytime) <span class="kw">AS</span> pos
+<span class="kw">FROM</span> FACT;</pre>
+      Oversimplified: treats all queries per user as one session. Real model needs a gap threshold (e.g. >30 min → new session) to define session boundaries.
+    </div>
+  </div>
+
+  <div class="exam-q">
+    <div class="q">6. Why is CUBE expensive? What's the formula?</div>
+    <div class="a">
+      N attributes → 2^N grouping combinations.<br>
+      Total output rows = ∏(Cᵢ + 1) where Cᵢ = cardinality of attribute i.<br>
+      Example: 10 product groups × 5 shops × 4 years → (10+1)(5+1)(4+1) = 330 rows.
+    </div>
+  </div>
+</div>
+
+<!-- Reference -->
+<div class="ref-card" style="margin-top:20px;">
+  <h2>Exasol Aggregate Function Index</h2>
+  <p style="font-size:0.85rem;color:#94a3b8;margin-bottom:10px;">Full list from Exasol 5.0 Manual p.126</p>
+  <pre style="font-size:0.78rem;color:#93c5fd;background:#0d1117;">AVG · CORR · COUNT · COVAR_POP · COVAR_SAMP · FIRST_VALUE
+GROUP_CONCAT · GROUPING[_ID] · MAX · MEDIAN · MIN
+PERCENTILE_CONT · PERCENTILE_DISC · REGR_* · STDDEV
+STDDEV_POP · STDDEV_SAMP · SUM · VAR_POP · VAR_SAMP · VARIANCE</pre>
+</div>
+
+</div>
+</body>
+</html>
