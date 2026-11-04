@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python for Data Science — Week 5 Lecture Notes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; line-height: 1.6; background: #f5f5f5; color: #1a1a1a; padding: 24px; max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
+  .meta { font-size: 12px; color: #666; margin-bottom: 24px; border-bottom: 2px solid #e0e0e0; padding-bottom: 12px; }
+  h2 { font-size: 17px; font-weight: 700; color: #fff; background: #3949AB; padding: 8px 14px; border-radius: 6px 6px 0 0; margin-top: 28px; }
+  h3 { font-size: 14px; font-weight: 700; color: #3949AB; margin: 18px 0 8px; border-left: 3px solid #3949AB; padding-left: 8px; }
+  .section { background: #fff; border-radius: 0 0 6px 6px; border: 1px solid #e0e0e0; border-top: none; padding: 16px 18px; margin-bottom: 4px; }
+  pre { background: #f0f0f0; border-radius: 4px; padding: 10px 12px; font-size: 11.5px; line-height: 1.55; overflow-x: auto; margin: 8px 0; font-family: 'Consolas', 'Monaco', monospace; white-space: pre; }
+  code { font-family: 'Consolas', 'Monaco', monospace; background: #f0f0f0; border-radius: 3px; padding: 1px 4px; font-size: 11.5px; }
+  .note { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 8px 12px; margin: 10px 0; border-radius: 0 4px 4px 0; font-size: 12px; }
+  .warn { background: #fdecea; border-left: 4px solid #F44336; padding: 8px 12px; margin: 10px 0; border-radius: 0 4px 4px 0; font-size: 12px; }
+  .tip { background: #e3f2fd; border-left: 4px solid #2196F3; padding: 8px 12px; margin: 10px 0; border-radius: 0 4px 4px 0; font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12px; }
+  th { background: #e8eaf6; padding: 7px 10px; text-align: left; font-weight: 700; border-bottom: 2px solid #c5cae9; }
+  td { padding: 6px 10px; border-bottom: 1px solid #eee; vertical-align: top; }
+  tr:hover td { background: #fafafa; }
+  p { margin: 8px 0; }
+  ul { padding-left: 20px; margin: 6px 0; }
+  li { margin: 3px 0; }
+  .quiz-box { background: #fff8e1; border: 2px solid #FFC107; border-radius: 6px; padding: 14px 16px; margin: 10px 0; }
+  .quiz-box h4 { font-size: 13px; font-weight: 700; color: #e65100; margin-bottom: 8px; }
+  .correct { color: #2e7d32; font-weight: 700; }
+  .wrong { color: #c62828; font-weight: 700; }
+  .answer-key { background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 6px; padding: 12px 16px; margin: 10px 0; font-size: 12px; }
+  .badge { display: inline-block; background: #3949AB; color: #fff; border-radius: 12px; padding: 2px 9px; font-size: 10px; font-weight: 700; margin-right: 4px; vertical-align: middle; }
+  .badge.green { background: #388E3C; }
+  .badge.red { background: #D32F2F; }
+  .badge.orange { background: #F57C00; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+</style>
+</head>
+<body>
+
+<h1>Python for Data Science — Week 5</h1>
+<div class="meta">
+  <strong>Topic:</strong> NumPy — Numerical Computing in Python &nbsp;|&nbsp;
+  <strong>Lecturer:</strong> Felix Biessmann &nbsp;|&nbsp;
+  <strong>Date:</strong> Wednesday, November 4, 2026 &nbsp;|&nbsp;
+  <strong>Quiz format:</strong> no interpreter, no AI allowed
+</div>
+
+<!-- ===================== WHY NUMPY ===================== -->
+<h2>1. Why NumPy?</h2>
+<div class="section">
+
+  <p>Python lists are flexible but slow for numerical work. NumPy's <code>ndarray</code> is 10–1000x faster because:</p>
+  <ul>
+    <li><strong>Contiguous memory:</strong> all elements stored back-to-back (CPU cache-friendly)</li>
+    <li><strong>Type homogeneity:</strong> one fixed type per array — no per-element boxing overhead</li>
+    <li><strong>Vectorized C operations:</strong> loops run in compiled C, not the Python interpreter</li>
+  </ul>
+
+  <pre>import numpy as np
+
+# Python list — dynamic types, slow for math
+lst = [1, 2, 3, 4, 5]
+
+# NumPy array — fixed type, fast
+arr = np.array([1, 2, 3, 4, 5])</pre>
+
+  <div class="note"><strong>Fraud/risk context:</strong> Computing risk scores across millions of transactions requires vectorized operations — Python loops can't keep up at eBay or AWS scale. NumPy is the foundation everything (pandas, sklearn, TensorFlow) builds on.</div>
+
+  <table>
+    <tr><th>Feature</th><th>Python list</th><th>NumPy ndarray</th></tr>
+    <tr><td>Element types</td><td>Mixed — anything</td><td>Fixed — one dtype</td></tr>
+    <tr><td>Memory layout</td><td>Pointers to objects</td><td>Contiguous bytes</td></tr>
+    <tr><td>Speed (arithmetic)</td><td>Slow — Python loops</td><td>Fast — C, vectorized</td></tr>
+    <tr><td>Slicing returns</td><td>Copy</td><td><strong>View</strong> (same memory!)</td></tr>
+    <tr><td>Mathematical ops</td><td>Manual loops</td><td>UFuncs, broadcasting</td></tr>
+    <tr><td>Multi-dimensional</td><td>Nested lists</td><td>Native n-dimensional</td></tr>
+  </table>
+</div>
+
+<!-- ===================== CREATING ARRAYS ===================== -->
+<h2>2. Creating Arrays</h2>
+<div class="section">
+
+  <h3>2.1 From Python data</h3>
+  <pre>np.array([1, 2, 3])                    # 1D from list → [1 2 3]
+np.array([[1, 2], [3, 4]])             # 2D from nested list (2×2 matrix)
+np.array([1.5, 2, 3], dtype=float)     # explicit dtype</pre>
+
+  <h3>2.2 Built-in constructors</h3>
+  <pre>np.zeros(5)              # [0. 0. 0. 0. 0.]
+np.ones((2, 3))          # 2×3 matrix of 1.0
+np.full((3, 3), 7)       # 3×3 matrix of 7
+np.eye(3)                # 3×3 identity matrix
+
+np.arange(0, 10, 2)      # [0 2 4 6 8]  — like Python range()
+np.linspace(0, 1, 5)     # [0. 0.25 0.5 0.75 1.] — 5 evenly spaced</pre>
+
+  <div class="tip"><strong>arange vs linspace:</strong> <code>arange</code> gives step size; <code>linspace</code> gives number of points. Use linspace when you need exactly N values between start and stop.</div>
+
+  <h3>2.3 Random arrays</h3>
+  <pre>np.random.random((2, 2))             # uniform [0.0, 1.0)
+np.random.normal(0, 1, (3, 3))      # Gaussian — mean=0, std=1
+np.random.randint(0, 10, 5)         # integers in [0, 10)</pre>
+</div>
+
+<!-- ===================== DATA TYPES ===================== -->
+<h2>3. Array Data Types</h2>
+<div class="section">
+
+  <p>NumPy dtype determines how bytes are interpreted. The type is fixed for the whole array.</p>
+
+  <table>
+    <tr><th>dtype</th><th>Description</th><th>Notes</th></tr>
+    <tr><td><code>bool_</code></td><td>Boolean</td><td>True / False</td></tr>
+    <tr><td><code>int_</code></td><td>Default integer (64-bit)</td><td>–2⁶³ to 2⁶³–1</td></tr>
+    <tr><td><code>int8</code> / <code>int16</code> / <code>int32</code> / <code>int64</code></td><td>Signed integer</td><td>Increasing size</td></tr>
+    <tr><td><code>uint8</code> / <code>uint16</code> / <code>uint32</code> / <code>uint64</code></td><td>Unsigned integer</td><td>Non-negative only</td></tr>
+    <tr><td><code>float_</code></td><td>Default float (64-bit)</td><td>IEEE 754 double</td></tr>
+    <tr><td><code>float16</code> / <code>float32</code> / <code>float64</code></td><td>Floating point</td><td>Half / single / double precision</td></tr>
+  </table>
+
+  <pre>arr = np.array([1, 2, 3], dtype=np.float32)
+arr.dtype    # dtype('float32')
+
+x = np.array([1, 2, 3])   # int64 by default
+(x / 2.0).dtype            # float64 — arithmetic upcasts</pre>
+</div>
+
+<!-- ===================== ATTRIBUTES ===================== -->
+<h2>4. Array Attributes</h2>
+<div class="section">
+  <pre>x = np.random.normal(0, 1, (3, 4))
+
+x.ndim      # 2         — number of dimensions
+x.shape     # (3, 4)    — size along each axis
+x.size      # 12        — total number of elements
+x.dtype     # dtype('float64')
+x.itemsize  # 8         — bytes per element (float64 = 8 bytes)
+x.nbytes    # 96        — total bytes = size × itemsize</pre>
+</div>
+
+<!-- ===================== INDEXING ===================== -->
+<h2>5. Indexing and Slicing</h2>
+<div class="section">
+
+  <h3>5.1 1D — same syntax as Python lists</h3>
+  <pre>x = np.array([10, 20, 30, 40, 50])
+
+x[0]      # 10   — first element
+x[-1]     # 50   — last element
+x[1:3]    # [20 30]
+x[::2]    # [10 30 50]  — every 2nd element
+x[::-1]   # [50 40 30 20 10]  — reversed</pre>
+
+  <h3>5.2 2D — row, column indexing</h3>
+  <pre>grid = np.array([[1, 2, 3],
+                 [4, 5, 6],
+                 [7, 8, 9]])
+
+grid[0, 0]      # 1   — row 0, col 0
+grid[1, 2]      # 6   — row 1, col 2
+grid[:2, :2]    # top-left 2×2 subarray: [[1,2],[4,5]]
+grid[0, :]      # first row:   [1 2 3]
+grid[:, 1]      # second col:  [2 5 8]</pre>
+
+  <h3>5.3 Views vs copies — critical difference</h3>
+  <div class="warn"><strong>NumPy slices return views, not copies.</strong> Modifying the slice modifies the original array — unlike Python lists!</div>
+  <pre>x = np.array([1, 2, 3, 4, 5])
+sub = x[1:4]    # view — same memory block
+sub[0] = 99
+x               # [1 99 3 4 5]  ← original is modified!
+
+# To get an independent copy:
+sub = x[1:4].copy()</pre>
+</div>
+
+<!-- ===================== BOOLEAN INDEXING ===================== -->
+<h2>6. Boolean Indexing</h2>
+<div class="section">
+
+  <p>Filter elements by a condition. Returns a flat array of only the matching elements:</p>
+
+  <pre>grid = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+
+grid[grid > 5]      # [6 7 8 9]</pre>
+
+  <div class="note"><strong>Fraud example:</strong>
+  <pre>scores = np.array([0.1, 0.9, 0.3, 0.8, 0.2])
+high_risk = scores[scores > 0.7]   # [0.9 0.8]
+(scores > 0.7).sum()               # 2  — count of high-risk accounts</pre></div>
+
+  <p>Conditions can be combined with <code>&amp;</code> (and), <code>|</code> (or), <code>~</code> (not):</p>
+  <pre>scores[(scores > 0.3) &amp; (scores &lt; 0.8)]   # medium-risk range</pre>
+</div>
+
+<!-- ===================== FANCY INDEXING ===================== -->
+<h2>7. Fancy Indexing</h2>
+<div class="section">
+
+  <p>Index with an array of indices to select arbitrary elements in any order:</p>
+
+  <pre>x = np.array([10, 20, 30, 40, 50])
+ind = np.array([0, 2, 4])
+x[ind]    # [10 30 50]
+
+# 2D index array — result shape matches index shape
+ind = np.array([[0, 2],
+                [1, 3]])
+x[ind]    # [[10 30],
+           #  [20 40]]</pre>
+
+  <div class="tip">Unlike boolean indexing (which filters by condition), fancy indexing selects specific positions by explicit index values. Result shape matches the index array shape.</div>
+</div>
+
+<!-- ===================== RESHAPING ===================== -->
+<h2>8. Reshaping Arrays</h2>
+<div class="section">
+
+  <pre>x = np.arange(1, 10)      # [1 2 3 4 5 6 7 8 9]
+x.reshape(3, 3)            # 3×3 matrix (total size must match)</pre>
+
+  <p><code>-1</code> means "figure out this dimension automatically":</p>
+  <pre>x.reshape(3, -1)   # 3 rows, auto cols = 3 → same as (3,3)
+
+# Row vector: shape (1, N)
+x = np.array([1, 2, 3])
+x.reshape(1, -1)       # [[1 2 3]]
+x[np.newaxis, :]       # same result
+
+# Column vector: shape (N, 1)
+x.reshape(-1, 1)       # [[1], [2], [3]]
+x[:, np.newaxis]       # same result</pre>
+</div>
+
+<!-- ===================== CONCATENATION ===================== -->
+<h2>9. Concatenation and Splitting</h2>
+<div class="section">
+
+  <h3>9.1 Concatenation</h3>
+  <pre>x = np.array([1, 2, 3])
+y = np.array([4, 5, 6])
+np.concatenate([x, y])    # [1 2 3 4 5 6]
+
+# 2D arrays
+A = np.array([[1, 2], [3, 4]])
+B = np.array([[5, 6], [7, 8]])
+np.vstack([A, B])    # stack rows — result: (4, 2)
+np.hstack([A, B])    # stack cols — result: (2, 4)</pre>
+
+  <h3>9.2 Splitting</h3>
+  <pre>x = np.array([1, 2, 3, 4, 5, 6])
+x1, x2, x3 = np.split(x, [2, 4])
+# x1=[1 2],  x2=[3 4],  x3=[5 6]</pre>
+</div>
+
+<!-- ===================== UFUNCS ===================== -->
+<h2>10. UFuncs — Vectorized Operations</h2>
+<div class="section">
+
+  <p><strong>UFuncs (Universal Functions)</strong> apply element-wise operations using compiled C — far faster than Python loops.</p>
+
+  <pre>x = np.array([1.0, 2.0, 3.0, 4.0])
+
+# Arithmetic (element-wise)
+x + 5       # [6. 7. 8. 9.]
+x * 2       # [2. 4. 6. 8.]
+x ** 2      # [1. 4. 9. 16.]
+x // 2      # floor division: [0. 1. 1. 2.]
+x % 2       # modulo:         [1. 0. 1. 0.]
+
+# Two-array operations (element-wise)
+a = np.array([1, 2, 3])
+b = np.array([4, 5, 6])
+a + b       # [5 7 9]
+a * b       # [4 10 18]
+
+# Math UFuncs
+np.abs(x)       # absolute value
+np.exp(x)       # e^x
+np.log(x)       # natural log
+np.sin(x)       # sine
+np.sqrt(x)      # square root</pre>
+
+  <div class="tip"><strong>Why so fast?</strong> A Python <code>for</code> loop has interpreter overhead (type checks, reference counting) on every iteration. UFuncs push the loop into C — no Python per element. For 1 million elements this is ~1000x faster.</div>
+
+  <div class="warn"><strong>Common mistake:</strong> <code>x * y</code> is element-wise multiplication, NOT matrix multiplication. Use <code>x @ y</code> or <code>x.dot(y)</code> for matrix multiply.</div>
+</div>
+
+<!-- ===================== AGGREGATION ===================== -->
+<h2>11. Aggregation Functions</h2>
+<div class="section">
+
+  <h3>11.1 Basic aggregation</h3>
+  <pre>x = np.array([1, 2, 3, 4, 5])
+
+np.sum(x)           # 15
+np.prod(x)          # 120
+np.mean(x)          # 3.0
+np.std(x)           # 1.414...  standard deviation
+np.var(x)           # 2.0       variance
+np.min(x)           # 1
+np.max(x)           # 5
+np.argmin(x)        # 0  — index of minimum
+np.argmax(x)        # 4  — index of maximum
+np.median(x)        # 3.0
+np.percentile(x, 25)  # first quartile
+np.any(x > 3)       # True  — any element > 3?
+np.all(x > 0)       # True  — all elements > 0?</pre>
+
+  <h3>11.2 NaN-safe versions</h3>
+  <div class="warn"><strong>NaN propagates!</strong> If any element is <code>np.nan</code>, regular aggregates return <code>nan</code>. Use <code>nan*</code> versions to ignore missing values.</div>
+  <pre>x = np.array([1.0, 2.0, np.nan, 4.0])
+
+np.sum(x)        # nan  — NaN propagates!
+np.nansum(x)     # 7.0  — ignores NaN
+np.nanmean(x)    # 2.333...
+np.nanmin(x)     # 1.0
+np.nanmax(x)     # 4.0</pre>
+
+  <h3>11.3 Aggregating along axes</h3>
+  <p>For 2D arrays: <code>axis=0</code> aggregates down rows (column-wise); <code>axis=1</code> aggregates across columns (row-wise).</p>
+  <pre>M = np.array([[1, 2, 3],
+              [4, 5, 6]])
+
+M.sum(axis=0)   # [5 7 9]       — sum each column
+M.sum(axis=1)   # [6 15]        — sum each row
+M.mean(axis=0)  # [2.5 3.5 4.5] — mean each column</pre>
+
+  <div class="note"><strong>Fraud example:</strong> if rows = accounts and columns = risk features, <code>risk_scores.mean(axis=0)</code> gives the average value per feature; <code>risk_scores.mean(axis=1)</code> gives average risk per account.</div>
+</div>
+
+<!-- ===================== SORTING ===================== -->
+<h2>12. Sorting</h2>
+<div class="section">
+
+  <pre>x = np.array([3, 1, 4, 1, 5, 9, 2, 6])
+
+np.sort(x)       # [1 1 2 3 4 5 6 9] — returns sorted copy
+x.sort()         # sorts x in-place (modifies x)
+
+np.argsort(x)    # [1 3 6 0 2 4 7 5] — indices that would sort x</pre>
+
+  <div class="tip"><strong>np.argsort use case:</strong> get the original positions of elements in sorted order. For the top-N use case:</div>
+  <pre># Get indices of 10 highest-risk accounts
+risk_scores = np.random.random(1000)
+top10_idx = np.argsort(risk_scores)[-10:]   # last 10 = highest</pre>
+</div>
+
+<!-- ===================== SAVE / LOAD ===================== -->
+<h2>13. Saving and Loading Arrays</h2>
+<div class="section">
+
+  <pre># Save single array
+np.save("my_array.npy", arr)        # saves to disk
+loaded = np.load("my_array.npy")    # loads back
+
+# Save multiple arrays
+np.savez("arrays.npz", a=arr1, b=arr2)
+data = np.load("arrays.npz")
+data["a"]    # access by name
+data["b"]</pre>
+</div>
+
+<!-- ===================== LINEAR ALGEBRA ===================== -->
+<h2>14. Linear Algebra</h2>
+<div class="section">
+
+  <h3>14.1 Matrix multiplication</h3>
+  <pre>A = np.array([[1, 2], [3, 4]])
+B = np.array([[5, 6], [7, 8]])
+
+A @ B          # matrix multiply (Python 3.5+)
+A.dot(B)       # same thing</pre>
+
+  <div class="warn"><strong>Remember:</strong> <code>A * B</code> is element-wise multiplication. <code>A @ B</code> is matrix multiplication. This is a common source of bugs in ML code.</div>
+
+  <h3>14.2 Transpose</h3>
+  <pre>A.T    # swap rows and columns: (m, n) → (n, m)</pre>
+
+  <h3>14.3 Matrix inverse</h3>
+  <pre>np.linalg.inv(A)         # A⁻¹  (requires square, invertible matrix)
+A @ np.linalg.inv(A)     # ≈ identity matrix (small floating-point errors)</pre>
+
+  <h3>14.4 Eigendecomposition</h3>
+  <p>Decomposes a matrix A into eigenvalues λ and eigenvectors v such that <code>A @ v = λ * v</code>:</p>
+  <pre>eigenvalues, eigenvectors = np.linalg.eig(A)</pre>
+
+  <div class="note"><strong>ML application:</strong> PCA (Principal Component Analysis) uses eigendecomposition of the covariance matrix to find directions of maximum variance — used for dimensionality reduction in fraud feature engineering.</div>
+
+  <h3>14.5 Generating correlated Gaussian data</h3>
+  <pre>mean = [0, 0]
+cov = [[1, 0.8],      # covariance matrix
+       [0.8, 1]]      # strong positive correlation between features
+
+data = np.random.multivariate_normal(mean, cov, size=1000)
+# data.shape: (1000, 2)
+# data[:, 0] and data[:, 1] are correlated</pre>
+
+  <div class="note"><strong>Fraud application:</strong> correlated Gaussian data simulates how legitimate account features tend to correlate (e.g., account age and number of verified transactions). Fraudulent accounts often violate these correlations — an anomaly signal.</div>
+</div>
+
+<!-- ===================== PRACTICAL EXAMPLES ===================== -->
+<h2>15. Practical Examples</h2>
+<div class="section">
+
+  <h3>Example 1: US Presidents' average height</h3>
+  <pre>heights = np.array([189, 170, 189, 163, 183, 171, 185, 168, 173, 183])
+
+print(f"Mean:    {heights.mean():.1f} cm")
+print(f"Std:     {heights.std():.1f} cm")
+print(f"Min:     {heights.min()} cm")
+print(f"Max:     {heights.max()} cm")
+print(f"Median:  {np.median(heights):.1f} cm")</pre>
+
+  <h3>Example 2: Risk score analysis (fraud context)</h3>
+  <pre>scores = np.random.beta(2, 5, 1000)   # simulated risk scores
+
+print(f"Mean risk:      {scores.mean():.3f}")
+print(f"High risk >0.7: {(scores > 0.7).sum()}")
+print(f"Top 1% cutoff:  {np.percentile(scores, 99):.3f}")
+
+# Top 10 riskiest account indices
+top10_idx = np.argsort(scores)[-10:]
+print(f"Top 10 high-risk indices: {top10_idx}")</pre>
+</div>
+
+<!-- ===================== QUIZ ===================== -->
+<h2>16. Quiz 5 — NumPy</h2>
+<div class="section">
+
+  <div class="quiz-box">
+    <h4>Q1: What is the key difference between a NumPy ndarray and a Python list?</h4>
+    <div class="answer-key">
+      <strong>Answer:</strong>
+      <ul>
+        <li>ndarray has a <strong>fixed dtype</strong> (one type for all elements); lists can hold mixed types</li>
+        <li>ndarray elements are stored in <strong>contiguous memory</strong>; lists store pointers to objects</li>
+        <li>Arithmetic on ndarrays is <strong>vectorized (C speed)</strong>; lists need Python loops</li>
+        <li>ndarray slices return <strong>views</strong>; list slices return <strong>copies</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="quiz-box">
+    <h4>Q2: What does <code>x[1:4].copy()</code> do that <code>x[1:4]</code> does not?</h4>
+    <div class="answer-key">
+      <strong>Answer:</strong> <code>x[1:4]</code> returns a <strong>view</strong> — modifying it modifies <code>x</code>. Adding <code>.copy()</code> returns an <strong>independent copy</strong> — modifying it leaves <code>x</code> unchanged.
+    </div>
+  </div>
+
+  <div class="quiz-box">
+    <h4>Q3: What is a UFunc and why is it fast?</h4>
+    <div class="answer-key">
+      <strong>Answer:</strong> A UFunc (Universal Function) applies element-wise operations in compiled C code. It is fast because it avoids Python interpreter overhead per element — a Python loop has type checking and reference counting on every iteration; a UFunc does the loop once in C.
+    </div>
+  </div>
+
+  <div class="quiz-box">
+    <h4>Q4: What does <code>M.sum(axis=0)</code> do on a 2D array?</h4>
+    <div class="answer-key">
+      <strong>Answer:</strong> <code>axis=0</code> sums <strong>down the rows</strong> — the result has one value per <strong>column</strong>. For a (2, 3) matrix the result has shape (3,).
+      <pre style="margin-top:6px">M = [[1, 2, 3],
+     [4, 5, 6]]
+M.sum(axis=0)  →  [5, 7, 9]   # 1+4, 2+5, 3+6</pre>
+    </div>
+  </div>
+
+  <div class="quiz-box">
+    <h4>Q5: What is the difference between <code>A * B</code> and <code>A @ B</code>?</h4>
+    <div class="answer-key">
+      <strong>Answer:</strong>
+      <ul>
+        <li><code>A * B</code> — <strong>element-wise</strong> multiplication (each element multiplied by the corresponding element)</li>
+        <li><code>A @ B</code> — <strong>matrix multiplication</strong> (dot product — rows of A dotted with columns of B)</li>
+      </ul>
+      This is one of the most common bugs in ML code.
+    </div>
+  </div>
+
+  <div class="quiz-box">
+    <h4>Q6: What does <code>np.nanmean(x)</code> do that <code>np.mean(x)</code> does not?</h4>
+    <div class="answer-key">
+      <strong>Answer:</strong> <code>np.nanmean</code> ignores <code>np.nan</code> values and computes the mean of the remaining elements. <code>np.mean</code> returns <code>nan</code> if any element is <code>nan</code>.
+    </div>
+  </div>
+</div>
+
+<!-- ===================== KEY SYNTAX ===================== -->
+<h2>17. Key Syntax Summary</h2>
+<div class="section">
+  <pre># Import
+import numpy as np
+
+# Creation
+np.array([1, 2, 3])                # from list
+np.zeros((m, n))                   # all zeros
+np.ones((m, n))                    # all ones
+np.arange(start, stop, step)       # integer range
+np.linspace(start, stop, n)        # n evenly spaced
+np.random.normal(mu, sigma, shape) # Gaussian random
+
+# Attributes
+arr.ndim, arr.shape, arr.size, arr.dtype, arr.nbytes
+
+# Indexing (slices = views, not copies!)
+arr[i]              # 1D element
+arr[i, j]           # 2D element
+arr[1:4]            # slice (view)
+arr[1:4].copy()     # copy of slice
+arr[arr &gt; 5]        # boolean index — returns flat array
+arr[ind]            # fancy index — ind is an array of indices
+
+# Reshape / combine
+arr.reshape(m, n)
+np.vstack([A, B])   # vertical stack (add rows)
+np.hstack([A, B])   # horizontal stack (add cols)
+np.concatenate([x, y])
+
+# UFuncs — element-wise, C speed
+arr + arr2,  arr * 2,  np.sqrt(arr),  np.exp(arr)
+
+# Aggregation
+np.sum(arr),  np.mean(arr),  np.std(arr)
+np.min(arr),  np.max(arr)
+np.argmin(arr),  np.argmax(arr)   # index of min/max
+np.nanmean(arr)                   # NaN-safe
+arr.sum(axis=0)                   # column-wise (axis=0)
+arr.sum(axis=1)                   # row-wise (axis=1)
+
+# Sorting
+np.sort(arr)             # returns sorted copy
+np.argsort(arr)          # returns indices that sort
+
+# Save / load
+np.save("file.npy", arr)
+np.load("file.npy")
+
+# Linear algebra
+A @ B                    # matrix multiply (NOT element-wise!)
+A.T                      # transpose
+np.linalg.inv(A)         # matrix inverse
+np.linalg.eig(A)         # eigenvalues, eigenvectors</pre>
+</div>
+
+</body>
+</html>
