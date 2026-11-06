@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Statistical Computing Week 5 — Simple Linear Regression</title>
+<style>
+  :root {
+    --navy: #1e3a5f; --blue: #2563eb; --teal: #0f766e;
+    --purple: #7c3aed; --amber: #b45309; --red: #dc2626;
+    --bg: #f0f4f8; --card: #ffffff; --border: #cbd5e1;
+    --text: #1e293b; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 1.5rem; }
+  .page-header { background: var(--navy); color: white; border-radius: 12px; padding: 1.5rem 2rem; margin-bottom: 1.5rem; }
+  .page-header h1 { font-size: 1.5rem; margin-bottom: 0.3rem; }
+  .page-header .meta { color: #94a3b8; font-size: 0.9rem; display: flex; gap: 2rem; flex-wrap: wrap; }
+  .page-header .meta span::before { content: "· "; }
+  .page-header .meta span:first-child::before { content: ""; }
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 1.2rem; overflow: hidden; }
+  .section-header { padding: 0.7rem 1.2rem; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: white; }
+  .section-body { padding: 1.2rem; }
+  .h-navy { background: var(--navy); } .h-blue { background: var(--blue); }
+  .h-teal { background: var(--teal); } .h-purple { background: var(--purple); }
+  .h-amber { background: var(--amber); } .h-red { background: var(--red); }
+  pre { background: var(--code-bg); color: var(--code-fg); border-radius: 8px; padding: 1rem 1.2rem; margin: 0.8rem 0; overflow-x: auto; font-family: 'SF Mono','Fira Code','Cascadia Code',monospace; font-size: 0.88rem; line-height: 1.6; }
+  code { font-family: 'SF Mono','Fira Code','Cascadia Code',monospace; background: #f1f5f9; color: var(--red); padding: 1px 5px; border-radius: 3px; font-size: 0.87em; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+  th { background: #f1f5f9; padding: 0.5rem 0.8rem; border: 1px solid #e2e8f0; text-align: left; font-weight: 600; }
+  td { padding: 0.45rem 0.8rem; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .callout { border-radius: 6px; padding: 0.7rem 1rem; margin: 0.8rem 0; font-size: 0.9rem; }
+  .callout-tip  { background: #f0fdf4; border-left: 4px solid #22c55e; }
+  .callout-warn { background: #fefce8; border-left: 4px solid #eab308; }
+  .callout-info { background: #eff6ff; border-left: 4px solid var(--blue); }
+  .callout-rule { background: #faf5ff; border-left: 4px solid var(--purple); }
+  h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--navy); }
+  h3 { font-size: 0.95rem; font-weight: 700; margin: 1rem 0 0.4rem; }
+  p { margin: 0.5rem 0; } ul, ol { margin: 0.5rem 0 0.5rem 1.4rem; } li { margin-bottom: 0.2rem; }
+  strong { font-weight: 700; } hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+  .formula { background: #f8f0ff; border: 1px solid #d8b4fe; border-radius: 6px; padding: 0.6rem 1rem; font-family: 'SF Mono',monospace; font-size: 0.9rem; margin: 0.6rem 0; text-align: center; }
+  .answer { background: #f0fdf4; border: 2px solid #bbf7d0; border-radius: 8px; padding: 0.8rem 1.2rem; margin: 0.8rem 0; }
+  .answer .ans-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #16a34a; margin-bottom: 0.3rem; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .proof { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.8rem 1rem; font-family: 'SF Mono',monospace; font-size: 0.88rem; margin: 0.6rem 0; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Statistical Computing — Week 5</h1>
+  <div class="meta">
+    <span>Prof. Dr. Ulrike Grömping</span>
+    <span>BHT Berlin WiSe 2026/27</span>
+    <span>2026-11-05</span>
+    <span>Exercise 06: Simple Linear Regression</span>
+  </div>
+</div>
+
+<!-- THE BIG IDEA -->
+<div class="section">
+  <div class="section-header h-navy">The Big Idea</div>
+  <div class="section-body">
+    <p><strong>Simple linear regression</strong> answers: <em>given x, what do we predict for y?</em> It fits a straight line through data points to model how one variable (x, the explanatory variable) predicts another (y, the response variable).</p>
+    <div class="callout callout-tip">
+      <strong>Fraud/risk analogy:</strong> Predict a seller's risk score (y) from their return rate (x). You fit a line through historical labelled sellers — the slope tells you how much risk increases per 1% extra return rate.
+    </div>
+  </div>
+</div>
+
+<!-- THE MODEL -->
+<div class="section">
+  <div class="section-header h-blue">The Regression Model</div>
+  <div class="section-body">
+    <div class="formula">yᵢ = b̂₀ + b̂₁xᵢ + εᵢ</div>
+    <table>
+      <tr><th>Symbol</th><th>Name</th><th>Meaning</th></tr>
+      <tr><td><code>yᵢ</code></td><td>Response / dependent variable</td><td>What you want to predict</td></tr>
+      <tr><td><code>xᵢ</code></td><td>Explanatory / independent variable</td><td>What you use to predict</td></tr>
+      <tr><td><code>b̂₀</code></td><td>Intercept</td><td>Predicted y when x = 0</td></tr>
+      <tr><td><code>b̂₁</code></td><td>Slope</td><td>Change in y for 1-unit increase in x</td></tr>
+      <tr><td><code>εᵢ</code></td><td>Residual / error</td><td>What the line can't explain</td></tr>
+    </table>
+    <div class="two-col">
+      <div>
+        <p><strong>Fitted value (prediction):</strong></p>
+        <div class="formula">ŷᵢ = b̂₀ + b̂₁xᵢ</div>
+      </div>
+      <div>
+        <p><strong>Residual (actual minus predicted):</strong></p>
+        <div class="formula">eᵢ = yᵢ − ŷᵢ</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COEFFICIENT FORMULAS -->
+<div class="section">
+  <div class="section-header h-teal">Formulas for Coefficients</div>
+  <div class="section-body">
+    <h3>Slope</h3>
+    <div class="formula">b̂₁ = cov(x, y) / var(x) = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)²</div>
+    <h3>Intercept</h3>
+    <div class="formula">b̂₀ = ȳ − b̂₁ · x̄</div>
+    <div class="callout callout-rule">
+      <strong>Key property:</strong> The regression line always passes through <strong>(x̄, ȳ)</strong> — the point of the means. This is built into the formula for b̂₀. You can verify: plug x̄ into the equation and you always get ȳ.
+    </div>
+    <div class="callout callout-info">
+      <strong>Residuals sum to zero:</strong> Σeᵢ = 0 always. If your residuals don't sum to zero, there's a calculation error.
+    </div>
+  </div>
+</div>
+
+<!-- WORKED EXAMPLE: FATHERS & SONS -->
+<div class="section">
+  <div class="section-header h-purple">Written Exercise — Father-Son Heights (n=12, inches)</div>
+  <div class="section-body">
+
+    <p>Given totals from the table: Σxᵢ = 800, Σyᵢ = 811, Σ(xᵢ−x̄)² = 84.70, Σ(xᵢ−x̄)(yᵢ−ȳ) = 40.40</p>
+
+    <div class="answer">
+      <div class="ans-label">Part a — Means, Variance, Covariance</div>
+      <div class="two-col">
+        <div>
+          <div class="formula">x̄ = 800/12 = 66.67 inches</div>
+          <div class="formula">ȳ = 811/12 = 67.58 inches</div>
+        </div>
+        <div>
+          <div class="formula">sx² = 84.70/11 = 7.70 in²</div>
+          <div class="formula">sxy = 40.40/11 = 3.67 in²</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="answer">
+      <div class="ans-label">Part b — Regression Coefficients</div>
+      <div class="formula">b̂₁ = 3.67 / 7.70 = 0.477</div>
+      <div class="formula">b̂₀ = 67.58 − 0.477 × 66.67 = 35.78</div>
+      <p><strong>Regression line:</strong> ŷ = 35.78 + 0.477 · x</p>
+    </div>
+
+    <div class="answer">
+      <div class="ans-label">Part c — First Fitted Value (x₁ = 65)</div>
+      <div class="formula">ŷ₁ = 35.78 + 0.477 × 65 = 66.79 inches</div>
+    </div>
+
+    <div class="answer">
+      <div class="ans-label">Part d — First Residual (y₁ = 68)</div>
+      <div class="formula">e₁ = 68 − 66.79 = 1.21 inches</div>
+    </div>
+
+    <div class="answer">
+      <div class="ans-label">Part e — Line passes through (x̄, ȳ)</div>
+      <div class="proof">ŷ at x̄ = 35.78 + 0.477 × 66.67
+         = 35.78 + 31.80
+         = 67.58 = ȳ ✓</div>
+    </div>
+
+    <div class="answer">
+      <div class="ans-label">Part f — Interpretation</div>
+      <p><strong>Slope (0.477):</strong> For every 1 extra inch of father's height, the son's predicted height increases by <strong>0.477 inches</strong> on average. The relationship is positive but weaker than 1:1 — sons "regress toward the mean" (taller fathers have taller sons, but sons are less extreme than their fathers).</p>
+      <p><strong>Intercept (35.78):</strong> Predicted son's height when father's height = 0 — not meaningful (no father is 0 inches tall). It's just an anchor for the line.</p>
+    </div>
+
+    <div class="answer">
+      <div class="ans-label">Part g — Units</div>
+      <p>Intercept: <strong>inches</strong> (same as y) &nbsp;|&nbsp; Slope: <strong>inches per inch</strong> = dimensionless here</p>
+    </div>
+
+    <div class="answer">
+      <div class="ans-label">Part h — Converting to Centimetres (1 in = 2.54 cm, a = 2.54, b = 0)</div>
+      <table>
+        <tr><th>Quantity</th><th>Inches</th><th>Centimetres</th><th>Rule</th></tr>
+        <tr><td>x̄</td><td>66.67</td><td><strong>169.33 cm</strong></td><td>a · x̄</td></tr>
+        <tr><td>ȳ</td><td>67.58</td><td><strong>171.65 cm</strong></td><td>a · ȳ</td></tr>
+        <tr><td>Variance of x</td><td>7.70 in²</td><td><strong>49.68 cm²</strong></td><td>a² · sx²</td></tr>
+        <tr><td>Covariance</td><td>3.67 in²</td><td><strong>23.68 cm²</strong></td><td>a² · sxy</td></tr>
+        <tr><td>Slope b̂₁</td><td>0.477</td><td><strong>0.477 (unchanged)</strong></td><td>a²·sxy / a²·sx² = same</td></tr>
+        <tr><td>Intercept b̂₀</td><td>35.78 in</td><td><strong>90.88 cm</strong></td><td>a · b̂₀</td></tr>
+      </table>
+      <p><strong>Regression line in cm:</strong> ŷ = 90.88 + 0.477 · x</p>
+      <div class="callout callout-rule">
+        <strong>Slope is unchanged</strong> when both x and y are scaled by the same factor. The slope is a ratio (Δy/Δx), so the scale factor cancels: (a·Δy)/(a·Δx) = Δy/Δx.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- R: MANUAL CALCULATION -->
+<div class="section">
+  <div class="section-header h-amber">R Code — Manual Calculation (Hotel Data)</div>
+  <div class="section-body">
+
+    <p>Hotel water consumption (m³) vs. occupancy (guest-nights), n = 5 weeks.</p>
+    <table>
+      <tr><th>Week</th><th>Occupancy (x)</th><th>Consumption (y)</th></tr>
+      <tr><td>1</td><td>20</td><td>25</td></tr>
+      <tr><td>2</td><td>50</td><td>35</td></tr>
+      <tr><td>3</td><td>70</td><td>20</td></tr>
+      <tr><td>4</td><td>100</td><td>30</td></tr>
+      <tr><td>5</td><td>100</td><td>45</td></tr>
+    </table>
+
+    <pre><code>rm(list = ls(all.names = TRUE))
+
+occupancy   &lt;- c(20, 50, 70, 100, 100)
+consumption &lt;- c(25, 35, 20, 30, 45)
+
+# Scatter plot
+plot(occupancy, consumption,
+     main = "Hotel: water consumption vs occupancy",
+     xlab = "Occupancy (guest-nights)",
+     ylab = "Water consumption (m³)",
+     pch  = 16)</code></pre>
+
+    <pre><code># Manual calculation
+xbar &lt;- mean(occupancy)       # 68
+ybar &lt;- mean(consumption)     # 31
+
+sum_xx &lt;- sum((occupancy   - xbar)^2)                       # 4680
+sum_yy &lt;- sum((consumption - ybar)^2)                       # 370
+sum_xy &lt;- sum((occupancy   - xbar) * (consumption - ybar))  # 610
+
+sx2 &lt;- var(occupancy)             # 1170
+sy2 &lt;- var(consumption)           # 92.5
+sxy &lt;- cov(occupancy, consumption) # 152.5
+
+b1 &lt;- sxy / sx2    # slope     ≈ 0.130
+b0 &lt;- ybar - b1 * xbar  # intercept ≈ 22.14
+
+# Regression line: ŷ = 22.14 + 0.130 × occupancy</code></pre>
+
+    <pre><code># Add regression line to plot
+abline(a = b0, b = b1, col = "blue")
+
+# Predict at occupancy = 75
+b0 + b1 * 75   # → ≈ 31.91 m³
+
+# Residuals
+fitted_vals &lt;- b0 + b1 * occupancy
+residuals   &lt;- consumption - fitted_vals
+residuals
+sum(residuals)   # → ≈ 0 (always!)
+
+# Correlation and R²
+r   &lt;- cor(occupancy, consumption)   # ≈ 0.464
+r^2                                  # ≈ 0.215 → 21.5% of variance explained</code></pre>
+
+    <div class="callout callout-info">
+      <strong>Interpretation:</strong> Each additional guest-night adds about 0.13 m³ of water consumption. But r² = 0.215 means occupancy only explains 21.5% of the variance in consumption — the relationship is weak. Many other factors affect water use.
+    </div>
+  </div>
+</div>
+
+<!-- LM() -->
+<div class="section">
+  <div class="section-header h-teal">R Code — Using lm() (the Standard Approach)</div>
+  <div class="section-body">
+
+    <pre><code># Fit the model — formula: response ~ explanatory
+lm01 &lt;- lm(consumption ~ occupancy)
+
+# Inspect
+lm01            # prints intercept and slope only
+coef(lm01)      # named vector: (Intercept) and occupancy coefficient
+summary(lm01)   # full output: coefficients, R², residual std error
+fitted(lm01)    # the ŷᵢ values — should match your manual fitted_vals
+resid(lm01)     # the residuals eᵢ — should match your manual residuals</code></pre>
+
+    <h3>Reading summary(lm01)</h3>
+    <table>
+      <tr><th>Output element</th><th>What it means</th></tr>
+      <tr><td><code>Estimate</code> (Intercept)</td><td>b̂₀ — baseline predicted y when x = 0</td></tr>
+      <tr><td><code>Estimate</code> (occupancy)</td><td>b̂₁ — slope, change in y per 1-unit increase in x</td></tr>
+      <tr><td><code>Residual standard error</code></td><td>Typical size of residuals (in y-units)</td></tr>
+      <tr><td><code>Multiple R-squared</code></td><td>R² = proportion of variance in y explained by x</td></tr>
+    </table>
+
+    <h3>Prediction with predict()</h3>
+    <pre><code>?predict.lm   # read the help first
+
+# newdata must be a data.frame with the same column name as the predictor
+predict(lm01, newdata = data.frame(occupancy = 75))
+# → ≈ 31.91 m³ (same as manual calculation)</code></pre>
+
+    <div class="callout callout-warn">
+      <strong>Why data.frame?</strong> <code>predict.lm</code> expects new x values as a data.frame with the same variable name used in the <code>lm()</code> formula. Using a plain number will error.
+    </div>
+
+    <h3>Adding regression line from lm object</h3>
+    <pre><code># Both methods work:
+abline(a = b0, b = b1, col = "blue")   # manual coefficients
+abline(lm01, col = "blue")              # directly from lm object (cleaner)</code></pre>
+
+  </div>
+</div>
+
+<!-- KEY CONCEPTS SUMMARY -->
+<div class="section">
+  <div class="section-header h-navy">Key Concepts Summary</div>
+  <div class="section-body">
+    <table>
+      <tr><th>Concept</th><th>Formula / R code</th></tr>
+      <tr><td>Slope</td><td><code>cov(x,y)/var(x)</code> or <code>sum_xy/sum_xx</code></td></tr>
+      <tr><td>Intercept</td><td><code>mean(y) - b1*mean(x)</code></td></tr>
+      <tr><td>Fitted values</td><td><code>b0 + b1*x</code> or <code>fitted(lm01)</code></td></tr>
+      <tr><td>Residuals</td><td><code>y - fitted</code> or <code>resid(lm01)</code></td></tr>
+      <tr><td>Always true</td><td>Σeᵢ = 0; line passes through (x̄, ȳ)</td></tr>
+      <tr><td>Pearson r</td><td><code>cor(x, y)</code></td></tr>
+      <tr><td>R² (variance explained)</td><td><code>cor(x,y)^2</code> or from <code>summary(lm01)</code></td></tr>
+      <tr><td>Predict new value</td><td><code>predict(lm01, newdata=data.frame(x=val))</code></td></tr>
+    </table>
+    <div class="callout callout-rule">
+      <strong>Slope under unit change:</strong> If both x and y are scaled by the same factor (same unit conversion), the slope is <strong>unchanged</strong>. Only the intercept scales with y.
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
