@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSP Week 6 — HPO and Ensembler</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #1a1a2e;
+    background: #f8f9fb;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2d6a9f 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+  }
+  .header h1 { font-size: 1.7rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .header .subtitle { opacity: 0.85; font-size: 0.95rem; }
+  .header .meta { margin-top: 0.8rem; font-size: 0.85rem; opacity: 0.7; }
+
+  /* Key concepts card */
+  .summary-card {
+    background: #fff;
+    border-left: 5px solid #2d6a9f;
+    border-radius: 8px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .summary-card h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; color: #2d6a9f; margin-bottom: 0.8rem; }
+  .summary-card ul { list-style: none; padding: 0; }
+  .summary-card li { padding: 0.3rem 0; padding-left: 1.2rem; position: relative; color: #2c3e50; }
+  .summary-card li::before { content: '→'; position: absolute; left: 0; color: #2d6a9f; font-weight: bold; }
+  .summary-card li strong { color: #1e3a5f; }
+
+  /* Section */
+  section {
+    background: #fff;
+    border-radius: 10px;
+    padding: 1.8rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  section h2 {
+    font-size: 1.15rem;
+    color: #1e3a5f;
+    border-bottom: 2px solid #e8eef6;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.2rem;
+  }
+  section h3 { font-size: 1rem; color: #2d6a9f; margin: 1.2rem 0 0.5rem; font-weight: 600; }
+  section h4 { font-size: 0.93rem; color: #34495e; margin: 1rem 0 0.4rem; font-weight: 600; }
+
+  p { margin: 0.6rem 0; color: #2c3e50; }
+  ul, ol { padding-left: 1.4rem; margin: 0.5rem 0; }
+  li { margin: 0.3rem 0; color: #2c3e50; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  th { background: #1e3a5f; color: white; padding: 0.6rem 0.8rem; text-align: left; }
+  td { padding: 0.55rem 0.8rem; border-bottom: 1px solid #e8eef6; }
+  tr:nth-child(even) td { background: #f4f8fd; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Code blocks */
+  pre {
+    background: #1a1a2e;
+    color: #e8f4f8;
+    padding: 1.2rem 1.4rem;
+    border-radius: 8px;
+    font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 0.8rem 0;
+  }
+  code {
+    background: #e8eef6;
+    color: #1e3a5f;
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    font-size: 0.88em;
+    font-family: 'Menlo', 'Monaco', monospace;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  /* Callout boxes */
+  .callout {
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+    font-size: 0.93rem;
+  }
+  .callout-fraud {
+    background: #fff8e1;
+    border-left: 4px solid #f39c12;
+  }
+  .callout-fraud::before {
+    content: '🔍 Fraud/Risk Example';
+    display: block;
+    font-weight: 700;
+    color: #e67e22;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4rem;
+  }
+  .callout-warning {
+    background: #fdecea;
+    border-left: 4px solid #e74c3c;
+  }
+  .callout-warning::before {
+    content: '⚠ Watch Out';
+    display: block;
+    font-weight: 700;
+    color: #c0392b;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4rem;
+  }
+  .callout-tip {
+    background: #e8f5e9;
+    border-left: 4px solid #27ae60;
+  }
+  .callout-tip::before {
+    content: '✓ Key Rule';
+    display: block;
+    font-weight: 700;
+    color: #219a52;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4rem;
+  }
+
+  /* Comparison grid */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+  .compare-box {
+    background: #f4f8fd;
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    border-top: 3px solid #2d6a9f;
+  }
+  .compare-box h4 { color: #1e3a5f; margin: 0 0 0.6rem; font-size: 0.95rem; }
+  .compare-box ul { padding-left: 1.2rem; margin: 0; }
+  .compare-box li { font-size: 0.88rem; }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+  }
+  .flow-box {
+    background: #2d6a9f;
+    color: white;
+    padding: 0.4rem 0.9rem;
+    border-radius: 20px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .flow-arrow { color: #2d6a9f; font-weight: bold; font-size: 1.1rem; }
+  .flow-note { color: #666; font-size: 0.82rem; font-style: italic; }
+
+  /* Pill tags */
+  .tag {
+    display: inline-block;
+    background: #e8eef6;
+    color: #1e3a5f;
+    padding: 0.15rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin: 0.1rem;
+  }
+
+  /* Section number badges */
+  .section-num {
+    display: inline-block;
+    background: #2d6a9f;
+    color: white;
+    width: 1.6rem;
+    height: 1.6rem;
+    line-height: 1.6rem;
+    text-align: center;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+  }
+
+  /* Formula highlight */
+  .formula {
+    background: #f4f8fd;
+    border: 1px solid #c5d9f0;
+    border-radius: 6px;
+    padding: 0.8rem 1.2rem;
+    font-family: 'Menlo', monospace;
+    font-size: 0.9rem;
+    color: #1a1a2e;
+    margin: 0.6rem 0;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    color: #999;
+    font-size: 0.8rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e8eef6;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Data Science Platform — Week 6</h1>
+    <div class="subtitle">Improve Models: HPO and Ensembler (Part V)</div>
+    <div class="meta">Prof. Dr. Peter Erdelt &nbsp;|&nbsp; BHT Berlin &nbsp;|&nbsp; Nov 9, 2026 (Monday) &nbsp;|&nbsp; Slides 168–186</div>
+  </div>
+
+  <div class="summary-card">
+    <h2>Key Concepts This Week</h2>
+    <ul>
+      <li><strong>Hyperparameter</strong> — a setting chosen <em>before</em> training that controls <em>how</em> the algorithm learns (e.g. k in kNN, max depth in Decision Tree)</li>
+      <li><strong>Grid Search</strong> — exhaustively test every combination of hyperparameter values; guaranteed to find the best in the grid</li>
+      <li><strong>Random Search</strong> — test randomly sampled combinations; faster than Grid Search, usually "good enough"</li>
+      <li><strong>Voting</strong> — independent classifiers each vote; majority wins</li>
+      <li><strong>Bagging</strong> — Bootstrapping + Aggregation; reduces overfitting by training on diverse bootstrap samples</li>
+      <li><strong>Boosting</strong> — sequential training; each classifier focuses on what the previous one got wrong</li>
+      <li><strong>k in k-fold CV is NOT a hyperparameter</strong> — it controls evaluation, not the model itself</li>
+    </ul>
+  </div>
+
+  <!-- Section 1: Terminology -->
+  <section>
+    <h2><span class="section-num">1</span>Variables, Parameters, and Hyperparameters</h2>
+
+    <p>Before HPO makes sense, the terminology needs to be clear:</p>
+
+    <table>
+      <tr><th>Level</th><th>Name</th><th>Who sets it</th><th>Examples</th></tr>
+      <tr><td>Learned from data by the algorithm</td><td><strong>Parameters</strong></td><td>The algorithm, automatically</td><td>DT: split thresholds; Neural Net: weights; kNN: (none stored)</td></tr>
+      <tr><td>Configured by you before training</td><td><strong>Hyperparameters</strong></td><td>You, before training</td><td>k in kNN; max depth; number of trees; learning rate</td></tr>
+      <tr><td>Named in the workflow</td><td><strong>Variables</strong></td><td>You, in the process</td><td>Column names, label attribute</td></tr>
+    </table>
+
+    <div class="callout callout-warning">
+      <strong>k in k-fold Cross Validation is NOT a hyperparameter.</strong> CV k controls <em>how you evaluate</em>, not how the model learns. The train/test split ratio is also not a hyperparameter for the same reason.
+    </div>
+
+    <h3>What counts as a hyperparameter?</h3>
+    <p>Almost every configurable setting is a hyperparameter:</p>
+    <ul>
+      <li><strong>kNN:</strong> k (number of neighbors), distance metric (Euclidean vs Manhattan vs Chebyshev)</li>
+      <li><strong>Decision Tree:</strong> max depth, min leaf size, splitting criterion (Gini vs Information Gain)</li>
+      <li><strong>SVM:</strong> kernel type, C (regularization strength), gamma</li>
+      <li><strong>Random Forest:</strong> number of trees, max features per split</li>
+      <li><strong>Neural Net:</strong> learning rate, number of layers, dropout rate, batch size</li>
+    </ul>
+
+    <div class="callout callout-fraud">
+      At eBay, the seller underpricing detection model had hyperparameters like "max tree depth" and "features considered per split." These weren't set by the data — a data scientist chose them (or HPO found them). The data only set the actual split thresholds.
+    </div>
+  </section>
+
+  <!-- Section 2: Grid and Random Search -->
+  <section>
+    <h2><span class="section-num">2</span>Hyperparameter Optimization (HPO)</h2>
+
+    <h3>The core loop</h3>
+    <div class="flow">
+      <div class="flow-box">Define search space</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Pick combination</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Train + CV evaluate</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Record performance</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Repeat</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Pick best</div>
+    </div>
+
+    <div class="callout callout-warning">
+      <strong>Test set must remain untouched during HPO.</strong> If you tune hyperparameters using test data, you've leaked test information into the training process — final performance will be overoptimistic. Use cross-validation on the training set only.
+    </div>
+
+    <div class="compare-grid">
+      <div class="compare-box">
+        <h4>Grid Search</h4>
+        <ul>
+          <li>Try <strong>every</strong> combination in the grid</li>
+          <li>Guaranteed to find best in grid</li>
+          <li>Expensive: grows exponentially</li>
+          <li>k ∈ {1,3,5,7,10} × metric ∈ {E,M,C} = 15 runs</li>
+        </ul>
+      </div>
+      <div class="compare-box">
+        <h4>Random Search</h4>
+        <ul>
+          <li>Randomly sample N combinations</li>
+          <li>Not guaranteed to be optimal</li>
+          <li>Much faster — you control N</li>
+          <li>Empirically ~as good in practice</li>
+        </ul>
+      </div>
+    </div>
+
+    <pre>Grid Search example (kNN on Sonar):
+  k ∈ {1, 2, 3, 4, 5, 7, 10, 15, 20}    — 9 values
+  distance ∈ {Euclidean, Manhattan}       — 2 options
+  Total: 9 × 2 = 18 combinations
+  Each: evaluated by CV (e.g. 10-fold)   — 18 × 10 = 180 training runs
+
+Random Search: pick 30 random combos from the same space → 30 × 10 = 300 runs
+(But if you have 10 hyperparameters, Grid would be millions — Random stays at 300)</pre>
+
+    <h3>How to interpret HPO results</h3>
+    <table>
+      <tr><th>Principle</th><th>What to do</th></tr>
+      <tr><td><strong>Analyze</strong></td><td>Which hyperparameter has the most impact on accuracy? Focus there.</td></tr>
+      <tr><td><strong>Visualize</strong></td><td>Plot accuracy vs k. See if overfitting (best k=1) or plateau (best k=7–15).</td></tr>
+      <tr><td><strong>Prefer simple</strong></td><td>k=5 → 97.0% vs k=50 → 97.1%: prefer k=5. Difference is noise.</td></tr>
+      <tr><td><strong>Prefer robust</strong></td><td>k=5 → 97.0% ±2.0% vs k=10 → 96.8% ±0.5%: prefer k=10. Lower variance = more reliable on new data.</td></tr>
+    </table>
+
+    <div class="callout callout-fraud">
+      At AWS, an abuse detection tree with max_depth=5 gave 96.0% and max_depth=20 gave 96.5%. But the deeper tree overfits to past abuse patterns that have already been patched — the shallower, more robust model generalises to new patterns.
+    </div>
+  </section>
+
+  <!-- Section 3: Ensemble Voting -->
+  <section>
+    <h2><span class="section-num">3</span>Ensemble Learning — The Core Idea</h2>
+
+    <p>A single classifier makes mistakes. If you combine many classifiers, their mistakes tend to be <strong>different</strong> — when you aggregate, errors cancel out and correct predictions reinforce each other.</p>
+
+    <pre>Classifier C1: correct on 80% of cases
+Classifier C2: correct on 80% of cases  (different mistakes)
+Classifier C3: correct on 80% of cases  (different mistakes)
+
+Majority vote: correct when at least 2 out of 3 agree
+→ Accuracy > 80%  (sometimes much higher)
+
+Key requirement: classifiers must make DIFFERENT errors.
+If all three always make the same mistake, voting doesn't help.</pre>
+
+    <h3>Method 1: Voting</h3>
+    <p>Each classifier gets one vote. Majority wins. The classifiers are trained <strong>independently</strong> — they can use different algorithms, different features, or different training subsets.</p>
+
+    <div class="callout callout-fraud">
+      <strong>eBay fraud ring detection:</strong> Three independent models — C1 detects shared device IDs (graph), C2 detects synchronized listing timing, C3 detects anomalous pricing. A seller flagged by 2 out of 3 goes to review. Each model has blind spots; voting means a sophisticated fraud ring must evade at least 2 models, not just 1.
+    </div>
+  </section>
+
+  <!-- Section 4: Bootstrapping + Bagging -->
+  <section>
+    <h2><span class="section-num">4</span>Bootstrapping and Bagging</h2>
+
+    <h3>Bootstrapping (recap from Week 4)</h3>
+    <p>Draw a sample <strong>of size n</strong> from the dataset <strong>with replacement</strong>. Some rows appear multiple times; ~37% of rows are never drawn (out-of-bag).</p>
+    <div class="formula">P(row NOT in bootstrap sample) = (1 − 1/n)ⁿ → 1/e ≈ 0.368 as n → ∞</div>
+    <p>Bootstrapping gives you multiple different training sets from the same original data. This is the data diversity Ensembles need.</p>
+
+    <h3>Bagging = Bootstrapping + Aggregation</h3>
+
+    <pre>Training data (n rows)
+    ├─ Bootstrap sample 1 → Train C1 (same algorithm as all others)
+    ├─ Bootstrap sample 2 → Train C2
+    ├─ Bootstrap sample 3 → Train C3
+    ...
+    └─ Bootstrap sample B → Train CB
+
+New example arrives:
+    C1 votes → "Fraud"
+    C2 votes → "Fraud"
+    C3 votes → "Legit"
+    C4 votes → "Fraud"
+    → Majority = "Fraud"  ← final prediction</pre>
+
+    <h3>Why Bagging reduces overfitting</h3>
+    <p>A single Decision Tree memorizes idiosyncrasies of its specific training data (overfitting). Each bootstrap sample is a slightly different version of the data. Each tree overfits to its own bootstrap sample, but their <strong>errors are different</strong> — averaging over B trees cancels out the overfitting.</p>
+
+    <div class="callout callout-tip">
+      Bagging works best when: (1) the base classifier has <strong>high variance</strong> (overfits easily — deep Decision Trees), and (2) you use the <strong>same algorithm</strong> for all classifiers (diversity comes from bootstrap sampling, not algorithm choice).
+    </div>
+
+    <div class="callout callout-fraud">
+      <strong>eBay counterfeit image detection:</strong> A single deep decision tree overfits to specific logo patterns from one brand. 500 trees, each trained on a bootstrap sample of images, together are robust — no single visual quirk dominates the ensemble's decision.
+    </div>
+
+    <div class="callout callout-tip">
+      <strong>Random Forest</strong> = Bagging + Decision Trees + extra randomness (each split only considers a random subset of features). It's one of the best-performing general-purpose algorithms in ML.
+    </div>
+  </section>
+
+  <!-- Section 5: Boosting -->
+  <section>
+    <h2><span class="section-num">5</span>Boosting</h2>
+
+    <p>Boosting trains classifiers <strong>sequentially</strong>. Each new classifier focuses on the examples that the previous one got wrong.</p>
+
+    <pre>Step 1: Train C1 on all data (all examples weighted equally = 1/n)
+Step 2: Evaluate C1 — find misclassified examples
+Step 3: Increase weight of misclassified examples (they matter more now)
+Step 4: Train C2 on the reweighted data (hard examples are emphasized)
+Step 5: Evaluate C2 — find its misclassified examples
+Step 6: Increase those weights again
+Step 7: Train C3 on the reweighted data
+...
+Final: weighted vote of ALL classifiers C1, C2, ..., CB</pre>
+
+    <h3>Bagging vs Boosting</h3>
+    <table>
+      <tr><th></th><th>Bagging</th><th>Boosting</th></tr>
+      <tr><td><strong>Training order</strong></td><td>Parallel — all classifiers independent</td><td>Sequential — each depends on previous</td></tr>
+      <tr><td><strong>Data sampling</strong></td><td>Bootstrap (random, equal weight)</td><td>Reweighted (hard examples upweighted)</td></tr>
+      <tr><td><strong>Goal</strong></td><td>Reduce <strong>variance</strong> (overfitting)</td><td>Reduce <strong>bias</strong> (underfitting)</td></tr>
+      <tr><td><strong>Overfitting risk</strong></td><td>Low</td><td>Can overfit with too many rounds</td></tr>
+      <tr><td><strong>Classic algorithms</strong></td><td>Random Forest</td><td>AdaBoost, XGBoost, LightGBM</td></tr>
+    </table>
+
+    <div class="callout callout-fraud">
+      <strong>AWS abuse detection with Boosting:</strong> C1 catches obvious cases (disposable email + immediate high-volume API calls). The cases C1 misses — more sophisticated abuse — get upweighted for C2. C3 learns from C2's failures. By C10, the ensemble catches abuse patterns no single classifier could.
+    </div>
+  </section>
+
+  <!-- Section 6: When to use what -->
+  <section>
+    <h2><span class="section-num">6</span>Choosing the Right Approach</h2>
+
+    <table>
+      <tr><th>Situation</th><th>Best choice</th><th>Why</th></tr>
+      <tr><td>Base classifier overfits (high variance)</td><td><strong>Bagging</strong></td><td>Averaging over diverse bootstrap samples reduces variance</td></tr>
+      <tr><td>Base classifier underfits (high bias)</td><td><strong>Boosting</strong></td><td>Sequential focus on hard examples reduces bias</td></tr>
+      <tr><td>Have diverse algorithm options</td><td><strong>Voting</strong></td><td>Different algorithms have different blind spots</td></tr>
+      <tr><td>Need interpretability</td><td>Single Decision Tree</td><td>Ensembles are black boxes</td></tr>
+      <tr><td>Few hyperparameters, fast model</td><td><strong>Grid Search</strong></td><td>Guarantees best in grid; feasible cost</td></tr>
+      <tr><td>Many hyperparameters, slow model</td><td><strong>Random Search</strong></td><td>Grid cost is exponential; Random stays manageable</td></tr>
+    </table>
+  </section>
+
+  <!-- Section 7: Big picture -->
+  <section>
+    <h2><span class="section-num">7</span>Part V in Context</h2>
+
+    <div class="flow" style="flex-direction: column; align-items: flex-start; gap: 0.3rem;">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <div class="flow-box">Part II</div> <span>Classification algorithms (kNN, Decision Tree, Naive Bayes)</span>
+      </div>
+      <div style="padding-left: 2rem; color: #2d6a9f;">↓</div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <div class="flow-box">Part III</div> <span>Evaluation (accuracy, confusion matrix, precision/recall)</span>
+      </div>
+      <div style="padding-left: 2rem; color: #2d6a9f;">↓</div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <div class="flow-box">Part IV</div> <span>Validation (overfitting, holdout, CV, bootstrap)</span>
+      </div>
+      <div style="padding-left: 2rem; color: #2d6a9f;">↓</div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <div class="flow-box" style="background: #e74c3c;">Part V ← Today</div> <span>HPO (tune settings) + Ensembles (combine models)</span>
+      </div>
+      <div style="padding-left: 2rem; color: #2d6a9f;">↓</div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <div class="flow-box">Part VI</div> <span>Probability (Naive Bayes, Bayesian thinking) — Next week</span>
+      </div>
+    </div>
+
+    <p style="margin-top: 1rem;">HPO and Ensembles both answer the same question: <em>"I have a decent model — how do I squeeze more performance out of it?"</em> HPO finds better settings for the model you have; Ensembles combine multiple models to outperform any individual one.</p>
+  </section>
+
+  <!-- Section 8: Key terms -->
+  <section>
+    <h2><span class="section-num">8</span>Key Terms Summary</h2>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td><strong>Hyperparameter</strong></td><td>Setting configured before training; not learned from data</td></tr>
+      <tr><td><strong>Grid Search</strong></td><td>Test every combination of hyperparameter values in a defined grid</td></tr>
+      <tr><td><strong>Random Search</strong></td><td>Test randomly sampled combinations; faster than Grid Search</td></tr>
+      <tr><td><strong>Ensemble</strong></td><td>Combine multiple classifiers to improve predictions</td></tr>
+      <tr><td><strong>Voting</strong></td><td>Each classifier votes; majority wins; classifiers independent</td></tr>
+      <tr><td><strong>Bootstrapping</strong></td><td>Sample with replacement; each sample ≈ 63% unique rows</td></tr>
+      <tr><td><strong>Bagging</strong></td><td>Bootstrapping + Aggregation; reduces variance (overfitting)</td></tr>
+      <tr><td><strong>Boosting</strong></td><td>Sequential training; misclassified examples weighted higher each round</td></tr>
+      <tr><td><strong>Random Forest</strong></td><td>Bagging + Decision Trees + random feature subsets per split</td></tr>
+      <tr><td><strong>AdaBoost</strong></td><td>Classic Boosting algorithm (Adaptive Boosting)</td></tr>
+      <tr><td><strong>XGBoost / LightGBM</strong></td><td>Modern Gradient Boosting — extremely effective, often best in practice</td></tr>
+    </table>
+  </section>
+
+  <!-- Section 9: Connections -->
+  <section>
+    <h2><span class="section-num">9</span>Connections to Other Courses</h2>
+    <ul>
+      <li><strong>Python for Data Science:</strong> <code>sklearn.model_selection.GridSearchCV</code>, <code>sklearn.ensemble.RandomForestClassifier</code>, <code>sklearn.ensemble.AdaBoostClassifier</code> implement exactly these concepts</li>
+      <li><strong>Statistical Computing:</strong> Bootstrap from Week 5 is the same sampling technique Bagging uses — same concept, different purpose (confidence intervals vs ensemble training)</li>
+      <li><strong>Mathematical Models:</strong> Variance reduction in Bagging has a formal proof: Var(avg of B independent variables) = σ²/B; correlated classifiers don't reduce variance as much, hence the need for diversity</li>
+      <li><strong>Week 4 (DSP):</strong> Bootstrap Validation from Exercise 3 used the same ~37% out-of-bag property — reused here for ensemble training data diversity, not evaluation</li>
+    </ul>
+  </section>
+
+  <div class="footer">
+    Data Science Platform — Week 6 &nbsp;|&nbsp; BHT Berlin WS 2026/27 &nbsp;|&nbsp; Nov 9, 2026
+  </div>
+
+</div>
+</body>
+</html>
