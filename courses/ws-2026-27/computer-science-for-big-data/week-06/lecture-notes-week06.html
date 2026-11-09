@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS for Big Data — Week 6 Lecture Notes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f6fa; color: #1a1a2e; line-height: 1.7; padding: 2rem; }
+  .container { max-width: 860px; margin: 0 auto; }
+  header { background: #1a1a2e; color: #fff; border-radius: 10px; padding: 2rem; margin-bottom: 2rem; }
+  header h1 { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  header p { color: #a0aec0; font-size: 0.95rem; }
+  .toc { background: #fff; border-radius: 10px; padding: 1.5rem 2rem; margin-bottom: 2rem; border-left: 4px solid #4a90e2; }
+  .toc h2 { font-size: 1rem; color: #4a90e2; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .toc ol { padding-left: 1.2rem; }
+  .toc li { margin: 0.3rem 0; font-size: 0.95rem; }
+  .toc a { color: #2d3748; text-decoration: none; }
+  .toc a:hover { color: #4a90e2; }
+  section { background: #fff; border-radius: 10px; padding: 1.8rem 2rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  h2 { font-size: 1.25rem; color: #1a1a2e; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; margin-bottom: 1.2rem; }
+  h3 { font-size: 1rem; color: #2d3748; margin: 1.2rem 0 0.5rem; font-weight: 600; }
+  p { margin-bottom: 0.8rem; font-size: 0.95rem; }
+  code { background: #eef2ff; color: #3730a3; padding: 0.1em 0.4em; border-radius: 4px; font-family: 'SF Mono', Consolas, monospace; font-size: 0.88em; }
+  pre { background: #1a1a2e; color: #e2e8f0; border-radius: 8px; padding: 1.2rem 1.4rem; margin: 0.8rem 0 1rem; overflow-x: auto; font-family: 'SF Mono', Consolas, monospace; font-size: 0.85em; line-height: 1.6; }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0 1rem; font-size: 0.9rem; }
+  th { background: #eef2ff; color: #3730a3; padding: 0.6rem 0.9rem; text-align: left; font-weight: 600; }
+  td { padding: 0.55rem 0.9rem; border-bottom: 1px solid #e2e8f0; }
+  tr:last-child td { border-bottom: none; }
+  .tag { display: inline-block; background: #4a90e2; color: #fff; font-size: 0.75rem; padding: 0.2em 0.6em; border-radius: 20px; font-weight: 600; margin-bottom: 0.8rem; }
+  .tag.green { background: #16a34a; }
+  .tag.purple { background: #7c3aed; }
+  .tag.orange { background: #ea580c; }
+  .tag.red { background: #dc2626; }
+  .quote { background: #f0fdf4; border-left: 4px solid #22c55e; border-radius: 0 8px 8px 0; padding: 1rem 1.2rem; margin: 0.8rem 0; font-style: italic; color: #15803d; font-size: 0.95rem; }
+  .highlight { background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 0 8px 8px 0; padding: 0.8rem 1.2rem; margin: 0.8rem 0; font-size: 0.93rem; }
+  .person { font-weight: 700; color: #1a1a2e; }
+  ul, ol { padding-left: 1.4rem; margin: 0.5rem 0 0.8rem; font-size: 0.95rem; }
+  li { margin: 0.25rem 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>CS for Big Data — Week 6</h1>
+  <p>BHT Berlin &nbsp;|&nbsp; WS 2026/27 &nbsp;|&nbsp; Nov 9, 2026 &nbsp;|&nbsp; Pioneers of Computer Science (1900s–1980s)</p>
+</header>
+
+<div class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#godel">Kurt Gödel — Incompleteness (1931)</a></li>
+    <li><a href="#turing">Alan Turing — Computation &amp; Enigma (1936)</a></li>
+    <li><a href="#wirth">Niklaus Wirth — Structured Programming (1970s)</a></li>
+    <li><a href="#rsa">Rivest, Shamir, Adleman — RSA Encryption (1977)</a></li>
+    <li><a href="#tcp">Cerf &amp; Kahn — TCP/IP (1974)</a></li>
+    <li><a href="#irony">The Irony — What They Built vs. What It Became</a></li>
+  </ol>
+</div>
+
+<!-- Gödel -->
+<section id="godel">
+  <span class="tag purple">1931</span>
+  <h2>Kurt Gödel — Incompleteness Theorems</h2>
+  <p><span class="person">Who:</span> Austrian logician and mathematician.</p>
+  <p><span class="person">What he proved:</span> Any sufficiently powerful formal mathematical system contains true statements that <em>cannot be proven</em> within that system. No system can prove its own consistency.</p>
+  <div class="quote">"There are things that are true but unprovable." — the core shock of the theorem</div>
+  <h3>Why it matters</h3>
+  <ul>
+    <li>Shattered Hilbert's dream of a complete, provably consistent foundation for all mathematics</li>
+    <li>Showed there are <strong>fundamental limits</strong> to what formal reasoning can achieve</li>
+    <li>Directly influenced Turing — if math has limits, what about computation?</li>
+  </ul>
+</section>
+
+<!-- Turing -->
+<section id="turing">
+  <span class="tag">1936</span>
+  <h2>Alan Turing — Computation &amp; the Entscheidungsproblem</h2>
+  <p><span class="person">Who:</span> British mathematician, logician, WWII codebreaker.</p>
+
+  <h3>The Entscheidungsproblem</h3>
+  <p>Hilbert asked: <em>Is there an algorithm that can decide whether any mathematical statement is true or false?</em></p>
+  <p>Turing's answer (1936): <strong>No.</strong> He proved this by defining the <strong>Turing Machine</strong> — an abstract model of computation — and showing that the <strong>Halting Problem</strong> is undecidable: no algorithm can determine in advance whether an arbitrary program will ever stop running.</p>
+  <div class="highlight">This defined the limits of computation before computers existed.</div>
+
+  <h3>WWII — Enigma Codebreaker</h3>
+  <p>Turing led the team at Bletchley Park that cracked the German Enigma cipher. He designed the <strong>Bombe</strong> machine that broke Enigma-encrypted messages daily. Estimated to have shortened WWII by 2–4 years.</p>
+
+  <h3>Legacy</h3>
+  <ul>
+    <li>Invented the theoretical basis of all computers (Turing Machine = what a computer is)</li>
+    <li>Turing Test (1950): can a machine think?</li>
+    <li>The <strong>ACM Turing Award</strong> — the Nobel Prize of computer science — is named after him</li>
+  </ul>
+</section>
+
+<!-- Wirth -->
+<section id="wirth">
+  <span class="tag green">1970s</span>
+  <h2>Niklaus Wirth — Structured Programming &amp; Pascal</h2>
+  <p><span class="person">Who:</span> Swiss computer scientist. Turing Award 1984.</p>
+  <h3>Contributions</h3>
+  <ul>
+    <li>Designed <strong>Pascal</strong> (1970) — clean, structured, educational programming language</li>
+    <li>Championed <em>structured programming</em>: replace chaotic <code>goto</code> jumps with loops, functions, conditionals</li>
+    <li>Wrote <em>"Algorithms + Data Structures = Programs"</em> — a foundational textbook</li>
+  </ul>
+  <div class="quote"><strong>Wirth's Law:</strong> "Software is getting slower more rapidly than hardware becomes faster." — still true today</div>
+  <p>Every modern programming language — Python, Java, C — descends from the structured programming principles Wirth helped establish.</p>
+</section>
+
+<!-- RSA -->
+<section id="rsa">
+  <span class="tag orange">1977</span>
+  <h2>Rivest, Shamir, Adleman — RSA Encryption</h2>
+  <p><span class="person">Who:</span> Ron Rivest (MIT), Adi Shamir (Weizmann), Leonard Adleman (USC). Turing Award 2002.</p>
+
+  <h3>The problem they solved</h3>
+  <p>Before RSA, secure communication required sharing a secret key in advance — impossible over an open network. RSA solved this with <strong>asymmetric keys</strong>:</p>
+  <ul>
+    <li><strong>Public key:</strong> anyone can use it to encrypt a message to you</li>
+    <li><strong>Private key:</strong> only you can decrypt it</li>
+  </ul>
+
+  <h3>The math behind it</h3>
+  <p>Security relies on one asymmetry: multiplying two large primes is easy, but factoring the result is computationally infeasible.</p>
+  <pre><code>p = 61,  q = 53          → n = p × q = 3233   (trivial)
+Given 3233, find p and q → hard (for huge numbers, practically impossible)</code></pre>
+
+  <h3>What it powers today</h3>
+  <ul>
+    <li>Every HTTPS connection (the padlock in your browser)</li>
+    <li>Online banking, email encryption, SSH login</li>
+    <li>Without RSA there is no secure internet, no e-commerce, no cloud</li>
+  </ul>
+</section>
+
+<!-- TCP/IP -->
+<section id="tcp">
+  <span class="tag red">1974</span>
+  <h2>Cerf &amp; Kahn — TCP/IP</h2>
+  <p><span class="person">Who:</span> Vinton Cerf (Stanford/Google) and Robert Kahn (DARPA). Turing Award 2004.</p>
+
+  <h3>The problem they solved</h3>
+  <p>ARPANET (1969) connected a few universities. But how do you connect <em>different</em> networks — different hardware, different countries — into one seamless global network?</p>
+  <p>Their 1974 paper defined <strong>TCP/IP</strong>:</p>
+  <table>
+    <tr><th>Layer</th><th>Protocol</th><th>What it does</th></tr>
+    <tr><td>Transport</td><td><strong>TCP</strong></td><td>Breaks data into packets, ensures delivery and correct order</td></tr>
+    <tr><td>Network</td><td><strong>IP</strong></td><td>Routes each packet across networks to the right address</td></tr>
+  </table>
+
+  <h3>How data travels right now</h3>
+  <ol>
+    <li>Your request is broken into small <strong>packets</strong></li>
+    <li>Each packet is routed independently (IP)</li>
+    <li>They arrive possibly out of order</li>
+    <li>TCP reassembles them correctly</li>
+    <li>The response travels back the same way</li>
+  </ol>
+
+  <div class="highlight">TCP/IP is not owned by anyone — it's an open standard. That's why the internet could grow globally: anyone could connect any network to it.</div>
+  <div class="quote">"We didn't know we were building the internet." — Vint Cerf</div>
+</section>
+
+<!-- Irony -->
+<section id="irony">
+  <span class="tag purple">Reflection</span>
+  <h2>What They Built vs. What It Became</h2>
+
+  <table>
+    <tr><th>Pioneer</th><th>What they were solving</th><th>What it powers today</th></tr>
+    <tr><td><strong>Gödel</strong></td><td>Pure logic — limits of formal proof</td><td>Theoretical basis of all computation</td></tr>
+    <tr><td><strong>Turing</strong></td><td>A philosophy question about algorithms</td><td>Every computer ever made; WWII victory</td></tr>
+    <tr><td><strong>Wirth</strong></td><td>Writing cleaner code</td><td>Every modern programming language</td></tr>
+    <tr><td><strong>RSA trio</strong></td><td>A mathematical curiosity about primes</td><td>Every HTTPS padlock, every secure login</td></tr>
+    <tr><td><strong>Cerf &amp; Kahn</strong></td><td>Connecting four universities</td><td>TikTok, X, Reddit, YouTube, everything</td></tr>
+  </table>
+
+  <p>None of them imagined their work would carry billions of short videos, political arguments, and memes. The internet as a medium for human expression — the profound and the trivial — was an emergent property nobody planned.</p>
+  <div class="quote">Shannon was solving an abstract problem about signal noise. Turing was doing philosophy. Cerf and Kahn wanted packets to arrive in order. The dumb TikTok video was always the destination — they just didn't know it.</div>
+
+  <h3>The ACM Turing Award</h3>
+  <p>The highest honour in computer science — the Nobel Prize equivalent. Awarded annually since 1966. Named after Alan Turing. Prize: $1 million (funded by Google since 2014). All figures in this lecture received it except Gödel, who died in 1978.</p>
+</section>
+
+</div>
+</body>
+</html>
