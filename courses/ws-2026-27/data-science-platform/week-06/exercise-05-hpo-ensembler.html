@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSP Exercise 5 — HPO and Ensembler</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #1a1a2e;
+    background: #f8f9fb;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  .header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2d6a9f 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+  }
+  .header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .header .subtitle { opacity: 0.85; font-size: 0.95rem; }
+  .header .meta { margin-top: 0.6rem; font-size: 0.83rem; opacity: 0.7; }
+
+  section {
+    background: #fff;
+    border-radius: 10px;
+    padding: 1.8rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  section h2 {
+    font-size: 1.1rem;
+    color: #1e3a5f;
+    border-bottom: 2px solid #e8eef6;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.2rem;
+  }
+  section h3 { font-size: 0.98rem; color: #2d6a9f; margin: 1.1rem 0 0.5rem; font-weight: 600; }
+
+  p { margin: 0.5rem 0; color: #2c3e50; }
+  ul { padding-left: 1.4rem; margin: 0.4rem 0; }
+  li { margin: 0.25rem 0; color: #2c3e50; }
+
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+  th { background: #1e3a5f; color: white; padding: 0.55rem 0.8rem; text-align: left; }
+  td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #e8eef6; }
+  tr:nth-child(even) td { background: #f4f8fd; }
+  tr:last-child td { border-bottom: none; }
+
+  .result-box {
+    background: #e8f5e9;
+    border-left: 4px solid #27ae60;
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+  }
+  .result-box .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: #219a52; font-weight: 700; margin-bottom: 0.3rem; }
+  .result-box .value { font-size: 1.5rem; font-weight: 700; color: #1e3a5f; }
+  .result-box .detail { font-size: 0.85rem; color: #555; margin-top: 0.2rem; }
+
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0.8rem 0; }
+
+  .confusion {
+    background: #f4f8fd;
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+  }
+  .confusion table { margin: 0.5rem 0 0; }
+
+  .callout {
+    background: #fff8e1;
+    border-left: 4px solid #f39c12;
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.8rem 0;
+    font-size: 0.92rem;
+  }
+  .callout::before {
+    content: '💡 Insight';
+    display: block;
+    font-weight: 700;
+    color: #e67e22;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+  }
+
+  .setup-box {
+    background: #1a1a2e;
+    color: #e8f4f8;
+    border-radius: 8px;
+    padding: 1.1rem 1.3rem;
+    font-family: 'Menlo', monospace;
+    font-size: 0.83rem;
+    line-height: 1.6;
+    margin: 0.8rem 0;
+  }
+
+  .footer {
+    text-align: center;
+    color: #aaa;
+    font-size: 0.8rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e8eef6;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #2d6a9f;
+    color: white;
+    padding: 0.15rem 0.65rem;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .badge-green { background: #27ae60; }
+  .badge-orange { background: #e67e22; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Exercise 5 — HPO and Ensembler</h1>
+    <div class="subtitle">Data Science Platform | RapidMiner Studio</div>
+    <div class="meta">BHT Berlin &nbsp;|&nbsp; Nov 9, 2026 (Week 6) &nbsp;|&nbsp; Prof. Dr. P. Erdelt</div>
+  </div>
+
+  <!-- Task 1 -->
+  <section>
+    <h2>Task 1 — Hyperparameter Optimization: Best k for kNN on Iris</h2>
+
+    <p><strong>Setup:</strong> Optimize Parameters (Grid) wrapping Cross Validation · Iris dataset · Stratified 60/40 split · Grid: k ∈ {1, 11, 21, 31, 41, 51, 60, 70, 80, 90, 100}</p>
+
+    <div class="setup-box">Process > Optimize Parameters (Grid)
+  └─ Cross Validation
+       Training:  k-NN
+       Testing:   Apply Model → Performance
+Main: Retrieve Iris → Split Data (strat. 60/40, seed 1992)
+       → Optimize Parameters → Apply Model → Performance</div>
+
+    <h3>1a — Split seed 1992, CV seed 1992</h3>
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="label">Optimal k</div>
+        <div class="value">k = 11</div>
+        <div class="detail">CV accuracy: 96.7%</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Test Accuracy</div>
+        <div class="value">98.33%</div>
+        <div class="detail">59/60 correct on held-out 40%</div>
+      </div>
+    </div>
+
+    <div class="confusion">
+      <strong>Confusion matrix (test set, k=11, seed 1992)</strong>
+      <table>
+        <tr><th></th><th>true Setosa</th><th>true Versicolor</th><th>true Virginica</th><th>Precision</th></tr>
+        <tr><td>pred. Setosa</td><td>20</td><td>0</td><td>0</td><td>100%</td></tr>
+        <tr><td>pred. Versicolor</td><td>0</td><td>20</td><td>1</td><td>95.24%</td></tr>
+        <tr><td>pred. Virginica</td><td>0</td><td>0</td><td>19</td><td>100%</td></tr>
+        <tr><td>Recall</td><td>100%</td><td>100%</td><td>95%</td><td></td></tr>
+      </table>
+    </div>
+    <p style="font-size:0.88rem; color:#555;">Only 1 error: 1 Virginica predicted as Versicolor (the typical overlap between these two species).</p>
+
+    <h3>1b — Split seed 1992, CV seed 2020</h3>
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="label">Optimal k</div>
+        <div class="value">k = 11</div>
+        <div class="detail">CV accuracy: 95.6%</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Test Accuracy</div>
+        <div class="value">98.33%</div>
+        <div class="detail">Identical to 1a — same test split</div>
+      </div>
+    </div>
+
+    <h3>1c — Explaining the difference</h3>
+    <table>
+      <tr><th>What changed</th><th>Effect</th></tr>
+      <tr><td>CV seed: 1992 → 2020</td><td>CV accuracy shifted slightly (96.7% → 95.6%) — different fold arrangements gave slightly different performance estimates</td></tr>
+      <tr><td>Split seed: 1992 (unchanged)</td><td>Test set is identical in both runs → test accuracy is identical (98.33%)</td></tr>
+      <tr><td>Optimal k</td><td>Stayed at k=11 — the relative ranking of k values didn't change, just the absolute CV numbers shifted slightly</td></tr>
+    </table>
+    <div class="callout">
+      CV accuracy is an <strong>estimate with variance</strong>. Different seeds shuffle the folds differently, giving slightly different estimates of the same underlying model quality. The held-out test set is the more reliable "ground truth" — and it doesn't change because the split seed didn't change.
+    </div>
+  </section>
+
+  <!-- Task 2 -->
+  <section>
+    <h2>Task 2 — Ensembler: Vote on Sonar Data</h2>
+
+    <p><strong>Setup:</strong> Sonar dataset (208 rows, 60 features, R/M binary) · Stratified 60/40 split · Normalize (range) → PCA (95% variance) → Vote ensemble</p>
+
+    <div class="setup-box">Process: Retrieve Sonar → Normalize (range) → PCA (keep 95%)
+       → Split Data (strat. 60/40, seed 1992)
+            par1 → Cross Validation
+                     Training: Vote
+                       └─ k-NN (k=4)
+                       └─ Decision Tree
+                       └─ Naive Bayes
+                     Testing: Apply Model → Performance
+            par2 → Apply Model ← CV mod
+                 → Performance</div>
+
+    <h3>2a–b — Preprocessing</h3>
+    <ul>
+      <li><strong>Normalize (range transformation):</strong> scales all 60 features to [0, 1] — prevents kNN from being dominated by features with large numeric ranges</li>
+      <li><strong>PCA (keep 95% variance):</strong> reduces 60 correlated sonar frequency features to fewer orthogonal principal components, keeping 95% of information</li>
+    </ul>
+
+    <h3>2c — Ensemble (Vote operator)</h3>
+    <table>
+      <tr><th>Classifier</th><th>Role in ensemble</th></tr>
+      <tr><td>k-NN (k=4)</td><td>Nearest-neighbor vote — sensitive to local structure in PCA space</td></tr>
+      <tr><td>Decision Tree</td><td>Rule-based splits — different blind spots from kNN</td></tr>
+      <tr><td>Naive Bayes</td><td>Probabilistic — assumes feature independence (weak for Sonar, but adds diversity)</td></tr>
+    </table>
+
+    <h3>2d — CV Training Performance</h3>
+    <div class="result-box" style="background:#fff3e0; border-color:#e67e22;">
+      <div class="label" style="color:#e67e22;">CV Training Accuracy (10-fold)</div>
+      <div class="value">65.14%</div>
+      <div class="detail">± 21.75% (micro average: 65.06%)</div>
+    </div>
+
+    <div class="confusion">
+      <strong>CV confusion matrix (training, averaged over folds)</strong>
+      <table>
+        <tr><th></th><th>true Rock</th><th>true Mine</th><th>Precision</th></tr>
+        <tr><td>pred. Rock</td><td>23</td><td>13</td><td>63.89%</td></tr>
+        <tr><td>pred. Mine</td><td>16</td><td>31</td><td>65.96%</td></tr>
+        <tr><td>Recall</td><td>58.97%</td><td>70.45%</td><td></td></tr>
+      </table>
+    </div>
+
+    <h3>2e — Test Accuracy</h3>
+    <div class="result-box">
+      <div class="label">Test Accuracy (40% held-out)</div>
+      <div class="value">71.20%</div>
+      <div class="detail">84 rows evaluated · 125 training rows</div>
+    </div>
+
+    <div class="confusion">
+      <strong>Confusion matrix (test set)</strong>
+      <table>
+        <tr><th></th><th>true Rock</th><th>true Mine</th><th>Precision</th></tr>
+        <tr><td>pred. Rock</td><td>36</td><td>14</td><td>72.00%</td></tr>
+        <tr><td>pred. Mine</td><td>22</td><td>53</td><td>70.67%</td></tr>
+        <tr><td>Recall</td><td>62.07%</td><td>79.10%</td><td></td></tr>
+      </table>
+    </div>
+
+    <div class="callout">
+      The large CV variance (±21.75%) means the ensemble is sensitive to which training fold it sees — expected for Sonar's small size (125 training rows after split) and 60 noisy features. Test accuracy (71.20%) is higher than CV mean (65.14%), consistent with high variance. Naive Bayes is a weak contributor on Sonar since the 60 PCA components are not independent, but it adds classifier diversity to the vote.
+    </div>
+  </section>
+
+  <!-- Summary -->
+  <section>
+    <h2>Exercise 5 Summary</h2>
+    <table>
+      <tr><th>Task</th><th>Dataset</th><th>Method</th><th>CV Accuracy</th><th>Test Accuracy</th></tr>
+      <tr><td>1a — HPO (seed 1992)</td><td>Iris</td><td>Grid Search, optimal k=11</td><td>96.7%</td><td>98.33%</td></tr>
+      <tr><td>1b — HPO (CV seed 2020)</td><td>Iris</td><td>Grid Search, optimal k=11</td><td>95.6%</td><td>98.33%</td></tr>
+      <tr><td>2 — Ensembler</td><td>Sonar</td><td>Vote: kNN k=4 + DT + NB</td><td>65.14% ±21.75%</td><td>71.20%</td></tr>
+    </table>
+  </section>
+
+  <div class="footer">
+    Data Science Platform — Exercise 5 &nbsp;|&nbsp; BHT Berlin WS 2026/27 &nbsp;|&nbsp; Nov 9, 2026
+  </div>
+
+</div>
+</body>
+</html>
