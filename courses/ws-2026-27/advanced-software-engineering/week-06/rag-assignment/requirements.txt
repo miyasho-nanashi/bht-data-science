@@ -1,0 +1,23 @@
+# Core ML / NLP
+torch
+sentence-transformers
+
+# LangChain for PDF loading and chunking
+langchain==0.3.27
+langchain-community==0.3.27
+pypdf
+
+# Vector database
+pinecone
+
+# LLM API clients
+openai
+anthropic
+
+# Utilities
+python-dotenv
+tqdm
+
+# Notebook
+jupyter
+ipykernel
