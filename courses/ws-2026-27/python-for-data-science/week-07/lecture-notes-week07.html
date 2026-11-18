@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python for Data Science — Week 7: Visualization</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #1a1a2e;
+    background: #f8f9fc;
+    padding: 0 0 60px 0;
+  }
+  header {
+    background: #3949AB;
+    color: white;
+    padding: 32px 40px 28px;
+  }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 6px; }
+  header .meta { font-size: 0.9rem; opacity: 0.85; }
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+  h2 {
+    font-size: 1.2rem;
+    color: #3949AB;
+    margin: 36px 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 2px solid #c5cae9;
+  }
+  h3 { font-size: 1rem; color: #283593; margin: 20px 0 6px; }
+  p { margin: 8px 0; }
+  pre {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    margin: 10px 0;
+  }
+  code {
+    font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', Menlo, monospace;
+  }
+  p code, li code, td code {
+    background: #e8eaf6;
+    color: #283593;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.88rem;
+  }
+  th {
+    background: #3949AB;
+    color: white;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  td { padding: 7px 12px; border-bottom: 1px solid #e0e4f0; }
+  tr:nth-child(even) td { background: #f0f2fb; }
+  .note {
+    background: #e8f5e9;
+    border-left: 4px solid #43a047;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+  .warn {
+    background: #fce4ec;
+    border-left: 4px solid #e53935;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+  .tip {
+    background: #e3f2fd;
+    border-left: 4px solid #1e88e5;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+  ul, ol { margin: 8px 0 8px 22px; }
+  li { margin: 3px 0; }
+  .quiz-section {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+  .quiz-section h2 { color: #e65100; border-bottom-color: #ffcc80; margin-top: 0; }
+  .q-block { margin: 16px 0; }
+  .q-block strong { color: #1a237e; }
+  details summary {
+    cursor: pointer;
+    color: #3949AB;
+    font-weight: 600;
+    margin-top: 4px;
+    user-select: none;
+  }
+  details[open] summary { color: #1b5e20; }
+  details .answer {
+    background: #e8f5e9;
+    border-left: 3px solid #43a047;
+    padding: 8px 12px;
+    margin-top: 6px;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Python for Data Science — Week 7</h1>
+    <div class="meta">
+      Topic: Visualization — matplotlib, pandas, seaborn, folium &nbsp;|&nbsp;
+      Lecturer: Felix Biessmann &nbsp;|&nbsp;
+      Wednesday, November 18, 2026
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+<h2>1. Why Visualization?</h2>
+<p><strong>Anscombe's Quartet</strong>: four datasets with identical summary statistics (mean, variance, correlation) that look completely different when plotted. Numbers alone lie — always plot your data.</p>
+<p>The <strong>Datasaurus Dozen</strong> extends this: 12 datasets (including a dinosaur shape) with the same mean, std, and correlation.</p>
+<div class="tip"><strong>Fraud/risk:</strong> Two seller cohorts can share the same average fraud rate but have completely different distributions — one bimodal (clean + fraud cluster), one uniform. The histogram reveals what the mean hides.</div>
+
+<h2>2. Matplotlib Basics</h2>
+
+<h3>2.1 Setup</h3>
+<pre><code>%matplotlib inline
+%config InlineBackend.figure_format = 'svg'
+import matplotlib.pyplot as plt
+import numpy as np
+
+plt.style.use('ggplot')</code></pre>
+
+<h3>2.2 Two APIs</h3>
+<p><strong>MATLAB-style</strong> (stateful — operates on current figure/axes):</p>
+<pre><code>plt.figure()
+plt.subplot(2, 1, 1)   # (rows, cols, panel_number)
+plt.plot(x, np.sin(x))
+plt.subplot(2, 1, 2)
+plt.plot(x, np.cos(x))</code></pre>
+
+<p><strong>Object-oriented</strong> (explicit handles — preferred for complex layouts):</p>
+<pre><code>fig, ax = plt.subplots(2)   # returns figure + array of Axes
+ax[0].plot(x, np.sin(x))
+ax[1].plot(x, np.cos(x))</code></pre>
+<div class="warn"><strong>Rule:</strong> Use the OO API (<code>fig, ax = plt.subplots()</code>) when you have multiple subplots or need to modify specific axes later.</div>
+
+<h3>2.3 Saving Figures</h3>
+<pre><code>fig.savefig('my_figure.png')   # auto-detects format from extension
+fig.savefig('my_figure.pdf')
+fig.savefig('my_figure.svg')</code></pre>
+
+<h2>3. Line Plots</h2>
+<pre><code>x = np.linspace(0, 10, 1000)
+plt.plot(x, np.sin(x))</code></pre>
+
+<h3>3.1 Format string: <code>'[color][linestyle][marker]'</code></h3>
+<pre><code>plt.plot(x, y, 'k-o')   # black, solid line, circle markers
+plt.plot(x, y, '-g')    # solid green
+plt.plot(x, y, '--c')   # dashed cyan
+plt.plot(x, y, '-.k')   # dashdot black
+plt.plot(x, y, ':r')    # dotted red</code></pre>
+
+<h3>3.2 Colors</h3>
+<pre><code>plt.plot(x, y, color='blue')         # name
+plt.plot(x, y, color='g')            # short code (r g b c m y k w)
+plt.plot(x, y, color='0.75')         # grayscale 0–1
+plt.plot(x, y, color='#FFDD44')      # hex
+plt.plot(x, y, color=(1.0, 0.2, 0.3)) # RGB tuple
+plt.plot(x, y, color='chartreuse')   # any HTML color name</code></pre>
+
+<h3>3.3 Annotations and axis limits</h3>
+<pre><code>plt.title("A Sine Curve")
+plt.xlabel("x")
+plt.ylabel("sin(x)")
+plt.legend(["sin"])
+plt.xlim(0, 5)
+plt.ylim(-2, 2)
+plt.ylim(2, -2)   # inverted: high values at bottom</code></pre>
+
+<h2>4. Scatter Plots</h2>
+<pre><code>x = np.linspace(0, 10, 30)
+y = np.sin(x)
+plt.plot(x, y, 'o')   # simplest scatter: marker 'o', no line</code></pre>
+
+<pre><code># Customising markers
+plt.plot(x, y, '-p', color='gray',
+         markersize=15, linewidth=4,
+         markerfacecolor='white',
+         markeredgecolor='gray',
+         markeredgewidth=2)</code></pre>
+
+<table>
+  <tr><th>Code</th><th>Marker</th></tr>
+  <tr><td><code>'o'</code></td><td>circle</td></tr>
+  <tr><td><code>'+'</code></td><td>plus</td></tr>
+  <tr><td><code>'d'</code></td><td>diamond</td></tr>
+  <tr><td><code>'x'</code></td><td>cross</td></tr>
+  <tr><td><code>'s'</code></td><td>square</td></tr>
+  <tr><td><code>'^'</code></td><td>triangle up</td></tr>
+</table>
+
+<h2>5. Error Bars and Confidence Bands</h2>
+<p>Visualise measurement uncertainty — essential for model confidence.</p>
+<pre><code>N = 50
+x = np.linspace(0, 10, N)
+y_true = np.sin(x)
+y_measured = y_true + 0.5 * np.random.randn(N)
+
+plt.plot(x, y_true, 'r:', label='true')
+plt.errorbar(x, y_measured, yerr=0.5, fmt='.k', label='measured')
+plt.legend()</code></pre>
+
+<p><strong>Error tubes</strong> (continuous confidence band) — cleaner than individual bars:</p>
+<pre><code># life_exp: DataFrame with quantile columns 0.1, 0.5, 0.9 (by year)
+plt.plot(years, life_exp[0.5], '-o', color='gray', label='median')
+plt.fill_between(years,
+                 life_exp[0.1],
+                 life_exp[0.9],
+                 color='gray', alpha=0.2, label='10th–90th pct')
+plt.legend()</code></pre>
+<div class="tip"><strong>Fraud/risk:</strong> Model score confidence intervals over time — a rising mean with widening bands signals growing uncertainty (possible concept drift).</div>
+
+<h2>6. Plotting from Pandas</h2>
+<p>Pandas DataFrames have a <code>.plot</code> accessor that wraps matplotlib — faster for grouped data already prepared with GroupBy.</p>
+
+<h3>6.1 Setup — GapMinder</h3>
+<pre><code>df = pd.read_csv("data/gapminder.csv")
+
+life_exp_per_continent = (
+    df[['year', 'continent', 'lifeExp']]
+    .groupby(['year', 'continent'])
+    .median()
+    .unstack()   # pivots continent into columns
+)</code></pre>
+
+<h3>6.2 Line, bar, stacked bar</h3>
+<pre><code>life_exp_per_continent.plot()                   # line plot
+life_exp_per_continent.loc[1957].plot(kind='bar') # single year bar
+life_exp_per_continent.plot.bar()               # all years, side-by-side
+life_exp_per_continent.plot.bar(stacked=True)   # stacked</code></pre>
+
+<h3>6.3 Histograms</h3>
+<pre><code>df['gdpPercap'].hist()                   # all years
+df['gdpPercap'].hist(bins=50)
+
+# Log-transform before binning (skewed distributions)
+df.loc[df.year==2002, 'gdpPercap'].apply(np.log).hist()
+plt.xlabel("log(GDP/Capita)")</code></pre>
+<div class="tip"><strong>Fraud/risk:</strong> Transaction amounts are heavily right-skewed — log-transform before histogramming to reveal the full distribution shape rather than a spike near zero.</div>
+
+<h3>6.4 Box plots and overlapping histograms</h3>
+<pre><code>gdp_per_continent.plot.box()
+
+gdp_per_continent[['Europe', 'Africa']].plot.hist(alpha=0.5)
+plt.xlabel("GDP/Capita")</code></pre>
+
+<h3>6.5 KDE from pandas</h3>
+<pre><code>gdp_per_continent[['Europe', 'Oceania']].plot.kde()</code></pre>
+
+<h2>7. Seaborn</h2>
+<p>Seaborn is a higher-level statistical visualization library built on matplotlib. Better defaults, designed for DataFrames.</p>
+
+<pre><code>import seaborn as sns</code></pre>
+
+<h3>7.1 KDE and distribution plots</h3>
+<pre><code>sns.kdeplot(data.loc[data.continent=='Europe', 'gdpPercap'], shade=True)
+sns.kdeplot(data.loc[data.continent=='Oceania', 'gdpPercap'], shade=True)
+
+# Histogram + KDE together
+sns.distplot(data.loc[data.continent=='Europe', 'gdpPercap'])</code></pre>
+
+<h3>7.2 Violin plots</h3>
+<p>Shows full distribution shape (KDE profile) + box plot in one:</p>
+<pre><code>plt.figure(figsize=[12, 4])
+data['after_2000'] = data.year > 2000
+sns.violinplot(x="continent", y="gdpPercap",
+               hue='after_2000', data=data, split=True)</code></pre>
+
+<h3>7.3 Pairplot — scatter matrix</h3>
+<pre><code>sns.pairplot(data.loc[data.continent=='Europe', ['lifeExp', 'gdpPercap']])</code></pre>
+
+<h3>7.4 Joint KDE plot (2D)</h3>
+<pre><code>mean = [0, 0]
+cov  = [[5, 2], [2, 2]]   # positively correlated
+samples = np.random.multivariate_normal(mean, cov, 1000)
+x = samples[:, 0]
+y = samples[:, 1]
+
+sns.jointplot(x=x, y=y, kind="kde")</code></pre>
+<p>The joint plot shows:</p>
+<ul>
+  <li><strong>Centre:</strong> 2D density contours</li>
+  <li><strong>Top margin:</strong> 1D KDE for x</li>
+  <li><strong>Right margin:</strong> 1D KDE for y</li>
+</ul>
+<div class="tip"><strong>Fraud/risk:</strong> Plotting two correlated fraud signals (account age vs listing count) as a 2D KDE reveals where legitimate sellers cluster — anomalies appear outside those contours.</div>
+
+<h2>8. Folium — Interactive Maps</h2>
+<p>Folium wraps the <code>leaflet.js</code> JavaScript library to render interactive maps in Jupyter.</p>
+<pre><code>import folium
+
+m = folium.Map(location=[52.545195, 13.354670], zoom_start=16)
+m   # displays inline in Jupyter</code></pre>
+
+<h3>8.1 Markers</h3>
+<pre><code>folium.Marker(
+    location=[52.545195, 13.354670],
+    popup='Where we are.',
+    icon=folium.Icon(icon='cloud')
+).add_to(m)</code></pre>
+
+<h3>8.2 Mapping a DataFrame — Stolpersteine Berlin</h3>
+<pre><code>stolpersteine = pd.read_csv('data/stolpersteine.csv')
+
+m = folium.Map(location=[52.545195, 13.354670], zoom_start=16)
+for idx, row in stolpersteine.sample(500).iterrows():
+    folium.Marker(
+        location=[row['latitude'], row['longitude']],
+        popup=row['Name']
+    ).add_to(m)
+m</code></pre>
+<div class="tip"><strong>Fraud/risk:</strong> Mapping flagged sellers by registration address for regional cluster detection — fraud rings often share geographic origin. Same pattern: load DataFrame, iterate rows, add markers.</div>
+
+<h2>9. Choosing the Right Plot</h2>
+<table>
+  <tr><th>Data + question</th><th>Plot type</th></tr>
+  <tr><td>One variable, distribution</td><td>Histogram or KDE</td></tr>
+  <tr><td>Two variables, relationship</td><td>Scatter plot</td></tr>
+  <tr><td>One variable over time</td><td>Line plot</td></tr>
+  <tr><td>Comparing group summaries</td><td>Bar plot or box plot</td></tr>
+  <tr><td>Distribution shape per group</td><td>Violin plot</td></tr>
+  <tr><td>All pairs of variables</td><td>Pairplot (seaborn)</td></tr>
+  <tr><td>Two correlated variables, density</td><td>Joint KDE (seaborn)</td></tr>
+  <tr><td>Geographic data</td><td>Folium map</td></tr>
+  <tr><td>Model uncertainty over time</td><td>Error bars / fill_between</td></tr>
+</table>
+
+<h2>10. Key Syntax Summary</h2>
+<table>
+  <tr><th>Task</th><th>Code</th></tr>
+  <tr><td>Setup (Jupyter)</td><td><code>%matplotlib inline; plt.style.use('ggplot')</code></td></tr>
+  <tr><td>Line plot</td><td><code>plt.plot(x, y, 'r-o')</code></td></tr>
+  <tr><td>Scatter</td><td><code>plt.plot(x, y, 'o')</code></td></tr>
+  <tr><td>Labels + title</td><td><code>plt.xlabel('x'); plt.ylabel('y'); plt.title('T')</code></td></tr>
+  <tr><td>Axis limits</td><td><code>plt.xlim(0,10); plt.ylim(-1,1)</code></td></tr>
+  <tr><td>Error bars</td><td><code>plt.errorbar(x, y, yerr=e, fmt='.k')</code></td></tr>
+  <tr><td>Confidence band</td><td><code>plt.fill_between(x, y_low, y_high, alpha=0.2)</code></td></tr>
+  <tr><td>Subplots (OO)</td><td><code>fig, ax = plt.subplots(2); ax[0].plot(x,y)</code></td></tr>
+  <tr><td>Save</td><td><code>fig.savefig('plot.png')</code></td></tr>
+  <tr><td>Pandas line</td><td><code>df.plot()</code></td></tr>
+  <tr><td>Pandas bar</td><td><code>df.plot.bar()</code></td></tr>
+  <tr><td>Pandas histogram</td><td><code>df['col'].hist(bins=30)</code></td></tr>
+  <tr><td>Pandas box</td><td><code>df.plot.box()</code></td></tr>
+  <tr><td>Pandas KDE</td><td><code>df.plot.kde()</code></td></tr>
+  <tr><td>Seaborn KDE</td><td><code>sns.kdeplot(series, shade=True)</code></td></tr>
+  <tr><td>Seaborn violin</td><td><code>sns.violinplot(x='col', y='col2', data=df)</code></td></tr>
+  <tr><td>Seaborn pairplot</td><td><code>sns.pairplot(df[['c1','c2']])</code></td></tr>
+  <tr><td>Seaborn joint KDE</td><td><code>sns.jointplot(x=x, y=y, kind='kde')</code></td></tr>
+  <tr><td>Folium map</td><td><code>m = folium.Map(location=[lat,lon], zoom_start=12)</code></td></tr>
+  <tr><td>Folium marker</td><td><code>folium.Marker(location=[lat,lon], popup='text').add_to(m)</code></td></tr>
+</table>
+
+<!-- QUIZ SECTION -->
+<div class="quiz-section">
+  <h2>Review Quiz — Week 7: Visualization</h2>
+
+  <div class="q-block">
+    <strong>Q1.</strong> You run <code>plt.plot([0,1], [3,10], 'r-x')</code>. What do the three characters in <code>'r-x'</code> mean?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer"><code>r</code> = red color, <code>-</code> = solid line, <code>x</code> = cross markers at each data point.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q2.</strong> You want a line from point <code>(-1, 4)</code> to <code>(3, 5)</code>. Which call is correct?
+    <ul>
+      <li>A) <code>plt.plot([-1, 4], [3, 5], 'r-')</code></li>
+      <li>B) <code>plt.plot([-1, 3], [4, 5], 'r-')</code></li>
+    </ul>
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer"><strong>B.</strong> <code>plt.plot</code> takes <code>(x_values, y_values)</code> — x-coords <code>[-1, 3]</code> and y-coords <code>[4, 5]</code>. Option A plots from <code>(-1, 3)</code> to <code>(4, 5)</code>.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q3.</strong> What is the difference between MATLAB-style and OO-style matplotlib?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">MATLAB-style (<code>plt.plot()</code>) is stateful — it always acts on the "current" figure/axes. OO-style (<code>fig, ax = plt.subplots()</code>) gives you explicit handles so you can target specific subplots. OO is preferred when you have multiple subplots.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q4.</strong> <code>sns.jointplot(x=x, y=y, kind='kde')</code> shows three things. What are they?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">The 2D KDE density contours in the centre, the 1D KDE for x along the top margin, and the 1D KDE for y along the right margin.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q5.</strong> Why is a violin plot more informative than a bar chart of group means?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">A bar chart only shows the mean (and error bars). A violin plot shows the full distribution shape — you can see bimodality, skew, or outliers, all of which the mean hides. (Recall Anscombe's Quartet: identical means, completely different shapes.)</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q6.</strong> GDP per capita in 2002 is very right-skewed, with most countries clumping at the low end. What transformation helps before histogramming?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">Log-transform: <code>df.loc[df.year==2002, 'gdpPercap'].apply(np.log).hist()</code>. Log-scaling spreads out the low-end clump and reveals the full distribution shape.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q7.</strong> You have a DataFrame with columns <code>latitude</code>, <code>longitude</code>, and <code>Name</code>. Write the code to plot each row as a Folium marker on a map centered on Berlin (lat 52.52, lon 13.40).
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer"><pre style="margin:0">m = folium.Map(location=[52.52, 13.40], zoom_start=12)
+for idx, row in df.iterrows():
+    folium.Marker(
+        location=[row['latitude'], row['longitude']],
+        popup=row['Name']
+    ).add_to(m)
+m</pre></div>
+    </details>
+  </div>
+
+</div>
+
+</div><!-- /container -->
+</body>
+</html>
