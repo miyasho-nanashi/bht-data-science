@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathematical Models — Week 5 Lecture Notes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f0f2f5;
+    color: #1a1a1a;
+    line-height: 1.6;
+    padding: 1.25rem 1rem;
+  }
+  .page { max-width: 960px; margin: 0 auto; }
+
+  .header {
+    background: #1a2a4a;
+    color: white;
+    border-radius: 10px;
+    padding: 1.2rem 1.75rem;
+    margin-bottom: 1.1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .header h1 { font-size: 1.3rem; font-weight: 700; }
+  .header .sub { font-size: 0.88rem; opacity: 0.8; margin-top: 0.2rem; }
+  .header .meta { font-size: 0.78rem; opacity: 0.6; text-align: right; }
+
+  .part-banner {
+    background: #2962ff;
+    color: white;
+    border-radius: 8px;
+    padding: 0.6rem 1.1rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin: 1.2rem 0 0.6rem;
+    letter-spacing: 0.03em;
+  }
+  .part-banner.green { background: #2e7d32; }
+
+  .section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #1a2a4a;
+    margin: 1rem 0 0.45rem;
+    padding-left: 0.5rem;
+    border-left: 3px solid #2962ff;
+  }
+  .section-title.green { border-left-color: #2e7d32; }
+
+  .grid { display: grid; gap: 0.55rem; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .card {
+    background: white;
+    border-radius: 8px;
+    padding: 0.75rem 0.95rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    border-top: 3px solid #2962ff;
+    font-size: 0.82rem;
+  }
+  .card.green  { border-top-color: #2e7d32; }
+  .card.red    { border-top-color: #c62828; }
+  .card.orange { border-top-color: #e65100; }
+  .card.purple { border-top-color: #6a1b9a; }
+  .card.teal   { border-top-color: #00695c; }
+  .card.gold   { border-top-color: #f9a825; }
+  .card h4 { font-size: 0.9rem; font-weight: 700; color: #1a2a4a; margin-bottom: 0.35rem; }
+  .card .plain { font-size: 0.8rem; color: #333; margin-bottom: 0.2rem; }
+
+  .formula-box {
+    background: white;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    font-size: 0.82rem;
+  }
+
+  .big-formula {
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1a2a4a;
+    background: #e8eaf6;
+    border-radius: 8px;
+    padding: 0.65rem 1rem;
+    margin: 0.4rem 0;
+    border-left: 4px solid #2962ff;
+  }
+  .big-formula.green { background: #e8f5e9; border-left-color: #2e7d32; }
+  .big-formula span { color: #2962ff; }
+  .big-formula.green span { color: #2e7d32; }
+
+  .rule-list { list-style: none; padding: 0; }
+  .rule-list li { font-size: 0.8rem; padding: 0.22rem 0; border-bottom: 1px dashed #eee; }
+  .rule-list li:last-child { border-bottom: none; }
+  .rule-list .r  { font-weight: 700; color: #2962ff; margin-right: 0.4rem; }
+  .rule-list .rg { font-weight: 700; color: #2e7d32; margin-right: 0.4rem; }
+  .rule-list .ro { font-weight: 700; color: #e65100; margin-right: 0.4rem; }
+
+  .step-box { display: grid; gap: 0.35rem; margin-top: 0.4rem; }
+  .step {
+    border-left: 3px solid #2962ff;
+    border-radius: 0 5px 5px 0;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.79rem;
+    background: #f4f6ff;
+  }
+  .step .n { font-weight: 700; color: #2962ff; margin-right: 0.3rem; }
+  .step.g { border-left-color: #2e7d32; background: #f1f8f2; }
+  .step.g .n { color: #2e7d32; }
+  .step.o { border-left-color: #e65100; background: #fff8f5; }
+  .step.o .n { color: #e65100; }
+  .step.p { border-left-color: #6a1b9a; background: #f9f5fc; }
+  .step.p .n { color: #6a1b9a; }
+
+  .sym-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.81rem;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  }
+  .sym-table th { background: #1a2a4a; color: white; padding: 0.4rem 0.75rem; text-align: left; font-size: 0.78rem; }
+  .sym-table td { padding: 0.32rem 0.75rem; border-bottom: 1px solid #eee; vertical-align: middle; }
+  .sym-table tr:last-child td { border-bottom: none; }
+  .sym-table .sym { font-size: 0.95rem; font-weight: 700; color: #2962ff; white-space: nowrap; }
+  .sym-table .ans { font-size: 0.95rem; font-weight: 700; color: #c62828; }
+  .sym-table tr:nth-child(even) td { background: #f8f9fc; }
+  .sym-table tr.highlight td { background: #fff9e6; }
+
+  .code-block {
+    background: #1a1a2e;
+    color: #90caf9;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-family: 'Menlo', 'Courier New', monospace;
+    font-size: 0.78rem;
+    line-height: 1.65;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .code-block .comment { color: #546e7a; }
+  .code-block .fn { color: #80cbc4; }
+  .code-block .num { color: #ffcc02; }
+  .code-block .result { color: #a5d6a7; }
+
+  .venn-box {
+    background: #1a1a2e;
+    color: #90caf9;
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    font-family: 'Menlo', 'Courier New', monospace;
+    font-size: 0.74rem;
+    line-height: 1.6;
+    white-space: pre;
+    margin-top: 0.4rem;
+  }
+
+  .t-combo {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  }
+  .t-combo th { background: #1a2a4a; color: white; padding: 0.35rem 0.6rem; text-align: center; font-size: 0.77rem; }
+  .t-combo th.left { text-align: left; }
+  .t-combo td { padding: 0.3rem 0.6rem; border-bottom: 1px solid #eee; text-align: center; }
+  .t-combo td.left { text-align: left; }
+  .t-combo tr:nth-child(even) td { background: #f8f9fc; }
+  .t-combo .ans { font-weight: 700; color: #c62828; }
+  .t-combo .formula-cell { font-weight: 700; color: #2962ff; }
+
+  .warn-box {
+    background: #fff8e1;
+    border: 1.5px solid #f9a825;
+    border-radius: 8px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.8rem;
+  }
+  .warn-box h4 { font-size: 0.8rem; font-weight: 700; color: #e65100; margin-bottom: 0.3rem; }
+
+  .insight-box {
+    background: #e8f5e9;
+    border: 1.5px solid #2e7d32;
+    border-radius: 8px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.8rem;
+  }
+  .insight-box h4 { font-size: 0.8rem; font-weight: 700; color: #2e7d32; margin-bottom: 0.3rem; }
+
+  .pill {
+    display: inline-block;
+    background: #e8eaf6;
+    color: #3949ab;
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 0.2rem;
+  }
+  .pill.green { background: #e8f5e9; color: #2e7d32; }
+  .pill.red   { background: #ffebee; color: #c62828; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <h1>Mathematical Models — Week 5</h1>
+      <div class="sub">Total Probability &amp; Bayes' Theorem · Combinatorics</div>
+    </div>
+    <div class="meta">Prof. Dr. Marlene Müller<br>Nov 3, 2026 · BHT Berlin</div>
+  </div>
+
+  <!-- =============================== PART 1 =============================== -->
+  <div class="part-banner">Part 1 — Total Probability &amp; Bayes' Theorem</div>
+
+  <!-- PARTITION -->
+  <div class="section-title">Setting Up: Partitioning the Sample Space</div>
+  <div class="grid grid-2">
+    <div class="formula-box">
+      <div style="font-size:0.82rem;font-weight:700;color:#1a2a4a;margin-bottom:0.4rem;">A partition splits Ω into non-overlapping pieces that together cover everything:</div>
+      <ul class="rule-list">
+        <li><span class="r">Pairwise disjoint:</span> Aᵢ ∩ Aⱼ = ∅ for i ≠ j (no overlap)</li>
+        <li><span class="r">Exhaustive:</span> A1 ∪ A2 ∪ ... ∪ An = Ω (cover everything)</li>
+      </ul>
+      <div class="venn-box">Ω ┌─────────────────────────────┐
+  │   X   │    Y    │  Z  │
+  │  50%  │   30%   │ 20% │
+  │   ┌───┴──────┴──┴──┐  │
+  │   │        D       │  │
+  └───┴────────────────┴──┘
+X, Y, Z are disjoint and cover Ω
+D "cuts across" all three</div>
+    </div>
+    <div class="formula-box">
+      <div style="font-size:0.82rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">Any event B can be decomposed through a partition:</div>
+      <div class="big-formula">B = (B∩A1) ∪ (B∩A2) ∪ ... ∪ (B∩An)</div>
+      <div style="font-size:0.79rem;color:#555;margin-top:0.35rem;">
+        Because A1, A2, ..., An cover all of Ω, every outcome in B must land in exactly one Aᵢ. So the pieces B∩Aᵢ are also pairwise disjoint, and their probabilities add up to P(B).
+      </div>
+    </div>
+  </div>
+
+  <!-- LAW OF TOTAL PROBABILITY -->
+  <div class="section-title">Law of Total Probability</div>
+  <div class="grid grid-2">
+    <div class="formula-box">
+      <div class="big-formula">P(B) = <span>Σᵢ P(B|Aᵢ) · P(Aᵢ)</span></div>
+      <div style="font-size:0.79rem;color:#555;margin-top:0.4rem;">
+        <strong>How to read it:</strong> "Take each piece Aᵢ, weight B's conditional probability by how likely Aᵢ is, then add everything up."<br><br>
+        <strong>Intuition:</strong> It's a weighted average of the conditional probabilities, where the weights are the marginal probabilities P(Aᵢ).
+      </div>
+    </div>
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">Sum notation — Σ (Sigma):</div>
+      <ul class="rule-list">
+        <li><span class="r">Σᵢ₌₁ⁿ</span> means "loop i from 1 to n, sum each term"</li>
+        <li><span class="r">Σᵢ P(B|Aᵢ)·P(Aᵢ)</span> = P(B|A1)·P(A1) + P(B|A2)·P(A2) + ...</li>
+      </ul>
+      <div style="background:#e3f2fd;border-radius:5px;padding:0.4rem 0.6rem;margin-top:0.4rem;font-size:0.78rem;">
+        <strong>Analogous notation:</strong><br>
+        Π (product) · ∪ (union of sets) · ∩ (intersection of sets)<br>
+        All work the same way: "do this operation for each i"
+      </div>
+    </div>
+  </div>
+
+  <!-- BAYES -->
+  <div class="section-title">Bayes' Formula</div>
+  <div class="grid grid-2">
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">The key idea: <em>flip the conditional</em></div>
+      <div style="font-size:0.8rem;color:#333;margin-bottom:0.4rem;">
+        You <strong>know</strong> P(D|X) — defect rate given machine X<br>
+        You <strong>want</strong> P(X|D) — given defective, which machine?
+      </div>
+      <div class="big-formula">P(Aₖ|B) = <span>P(B|Aₖ) · P(Aₖ)</span> / P(B)</div>
+      <div class="big-formula" style="margin-top:0.4rem;">Full form: P(Aₖ|B) = <span>P(B|Aₖ)·P(Aₖ)</span> / <span>Σᵢ P(B|Aᵢ)·P(Aᵢ)</span></div>
+      <div style="font-size:0.76rem;color:#555;margin-top:0.35rem;">The denominator is just P(B) from the Law of Total Probability — compute it first, then use it here.</div>
+    </div>
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">Terminology:</div>
+      <ul class="rule-list">
+        <li><span class="r">P(Aₖ)</span> Prior probability — before observing B</li>
+        <li><span class="r">P(B|Aₖ)</span> Likelihood — how likely is B if Aₖ is true?</li>
+        <li><span class="r">P(B)</span> Marginal — total probability of B</li>
+        <li><span class="r">P(Aₖ|B)</span> Posterior — updated belief after observing B</li>
+      </ul>
+      <div style="background:#fff8e1;border:1px solid #f9a825;border-radius:5px;padding:0.4rem 0.6rem;margin-top:0.4rem;font-size:0.78rem;">
+        <strong>Remark:</strong> Bayes' Theorem = Law of Total Probability (denominator) + Bayes' Formula (numerator). The two together are "Bayes' Theorem."
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKED EXAMPLE -->
+  <div class="section-title">Worked Example — 3-Machine Factory</div>
+  <div class="grid grid-2">
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.4rem;">Given information — translate to symbols first:</div>
+      <table class="sym-table">
+        <tr><th>Machine</th><th>Production share</th><th>Defect rate</th></tr>
+        <tr><td><strong>X</strong></td><td>P(X) = 0.50</td><td>P(D|X) = 0.03</td></tr>
+        <tr><td><strong>Y</strong></td><td>P(Y) = 0.30</td><td>P(D|Y) = 0.04</td></tr>
+        <tr><td><strong>Z</strong></td><td>P(Z) = 0.20</td><td>P(D|Z) = 0.05</td></tr>
+      </table>
+      <div style="font-size:0.76rem;color:#555;margin-top:0.3rem;">Note: P(X)+P(Y)+P(Z) = 1 ✓ — they form a partition of Ω</div>
+    </div>
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">3×2 probability table (analogous to 2×2):</div>
+      <table class="sym-table">
+        <tr><th></th><th>X</th><th>Y</th><th>Z</th><th>Total</th></tr>
+        <tr><td><strong>D</strong></td><td>0.015</td><td>0.012</td><td>0.010</td><td style="font-weight:700;color:#c62828;">0.037</td></tr>
+        <tr><td><strong>D<sup>C</sup></strong></td><td>0.485</td><td>0.288</td><td>0.190</td><td>0.963</td></tr>
+        <tr><td><strong>Total</strong></td><td>0.50</td><td>0.30</td><td>0.20</td><td style="font-weight:700;">1</td></tr>
+      </table>
+      <div style="font-size:0.76rem;color:#555;margin-top:0.3rem;">P(D∩X) = P(D|X)·P(X) = 0.03×0.5 = 0.015</div>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-top:0.55rem;">
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">Question (1): Total defect rate P(D)?</div>
+      <div class="step-box">
+        <div class="step"><span class="n">Step 1.</span> P(D∩X) = P(D|X)·P(X) = 0.03 × 0.5 = <strong>0.015</strong></div>
+        <div class="step"><span class="n">Step 2.</span> P(D∩Y) = P(D|Y)·P(Y) = 0.04 × 0.3 = <strong>0.012</strong></div>
+        <div class="step"><span class="n">Step 3.</span> P(D∩Z) = P(D|Z)·P(Z) = 0.05 × 0.2 = <strong>0.010</strong></div>
+        <div class="step g"><span class="n">Result.</span> P(D) = 0.015 + 0.012 + 0.010 = <strong>0.037 = 3.7%</strong></div>
+      </div>
+    </div>
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">Question (2): P(X|D) — given defective, probability it came from X?</div>
+      <div class="step-box">
+        <div class="step"><span class="n">Step 1.</span> Numerator: P(D|X)·P(X) = 0.03 × 0.5 = <strong>0.015</strong> (already computed)</div>
+        <div class="step"><span class="n">Step 2.</span> Denominator: P(D) = <strong>0.037</strong> (from Q1)</div>
+        <div class="step g"><span class="n">Result.</span> P(X|D) = 0.015 / 0.037 ≈ <strong>0.4054 = 40.54%</strong></div>
+      </div>
+      <div style="background:#e3f2fd;border-radius:5px;padding:0.4rem 0.6rem;margin-top:0.4rem;font-size:0.78rem;">
+        <strong>Insight:</strong> X makes 50% of products but causes only 40.5% of defects — it's the most accurate machine (lowest defect rate). Bayes lets you work backwards from the outcome to the cause.
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================== PART 2 =============================== -->
+  <div class="part-banner green">Part 2 — Combinatorics</div>
+
+  <!-- FACTORIAL -->
+  <div class="section-title green">Factorial &amp; Binomial Coefficient</div>
+  <div class="grid grid-2">
+    <div class="card green">
+      <h4>Factorial: n!</h4>
+      <div class="plain"><strong>n! = 1 · 2 · 3 · ... · n</strong> for n ∈ ℕ</div>
+      <div class="plain" style="margin-top:0.3rem;"><strong>Special case: 0! = 1</strong> (by definition)</div>
+      <div style="margin-top:0.4rem;font-size:0.79rem;">
+        <span class="pill green">1! = 1</span>
+        <span class="pill green">2! = 2</span>
+        <span class="pill green">3! = 6</span>
+        <span class="pill green">5! = 120</span>
+      </div>
+      <div style="margin-top:0.4rem;font-size:0.79rem;color:#555;">
+        <strong>In R:</strong> <code style="background:#f5f5f5;padding:0.1rem 0.3rem;border-radius:3px;">factorial(n)</code> or <code style="background:#f5f5f5;padding:0.1rem 0.3rem;border-radius:3px;">gamma(n+1)</code><br>
+        For large n (≥171): <code style="background:#f5f5f5;padding:0.1rem 0.3rem;border-radius:3px;">lfactorial(n)</code> = log(n!) avoids Inf
+      </div>
+    </div>
+    <div class="card">
+      <h4>Binomial Coefficient: C(n,k)</h4>
+      <div class="big-formula" style="font-size:0.9rem;padding:0.5rem;">C(n,k) = n! / <span>(k! · (n−k)!)</span></div>
+      <div style="font-size:0.79rem;color:#555;margin-top:0.3rem;">
+        for n ∈ ℕ₀, 0 ≤ k ≤ n &nbsp;&nbsp;|&nbsp;&nbsp; In R: <code style="background:#f5f5f5;padding:0.1rem 0.3rem;border-radius:3px;">choose(n, k)</code>
+      </div>
+      <div style="font-size:0.79rem;margin-top:0.35rem;">
+        <strong>Binomial Theorem:</strong> (a+b)ⁿ = Σₖ₌₀ⁿ C(n,k) · aⁿ⁻ᵏ · bᵏ<br><br>
+        (a+b)² = <span style="color:#2962ff;">C(2,0)</span>a² + <span style="color:#2962ff;">C(2,1)</span>ab + <span style="color:#2962ff;">C(2,2)</span>b²<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 1·a² + 2ab + 1·b²
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 CASES -->
+  <div class="section-title green">The 4 Combinatorial Cases — Urn Model</div>
+  <div class="formula-box" style="margin-bottom:0.55rem;">
+    <div style="font-size:0.8rem;color:#333;">
+      <strong>Setup:</strong> An urn (or box) contains <strong>n distinct items</strong>. Draw <strong>k items</strong> randomly. How many possible outcomes?<br>
+      <strong>Two decisions:</strong> (1) replace after each draw? (2) does order matter?
+    </div>
+  </div>
+
+  <table class="t-combo">
+    <tr>
+      <th class="left" style="width:5%">#</th>
+      <th class="left" style="width:20%">Case</th>
+      <th class="left" style="width:28%">Formula</th>
+      <th class="left" style="width:28%">Name</th>
+      <th class="left" style="width:19%">n=4, k=2 → ?</th>
+    </tr>
+    <tr>
+      <td style="font-weight:700;color:#2962ff;">(1)</td>
+      <td class="left"><strong>Without</strong> replacement<br>Order <strong>matters</strong></td>
+      <td class="left formula-cell">P(n,k) = n! / (n−k)!<br>= n·(n−1)·...·(n−k+1)</td>
+      <td class="left">k-<strong>Permutation</strong><br>(order matters = permutation)</td>
+      <td><span class="ans">12</span><br><small style="color:#555;">4·3 = 12</small></td>
+    </tr>
+    <tr>
+      <td style="font-weight:700;color:#e65100;">(2)</td>
+      <td class="left"><strong>With</strong> replacement<br>Order <strong>matters</strong></td>
+      <td class="left formula-cell">n<sup>k</sup></td>
+      <td class="left">Ordered with repetition</td>
+      <td><span class="ans">16</span><br><small style="color:#555;">4² = 16</small></td>
+    </tr>
+    <tr>
+      <td style="font-weight:700;color:#2e7d32;">(3)</td>
+      <td class="left"><strong>Without</strong> replacement<br>Order <strong>doesn't</strong> matter</td>
+      <td class="left formula-cell">C(n,k) = n! / (k!·(n−k)!)</td>
+      <td class="left">k-<strong>Combination</strong><br>(order doesn't matter = combination)</td>
+      <td><span class="ans">6</span><br><small style="color:#555;">C(4,2) = 6</small></td>
+    </tr>
+    <tr class="highlight">
+      <td style="font-weight:700;color:#6a1b9a;">(4)</td>
+      <td class="left"><strong>With</strong> replacement<br>Order <strong>doesn't</strong> matter</td>
+      <td class="left formula-cell">C(n+k−1, k)</td>
+      <td class="left">Multiset combination</td>
+      <td><span class="ans">10</span><br><small style="color:#555;">C(5,2) = 10</small></td>
+    </tr>
+  </table>
+
+  <div class="grid grid-2" style="margin-top:0.55rem;">
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">Why these formulas? The logic:</div>
+      <ul class="rule-list">
+        <li><span class="rg">(1) vs (2):</span> With replacement = pool never shrinks (n choices each time). Without = pool shrinks: n, then n−1, then n−2, ...</li>
+        <li><span class="rg">(3) = (1) ÷ k!:</span> When order doesn't matter, {ab} = {ba}. There are k! ways to order k items, so we divide out the duplicates.</li>
+        <li><span class="rg">(4):</span> Same item can repeat, but {aa} = {aa} still. Harder to derive — result is C(n+k−1, k). For n=4,k=2: C(5,2) = 10.</li>
+      </ul>
+    </div>
+    <div class="formula-box">
+      <div style="font-size:0.8rem;font-weight:700;color:#1a2a4a;margin-bottom:0.3rem;">Concrete example — {a,b,c,d}, pick k=2:</div>
+      <div style="font-size:0.79rem;color:#333;">
+        <strong style="color:#e65100;">(2) With replacement, ordered (16 outcomes):</strong><br>
+        aa ab ac ad ba bb bc bd ca cb cc cd da db dc dd
+      </div>
+      <div style="font-size:0.79rem;color:#333;margin-top:0.35rem;">
+        <strong style="color:#2962ff;">(1) Without replacement, ordered (12 outcomes):</strong><br>
+        ab ac ad ba bc bd ca cb cd da db dc<br>
+        <span style="color:#888;">(remove diagonal: aa bb cc dd)</span>
+      </div>
+      <div style="font-size:0.79rem;color:#333;margin-top:0.35rem;">
+        <strong style="color:#2e7d32;">(3) Without replacement, unordered (6 outcomes):</strong><br>
+        ab ac ad bc bd cd<br>
+        <span style="color:#888;">(take upper triangle only — ab=ba)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASES 5 & 6 -->
+  <div class="section-title green">More Permutations: Cases (5) and (6)</div>
+  <div class="grid grid-2">
+    <div class="card green">
+      <h4>(5) Full Permutation — arrange ALL n items</h4>
+      <div class="big-formula green" style="font-size:0.9rem;">P(n,n) = n! / (n−n)! = n! / 0! = <span>n!</span></div>
+      <div class="plain" style="margin-top:0.3rem;">"How many ways to arrange all n items in a row?"</div>
+      <div class="plain">Example: arrange {a,b,c,d}: 4! = <strong>24 arrangements</strong></div>
+      <div style="font-size:0.76rem;color:#555;margin-top:0.3rem;">This is just case (1) with k=n — you pick all items without replacement.</div>
+    </div>
+    <div class="card purple">
+      <h4>(6) Multiset Permutation — not all items distinct</h4>
+      <div class="big-formula" style="font-size:0.85rem;border-left-color:#6a1b9a;background:#f9f5fc;">n! / <span style="color:#6a1b9a;">(m1! · m2! · ... · mk!)</span></div>
+      <div class="plain" style="margin-top:0.3rem;">where m1, m2, ..., mk = count of each repeated element</div>
+      <div class="plain" style="margin-top:0.3rem;"><strong>Example:</strong> n=8 items: 3 blue + 2 red + 2 green + 1 black</div>
+      <div class="plain">→ 8! / (3! · 2! · 2! · 1!) = 40320 / 24 = <strong>1680 arrangements</strong></div>
+      <div style="font-size:0.76rem;color:#555;margin-top:0.3rem;">Why divide? Swapping identical items doesn't create a new arrangement — divide out the duplicates.</div>
+    </div>
+  </div>
+
+  <!-- KEY DISTINCTION BOX -->
+  <div class="grid grid-2" style="margin-top:0.55rem;">
+    <div class="warn-box">
+      <h4>The key question to ask first: does order matter?</h4>
+      <div style="font-size:0.79rem;">
+        <strong>Order matters → Permutation</strong><br>
+        "Team of 3 from 10 people where roles differ" — captain ≠ vice-captain<br><br>
+        <strong>Order doesn't matter → Combination</strong><br>
+        "Team of 3 from 10 people, all same role" — {Alice, Bob, Carol} = {Carol, Alice, Bob}<br><br>
+        In R: both use <code style="background:#fff3e0;padding:0.1rem 0.3rem;border-radius:3px;">choose(n,k)</code> for the combination; for permutation: <code style="background:#fff3e0;padding:0.1rem 0.3rem;border-radius:3px;">factorial(n)/factorial(n-k)</code>
+      </div>
+    </div>
+    <div class="insight-box">
+      <h4>Memory trick — the 2×2 decision table:</h4>
+      <table style="width:100%;border-collapse:collapse;font-size:0.79rem;margin-top:0.3rem;">
+        <tr style="background:#1a2a4a;color:white;">
+          <th style="padding:0.25rem 0.4rem;"></th>
+          <th style="padding:0.25rem 0.4rem;">Order matters</th>
+          <th style="padding:0.25rem 0.4rem;">Order doesn't</th>
+        </tr>
+        <tr>
+          <td style="padding:0.25rem 0.4rem;font-weight:700;background:#e8f5e9;">Without replacement</td>
+          <td style="padding:0.25rem 0.4rem;text-align:center;font-weight:700;color:#2962ff;">(1) n!/(n-k)!</td>
+          <td style="padding:0.25rem 0.4rem;text-align:center;font-weight:700;color:#2e7d32;">(3) C(n,k)</td>
+        </tr>
+        <tr>
+          <td style="padding:0.25rem 0.4rem;font-weight:700;background:#fff3e0;">With replacement</td>
+          <td style="padding:0.25rem 0.4rem;text-align:center;font-weight:700;color:#e65100;">(2) n<sup>k</sup></td>
+          <td style="padding:0.25rem 0.4rem;text-align:center;font-weight:700;color:#6a1b9a;">(4) C(n+k-1,k)</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- R CODE -->
+  <div class="section-title green">R Implementation</div>
+  <div class="code-block"><span class="comment"># Factorial</span>
+<span class="fn">factorial</span>(<span class="num">5</span>)         <span class="comment"># → 120</span>
+<span class="fn">factorial</span>(<span class="num">0</span>)         <span class="comment"># → 1</span>
+<span class="fn">factorial</span>(<span class="num">200</span>)       <span class="comment"># → Inf  (too large for R)</span>
+
+<span class="fn">gamma</span>(<span class="num">5</span>+<span class="num">1</span>)           <span class="comment"># → 120  (Gamma function: gamma(n+1) = n!)</span>
+
+<span class="fn">lfactorial</span>(<span class="num">5</span>)       <span class="comment"># → 4.787  (log(120) — use for large n)</span>
+<span class="fn">lgamma</span>(<span class="num">5</span>+<span class="num">1</span>)         <span class="comment"># → same</span>
+<span class="fn">exp</span>(<span class="fn">lfactorial</span>(<span class="num">5</span>))  <span class="comment"># → 120  (convert back)</span>
+
+<span class="comment"># Binomial coefficient C(n,k)</span>
+<span class="fn">choose</span>(<span class="num">4</span>, <span class="num">2</span>)         <span class="comment"># → 6  = 4!/(2!·2!)</span>
+<span class="fn">factorial</span>(<span class="num">4</span>) / (<span class="fn">factorial</span>(<span class="num">2</span>)*<span class="fn">factorial</span>(<span class="num">2</span>))  <span class="comment"># same thing</span>
+
+<span class="fn">choose</span>(<span class="num">6</span>, <span class="num">0</span>:<span class="num">6</span>)      <span class="comment"># → 1 6 15 20 15 6 1  (all C(6,k) for k=0..6)</span>
+                    <span class="comment">#    these are the coefficients of (a+b)^6</span></div>
+
+  <!-- FRAUD CONNECTION -->
+  <div class="section-title">Connections to Fraud &amp; Risk (DS Context)</div>
+  <div class="grid grid-2">
+    <div class="card teal">
+      <h4>Total Probability — fraud rate across channels</h4>
+      <div class="plain">P(fraud) = P(fraud|mobile)·P(mobile) + P(fraud|web)·P(web) + P(fraud|api)·P(api)</div>
+      <div class="plain" style="margin-top:0.3rem;">This is exactly what happens when you aggregate segment-level fraud rates to a global rate — the platform average is a weighted sum across all entry points.</div>
+    </div>
+    <div class="card orange">
+      <h4>Bayes — why high-accuracy rules still have low precision</h4>
+      <div class="plain">Signal fires with 95% accuracy. Fraud prevalence = 0.5%.</div>
+      <div class="plain" style="margin-top:0.2rem;">P(fraud|signal) = P(signal|fraud)·P(fraud) / P(signal)</div>
+      <div class="plain">= (0.95 × 0.005) / (0.95×0.005 + 0.05×0.995) ≈ <strong>8.7%</strong></div>
+      <div class="plain" style="color:#c62828;font-size:0.77rem;margin-top:0.2rem;">Even a 95%-accurate rule is wrong 91% of the time when fraud is rare — this is why precision matters in fraud systems.</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

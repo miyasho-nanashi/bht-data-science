@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathematical Models — Week 7 Lecture Notes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; line-height: 1.65; color: #1a1a2e; background: #f5f6fa; }
+  .page { max-width: 900px; margin: 0 auto; padding: 24px 20px 48px; }
+
+  /* Header */
+  .header { background: #1a2a4a; color: white; padding: 28px 32px; border-radius: 10px; margin-bottom: 28px; }
+  .header h1 { font-size: 1.7em; margin-bottom: 6px; }
+  .header .meta { opacity: 0.82; font-size: 0.93em; line-height: 1.8; }
+  .header .topics { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .topic-pill { background: rgba(255,255,255,0.15); border-radius: 20px; padding: 4px 14px; font-size: 0.85em; }
+
+  /* Section banners */
+  .section-banner { padding: 12px 20px; border-radius: 8px; margin: 32px 0 16px; }
+  .banner-blue   { background: #1d4ed8; color: white; }
+  .banner-teal   { background: #0f766e; color: white; }
+  .banner-orange { background: #c2410c; color: white; }
+  .banner-purple { background: #6d28d9; color: white; }
+  .banner-green  { background: #15803d; color: white; }
+  .banner-indigo { background: #3730a3; color: white; }
+  .section-banner h2 { font-size: 1.15em; letter-spacing: 0.03em; }
+
+  /* Cards */
+  .card { background: white; border-radius: 8px; padding: 18px 22px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); border-top: 4px solid #94a3b8; }
+  .card-blue   { border-top-color: #2563eb; }
+  .card-green  { border-top-color: #16a34a; }
+  .card-orange { border-top-color: #ea580c; }
+  .card-purple { border-top-color: #7c3aed; }
+  .card-red    { border-top-color: #dc2626; }
+  .card-teal   { border-top-color: #0d9488; }
+  .card-indigo { border-top-color: #4f46e5; }
+  .card-yellow { border-top-color: #d97706; }
+  .card h3 { font-size: 1.05em; margin-bottom: 10px; color: #1e293b; }
+  .card p, .card li { margin-bottom: 6px; }
+  .card ul { padding-left: 20px; }
+
+  /* Formulas */
+  .big-formula { background: #f0f4ff; border: 2px solid #c7d2fe; border-radius: 6px; padding: 12px 18px; text-align: center; font-size: 1.1em; font-weight: bold; color: #1e3a8a; margin: 10px 0; font-family: 'Courier New', monospace; }
+  .formula-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+  .formula-box { background: #fef9c3; border: 1px solid #fde047; border-radius: 5px; padding: 8px 14px; font-family: monospace; font-size: 0.95em; flex: 1; min-width: 180px; text-align: center; }
+  .formula-box.blue { background: #eff6ff; border-color: #93c5fd; }
+  .formula-box.green { background: #f0fdf4; border-color: #86efac; }
+  .formula-box.orange { background: #fff7ed; border-color: #fdba74; }
+
+  /* Steps */
+  .step-box { border-left: 4px solid #2563eb; background: #eff6ff; border-radius: 0 6px 6px 0; padding: 14px 18px; margin: 12px 0; }
+  .step-box.green { border-color: #16a34a; background: #f0fdf4; }
+  .step-box.orange { border-color: #ea580c; background: #fff7ed; }
+  .step-box.purple { border-color: #7c3aed; background: #f5f3ff; }
+  .step-box.teal { border-color: #0d9488; background: #f0fdfa; }
+  .step { margin-bottom: 8px; }
+  .step-num { display: inline-block; background: #2563eb; color: white; border-radius: 50%; width: 22px; height: 22px; text-align: center; font-size: 0.8em; font-weight: bold; line-height: 22px; margin-right: 8px; }
+  .step-num.green { background: #16a34a; }
+  .step-num.orange { background: #ea580c; }
+  .step-num.purple { background: #7c3aed; }
+
+  /* Tables */
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.93em; }
+  th { background: #1e3a8a; color: white; padding: 8px 12px; text-align: center; }
+  td { padding: 7px 12px; text-align: center; border: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .t-head-green th { background: #15803d; }
+  .t-head-orange th { background: #c2410c; }
+  .t-head-purple th { background: #6d28d9; }
+  .t-head-teal th { background: #0f766e; }
+  .t-left td:first-child { text-align: left; font-weight: 500; }
+  .highlight-row td { background: #fef9c3 !important; font-weight: bold; }
+  .same-row td { background: #dcfce7 !important; font-weight: bold; }
+
+  /* Code block */
+  .code-block { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 18px 20px; font-family: 'Courier New', monospace; font-size: 0.88em; line-height: 1.6; margin: 12px 0; overflow-x: auto; }
+  .code-block .c { color: #64748b; font-style: italic; }
+  .code-block .fn { color: #93c5fd; }
+  .code-block .s { color: #86efac; }
+  .code-block .n { color: #fca5a5; }
+  .code-block .out { color: #fde68a; }
+
+  /* Boxes */
+  .highlight { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 10px 16px; margin: 10px 0; font-size: 0.93em; }
+  .insight { background: #ecfdf5; border: 1px solid #34d399; border-radius: 6px; padding: 10px 16px; margin: 10px 0; }
+  .warning { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 6px; padding: 10px 16px; margin: 10px 0; }
+  .trick { background: #f5f3ff; border: 1px solid #c4b5fd; border-radius: 6px; padding: 10px 16px; margin: 10px 0; }
+
+  /* Two-column */
+  .two-col { display: flex; gap: 16px; flex-wrap: wrap; }
+  .two-col > * { flex: 1; min-width: 260px; }
+
+  /* Distribution prefix table */
+  .prefix-table th { background: #1e3a8a; }
+  .prefix-table .d-row td { background: #eff6ff; }
+  .prefix-table .p-row td { background: #f0fdf4; }
+  .prefix-table .q-row td { background: #fff7ed; }
+  .prefix-table .r-row td { background: #fdf4ff; }
+  .prefix-table td { text-align: left; padding: 9px 14px; font-size: 0.93em; }
+  .prefix-badge { display: inline-block; font-family: monospace; font-weight: bold; font-size: 1.1em; padding: 2px 8px; border-radius: 4px; }
+  .d-badge { background: #bfdbfe; color: #1e40af; }
+  .p-badge { background: #bbf7d0; color: #15803d; }
+  .q-badge { background: #fed7aa; color: #c2410c; }
+  .r-badge { background: #e9d5ff; color: #6d28d9; }
+
+  h4 { color: #1e3a8a; margin: 14px 0 6px; font-size: 0.97em; }
+  strong { color: #1e293b; }
+  em { color: #475569; }
+  .num { font-family: monospace; font-weight: bold; color: #1d4ed8; }
+  .ans { font-family: monospace; font-weight: bold; color: #15803d; font-size: 1.05em; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- HEADER -->
+<div class="header">
+  <h1>Mathematical Models — Week 7</h1>
+  <div class="meta">
+    <strong>Instructor:</strong> Prof. Dr. Marlene Müller &nbsp;|&nbsp;
+    <strong>Date:</strong> Tuesday, November 17, 2026 &nbsp;|&nbsp;
+    <strong>Course:</strong> Master Data Science, BHT Berlin
+  </div>
+  <div class="topics">
+    <span class="topic-pill">Variance &amp; SD</span>
+    <span class="topic-pill">Sum of Independent RVs</span>
+    <span class="topic-pill">Linear Transformations</span>
+    <span class="topic-pill">Bernoulli Distribution</span>
+    <span class="topic-pill">Binomial Distribution</span>
+    <span class="topic-pill">R: d/p/q/r prefixes</span>
+  </div>
+</div>
+
+<!-- PART 1: VARIANCE -->
+<div class="section-banner banner-blue">
+  <h2>Part 1 — Variance and Standard Deviation</h2>
+</div>
+
+<div class="card card-blue">
+  <h3>The Three Core Formulas</h3>
+  <div class="formula-row">
+    <div class="formula-box blue"><strong>E(X)</strong><br>= Σₓ x · f(x)</div>
+    <div class="formula-box blue"><strong>E(X²)</strong><br>= Σₓ x² · f(x)</div>
+    <div class="formula-box blue"><strong>Var(X)</strong><br>= E(X²) − [E(X)]²</div>
+  </div>
+  <div class="big-formula" style="margin-top:12px;">SD(X) = σ = √Var(X)</div>
+  <div class="highlight" style="margin-top:10px;">
+    <strong>Computation order:</strong> Always calculate E(X) first, then E(X²), then subtract [E(X)]².<br>
+    Never try to compute Σ(x − E(X))²·f(x) directly — it's much more work.
+  </div>
+</div>
+
+<div class="card card-blue">
+  <h3>Exercise 1 — Find pdf from E(X) and Var(X)</h3>
+  <p>X ∈ {−1, 0, 1}, E(X) = 0, Var(X) = 0.4. Find f(−1), f(0), f(1).</p>
+  <div class="step-box" style="margin-top:12px;">
+    <div class="step"><span class="step-num">1</span> <strong>Variables:</strong> p = f(−1), q = f(0), r = f(1)</div>
+    <div class="step"><span class="step-num">2</span> <strong>Sum = 1:</strong> p + q + r = 1</div>
+    <div class="step"><span class="step-num">3</span> <strong>E(X) = 0:</strong> −1·p + 0·q + 1·r = r − p = 0 → <strong>p = r</strong></div>
+    <div class="step"><span class="step-num">4</span> <strong>Var(X) = E(X²) − 0 = 0.4:</strong><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;E(X²) = (−1)²·p + 0²·q + 1²·r = p + r = 2p = 0.4 → <strong>p = 0.2</strong></div>
+    <div class="step"><span class="step-num">5</span> Then r = 0.2, q = 1 − 0.4 = <strong>0.6</strong></div>
+  </div>
+  <table style="margin-top:12px;">
+    <thead><tr><th>x</th><th>−1</th><th>0</th><th>1</th></tr></thead>
+    <tbody><tr><td><strong>f(x)</strong></td><td>0.2</td><td>0.6</td><td>0.2</td></tr></tbody>
+  </table>
+  <h4>CDF (staircase):</h4>
+  <table>
+    <thead><tr><th>Range</th><th>x &lt; −1</th><th>−1 ≤ x &lt; 0</th><th>0 ≤ x &lt; 1</th><th>x ≥ 1</th></tr></thead>
+    <tbody><tr><td><strong>F(x)</strong></td><td>0</td><td>0.2</td><td>0.8</td><td>1</td></tr></tbody>
+  </table>
+</div>
+
+<!-- PART 2: SUM OF RVs -->
+<div class="section-banner banner-purple">
+  <h2>Part 2 — Sum of Independent Random Variables</h2>
+</div>
+
+<div class="card card-purple">
+  <h3>Rules for Independent RVs: Y = X₁ + X₂</h3>
+  <div class="formula-row">
+    <div class="formula-box"><strong>E(Y)</strong><br>= E(X₁) + E(X₂)</div>
+    <div class="formula-box"><strong>Var(Y)</strong><br>= Var(X₁) + Var(X₂)<br><em>⚠ only if independent!</em></div>
+    <div class="formula-box"><strong>SD(Y)</strong><br>= √Var(Y)<br><em>≠ SD(X₁)+SD(X₂)</em></div>
+  </div>
+  <div class="warning" style="margin-top:10px;">
+    <strong>Warning:</strong> SD does NOT add. Only variance adds (when independent). Always compute Var first, then take √.
+  </div>
+</div>
+
+<div class="card card-purple">
+  <h3>Computing pdf of Y — Convolution</h3>
+  <div class="big-formula">P(Y = y) = Σₓ P(X₁ = x) · P(X₂ = y − x)</div>
+  <p>For each target value y, enumerate all pairs (x₁, x₂) where x₁ + x₂ = y and multiply their probabilities.</p>
+</div>
+
+<div class="card card-blue">
+  <h3>Exercise 2 — Car Salesman</h3>
+  <p>X = cars per day: f(0)=0.6, f(1)=0.3, f(2)=0.1 &nbsp;|&nbsp; Y = X₁+X₂ = cars in 2 days</p>
+
+  <h4>First compute E(X) and Var(X):</h4>
+  <div class="step-box">
+    <div class="step"><span class="step-num">1</span> E(X) = 0·0.6 + 1·0.3 + 2·0.1 = <span class="ans">0.5</span></div>
+    <div class="step"><span class="step-num">2</span> E(X²) = 0²·0.6 + 1²·0.3 + 2²·0.1 = 0 + 0.3 + 0.4 = 0.7</div>
+    <div class="step"><span class="step-num">3</span> Var(X) = 0.7 − 0.25 = <span class="ans">0.45</span> &nbsp;|&nbsp; SD(X) = √0.45 ≈ <span class="ans">0.671</span></div>
+  </div>
+
+  <h4>(a) pdf of Y — convolution:</h4>
+  <table>
+    <thead class="t-head-purple"><tr><th>y</th><th>Pairs x₁+x₂=y</th><th>Calculation</th><th>P(Y=y)</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>0+0</td><td>0.6 × 0.6</td><td><strong>0.36</strong></td></tr>
+      <tr><td>1</td><td>0+1, 1+0</td><td>0.6×0.3 + 0.3×0.6</td><td><strong>0.36</strong></td></tr>
+      <tr><td>2</td><td>0+2, 1+1, 2+0</td><td>0.6×0.1 + 0.3×0.3 + 0.1×0.6</td><td><strong>0.21</strong></td></tr>
+      <tr><td>3</td><td>1+2, 2+1</td><td>0.3×0.1 + 0.1×0.3</td><td><strong>0.06</strong></td></tr>
+      <tr><td>4</td><td>2+2</td><td>0.1 × 0.1</td><td><strong>0.01</strong></td></tr>
+      <tr class="same-row"><td colspan="3"><strong>Sum</strong></td><td><strong>1.00 ✓</strong></td></tr>
+    </tbody>
+  </table>
+
+  <h4>(b) E(Y) and Var(Y):</h4>
+  <div class="step-box purple">
+    <div class="step"><span class="step-num purple">1</span> E(Y) = E(X₁)+E(X₂) = 0.5+0.5 = <span class="ans">1.0</span></div>
+    <div class="step"><span class="step-num purple">2</span> Var(Y) = 0.45+0.45 = <span class="ans">0.90</span></div>
+    <div class="step"><span class="step-num purple">3</span> SD(Y) = √0.90 ≈ <span class="ans">0.949</span></div>
+  </div>
+  <div class="insight">Verify directly: 0·0.36+1·0.36+2·0.21+3·0.06+4·0.01 = 0+0.36+0.42+0.18+0.04 = <strong>1.0 ✓</strong></div>
+</div>
+
+<!-- PART 3: LINEAR TRANSFORMATIONS -->
+<div class="section-banner banner-orange">
+  <h2>Part 3 — Linear Transformations: W = a + b·X</h2>
+</div>
+
+<div class="card card-orange">
+  <h3>Rules</h3>
+  <div class="formula-row">
+    <div class="formula-box orange"><strong>E(a + bX)</strong><br>= a + b·E(X)</div>
+    <div class="formula-box orange"><strong>Var(a + bX)</strong><br>= b²·Var(X)</div>
+    <div class="formula-box orange"><strong>SD(a + bX)</strong><br>= |b|·SD(X)</div>
+  </div>
+  <div class="highlight" style="margin-top:10px;">
+    <strong>Intuition:</strong> Adding a constant <em>a</em> shifts the whole distribution (changes mean, not spread). Multiplying by <em>b</em> scales both mean and spread. Variance squares the scale factor because it measures squared deviations.
+  </div>
+</div>
+
+<div class="card card-orange">
+  <h3>Exercise 2(c) — Car Salesman Earnings</h3>
+  <p>Daily earnings W = 80 + 150·X (€80 base + €150 per car sold)</p>
+  <div class="step-box orange">
+    <div class="step"><span class="step-num orange">1</span> E(W) = 80 + 150·E(X) = 80 + 150·0.5 = 80 + 75 = <span class="ans">€155/day</span></div>
+    <div class="step"><span class="step-num orange">2</span> For 2 days: 80·2 + 150·E(Y) = 160 + 150·1.0 = <span class="ans">€310 for 2 days</span></div>
+  </div>
+</div>
+
+<!-- PART 4: BERNOULLI -->
+<div class="section-banner banner-green">
+  <h2>Part 4 — Bernoulli Distribution B(1, p)</h2>
+</div>
+
+<div class="card card-green">
+  <h3>Definition — the simplest possible RV</h3>
+  <p>X ~ B(1, p): one trial, two outcomes: 0 (failure) or 1 (success)</p>
+  <div class="two-col" style="margin-top:12px;">
+    <div>
+      <table>
+        <thead class="t-head-green"><tr><th>x</th><th>0</th><th>1</th></tr></thead>
+        <tbody><tr><td><strong>f(x)</strong></td><td>1−p</td><td>p</td></tr></tbody>
+      </table>
+    </div>
+    <div>
+      <div class="formula-box green" style="margin:0;"><strong>E(X) = p</strong><br><strong>Var(X) = p(1−p)</strong></div>
+    </div>
+  </div>
+  <div class="insight" style="margin-top:12px;">
+    <strong>Bernoulli is special case of Binomial:</strong> B(1, p) = B(n=1, p)<br>
+    <strong>Variance peaks at p=0.5</strong> → Var = 0.25 when p=0.5; drops to 0 when p→0 or p→1
+  </div>
+
+  <h4>R code:</h4>
+  <div class="code-block">
+<span class="fn">dbinom</span>(0, size=1, prob=0.6) <span class="c">## → 0.4 = P(X=0)</span><br>
+<span class="fn">dbinom</span>(1, size=1, prob=0.6) <span class="c">## → 0.6 = P(X=1)</span><br>
+<span class="fn">pbinom</span>(0, 1, 0.6)          <span class="c">## → 0.4 = P(X≤0) = F(0)</span><br>
+<span class="fn">pbinom</span>(1, 1, 0.6)          <span class="c">## → 1.0 = P(X≤1) = F(1)</span>
+  </div>
+</div>
+
+<!-- PART 5: BINOMIAL -->
+<div class="section-banner banner-indigo">
+  <h2>Part 5 — Binomial Distribution B(n, p)</h2>
+</div>
+
+<div class="card card-indigo">
+  <h3>Setup — n independent Bernoulli trials</h3>
+  <p>Repeat a Bernoulli trial n times independently. X = number of successes.</p>
+  <div class="two-col" style="margin-top:12px;">
+    <div>
+      <div class="big-formula" style="font-size:0.95em;">f(k) = C(n,k) · pᵏ · (1−p)ⁿ⁻ᵏ</div>
+      <p style="margin-top:6px;font-size:0.9em;color:#475569;">k = 0, 1, 2, ..., n</p>
+    </div>
+    <div>
+      <div class="formula-row" style="flex-direction:column;gap:6px;">
+        <div class="formula-box blue">E(X) = n·p</div>
+        <div class="formula-box blue">Var(X) = n·p·(1−p)</div>
+        <div class="formula-box blue">SD(X) = √(n·p·(1−p))</div>
+      </div>
+    </div>
+  </div>
+
+  <h4>Why C(n,k) · pᵏ · (1−p)ⁿ⁻ᵏ?</h4>
+  <ul style="padding-left:20px;">
+    <li><strong>C(n,k)</strong> = how many ways to pick which k trials succeed</li>
+    <li><strong>pᵏ</strong> = probability those k trials all succeed</li>
+    <li><strong>(1−p)ⁿ⁻ᵏ</strong> = probability the other n−k trials all fail</li>
+  </ul>
+</div>
+
+<div class="card card-teal">
+  <h3>Exercise 3 — Rainy Days in Berlin</h3>
+  <p>P(rain) = 1/6, n=10 days (independent). P(at least 1 rainy day)?</p>
+  <div class="step-box teal" style="margin-top:12px;">
+    <div class="step"><span class="step-num" style="background:#0d9488;">1</span> <strong>Identify distribution:</strong> X~B(10, 1/6), X = number of rainy days</div>
+    <div class="step"><span class="step-num" style="background:#0d9488;">2</span> <strong>Use complement trick:</strong> P(X≥1) = 1 − P(X=0)</div>
+    <div class="step"><span class="step-num" style="background:#0d9488;">3</span> P(X=0) = C(10,0)·(1/6)⁰·(5/6)¹⁰ = 1·1·(5/6)¹⁰ = 0.1615</div>
+    <div class="step"><span class="step-num" style="background:#0d9488;">4</span> P(X≥1) = 1 − 0.1615 = <span class="ans">0.8385 ≈ 84%</span></div>
+  </div>
+  <div class="trick">
+    <strong>"At least 1" trick — always use complement:</strong><br>
+    P(X ≥ 1) = 1 − P(X = 0) &nbsp;|&nbsp; In R: <code>1 - dbinom(0, size=10, prob=1/6)</code>
+  </div>
+</div>
+
+<div class="card card-indigo">
+  <h3>Exercise 4 — X₁~B(4,0.2) vs X₂~B(4,0.8)</h3>
+
+  <h4>(a) Full pdf tables:</h4>
+  <table>
+    <thead><tr><th>k</th><th>C(4,k)</th><th>X₁~B(4,0.2)<br>p^k·(0.8)^(4-k)</th><th>X₂~B(4,0.8)<br>(0.8)^k·p^(4-k)</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>1</td><td>1·1·0.4096 = <strong>0.4096</strong></td><td>1·1·0.0016 = <strong>0.0016</strong></td></tr>
+      <tr><td>1</td><td>4</td><td>4·0.2·0.512 = <strong>0.4096</strong></td><td>4·0.8·0.008 = <strong>0.0256</strong></td></tr>
+      <tr><td>2</td><td>6</td><td>6·0.04·0.64 = <strong>0.1536</strong></td><td>6·0.64·0.04 = <strong>0.1536</strong></td></tr>
+      <tr><td>3</td><td>4</td><td>4·0.008·0.8 = <strong>0.0256</strong></td><td>4·0.512·0.2 = <strong>0.4096</strong></td></tr>
+      <tr><td>4</td><td>1</td><td>1·0.0016·1 = <strong>0.0016</strong></td><td>1·0.4096·1 = <strong>0.4096</strong></td></tr>
+    </tbody>
+  </table>
+  <div class="insight">
+    <strong>Mirror image pattern:</strong> X₂~B(4,0.8) is the reverse of X₁~B(4,0.2). This follows from symmetry: C(n,k) = C(n,n-k). High-p distribution concentrates at high values; low-p at low values.
+  </div>
+
+  <h4>(b) P(X &gt; 3) = P(X = 4):</h4>
+  <div class="two-col">
+    <div class="formula-box blue">P(X₁ &gt; 3) = f(4) = <strong>0.0016</strong><br><em>Very rare — rarely all 4 succeed at p=0.2</em></div>
+    <div class="formula-box green">P(X₂ &gt; 3) = f(4) = <strong>0.4096</strong><br><em>Very common — all 4 succeed 41% of the time at p=0.8</em></div>
+  </div>
+
+  <h4>(c) E, Var, SD:</h4>
+  <table>
+    <thead><tr><th></th><th>X₁~B(4,0.2)</th><th>X₂~B(4,0.8)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>E(X) = n·p</strong></td><td>4·0.2 = <strong>0.8</strong></td><td>4·0.8 = <strong>3.2</strong></td></tr>
+      <tr class="same-row"><td><strong>Var(X) = n·p·(1−p)</strong></td><td>4·0.2·0.8 = <strong>0.64</strong></td><td>4·0.8·0.2 = <strong>0.64</strong></td></tr>
+      <tr class="same-row"><td><strong>SD(X) = √Var</strong></td><td>√0.64 = <strong>0.8</strong></td><td>√0.64 = <strong>0.8</strong></td></tr>
+    </tbody>
+  </table>
+  <div class="highlight">
+    <strong>Why same variance?</strong> p·(1-p) = 0.2·0.8 = 0.8·0.2 = 0.16. The formula is symmetric around p=0.5, so B(n,p) and B(n,1-p) always have the same variance.
+  </div>
+</div>
+
+<!-- PART 6: R DISTRIBUTION FUNCTIONS -->
+<div class="section-banner banner-teal">
+  <h2>Part 6 — R Distribution Functions: d/p/q/r</h2>
+</div>
+
+<div class="card card-teal">
+  <h3>The 4-Prefix System — works for every distribution</h3>
+  <table class="prefix-table">
+    <thead><tr><th>Prefix</th><th>Full name</th><th>What it returns</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr class="d-row"><td><span class="prefix-badge d-badge">d</span></td><td><strong>density</strong></td><td>pdf: P(X = x)</td><td><code>dbinom(2, 4, 0.5)</code></td></tr>
+      <tr class="p-row"><td><span class="prefix-badge p-badge">p</span></td><td><strong>probability</strong></td><td>CDF: P(X ≤ x)</td><td><code>pbinom(2, 4, 0.5)</code></td></tr>
+      <tr class="q-row"><td><span class="prefix-badge q-badge">q</span></td><td><strong>quantile</strong></td><td>Inverse CDF: smallest x with P(X≤x) ≥ p</td><td><code>qbinom(0.9, 4, 0.5)</code></td></tr>
+      <tr class="r-row"><td><span class="prefix-badge r-badge">r</span></td><td><strong>random</strong></td><td>Generate n random samples</td><td><code>rbinom(100, 4, 0.5)</code></td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:12px;">Same pattern for every distribution: <code>dnorm/pnorm/qnorm/rnorm</code>, <code>dpois/ppois/qpois/rpois</code>, <code>dgeom/pgeom/qgeom/rgeom</code>, etc.</p>
+</div>
+
+<div class="card card-teal">
+  <h3>Binomial R Code</h3>
+  <div class="code-block">
+<span class="c">## pdf of B(3, 0.5)</span><br>
+pdf &lt;- <span class="fn">dbinom</span>(0:3, size=3, prob=0.5)<br>
+pdf    <span class="out">## → 0.125 0.375 0.375 0.125</span><br>
+<br>
+cdf &lt;- <span class="fn">pbinom</span>(0:3, size=3, prob=0.5)<br>
+cdf    <span class="out">## → 0.125 0.500 0.875 1.000</span><br>
+<br>
+<span class="fn">rbind</span>(0:3, pdf, cdf)  <span class="c">## neat table view</span><br>
+<br>
+<span class="c">## Exercise 4: B(4, 0.2) full pdf</span><br>
+<span class="fn">dbinom</span>(0:4, size=4, prob=0.2)<br>
+<span class="out">## → 0.4096 0.4096 0.1536 0.0256 0.0016</span><br>
+<br>
+<span class="c">## Exercise 3: P(X≥1) for rainy days</span><br>
+1 - <span class="fn">dbinom</span>(0, size=10, prob=1/6)  <span class="out">## → 0.8385</span><br>
+1 - <span class="fn">pbinom</span>(0, size=10, prob=1/6)  <span class="c">## same result</span><br>
+<br>
+<span class="c">## P(X>3) = P(X=4)</span><br>
+<span class="fn">dbinom</span>(4, 4, 0.2)              <span class="out">## → 0.0016</span><br>
+1 - <span class="fn">pbinom</span>(3, 4, 0.2)           <span class="out">## → 0.0016 (same)</span>
+  </div>
+</div>
+
+<div class="card card-green">
+  <h3>Discrete Uniform & Sampling in R</h3>
+  <div class="code-block">
+<span class="c">## Simulate fair die (10,000 rolls)</span><br>
+n &lt;- 10000<br>
+x &lt;- <span class="fn">sample</span>(1:6, n, replace=TRUE)  <span class="c">## replace=TRUE = with replacement = independent</span><br>
+<span class="fn">table</span>(x)                            <span class="c">## count each outcome</span><br>
+<span class="fn">barplot</span>(<span class="fn">table</span>(x))                  <span class="c">## use barplot, NOT pie chart!</span><br>
+<br>
+<span class="c">## Simulate fair coin (0=tails, 1=heads)</span><br>
+x &lt;- <span class="fn">sample</span>(0:1, 100, replace=TRUE)<br>
+<br>
+<span class="c">## Coin with labels H and T</span><br>
+x &lt;- <span class="fn">sample</span>(<span class="fn">c</span>(<span class="s">"H"</span>, <span class="s">"T"</span>), 100, replace=TRUE)<br>
+<span class="fn">table</span>(x)
+  </div>
+  <div class="highlight" style="margin-top:10px;">
+    <strong>Tip from class:</strong> Always use <code>barplot</code> for discrete distributions, not <code>pie()</code>. Bar heights are directly comparable; pie angles are hard to judge.
+  </div>
+</div>
+
+<!-- SUMMARY TABLE -->
+<div class="section-banner banner-blue">
+  <h2>Summary — Key Formulas for the Formulae Sheet</h2>
+</div>
+
+<div class="card card-blue">
+  <table class="t-left">
+    <thead><tr><th>Formula</th><th>Expression</th></tr></thead>
+    <tbody>
+      <tr><td>E(X)</td><td>Σₓ x·f(x)</td></tr>
+      <tr><td>E(X²)</td><td>Σₓ x²·f(x)</td></tr>
+      <tr><td>Var(X)</td><td>E(X²) − [E(X)]²</td></tr>
+      <tr><td>SD(X)</td><td>√Var(X)</td></tr>
+      <tr><td>E(a + bX)</td><td>a + b·E(X)</td></tr>
+      <tr><td>Var(a + bX)</td><td>b²·Var(X)</td></tr>
+      <tr><td>E(X₁+X₂) independent</td><td>E(X₁) + E(X₂)</td></tr>
+      <tr><td>Var(X₁+X₂) independent</td><td>Var(X₁) + Var(X₂)</td></tr>
+      <tr><td>Bernoulli B(1,p): f(0)/f(1)</td><td>(1−p) / p</td></tr>
+      <tr><td>Bernoulli B(1,p): E / Var</td><td>p &nbsp;/&nbsp; p(1−p)</td></tr>
+      <tr><td>Binomial B(n,p): f(k)</td><td>C(n,k)·pᵏ·(1−p)ⁿ⁻ᵏ</td></tr>
+      <tr><td>Binomial B(n,p): E / Var</td><td>n·p &nbsp;/&nbsp; n·p·(1−p)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- FRAUD/RISK -->
+<div class="section-banner banner-indigo">
+  <h2>Fraud/Risk Connections</h2>
+</div>
+
+<div class="card card-indigo">
+  <div class="two-col">
+    <div>
+      <h4>Binomial → fraud detection rate</h4>
+      <p>If p=0.01 (1% fraud rate) and you review n=100 transactions: X~B(100,0.01). E(X)=1 fraud expected. P(X=0) = 0.99¹⁰⁰ ≈ 36.6% chance you review 100 clean ones.</p>
+    </div>
+    <div>
+      <h4>E(loss) = linear transformation</h4>
+      <p>If X = fraud count and loss per fraud = $500: E(loss) = 500·E(X). Same formula as the car salesman earnings — fraud loss is a linear transformation of the fraud count RV.</p>
+    </div>
+  </div>
+  <div class="two-col" style="margin-top:12px;">
+    <div>
+      <h4>Variance → fraud rate volatility</h4>
+      <p>Var = n·p·(1-p) peaks at p=0.5. eBay seller fraud rates near 0.5 are most volatile — hardest to predict. Rates near 0 or 1 have low variance (predictable).</p>
+    </div>
+    <div>
+      <h4>Convolution → multi-channel fraud</h4>
+      <p>Daily fraud = channel_A + channel_B. If independent: E = sum of channel means, Var = sum of channel variances. This justifies adding fraud rates across segments when segments are independent.</p>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:28px; text-align:center; font-size:0.82em; color:#94a3b8;">
+  Mathematical Models — Week 7 &nbsp;|&nbsp; BHT Berlin, Master Data Science WS 2026/27 &nbsp;|&nbsp; Prof. Dr. Marlene Müller
+</div>
+
+</div>
+</body>
+</html>
