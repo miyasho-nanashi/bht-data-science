@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Statistical Computing Week 7 — Lists, *apply and Simulations</title>
+<style>
+  :root {
+    --navy: #1e3a5f; --blue: #2563eb; --teal: #0f766e;
+    --purple: #7c3aed; --amber: #b45309; --red: #dc2626;
+    --bg: #f0f4f8; --card: #ffffff; --border: #cbd5e1;
+    --text: #1e293b; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 1.5rem; }
+  .page-header { background: var(--navy); color: white; border-radius: 12px; padding: 1.5rem 2rem; margin-bottom: 1.5rem; }
+  .page-header h1 { font-size: 1.5rem; margin-bottom: 0.3rem; }
+  .page-header .meta { color: #94a3b8; font-size: 0.9rem; display: flex; gap: 2rem; flex-wrap: wrap; }
+  .page-header .meta span::before { content: "· "; }
+  .page-header .meta span:first-child::before { content: ""; }
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 1.2rem; overflow: hidden; }
+  .section-header { padding: 0.7rem 1.2rem; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: white; }
+  .section-body { padding: 1.2rem; }
+  .h-navy { background: var(--navy); } .h-blue { background: var(--blue); }
+  .h-teal { background: var(--teal); } .h-purple { background: var(--purple); }
+  .h-amber { background: var(--amber); } .h-red { background: var(--red); }
+  pre { background: var(--code-bg); color: var(--code-fg); border-radius: 8px; padding: 1rem 1.2rem; margin: 0.8rem 0; overflow-x: auto; font-family: 'SF Mono','Fira Code','Cascadia Code',monospace; font-size: 0.88rem; line-height: 1.6; }
+  code { font-family: 'SF Mono','Fira Code','Cascadia Code',monospace; background: #f1f5f9; color: var(--red); padding: 1px 5px; border-radius: 3px; font-size: 0.87em; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+  th { background: #f1f5f9; padding: 0.5rem 0.8rem; border: 1px solid #e2e8f0; text-align: left; font-weight: 600; }
+  td { padding: 0.45rem 0.8rem; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .callout { border-radius: 6px; padding: 0.7rem 1rem; margin: 0.8rem 0; font-size: 0.9rem; }
+  .callout-tip  { background: #f0fdf4; border-left: 4px solid #22c55e; }
+  .callout-warn { background: #fefce8; border-left: 4px solid #eab308; }
+  .callout-info { background: #eff6ff; border-left: 4px solid var(--blue); }
+  .callout-rule { background: #faf5ff; border-left: 4px solid var(--purple); }
+  h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--navy); }
+  h3 { font-size: 0.95rem; font-weight: 700; margin: 1rem 0 0.4rem; }
+  p { margin: 0.5rem 0; } ul, ol { margin: 0.5rem 0 0.5rem 1.4rem; } li { margin-bottom: 0.2rem; }
+  strong { font-weight: 700; }
+  .formula { background: #f8f0ff; border: 1px solid #d8b4fe; border-radius: 6px; padding: 0.6rem 1rem; font-family: 'SF Mono',monospace; font-size: 0.9rem; margin: 0.6rem 0; text-align: center; }
+  .answer { background: #f0fdf4; border: 2px solid #bbf7d0; border-radius: 8px; padding: 0.8rem 1.2rem; margin: 0.8rem 0; }
+  .answer .ans-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #16a34a; margin-bottom: 0.3rem; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .notice { background: #fef9c3; border: 1px solid #fde047; border-radius: 8px; padding: 0.7rem 1.2rem; margin-bottom: 1.2rem; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Statistical Computing — Week 7</h1>
+  <div class="meta">
+    <span>Prof. Dr. Ulrike Grömping</span>
+    <span>BHT Berlin WiSe 2026/27</span>
+    <span>2026-11-18</span>
+    <span>Ex08: Lists, *apply, and Simulations (CLT)</span>
+  </div>
+</div>
+
+<div class="notice">
+  <strong>No lecture this week</strong> — Hochschultag. Notes are based on Exercise 08 only.
+</div>
+
+<!-- PART 1: GENERIC VS ATOMIC -->
+<div class="section">
+  <div class="section-header h-navy">Part 1 — Generic vs Atomic Vectors</div>
+  <div class="section-body">
+    <div class="two-col">
+      <div>
+        <h3>Atomic vector</h3>
+        <p>All elements are the <strong>same type</strong>. R coerces if you mix types.</p>
+        <pre><code>c(1, 2, 3)        # numeric
+c("a", "b")       # character
+c(TRUE, FALSE)    # logical
+# Mixing forces coercion:
+c(1, "a")  # → "1" "a" (character)</code></pre>
+      </div>
+      <div>
+        <h3>Generic vector (list)</h3>
+        <p>Elements can be <strong>any type</strong> — even other lists or data frames.</p>
+        <pre><code>aList &lt;- list(
+  aCharacter = "a",
+  aNumber    = 1,
+  aFactor    = factor(c("a","b","c"),
+                 levels = c("c","a","b")),
+  aDataFrame = data.frame(
+    aCharacter = rep("a", 3),
+    aNumber    = rep(1, 3),
+    someNumers = 1:3
+  )
+)</code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PART 2: LIST SUBSETTING -->
+<div class="section">
+  <div class="section-header h-blue">Part 2 — List Subsetting: <code>[[]]</code>, <code>$</code>, <code>[]</code></div>
+  <div class="section-body">
+    <table>
+      <tr><th>Expression</th><th>Returns</th><th>Class</th></tr>
+      <tr><td><code>aList[[1]]</code></td><td>The character "a" itself</td><td><code>"character"</code></td></tr>
+      <tr><td><code>aList[["aNumber"]]</code></td><td>The numeric 1</td><td><code>"numeric"</code></td></tr>
+      <tr><td><code>aList$x</code></td><td>NULL (no element named x)</td><td><code>"NULL"</code></td></tr>
+      <tr><td><code>aList[4]</code></td><td>A list with one element</td><td><code>"list"</code></td></tr>
+      <tr><td><code>aList$aDataFrame</code></td><td>The data frame</td><td><code>"data.frame"</code></td></tr>
+      <tr><td><code>aList$aDataFrame$aCharacter[1]</code></td><td>First value "a"</td><td><code>"character"</code></td></tr>
+    </table>
+    <div class="callout callout-rule">
+      <strong>Golden rule:</strong> <code>[[</code> and <code>$</code> <em>extract</em> — you get the element itself. <code>[</code> <em>subsets</em> — you always get a list back.
+    </div>
+  </div>
+</div>
+
+<!-- PART 3: LM AS LIST -->
+<div class="section">
+  <div class="section-header h-teal">Part 3 — <code>lm</code> Objects Are Lists</div>
+  <div class="section-body">
+    <pre><code>?lm   # run the examples at the bottom → creates lm.D9
+
+class(lm.D9)    # "lm"
+is.list(lm.D9)  # TRUE — lm objects are built on lists
+names(lm.D9)    # coefficients, residuals, fitted.values, rank, ...
+
+# Three ways to extract residuals
+residuals &lt;- lm.D9$residuals
+residuals &lt;- lm.D9[["residuals"]]
+residuals &lt;- lm.D9[[5]]    # by position (check names() first)
+
+summary(residuals)
+# Min.   1st Qu.  Median   Mean   3rd Qu.   Max.
+# -1.0710 -0.4938  0.0685  0.0000  0.2462  1.3690</code></pre>
+
+    <h3>Interpreting coefficients with binary group coding</h3>
+    <p><code>group</code> = 0 for 'ctl', 1 for 'trt'. So:</p>
+    <div class="answer">
+      <div class="ans-label">coef(lm.D9)</div>
+      <p><strong>Intercept (5.032):</strong> Predicted weight when group = 0 → mean weight of the <strong>control group</strong></p>
+      <p><strong>grouptreat (0.371):</strong> Difference in means → treatment group mean = 5.032 + 0.371 = <strong>5.403</strong></p>
+      <p>The slope on a 0/1 binary variable always equals the <strong>difference in group means</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PART 4: APPLY MULTI-MARGIN -->
+<div class="section">
+  <div class="section-header h-purple">Part 4 — <code>apply</code> with Multi-Dimensional Arrays</div>
+  <div class="section-body">
+    <h3>Matrix exercises</h3>
+    <pre><code>m &lt;- matrix(c(6, 17, 625, 5, -Inf,
+              100, 101, 102, 103, 104,
+              5, 9, 35, 79, 1,
+              NA, 246, 247, 248, 249),
+            nrow = 5)
+
+# Row means and column sums
+apply(m, 1, mean)              # NA  93.25  252.25  108.75  -Inf
+apply(m, 2, sum)               # -Inf  510  129  NA
+
+# Ignore NAs
+apply(m, 1, mean, na.rm = TRUE)  # 37.00  93.25  252.25  108.75  -Inf
+apply(m, 2, sum,  na.rm = TRUE)  # -Inf  510  129  990
+
+# Sort columns ascending
+apply(m, 2, sort, na.last = TRUE)</code></pre>
+
+    <h3>Titanic — 4D array with multi-margin</h3>
+    <p><code>Titanic</code> is a 4D array: <strong>Class (4) × Sex (2) × Age (2) × Survived (2)</strong></p>
+    <pre><code># Keep Age and Survived dimensions, sum over Class and Sex
+apply(Titanic, MARGIN = c(3, 4), sum)
+#         No   Yes
+# Child   52    57
+# Adult  1438  654
+
+# Keep Sex and Survived, sum over Class and Age
+apply(Titanic, MARGIN = c(2, 4), sum)
+#         No   Yes
+# Male   1364  367
+# Female  126  344</code></pre>
+    <div class="callout callout-rule">
+      <code>MARGIN = c(3, 4)</code> means <strong>keep dimensions 3 and 4</strong>, sum over all others. Result is a 2D table.
+    </div>
+  </div>
+</div>
+
+<!-- PART 5: LAPPLY ON LISTS/DFS -->
+<div class="section">
+  <div class="section-header h-amber">Part 5 — <code>lapply</code> on Lists and Data Frames</div>
+  <div class="section-body">
+    <pre><code># Summary for each element of aList
+lapply(aList, summary)
+
+# Create poisList: 4 Poisson samples with λ ∈ {1, 2, 5, 10}
+set.seed(42)
+poisList &lt;- lapply(c(1, 2, 5, 10), rpois, n = 10)
+# rpois(n=10, lambda=1), rpois(n=10, lambda=2), ...
+
+# Mean and variance per element (expect ≈ λ for both — Poisson property)
+lapply(poisList, mean)   # ~1, ~2, ~5, ~10
+lapply(poisList, var)    # ~1, ~2, ~5, ~10
+
+# Extract 4th element using anonymous function
+lapply(poisList, function(x) x[4])</code></pre>
+
+    <h3>Data frame is a list</h3>
+    <pre><code>is.list(mtcars)   # TRUE — each column is a list element
+
+lapply(mtcars, range)   # list of c(min, max) per column
+sapply(mtcars, range)   # 2×11 matrix — min/max rows, columns = variables</code></pre>
+    <table>
+      <tr><th>Function</th><th>Returns</th><th>Key difference</th></tr>
+      <tr><td><code>lapply</code></td><td>Always a list</td><td>Use when results have different lengths/types</td></tr>
+      <tr><td><code>sapply</code></td><td>Simplified (vector or matrix)</td><td>Use when all results are same type and length</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- PART 6: MAPPLY -->
+<div class="section">
+  <div class="section-header h-teal">Part 6 — <code>mapply</code></div>
+  <div class="section-body">
+    <pre><code># rep("A", 6), rep("B", 5), ..., rep("F", 1)
+mapply(rep, LETTERS[1:6], 6:1, SIMPLIFY = FALSE)
+# $A: "A" "A" "A" "A" "A" "A"
+# $B: "B" "B" "B" "B" "B"
+# ...
+# $F: "F"</code></pre>
+    <div class="callout callout-info">
+      <code>SIMPLIFY = FALSE</code> forces list output. Here elements have different lengths so simplification is impossible anyway, but it's good practice to be explicit.
+    </div>
+  </div>
+</div>
+
+<!-- PART 7: CLT CONCEPT -->
+<div class="section">
+  <div class="section-header h-navy">Part 7 — Central Limit Theorem: Concept</div>
+  <div class="section-body">
+    <p>The CLT says: the sample mean X̄ of n i.i.d. draws approaches a Normal distribution as n → ∞, regardless of the original distribution's shape.</p>
+    <div class="formula">lim(n→∞) X̄ ~ N(µ, σ²/n)</div>
+    <h3>For Xi ~ Uniform(1, 9):</h3>
+    <div class="two-col">
+      <div>
+        <div class="formula">µ = (1 + 9) / 2 = 5</div>
+        <div class="formula">σ² = (9 − 1)² / 12 = 64/12 = 16/3 ≈ 5.333</div>
+      </div>
+      <div>
+        <table>
+          <tr><th>n</th><th>Var(X̄) = σ²/n</th><th>SD(X̄)</th></tr>
+          <tr><td>1</td><td>16/3 = 5.33</td><td>2.31</td></tr>
+          <tr><td>5</td><td>16/15 = 1.07</td><td>1.03</td></tr>
+          <tr><td>50</td><td>16/150 = 0.107</td><td>0.33</td></tr>
+          <tr><td>1000</td><td>16/3000 = 0.005</td><td>0.07</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="callout callout-tip">
+      <strong>Intuition:</strong> More samples → narrower spread of sample means around the true µ=5. The √N law is embedded here: SD(X̄) = σ/√n.
+    </div>
+  </div>
+</div>
+
+<!-- PART 8: SIMULATING CLT -->
+<div class="section">
+  <div class="section-header h-blue">Part 8 — Simulating and Plotting the CLT</div>
+  <div class="section-body">
+    <h3>Step-by-step (n=5, M=100)</h3>
+    <pre><code>set.seed(1)
+M &lt;- 100; n &lt;- 5
+
+# Draw M×n uniform values in a M×n matrix
+mat    &lt;- matrix(runif(M * n, min = 1, max = 9), nrow = M, ncol = n)
+# Each row = one sample of size n
+
+# Row means = M sample means
+xMeans &lt;- rowMeans(mat)
+
+# Histogram of sample means (density scale, not counts)
+hist(xMeans, freq = FALSE,
+     main = "Density: Mean of X (n = 5)",
+     xlab = "mean of X")</code></pre>
+
+    <pre><code># Overlay theoretical N(5, 16/(3*n)) density curve
+mu     &lt;- 5
+sigma2 &lt;- (9 - 1)^2 / 12   # = 16/3
+
+x &lt;- seq(min(xMeans), max(xMeans), length.out = 1000)
+lines(x, dnorm(x, mean = mu, sd = sqrt(sigma2 / n)), col = "red", lwd = 2)</code></pre>
+    <div class="callout callout-warn">
+      <strong>Must use <code>freq = FALSE</code></strong> in hist() so the y-axis shows density (not counts). Otherwise the histogram bars and the dnorm curve are on completely different scales and nothing lines up.
+    </div>
+  </div>
+</div>
+
+<!-- PART 9: CLTDENSITY FUNCTION -->
+<div class="section">
+  <div class="section-header h-teal">Part 9 — <code>cltDensity()</code> Function</div>
+  <div class="section-body">
+    <pre><code>cltDensity &lt;- function(n, M = 100) {
+  set.seed(1)
+  mu     &lt;- 5
+  sigma2 &lt;- (9 - 1)^2 / 12
+
+  mat    &lt;- matrix(runif(M * n, min = 1, max = 9), nrow = M, ncol = n)
+  xMeans &lt;- rowMeans(mat)
+
+  hist(xMeans,
+       freq = FALSE,
+       main = paste("Density: Mean of X (sample size n =", n, ")"),
+       xlab = "mean of X")
+
+  x &lt;- seq(min(xMeans), max(xMeans), length.out = 1000)
+  lines(x, dnorm(x, mean = mu, sd = sqrt(sigma2 / n)), col = "red", lwd = 2)
+}
+
+# Try different n values to watch CLT kick in
+cltDensity(n = 1)     # uniform shape, no bell
+cltDensity(n = 5)     # starting to look bell-shaped
+cltDensity(n = 50)    # very close to normal
+cltDensity(n = 1000)  # nearly perfect</code></pre>
+    <div class="callout callout-info">
+      <code>paste("text", n, "more")</code> concatenates strings with spaces. Result: <code>"Density: Mean of X (sample size n = 5)"</code>. Use <code>paste0()</code> for no spaces.
+    </div>
+  </div>
+</div>
+
+<!-- PART 10: CLTDISTRFUN FUNCTION -->
+<div class="section">
+  <div class="section-header h-purple">Part 10 — <code>cltDistrFun()</code>: Empirical vs Theoretical CDF</div>
+  <div class="section-body">
+    <pre><code>cltDistrFun &lt;- function(n, M = 100) {
+  set.seed(1)
+  mu     &lt;- 5
+  sigma2 &lt;- (9 - 1)^2 / 12
+
+  mat    &lt;- matrix(runif(M * n, min = 1, max = 9), nrow = M, ncol = n)
+  xMeans &lt;- rowMeans(mat)
+
+  # Empirical CDF (dots)
+  plot(ecdf(xMeans),
+       main = paste("Distribution: Mean of X (sample size n =", n, ")"),
+       xlab = "mean of X",
+       ylab = "Fn(x)")
+
+  # Theoretical CDF (smooth red curve)
+  x &lt;- seq(min(xMeans), max(xMeans), length.out = 1000)
+  lines(x, pnorm(x, mean = mu, sd = sqrt(sigma2 / n)), col = "red", lwd = 2)
+}
+
+cltDistrFun(n = 50)
+# At n=50 the empirical dots hug the theoretical red curve tightly</code></pre>
+    <table>
+      <tr><th>Function</th><th>What it does</th></tr>
+      <tr><td><code>ecdf(x)</code></td><td>Builds empirical CDF object; <code>plot(ecdf(x))</code> draws staircase dots</td></tr>
+      <tr><td><code>pnorm(x, mean, sd)</code></td><td>Theoretical normal CDF (cumulative probability ≤ x)</td></tr>
+      <tr><td><code>dnorm(x, mean, sd)</code></td><td>Theoretical normal density (height of bell curve at x)</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- KEY CONCEPTS SUMMARY -->
+<div class="section">
+  <div class="section-header h-navy">Key Concepts Summary</div>
+  <div class="section-body">
+    <table>
+      <tr><th>Concept</th><th>Code</th><th>Notes</th></tr>
+      <tr><td>Create list</td><td><code>list(a = 1, b = "x")</code></td><td>Elements can be any type</td></tr>
+      <tr><td>Extract element</td><td><code>L[[i]]</code> or <code>L$name</code></td><td>Returns the element itself</td></tr>
+      <tr><td>Subset to list</td><td><code>L[i]</code></td><td>Returns a 1-element list</td></tr>
+      <tr><td>lm as list</td><td><code>lm.D9$residuals</code></td><td>lm stores everything in a list</td></tr>
+      <tr><td>Binary x in lm</td><td><code>coef(lm.D9)</code></td><td>Slope = group mean difference; intercept = reference mean</td></tr>
+      <tr><td>apply multi-margin</td><td><code>apply(arr, c(2,4), sum)</code></td><td>Keeps dims 2&amp;4, sums over rest</td></tr>
+      <tr><td>lapply</td><td><code>lapply(L, FUN)</code></td><td>Always returns list</td></tr>
+      <tr><td>sapply</td><td><code>sapply(L, FUN)</code></td><td>Simplifies if possible</td></tr>
+      <tr><td>mapply</td><td><code>mapply(rep, LETTERS[1:6], 6:1)</code></td><td>Parallel multi-arg apply</td></tr>
+      <tr><td>CLT for Uniform(1,9)</td><td>X̄ ~ N(5, 16/(3n))</td><td>µ=5, σ²=16/3</td></tr>
+      <tr><td>Simulate sample means</td><td><code>rowMeans(matrix(runif(...), M, n))</code></td><td>M rows × n cols matrix</td></tr>
+      <tr><td>Histogram + density</td><td><code>hist(freq=FALSE)</code> + <code>lines(dnorm(...))</code></td><td>Must use freq=FALSE</td></tr>
+      <tr><td>CDF comparison</td><td><code>plot(ecdf(x))</code> + <code>lines(pnorm(...))</code></td><td>Empirical dots vs smooth curve</td></tr>
+    </table>
+  </div>
+</div>
+
+</body>
+</html>
