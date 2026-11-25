@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Statistical Computing Week 6 — Control Structures, Functions &amp; Matrices</title>
+<style>
+  :root {
+    --navy: #1e3a5f; --blue: #2563eb; --teal: #0f766e;
+    --purple: #7c3aed; --amber: #b45309; --red: #dc2626;
+    --bg: #f0f4f8; --card: #ffffff; --border: #cbd5e1;
+    --text: #1e293b; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 1.5rem; }
+  .page-header { background: var(--navy); color: white; border-radius: 12px; padding: 1.5rem 2rem; margin-bottom: 1.5rem; }
+  .page-header h1 { font-size: 1.5rem; margin-bottom: 0.3rem; }
+  .page-header .meta { color: #94a3b8; font-size: 0.9rem; display: flex; gap: 2rem; flex-wrap: wrap; }
+  .page-header .meta span::before { content: "· "; }
+  .page-header .meta span:first-child::before { content: ""; }
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 1.2rem; overflow: hidden; }
+  .section-header { padding: 0.7rem 1.2rem; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: white; }
+  .section-body { padding: 1.2rem; }
+  .h-navy { background: var(--navy); } .h-blue { background: var(--blue); }
+  .h-teal { background: var(--teal); } .h-purple { background: var(--purple); }
+  .h-amber { background: var(--amber); } .h-red { background: var(--red); }
+  pre { background: var(--code-bg); color: var(--code-fg); border-radius: 8px; padding: 1rem 1.2rem; margin: 0.8rem 0; overflow-x: auto; font-family: 'SF Mono','Fira Code','Cascadia Code',monospace; font-size: 0.88rem; line-height: 1.6; }
+  code { font-family: 'SF Mono','Fira Code','Cascadia Code',monospace; background: #f1f5f9; color: var(--red); padding: 1px 5px; border-radius: 3px; font-size: 0.87em; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+  th { background: #f1f5f9; padding: 0.5rem 0.8rem; border: 1px solid #e2e8f0; text-align: left; font-weight: 600; }
+  td { padding: 0.45rem 0.8rem; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .callout { border-radius: 6px; padding: 0.7rem 1rem; margin: 0.8rem 0; font-size: 0.9rem; }
+  .callout-tip  { background: #f0fdf4; border-left: 4px solid #22c55e; }
+  .callout-warn { background: #fefce8; border-left: 4px solid #eab308; }
+  .callout-info { background: #eff6ff; border-left: 4px solid var(--blue); }
+  .callout-rule { background: #faf5ff; border-left: 4px solid var(--purple); }
+  h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--navy); }
+  h3 { font-size: 0.95rem; font-weight: 700; margin: 1rem 0 0.4rem; }
+  p { margin: 0.5rem 0; } ul, ol { margin: 0.5rem 0 0.5rem 1.4rem; } li { margin-bottom: 0.2rem; }
+  strong { font-weight: 700; } hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+  .formula { background: #f8f0ff; border: 1px solid #d8b4fe; border-radius: 6px; padding: 0.6rem 1rem; font-family: 'SF Mono',monospace; font-size: 0.9rem; margin: 0.6rem 0; text-align: center; }
+  .answer { background: #f0fdf4; border: 2px solid #bbf7d0; border-radius: 8px; padding: 0.8rem 1.2rem; margin: 0.8rem 0; }
+  .answer .ans-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #16a34a; margin-bottom: 0.3rem; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .proof { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.8rem 1rem; font-family: 'SF Mono',monospace; font-size: 0.88rem; margin: 0.6rem 0; line-height: 1.8; }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 0.3rem 0; }
+  .checklist li::before { content: "☐ "; font-size: 1.1em; }
+  .tag { display: inline-block; background: #dbeafe; color: #1e40af; border-radius: 4px; padding: 1px 7px; font-size: 0.78rem; font-weight: 600; margin: 0 2px; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Statistical Computing — Week 6</h1>
+  <div class="meta">
+    <span>Prof. Dr. Ulrike Grömping</span>
+    <span>BHT Berlin WiSe 2026/27</span>
+    <span>2026-11-11</span>
+    <span>Ex07: Control Structures · Lecture: S3, Matrices, apply, Reading Data</span>
+  </div>
+</div>
+
+<!-- THE BIG IDEA -->
+<div class="section">
+  <div class="section-header h-navy">The Big Idea</div>
+  <div class="section-body">
+    <p>Week 6 is a programming-heavy week. You learn to write <strong>control structures</strong> (loops, functions with branching logic) and use R's <strong>matrix tools</strong>. These skills underlie every serious data-science pipeline — think of a while loop checking whether a fraud model's standard error is small enough before stopping, or <code>apply()</code> computing fraud rates across product categories.</p>
+    <div class="callout callout-tip">
+      <strong>Two sources of content this week:</strong> Exercise 07 (control structures: for/while loops, functions, the √N law) + Lecture Nov 11 (S3 methods, matrices, apply family, reading data).
+    </div>
+  </div>
+</div>
+
+<!-- PART 1: FOR LOOPS -->
+<div class="section">
+  <div class="section-header h-blue">Part 1 — <code>for</code> Loops (Ex07 §1.1)</div>
+  <div class="section-body">
+    <h3>Syntax</h3>
+    <pre><code>for (variable in sequence) {
+  # code that runs once per value
+}</code></pre>
+    <h3>Example — Geometric series Σ 0.5^i, i = 1 to 10</h3>
+    <pre><code>result &lt;- 0
+for (i in 1:10) {
+  result &lt;- result + 0.5^i
+}
+result   # 0.9990234</code></pre>
+    <table>
+      <tr><th>i</th><th>0.5^i</th><th>Running total</th></tr>
+      <tr><td>1</td><td>0.500000</td><td>0.500000</td></tr>
+      <tr><td>2</td><td>0.250000</td><td>0.750000</td></tr>
+      <tr><td>3</td><td>0.125000</td><td>0.875000</td></tr>
+      <tr><td>4</td><td>0.062500</td><td>0.937500</td></tr>
+      <tr><td>…</td><td>…</td><td>…</td></tr>
+      <tr><td>10</td><td>0.000977</td><td>0.9990234</td></tr>
+    </table>
+    <div class="callout callout-info">
+      True limit: Σ 0.5^i = 0.5 / (1 − 0.5) = <strong>1.0</strong>. We get 0.999 because we stop at i=10.
+    </div>
+    <h3>Wrapping in a function</h3>
+    <pre><code>geomSeries &lt;- function(q, n) {
+  result &lt;- 0
+  for (i in 1:n) {
+    result &lt;- result + q^i
+  }
+  return(result)
+}
+
+geomSeries(0.5, 10)   # 0.9990234
+geomSeries(0.5, 100)  # effectively 1</code></pre>
+  </div>
+</div>
+
+<!-- PART 2: WHILE LOOPS -->
+<div class="section">
+  <div class="section-header h-teal">Part 2 — <code>while</code> Loops (Ex07 §1.2)</div>
+  <div class="section-body">
+    <p>A <code>while</code> loop keeps running as long as a condition is TRUE. Use it when you don't know in advance how many iterations you need.</p>
+    <pre><code>while (condition) {
+  # code that runs while condition is TRUE
+}</code></pre>
+    <h3>Example — Run until change drops below 1e-6</h3>
+    <pre><code>S_prev &lt;- 0
+n      &lt;- 1
+S_curr &lt;- 0.5^1   # start with first term
+
+while (abs(S_curr - S_prev) &gt;= 1e-6) {
+  S_prev &lt;- S_curr
+  n      &lt;- n + 1
+  S_curr &lt;- S_curr + 0.5^n
+}
+S_curr   # 0.9999981
+n        # 20 — stopped at the 20th term</code></pre>
+    <div class="callout callout-rule">
+      <strong>Stopping rule:</strong> Each iteration adds 0.5^n. When the new term is smaller than 1e-6, we stop. 0.5^20 ≈ 9.5e-7 &lt; 1e-6, so we stop at n = 20.
+    </div>
+    <table>
+      <tr><th>Approach</th><th>Result</th><th>Terms used</th></tr>
+      <tr><td><code>for</code> (n=10)</td><td>0.9990234</td><td>10</td></tr>
+      <tr><td><code>while</code> (tol=1e-6)</td><td>0.9999981</td><td>20</td></tr>
+      <tr><td>True limit</td><td>1.0000000</td><td>∞</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- PART 3: FUNCTIONS WITH DEFAULTS + IF-ELSE -->
+<div class="section">
+  <div class="section-header h-purple">Part 3 — Functions with Defaults and <code>if</code>-<code>else</code> (Ex07 §1.3)</div>
+  <div class="section-body">
+    <p><strong>Default arguments</strong> let a function have optional parameters — the caller only needs to supply them if the defaults aren't right.</p>
+    <pre><code># n has a default of NULL — user doesn't have to supply it
+geomSeries &lt;- function(q, n = NULL, tol = 1e-6) {
+
+  if (!is.null(n)) {
+    # Fixed n: use for loop
+    result &lt;- 0
+    for (i in 1:n) {
+      result &lt;- result + q^i
+    }
+
+  } else {
+    # No n given: use while loop until convergence
+    S_prev &lt;- 0
+    n_iter &lt;- 1
+    result &lt;- q^1
+    while (abs(result - S_prev) &gt;= tol) {
+      S_prev &lt;- result
+      n_iter &lt;- n_iter + 1
+      result &lt;- result + q^n_iter
+    }
+  }
+
+  return(result)
+}
+
+geomSeries(0.5, n = 10)       # for-loop path  → 0.9990234
+geomSeries(0.5)               # while-loop path → 0.9999981
+geomSeries(0.5, tol = 1e-10)  # tighter tolerance</code></pre>
+
+    <div class="callout callout-info">
+      <strong><code>is.null(x)</code></strong> returns TRUE if x is NULL (not provided). <strong><code>!is.null(n)</code></strong> means "n <em>was</em> provided."
+    </div>
+
+    <h3>if-else syntax rules</h3>
+    <pre><code>if (condition) {
+  # run when TRUE
+} else {
+  # run when FALSE — else must be on SAME line as the closing }
+}</code></pre>
+    <div class="callout callout-warn">
+      <strong>Common error:</strong> If you put <code>else</code> on a new line, R thinks the <code>if</code> block is complete and errors on the stray <code>else</code>.
+    </div>
+  </div>
+</div>
+
+<!-- PART 4: MEANVARSDSE -->
+<div class="section">
+  <div class="section-header h-amber">Part 4 — The √N Law: <code>meanVarSdSe()</code> (Ex07 §2.1)</div>
+  <div class="section-body">
+    <p>The <strong>√N law</strong> (standard error law): the standard error of the sample mean shrinks as 1/√N.</p>
+    <div class="formula">se = sd / √N</div>
+    <p>Double N → se shrinks by 1/√2 ≈ 0.71. For precision to increase 10×, you need 100× more data.</p>
+    <div class="callout callout-tip">
+      <strong>Fraud/risk analogy:</strong> This is why A/B tests at eBay or AWS need large sample sizes — you're waiting for se to drop below a significance threshold. The √N law tells you exactly how many more accounts you need to review.
+    </div>
+    <h3>Writing the function</h3>
+    <pre><code>meanVarSdSe &lt;- function(x, ...) {
+  n  &lt;- sum(!is.na(x))       # count non-NA values
+  m  &lt;- mean(x, ...)         # pass ... through to mean
+  v  &lt;- var(x, ...)
+  s  &lt;- sd(x, ...)
+  se &lt;- s / sqrt(n)
+
+  c(mean = m, var = v, sd = s, se = se)   # named vector of 4 values
+}</code></pre>
+    <div class="two-col">
+      <div>
+        <div class="callout callout-info">
+          <strong><code>...</code> (dot-dot-dot):</strong> Passes extra arguments through. Lets you do <code>meanVarSdSe(x, na.rm = TRUE)</code> and have that reach <code>mean()</code> and <code>sd()</code> automatically.
+        </div>
+      </div>
+      <div>
+        <div class="callout callout-info">
+          <strong><code>sum(!is.na(x))</code>:</strong> <code>is.na(x)</code> is a logical vector. <code>!</code> flips it. <code>sum()</code> counts TRUEs. Result: number of non-NA values.
+        </div>
+      </div>
+    </div>
+    <h3>Test</h3>
+    <pre><code>x &lt;- c(1, 2, 3, 4, NA)
+meanVarSdSe(x)                     # n = 5 (NA still counted)
+meanVarSdSe(x, na.rm = TRUE)       # n = 4 (NA excluded from mean/sd)
+
+# Index by name
+result &lt;- meanVarSdSe(x, na.rm = TRUE)
+result["se"]    # access the se element</code></pre>
+  </div>
+</div>
+
+<!-- PART 5: CONVERGENCE LOOP -->
+<div class="section">
+  <div class="section-header h-teal">Part 5 — Convergence Loop (Ex07 §2.2)</div>
+  <div class="section-body">
+    <p>Simulate N = 2^20 ≈ 1 million values from Poisson(λ=100). True mean = 100, true sd ≈ 10. Find minimum N where se ≤ 0.05 by doubling N each step.</p>
+    <pre><code>set.seed(1)
+x &lt;- rpois(n = 2^20, lambda = 100)
+# Simulate a large dataset once — then take growing subsets
+
+N      &lt;- 2
+result &lt;- NULL
+
+while (TRUE) {
+  stats  &lt;- meanVarSdSe(x[1:N])
+  result &lt;- rbind(result, c(N = N, stats))
+
+  if (stats["se"] &lt;= 0.05) break   # stop when se small enough
+  N &lt;- N * 2                        # double N each step
+}</code></pre>
+    <div class="callout callout-rule">
+      <strong>How it works:</strong> <code>rbind(result, ...)</code> appends a new row to the result matrix each iteration. Each row records one (N, mean, var, sd, se) snapshot. <code>while (TRUE)</code> runs forever until the explicit <code>break</code>.
+    </div>
+    <p><strong>Expected behaviour:</strong> se ≈ 10/√N. We need N ≈ (10/0.05)² = 40,000. The loop stops around N = 32,768 or 65,536 (nearest powers of 2).</p>
+    <table>
+      <tr><th>N</th><th>se ≈ 10/√N</th></tr>
+      <tr><td>100</td><td>1.0</td></tr>
+      <tr><td>1,000</td><td>0.316</td></tr>
+      <tr><td>10,000</td><td>0.100</td></tr>
+      <tr><td>40,000</td><td>0.050 ✓</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- PART 6: CHECK SQRT N LAW -->
+<div class="section">
+  <div class="section-header h-blue">Part 6 — Checking the √N Law Empirically (Ex07 §2.3)</div>
+  <div class="section-body">
+    <pre><code># result is a matrix with columns: N, mean, var, sd, se
+N_vals  &lt;- result[, "N"]
+se_vals &lt;- result[, "se"]
+
+# Log-log scatter plot
+plot(N_vals, se_vals,
+     log  = "xy",         # both axes on log scale
+     xlab = "N",
+     ylab = "SE",
+     main = "√N law: SE vs N (log-log)")
+
+# Fit linear regression on log scale
+lm_check &lt;- lm(log(se_vals) ~ log(N_vals))
+coef(lm_check)   # slope should be ≈ -0.5
+abline(lm_check, col = "blue")</code></pre>
+    <div class="callout callout-rule">
+      <strong>Why log-log?</strong> The √N law is a power law: se = c · N<sup>−0.5</sup>. Taking logs: log(se) = log(c) − 0.5 · log(N). This is a straight line on a log-log plot with slope <strong>−0.5</strong>. The regression should confirm this.
+    </div>
+    <h3>Exercise 2.4 — What breaks with tighter tolerance?</h3>
+    <pre><code># Lower threshold to se ≤ 0.001
+# Need N ≥ (10/0.001)² = 100,000,000 — but x only has 2^20 ≈ 1,048,576 rows
+# The loop tries x[1:N] with N > length(x) → infinite loop!
+
+# Fix: add a guard
+if (N &gt; length(x)) {
+  warning("N exceeded dataset size — se target unreachable")
+  break
+}</code></pre>
+  </div>
+</div>
+
+<!-- PART 7: S3 METHODS -->
+<div class="section">
+  <div class="section-header h-purple">Part 7 — S3 Methods (Lecture Nov 11)</div>
+  <div class="section-body">
+    <p>R's most common object system is <strong>S3</strong>. A single function name (<code>print</code>, <code>summary</code>, <code>plot</code>) behaves differently depending on the <strong>class</strong> of the object you pass it.</p>
+    <pre><code>x &lt;- c(1, 2, 3)
+m &lt;- lm(y ~ x, data = data.frame(x = 1:5, y = c(2,4,3,6,5)))
+t &lt;- table(c("a","b","a","c","b","b"))
+
+class(x)    # "numeric"
+class(m)    # "lm"
+class(t)    # "table"
+
+summary(x)  # min/quartiles/max
+summary(m)  # regression output with p-values
+summary(t)  # frequency table</code></pre>
+    <h3>How dispatch works</h3>
+    <p>When you call <code>summary(obj)</code>, R:</p>
+    <ol>
+      <li>Looks at <code>class(obj)</code> → e.g. <code>"lm"</code></li>
+      <li>Searches for a function named <code>summary.lm</code></li>
+      <li>If found, calls that; if not, falls back to <code>summary.default</code></li>
+    </ol>
+    <pre><code>methods(summary)   # lists all summary.* methods R knows about
+methods(print)     # very long list</code></pre>
+    <div class="callout callout-info">
+      <strong>Writing your own S3 method:</strong>
+      <pre style="margin:0.5rem 0 0;"><code>make_risk_score &lt;- function(score, model) {
+  obj &lt;- list(score = score, model = model)
+  class(obj) &lt;- "RiskScore"
+  obj
+}
+
+print.RiskScore &lt;- function(x, ...) {
+  cat("Risk Score:", round(x$score, 3), "\n")
+  cat("Model:", x$model, "\n")
+}
+
+rs &lt;- make_risk_score(0.847, "gradient_boost")
+rs   # automatically calls print.RiskScore</code></pre>
+    </div>
+  </div>
+</div>
+
+<!-- PART 8: MATRICES AND ARRAYS -->
+<div class="section">
+  <div class="section-header h-teal">Part 8 — Matrices and Arrays (Lecture Nov 11)</div>
+  <div class="section-body">
+    <h3>Creating Matrices</h3>
+    <pre><code># matrix(data, nrow, ncol) — fills by COLUMN by default
+M &lt;- matrix(1:12, nrow = 3, ncol = 4)
+M
+#      [,1] [,2] [,3] [,4]
+# [1,]    1    4    7   10
+# [2,]    2    5    8   11
+# [3,]    3    6    9   12
+
+dim(M)    # c(3, 4)
+nrow(M)   # 3
+ncol(M)   # 4
+
+# Fill by row instead
+M2 &lt;- matrix(1:12, nrow = 3, byrow = TRUE)</code></pre>
+    <h3>Subsetting</h3>
+    <pre><code>M[1, ]        # row 1 → vector: 1 4 7 10
+M[, 2]        # col 2 → vector: 4 5 6
+M[2, 3]       # single element: 8
+M[1:2, 3:4]   # submatrix (rows 1-2, cols 3-4)</code></pre>
+    <h3>Arrays (3D and beyond)</h3>
+    <pre><code>A &lt;- array(1:24, dim = c(2, 3, 4))   # 2×3×4
+dim(A)        # c(2, 3, 4)
+A[1, 2, 3]   # element at [row=1, col=2, layer=3]</code></pre>
+  </div>
+</div>
+
+<!-- PART 9: DROP=FALSE -->
+<div class="section">
+  <div class="section-header h-amber">Part 9 — <code>drop = FALSE</code> — Preserving Dimensions (Lecture Nov 11)</div>
+  <div class="section-body">
+    <p><strong>The problem:</strong> When you extract a single row or column, R drops it to a 1D vector by default.</p>
+    <pre><code>M &lt;- matrix(1:12, nrow = 3, ncol = 4)
+
+M[1, ]         # → vector c(1, 4, 7, 10)
+class(M[1, ])  # "integer" — dimension DROPPED</code></pre>
+    <div class="answer">
+      <div class="ans-label">The fix</div>
+      <pre style="margin:0;"><code>M[1, , drop = FALSE]            # → 1×4 matrix (still a matrix)
+class(M[1, , drop = FALSE])     # "matrix" "array"</code></pre>
+    </div>
+    <div class="callout callout-rule">
+      <strong>When this matters:</strong> In functions that may receive a single-row result, always use <code>drop = FALSE</code> so the output stays a matrix. Functions like <code>apply()</code> and many ML tools expect a matrix, not a vector.
+    </div>
+    <pre><code># Safe pattern for functions that need matrix input
+apply(M[1:2, ], 1, sum)              # fine — 2×4 matrix
+apply(M[1, , drop = FALSE], 1, sum)  # fine — 1×4 matrix kept as matrix</code></pre>
+  </div>
+</div>
+
+<!-- PART 10: APPLY -->
+<div class="section">
+  <div class="section-header h-blue">Part 10 — <code>apply</code> Over Rows or Columns (Lecture Nov 11)</div>
+  <div class="section-body">
+    <pre><code>M &lt;- matrix(1:12, nrow = 3, ncol = 4)
+
+apply(M, 1, sum)    # margin=1 → ROW sums → c(22, 26, 30)
+apply(M, 2, sum)    # margin=2 → COL sums → c(6, 15, 24, 33)
+apply(M, 1, mean)   # row means
+apply(M, 2, sd)     # column standard deviations</code></pre>
+    <table>
+      <tr><th>margin</th><th>Direction</th><th>Memory trick</th></tr>
+      <tr><td>1</td><td>Applies FUN across columns (one row at a time)</td><td>"Do something FOR each row"</td></tr>
+      <tr><td>2</td><td>Applies FUN across rows (one column at a time)</td><td>"Do something FOR each column"</td></tr>
+    </table>
+    <div class="callout callout-tip">
+      <strong>Fraud use-case:</strong> <code>apply(fraud_matrix, 2, sum)</code> gives total fraud events per feature column. <code>apply(fraud_matrix, 1, sum)</code> gives the total flag count per account row.
+    </div>
+  </div>
+</div>
+
+<!-- PART 11: LAPPLY SAPPLY MAPPLY -->
+<div class="section">
+  <div class="section-header h-teal">Part 11 — <code>lapply</code>, <code>sapply</code>, <code>mapply</code> (Lecture Nov 11)</div>
+  <div class="section-body">
+    <h3><code>lapply</code> — always returns a list</h3>
+    <pre><code>L &lt;- list(a = 1:5, b = 10:20, c = c(1, 4, 9, 16))
+
+lapply(L, mean)
+# $a: 3
+# $b: 15
+# $c: 7.5   ← returns a LIST</code></pre>
+    <h3><code>sapply</code> — simplifies to vector/matrix</h3>
+    <pre><code>sapply(L, mean)
+#    a    b    c
+#  3.0 15.0  7.5   ← returns a named VECTOR
+
+sapply(L, length)
+#  a  b  c
+#  5 11  4</code></pre>
+    <h3><code>mapply</code> — element-wise over multiple vectors</h3>
+    <pre><code>mapply(function(x, y) x^y, x = 1:4, y = 4:1)
+# 1^4, 2^3, 3^2, 4^1 = 1, 8, 9, 4
+
+sellers &lt;- c("alice", "bob", "carol")
+scores  &lt;- c(0.8, 0.3, 0.9)
+mapply(function(s, r) paste(s, "risk:", r), sellers, scores)</code></pre>
+    <table>
+      <tr><th>Function</th><th>Input</th><th>Returns</th><th>Multiple args?</th></tr>
+      <tr><td><code>apply</code></td><td>matrix</td><td>vector/matrix</td><td>No</td></tr>
+      <tr><td><code>lapply</code></td><td>list/vector</td><td>list</td><td>No</td></tr>
+      <tr><td><code>sapply</code></td><td>list/vector</td><td>simplified</td><td>No</td></tr>
+      <tr><td><code>mapply</code></td><td>multiple vectors</td><td>simplified</td><td>Yes</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- PART 12: READING DATA -->
+<div class="section">
+  <div class="section-header h-purple">Part 12 — Reading Data into R (Lecture Nov 11)</div>
+  <div class="section-body">
+    <h3><code>read.csv()</code> — Comma-Separated Files</h3>
+    <pre><code>df &lt;- read.csv("data.csv")
+# with explicit options:
+df &lt;- read.csv("data.csv",
+               header           = TRUE,   # first row = column names
+               sep              = ",",    # separator
+               dec              = ".",    # decimal point
+               stringsAsFactors = FALSE)  # keep strings as character</code></pre>
+    <h3><code>read.table()</code> — General Delimited Files</h3>
+    <pre><code>df &lt;- read.table("data.txt", header = TRUE, sep = "\t")</code></pre>
+    <h3>Always check after reading</h3>
+    <pre><code>head(df)       # first 6 rows
+str(df)        # column names, types, sample values
+dim(df)        # rows × columns
+names(df)      # just the column names
+summary(df)    # min/max/mean per column — spot outliers</code></pre>
+    <table>
+      <tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+      <tr><td>All columns as one</td><td>Wrong separator</td><td><code>sep = ";"</code> or <code>sep = "\t"</code></td></tr>
+      <tr><td>Numbers read as character</td><td>Decimal comma</td><td><code>dec = ","</code></td></tr>
+      <tr><td>Factors instead of strings</td><td>Default R &lt; 4.0 behavior</td><td><code>stringsAsFactors = FALSE</code></td></tr>
+    </table>
+    <h3>Setting the working directory</h3>
+    <pre><code>getwd()           # check where R is looking
+setwd("/path/")   # change it</code></pre>
+  </div>
+</div>
+
+<!-- KEY CONCEPTS TABLE -->
+<div class="section">
+  <div class="section-header h-navy">Key Concepts Summary</div>
+  <div class="section-body">
+    <table>
+      <tr><th>Concept</th><th>Code</th><th>What it does</th></tr>
+      <tr><td>for loop</td><td><code>for (i in 1:n) { }</code></td><td>Iterate over known sequence</td></tr>
+      <tr><td>while loop</td><td><code>while (cond) { }</code></td><td>Iterate until condition fails</td></tr>
+      <tr><td>if-else</td><td><code>if (cond) { } else { }</code></td><td>Branch on condition</td></tr>
+      <tr><td>Default arg</td><td><code>f &lt;- function(x, n = NULL)</code></td><td>Optional parameter</td></tr>
+      <tr><td>Check null</td><td><code>!is.null(n)</code></td><td>Test if argument was supplied</td></tr>
+      <tr><td>Named vector</td><td><code>c(mean=m, sd=s)</code></td><td>Index by name: <code>result["sd"]</code></td></tr>
+      <tr><td>Pass-through</td><td><code>function(x, ...) mean(x, ...)</code></td><td>Forward extra args</td></tr>
+      <tr><td>SE formula</td><td><code>se = sd / sqrt(n)</code></td><td>Standard error of the mean</td></tr>
+      <tr><td>S3 dispatch</td><td><code>class(obj)</code> → <code>fn.class()</code></td><td>Polymorphic function calls</td></tr>
+      <tr><td>List methods</td><td><code>methods(summary)</code></td><td>See all S3 methods for a generic</td></tr>
+      <tr><td>Matrix creation</td><td><code>matrix(data, nrow, ncol)</code></td><td>2D array, fills by column default</td></tr>
+      <tr><td>Matrix subset</td><td><code>M[row, col]</code></td><td>Single element or submatrix</td></tr>
+      <tr><td>Preserve dim</td><td><code>M[1, , drop=FALSE]</code></td><td>Keep as 1×n matrix not vector</td></tr>
+      <tr><td>Row apply</td><td><code>apply(M, 1, FUN)</code></td><td>Apply FUN to each row</td></tr>
+      <tr><td>Col apply</td><td><code>apply(M, 2, FUN)</code></td><td>Apply FUN to each column</td></tr>
+      <tr><td>List → list</td><td><code>lapply(L, FUN)</code></td><td>Returns a list</td></tr>
+      <tr><td>List → vector</td><td><code>sapply(L, FUN)</code></td><td>Simplifies if possible</td></tr>
+      <tr><td>Multi-arg</td><td><code>mapply(FUN, x, y)</code></td><td>Parallel element-wise</td></tr>
+      <tr><td>Read CSV</td><td><code>read.csv("file.csv")</code></td><td>Load data frame from file</td></tr>
+      <tr><td>Check data</td><td><code>head(), str(), dim()</code></td><td>Sanity-check after loading</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- EXAM PREP CHECKLIST -->
+<div class="section">
+  <div class="section-header h-red">Exam Prep Checklist</div>
+  <div class="section-body">
+    <p>For the Dec 9 prerequisite and Feb 3 exam — things from this week to be comfortable with:</p>
+    <ul class="checklist">
+      <li>Write a <code>for</code> loop from scratch (accumulate a sum)</li>
+      <li>Write a <code>while</code> loop with a convergence condition</li>
+      <li>Write a function with default arguments and <code>if</code>-<code>else</code> branching</li>
+      <li>Use <code>is.null()</code> to check whether an optional argument was provided</li>
+      <li>Understand what <code>...</code> does in a function signature</li>
+      <li>Explain what <code>sum(!is.na(x))</code> computes</li>
+      <li>Create a matrix with <code>matrix()</code> and subset rows/columns</li>
+      <li>Explain what <code>drop = FALSE</code> does and when you need it</li>
+      <li>Distinguish <code>apply</code>, <code>lapply</code>, <code>sapply</code>, <code>mapply</code></li>
+      <li>Read a CSV and immediately check it with <code>head()</code>, <code>str()</code>, <code>dim()</code></li>
+      <li>Explain S3 dispatch: how does R know which <code>summary()</code> to call?</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>
