@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python for Data Science — Week 8: Web Scraping &amp; REST APIs</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #1a1a2e;
+    background: #f8f9fc;
+    padding: 0 0 60px 0;
+  }
+  header {
+    background: #3949AB;
+    color: white;
+    padding: 32px 40px 28px;
+  }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 6px; }
+  header .meta { font-size: 0.9rem; opacity: 0.85; }
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+  h2 {
+    font-size: 1.2rem;
+    color: #3949AB;
+    margin: 36px 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 2px solid #c5cae9;
+  }
+  h3 { font-size: 1rem; color: #283593; margin: 20px 0 6px; }
+  p { margin: 8px 0; }
+  pre {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    margin: 10px 0;
+  }
+  code {
+    font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', Menlo, monospace;
+  }
+  p code, li code, td code {
+    background: #e8eaf6;
+    color: #283593;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.88rem;
+  }
+  th {
+    background: #3949AB;
+    color: white;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  td { padding: 7px 12px; border-bottom: 1px solid #e0e4f0; }
+  tr:nth-child(even) td { background: #f0f2fb; }
+  .note {
+    background: #e8f5e9;
+    border-left: 4px solid #43a047;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+  .warn {
+    background: #fce4ec;
+    border-left: 4px solid #e53935;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+  .tip {
+    background: #e3f2fd;
+    border-left: 4px solid #1e88e5;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+  ul, ol { margin: 8px 0 8px 22px; }
+  li { margin: 3px 0; }
+  .quiz-section {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+  .quiz-section h2 { color: #e65100; border-bottom-color: #ffcc80; margin-top: 0; }
+  .q-block { margin: 16px 0; }
+  .q-block strong { color: #1a237e; }
+  details summary {
+    cursor: pointer;
+    color: #3949AB;
+    font-weight: 600;
+    margin-top: 4px;
+    user-select: none;
+  }
+  details[open] summary { color: #1b5e20; }
+  details .answer {
+    background: #e8f5e9;
+    border-left: 3px solid #43a047;
+    padding: 8px 12px;
+    margin-top: 6px;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Python for Data Science — Week 8</h1>
+    <div class="meta">
+      Topic: Getting Web Data — Web Scraping &amp; REST APIs &nbsp;|&nbsp;
+      Lecturer: Felix Biessmann &nbsp;|&nbsp;
+      Wednesday, November 26, 2026
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+<h2>1. Overview</h2>
+<p>Four ways to get data from the web:</p>
+<ol>
+  <li><strong>Large file collections</strong> — streaming with <code>glob</code> + <code>itertools</code></li>
+  <li><strong>Tabular data from web pages</strong> — <code>pd.read_html()</code> and direct CSV downloads</li>
+  <li><strong>HTML scraping</strong> — BeautifulSoup for unstructured pages</li>
+  <li><strong>REST APIs</strong> — <code>requests</code> for structured JSON endpoints</li>
+  <li><strong>Building your own API</strong> — Flask micro-framework</li>
+</ol>
+
+<h2>2. Reading Large File Collections</h2>
+<p>When data doesn't fit in memory, process it as a <strong>stream</strong> — handle one line at a time.</p>
+<pre><code>import glob
+import os
+import itertools
+
+# Find all CSV files in a folder
+files = glob.glob(os.path.join("data", "random_numbers", "*.csv"))
+
+# Chain all files into one iterator — nothing fully loaded yet
+lines = itertools.chain(*map(open, files))
+
+def process_line(line):
+    return [int(c) * 2 for c in line.split(",")]
+
+numbers = [process_line(l) for l in lines]</code></pre>
+
+<table>
+  <tr><th>Tool</th><th>Purpose</th></tr>
+  <tr><td><code>glob.glob(pattern)</code></td><td>Find all files matching a path pattern</td></tr>
+  <tr><td><code>itertools.chain(*iterables)</code></td><td>Combine multiple iterables into one stream</td></tr>
+  <tr><td><code>map(open, files)</code></td><td>Open each file lazily</td></tr>
+</table>
+<div class="tip"><strong>Fraud/risk:</strong> Processing a year's worth of transaction log CSVs that are 500GB total — you can't load them into pandas. Stream each file, compute running aggregates, write results.</div>
+
+<h2>3. Getting Tabular Data from the Web</h2>
+
+<h3>3.1 Downloading CSVs programmatically</h3>
+<pre><code>import pandas as pd
+import urllib
+import os
+
+base_url = "https://raw.githubusercontent.com/.../data/cleaned/{}/{}.csv"
+boroughs = ["mitte", "pankow", "neukoelln", ...]
+years = range(2012, 2019)
+
+all_names = []
+for borough in boroughs:
+    for year in years:
+        url = base_url.format(year, borough)
+        filename = os.path.join("data", "vornamen", f"{year}-{borough}.csv")
+        urllib.request.urlretrieve(url, filename)   # download the file
+        df = pd.read_csv(filename, sep=',')
+        df['borough'] = borough
+        df['year'] = year
+        all_names.append(df)
+
+all_names_df = pd.concat(all_names, sort=True)</code></pre>
+
+<h3>3.2 <code>pd.read_html()</code> — tables from Wikipedia</h3>
+<pre><code># Returns a LIST of DataFrames — one per &lt;table&gt; found on the page
+tables = pd.read_html("https://en.wikipedia.org/wiki/Berlin_population_statistics", header=0)
+
+df = tables[0][:11].set_index('Borough')   # first table
+
+# Combine multiple tables and plot
+overall = pd.concat(tables[2:5])
+overall.Year = overall.Year.str.extract(r'(\d{4})', expand=False)
+overall = overall.set_index("Year")
+overall.plot()</code></pre>
+<div class="note"><code>pd.read_html()</code> returns a <strong>list</strong> because a page may have multiple tables. Pick the right one with <code>tables[0]</code>, <code>tables[1]</code>, etc.</div>
+
+<h2>4. BeautifulSoup — HTML Scraping</h2>
+<p><code>pd.read_html()</code> only works for <code>&lt;table&gt;</code> tags. For arbitrary HTML, use <strong>BeautifulSoup</strong>.</p>
+
+<h3>4.1 The DOM Model</h3>
+<p>HTML is a tree (<strong>Document Object Model</strong>): <code>&lt;html&gt;</code> → <code>&lt;head&gt;</code> + <code>&lt;body&gt;</code> → <code>&lt;p&gt;</code>, <code>&lt;a&gt;</code>, <code>&lt;div&gt;</code> … BeautifulSoup lets you navigate and search this tree.</p>
+
+<h3>4.2 Parsing and extracting</h3>
+<pre><code>from bs4 import BeautifulSoup
+
+html = """
+&lt;html&gt;&lt;body&gt;
+  &lt;p&gt;A paragraph&lt;/p&gt;
+  &lt;p id="second_paragraph"&gt;
+    Another with a &lt;a href="https://example.com"&gt;link&lt;/a&gt;
+  &lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;"""
+
+soup = BeautifulSoup(html, 'html.parser')
+
+# All &lt;p&gt; tags
+paragraphs = soup.find_all('p')
+[p.get_text().strip() for p in paragraphs]
+# ['A paragraph', 'Another with a link']
+
+# All &lt;a&gt; links
+links = soup.find_all('a')
+links[0].get('href')     # 'https://example.com'
+
+# By id attribute
+[x.get_text().strip() for x in soup.find_all(id="second_paragraph")]</code></pre>
+
+<table>
+  <tr><th>Method</th><th>What it does</th></tr>
+  <tr><td><code>soup.find_all('p')</code></td><td>All <code>&lt;p&gt;</code> elements</td></tr>
+  <tr><td><code>soup.find_all('a')</code></td><td>All link elements</td></tr>
+  <tr><td><code>soup.find_all(id='foo')</code></td><td>Elements with <code>id="foo"</code></td></tr>
+  <tr><td><code>element.get_text()</code></td><td>Inner text content</td></tr>
+  <tr><td><code>element.get('href')</code></td><td>Value of an attribute</td></tr>
+</table>
+
+<h3>4.3 Downloading and parsing a real page</h3>
+<pre><code>import requests
+
+page = requests.get("https://de.wikipedia.org/wiki/Beuth_(Lokomotive)")
+soup = BeautifulSoup(page.content, 'html.parser')
+
+for p in soup.find_all('p'):
+    if 'christian peter wilhelm beuth' in p.get_text().lower() \
+       and 'borsig' in p.get_text().lower():
+        print(p.get_text())</code></pre>
+
+<h3>4.4 HTTP Status Codes</h3>
+<table>
+  <tr><th>Code</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td>2xx</td><td>Success</td><td>Request fulfilled</td></tr>
+  <tr><td>3xx</td><td>Redirect</td><td>Follow to new URL</td></tr>
+  <tr><td>4xx</td><td>Client error</td><td>404 = not found, 403 = forbidden</td></tr>
+  <tr><td>5xx</td><td>Server error</td><td>Server-side failure</td></tr>
+</table>
+<pre><code>if page.status_code == 200:
+    soup = BeautifulSoup(page.content, 'html.parser')</code></pre>
+
+<h2>5. Scrapy — Crawling Multiple Pages</h2>
+<p>BeautifulSoup handles <strong>one page</strong>. Scrapy <strong>crawls</strong> — follows links across many pages automatically with rate limiting, retries, and pipelines.</p>
+
+<h3>5.1 Workflow</h3>
+<ol>
+  <li>Right-click → <strong>Inspect</strong> in Chrome/Firefox to find CSS classes / XPaths</li>
+  <li>Define a data model (<code>Item</code>) with the fields to extract</li>
+  <li>Write a Spider class that follows links and parses pages</li>
+  <li>Run: <code>scrapy runspider spider.py -o output.csv -t csv -L WARN</code></li>
+</ol>
+
+<h3>5.2 Data model + spider structure</h3>
+<pre><code>from scrapy.item import Item, Field
+from scrapy.spiders import CrawlSpider, Rule
+
+class FlatItem(Item):
+    url = Field()
+    is24qa_flaeche = Field()     # area m²
+    is24qa_kaltmiete = Field()   # base rent
+
+class FlatSpider(CrawlSpider):
+    name = "flats"
+    start_urls = ["https://www.immobilienscout24.de/..."]
+    rules = (
+        Rule(LxmlLinkExtractor(restrict_xpaths=(".//*[@id='pager']//a")),
+             callback='parse_listings', follow=True),
+    )
+    def parse_details(self, response):
+        item = FlatItem()
+        item['url'] = response.url
+        for attr in attributes:
+            item[attr] = response.css(f'.{attr}::text').get()
+        yield item</code></pre>
+
+<h3>5.3 Cleaning and analysing scraped data</h3>
+<pre><code>flats_df = pd.read_csv('mietwohnungen.csv')
+
+# Clean messy string columns → float
+flats_df['is24qa_kaltmiete'] = (
+    flats_df['is24qa_kaltmiete']
+    .str.replace('[.€]', '', regex=True)
+    .str.replace(',', '.')
+    .astype(float)
+)
+flats_df['rent_per_qm'] = flats_df['is24qa_kaltmiete'] / flats_df['is24qa_flaeche']
+
+# Plot vs Mietspiegel benchmarks
+flats_df.rent_per_qm[flats_df.rent_per_qm &lt; 50].plot.hist()
+plt.plot([7.5, 7.5], [0, 2000], 'k:', label='50% Percentile Mietspiegel')
+plt.legend()</code></pre>
+
+<h2>6. Legal Aspects of Scraping</h2>
+<p>Short version: <strong>legal for non-commercial research if you don't circumvent technical barriers.</strong></p>
+<ul>
+  <li>Data protected by <strong>Database Producer Right</strong> (Datenbankherstellerrecht)</li>
+  <li>BGH ruling: downloading ≤10% of a database is generally legal</li>
+  <li>Non-commercial research: up to <strong>75%</strong> allowed (copyright science barrier)</li>
+  <li>Since 2018: <strong>TDM barrier</strong> explicitly permits automated downloading for research</li>
+  <li><strong>Do not distribute</strong> the downloaded data</li>
+</ul>
+<div class="warn">Even if a website's Terms of Service prohibit scraping, that alone does not make it illegal under German law — but circumventing technical barriers (CAPTCHAs, login walls) adds legal risk.</div>
+
+<h2>7. REST APIs</h2>
+<p><strong>REST (Representational State Transfer)</strong>: make HTTP requests to structured URLs, get back JSON.</p>
+
+<h3>7.1 Making requests</h3>
+<pre><code>import requests
+
+def get_air_quality(city, token):
+    url = f'http://api.waqi.info/feed/{city}/?token={token}'
+    r = requests.get(url)
+    if r.status_code == 200:
+        return r.json()['data']
+
+data = get_air_quality('berlin', token='YOUR_TOKEN')</code></pre>
+
+<table>
+  <tr><th>Attribute</th><th>What it gives you</th></tr>
+  <tr><td><code>r.status_code</code></td><td>HTTP status (200 = OK)</td></tr>
+  <tr><td><code>r.json()</code></td><td>Parse JSON body → Python dict/list</td></tr>
+  <tr><td><code>r.content</code></td><td>Raw bytes</td></tr>
+  <tr><td><code>r.text</code></td><td>Decoded string</td></tr>
+</table>
+<div class="tip"><strong>API vs scraping:</strong> APIs give you structured JSON — no HTML parsing needed. Always prefer an API when one exists.</div>
+
+<h2>8. Building a REST API with Flask</h2>
+<p><strong>Flask</strong> is a minimal Python web framework — expose your data or model as an API.</p>
+<pre><code># newsapi.py
+from flask import Flask, jsonify
+import json
+
+app = Flask(__name__)
+news = json.load(open('news.json'))
+
+@app.route('/newsapi/&lt;newspaper_id&gt;')
+def get_news_by_newspaper(newspaper_id):
+    return jsonify(news.get(newspaper_id, {}))
+
+if __name__ == "__main__":
+    app.run(host='0.0.0.0', port=5001)</code></pre>
+
+<p>Run: <code>python newsapi.py</code> — access at <code>http://localhost:5001/newsapi/zeit</code></p>
+
+<table>
+  <tr><th>Concept</th><th>Explanation</th></tr>
+  <tr><td><code>@app.route('/path')</code></td><td>Bind a URL to a function</td></tr>
+  <tr><td><code>&lt;newspaper_id&gt;</code></td><td>URL parameter, passed as function argument</td></tr>
+  <tr><td><code>jsonify(data)</code></td><td>Convert dict/list to JSON response</td></tr>
+  <tr><td><code>app.run(host, port)</code></td><td>Start the server</td></tr>
+</table>
+<div class="tip"><strong>Fraud/risk:</strong> At eBay, internal risk scores are exposed exactly like this — buyer-facing systems call <code>/risk/seller/&lt;id&gt;</code> and get back <code>{"score": 0.87, "tier": "high"}</code>.</div>
+
+<h2>9. When to Use What</h2>
+<table>
+  <tr><th>Situation</th><th>Tool</th></tr>
+  <tr><td>Data too large for memory</td><td><code>glob</code> + <code>itertools.chain</code> (streaming)</td></tr>
+  <tr><td>Data in a <code>&lt;table&gt;</code> on a webpage</td><td><code>pd.read_html(url)</code></td></tr>
+  <tr><td>Arbitrary HTML on one page</td><td><code>BeautifulSoup</code></td></tr>
+  <tr><td>Many pages with pagination</td><td><code>scrapy</code></td></tr>
+  <tr><td>Structured JSON from an API</td><td><code>requests</code></td></tr>
+  <tr><td>Expose your own model/data</td><td><code>Flask</code></td></tr>
+</table>
+
+<h2>10. Key Syntax Summary</h2>
+<table>
+  <tr><th>Task</th><th>Code</th></tr>
+  <tr><td>Find files by pattern</td><td><code>glob.glob("data/*.csv")</code></td></tr>
+  <tr><td>Stream multiple files</td><td><code>itertools.chain(*map(open, files))</code></td></tr>
+  <tr><td>Download file</td><td><code>urllib.request.urlretrieve(url, path)</code></td></tr>
+  <tr><td>Tables from URL</td><td><code>pd.read_html(url, header=0)</code></td></tr>
+  <tr><td>Parse HTML</td><td><code>BeautifulSoup(html, 'html.parser')</code></td></tr>
+  <tr><td>Find all tags</td><td><code>soup.find_all('p')</code></td></tr>
+  <tr><td>Find by id</td><td><code>soup.find_all(id='my-id')</code></td></tr>
+  <tr><td>Get text</td><td><code>element.get_text().strip()</code></td></tr>
+  <tr><td>Get attribute</td><td><code>element.get('href')</code></td></tr>
+  <tr><td>HTTP GET</td><td><code>requests.get(url)</code></td></tr>
+  <tr><td>Check status</td><td><code>r.status_code == 200</code></td></tr>
+  <tr><td>Parse JSON</td><td><code>r.json()</code></td></tr>
+  <tr><td>Flask route</td><td><code>@app.route('/api/&lt;param&gt;')</code></td></tr>
+  <tr><td>Flask JSON response</td><td><code>return jsonify(data)</code></td></tr>
+  <tr><td>Run scrapy spider</td><td><code>scrapy runspider spider.py -o out.csv -t csv</code></td></tr>
+</table>
+
+<!-- QUIZ SECTION -->
+<div class="quiz-section">
+  <h2>Review Quiz — Week 8: Web Scraping &amp; REST APIs</h2>
+
+  <div class="q-block">
+    <strong>Q1.</strong> You have 500 CSV files totalling 300GB. Why is <code>itertools.chain(*map(open, files))</code> better than loading them all into pandas?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer"><code>itertools.chain</code> creates a lazy iterator — one line at a time, never loading a whole file into memory. Loading 300GB into pandas would require 300GB+ of RAM and crash on most machines.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q2.</strong> <code>pd.read_html(url)</code> returns a list. Why a list, not a single DataFrame?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">A webpage can have multiple <code>&lt;table&gt;</code> elements. <code>read_html</code> returns one DataFrame per table found. You pick with <code>tables[0]</code>, <code>tables[1]</code>, etc.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q3.</strong> What is the difference between BeautifulSoup and scrapy?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">BeautifulSoup parses a <strong>single HTML page</strong> you've already downloaded. Scrapy is a full <strong>crawling framework</strong> — it follows links across many pages, handles pagination, retries, and rate limiting automatically.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q4.</strong> Write the two lines needed to make an HTTP GET request and parse its JSON response.
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer"><pre style="margin:0">r = requests.get(url)
+data = r.json()   # only call this after checking r.status_code == 200</pre></div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q5.</strong> Under German law, is scraping a commercial website's data for non-commercial academic research legal?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">Generally yes. The 2018 TDM barrier explicitly permits automated downloading for non-commercial research, and BGH case law allows ~10% of a database without infringement. You may not distribute the downloaded data, and you must not circumvent technical barriers.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q6.</strong> What does <code>@app.route('/api/&lt;city&gt;')</code> do in Flask?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">It registers a URL pattern. Any request to <code>/api/berlin</code> or <code>/api/paris</code> calls the decorated function, with the matched part (<code>'berlin'</code>) passed as the <code>city</code> argument.</div>
+    </details>
+  </div>
+
+</div>
+
+</div><!-- /container -->
+</body>
+</html>
