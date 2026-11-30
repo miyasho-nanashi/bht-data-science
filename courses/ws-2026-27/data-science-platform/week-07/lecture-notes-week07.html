@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSP Week 7 — Bayes Classification</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #1a1a2e;
+    background: #f8f9fb;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  .header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2d6a9f 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+  }
+  .header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .header .subtitle { opacity: 0.85; font-size: 0.95rem; }
+  .header .meta { margin-top: 0.6rem; font-size: 0.83rem; opacity: 0.7; }
+
+  section {
+    background: #fff;
+    border-radius: 10px;
+    padding: 1.8rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  section h2 {
+    font-size: 1.1rem;
+    color: #1e3a5f;
+    border-bottom: 2px solid #e8eef6;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.2rem;
+  }
+  section h3 { font-size: 0.98rem; color: #2d6a9f; margin: 1.2rem 0 0.5rem; font-weight: 600; }
+  section h4 { font-size: 0.9rem; color: #1e3a5f; margin: 0.9rem 0 0.3rem; font-weight: 600; }
+
+  p { margin: 0.5rem 0; color: #2c3e50; }
+  ul { padding-left: 1.4rem; margin: 0.4rem 0; }
+  li { margin: 0.3rem 0; color: #2c3e50; }
+
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+  th { background: #1e3a5f; color: white; padding: 0.55rem 0.8rem; text-align: left; }
+  td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #e8eef6; }
+  tr:nth-child(even) td { background: #f4f8fd; }
+  tr:last-child td { border-bottom: none; }
+
+  .formula-box {
+    background: #f0f4ff;
+    border-left: 4px solid #3b6fce;
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    font-family: 'Georgia', serif;
+    font-size: 1.05rem;
+    color: #1a2a5e;
+  }
+
+  .callout {
+    background: #fff8e1;
+    border-left: 4px solid #f39c12;
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.8rem 0;
+    font-size: 0.92rem;
+  }
+  .callout::before {
+    content: '💡 Insight';
+    display: block;
+    font-weight: 700;
+    color: #e67e22;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+  }
+
+  .fraud-callout {
+    background: #fce4ec;
+    border-left: 4px solid #c0392b;
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.8rem 0;
+    font-size: 0.92rem;
+  }
+  .fraud-callout::before {
+    content: '🔍 Fraud/Risk Connection';
+    display: block;
+    font-weight: 700;
+    color: #c0392b;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+  }
+
+  .warning-box {
+    background: #fdecea;
+    border-left: 4px solid #e74c3c;
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.8rem 0;
+    font-size: 0.92rem;
+  }
+  .warning-box::before {
+    content: '⚠️ Watch out';
+    display: block;
+    font-weight: 700;
+    color: #c0392b;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+  }
+
+  .setup-box {
+    background: #1a1a2e;
+    color: #e8f4f8;
+    border-radius: 8px;
+    padding: 1.1rem 1.3rem;
+    font-family: 'Menlo', 'Courier New', monospace;
+    font-size: 0.83rem;
+    line-height: 1.7;
+    margin: 0.8rem 0;
+  }
+
+  .result-box {
+    background: #e8f5e9;
+    border-left: 4px solid #27ae60;
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+  }
+  .result-box .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: #219a52; font-weight: 700; margin-bottom: 0.3rem; }
+  .result-box .value { font-size: 1.3rem; font-weight: 700; color: #1e3a5f; }
+  .result-box .detail { font-size: 0.85rem; color: #555; margin-top: 0.2rem; }
+
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0.8rem 0; }
+
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin: 0.8rem 0;
+  }
+  .vocab-card {
+    background: #f4f8fd;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    border-top: 3px solid #2d6a9f;
+  }
+  .vocab-card .term { font-weight: 700; color: #1e3a5f; font-size: 0.95rem; }
+  .vocab-card .sym { font-family: Georgia, serif; color: #3b6fce; font-size: 0.85rem; margin-top: 0.1rem; }
+  .vocab-card .def { color: #445; font-size: 0.85rem; margin-top: 0.3rem; }
+
+  .step-box {
+    background: #f9f9ff;
+    border: 1px solid #dde4f5;
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin: 0.6rem 0;
+  }
+  .step-num {
+    display: inline-block;
+    background: #1e3a5f;
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    text-align: center;
+    line-height: 24px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+  }
+
+  .golf-table th { background: #2d6a4f; }
+  .golf-table tr:last-child td { border-bottom: none; }
+
+  .calc-box {
+    background: #f8f4ff;
+    border-left: 4px solid #8e44ad;
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    font-family: 'Menlo', monospace;
+    font-size: 0.88rem;
+    line-height: 1.8;
+  }
+
+  .footer {
+    text-align: center;
+    color: #aaa;
+    font-size: 0.8rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e8eef6;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #2d6a9f;
+    color: white;
+    padding: 0.15rem 0.65rem;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .badge-green { background: #27ae60; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Week 7 — Bayes Classification</h1>
+    <div class="subtitle">Data Science Platform | Part VI: Tool — Probability</div>
+    <div class="meta">BHT Berlin &nbsp;|&nbsp; Nov 16, 2026 (Week 7) &nbsp;|&nbsp; Prof. Dr. P. Erdelt</div>
+  </div>
+
+  <!-- Section 1: Probability Basics -->
+  <section>
+    <h2>1. Probability Theory Foundations</h2>
+    <p>Bayes Classification is built on probability. These are the building blocks.</p>
+
+    <div class="vocab-grid">
+      <div class="vocab-card">
+        <div class="term">Outcome</div>
+        <div class="sym">ω (omega)</div>
+        <div class="def">A single result of one experiment — e.g. one coin flip: ω = Heads</div>
+      </div>
+      <div class="vocab-card">
+        <div class="term">Sample Space</div>
+        <div class="sym">Ω (Omega)</div>
+        <div class="def">Set of <em>all</em> possible outcomes — e.g. Ω = {Heads, Tails}</div>
+      </div>
+      <div class="vocab-card">
+        <div class="term">Random Variable</div>
+        <div class="sym">X: Ω → ℝ</div>
+        <div class="def">A function mapping outcomes to numbers — e.g. X(Heads) = 1, X(Tails) = 0</div>
+      </div>
+      <div class="vocab-card">
+        <div class="term">Event</div>
+        <div class="sym">A ⊆ Ω</div>
+        <div class="def">A subset of outcomes — e.g. "Temperature is Hot" groups all rows where Temp = Hot</div>
+      </div>
+      <div class="vocab-card">
+        <div class="term">Probability Measure</div>
+        <div class="sym">P(A) ∈ [0, 1]</div>
+        <div class="def">A number assigned to each event. P(Ω) = 1, P(∅) = 0</div>
+      </div>
+      <div class="vocab-card">
+        <div class="term">Expected Value</div>
+        <div class="sym">E[X]</div>
+        <div class="def">Weighted average: E[X] = Σ x · P(X = x). Fair die: E = 3.5</div>
+      </div>
+    </div>
+
+    <h3>Empirical Probability (from data)</h3>
+    <div class="formula-box">
+      P(A) ≈ count(A) / count(total)
+    </div>
+    <p>Example: 9 of 14 golf days ended in "Play = yes" → P(Play = yes) = 9/14 ≈ 0.643</p>
+    <p>This is how Naive Bayes "learns" — it just counts things in the training data.</p>
+
+    <h3>Independence</h3>
+    <p>Two variables X, Y are <strong>independent</strong> if knowing one tells you nothing about the other:</p>
+    <div class="formula-box">
+      P(X = x, Y = y) = P(X = x) · P(Y = y)
+    </div>
+    <div class="callout">
+      Independence is the core assumption of Naive Bayes — and it's usually wrong. That's why it's called "naive." But the classifier still works well in practice because correlated features tend to push in the same direction.
+    </div>
+  </section>
+
+  <!-- Section 2: Conditional Probability -->
+  <section>
+    <h2>2. Conditional Probability</h2>
+    <p>The probability of A <em>given that we know B already happened</em>:</p>
+    <div class="formula-box">
+      P(A | B) = P(A ∩ B) / P(B)
+    </div>
+
+    <p>Intuition: you're narrowing the sample space from all Ω down to just the outcomes in B, then measuring what fraction of those also have A.</p>
+
+    <div class="fraud-callout">
+      If you already know an account triggered an unusual login alert (B), the probability of that account also having a fraudulent transaction (A) is much higher than the baseline P(A). Conditional probability formalises this intuition.
+    </div>
+
+    <h3>Prior vs Posterior</h3>
+    <table>
+      <tr><th>Name</th><th>Notation</th><th>Meaning</th></tr>
+      <tr><td><strong>Prior</strong></td><td>P(C)</td><td>Probability of class C <em>before</em> seeing any features — from training counts</td></tr>
+      <tr><td><strong>Likelihood</strong></td><td>P(x | C)</td><td>Probability of observing feature value x, <em>given</em> class C</td></tr>
+      <tr><td><strong>Posterior</strong></td><td>P(C | x)</td><td>Probability of class C <em>after</em> seeing the feature evidence x</td></tr>
+    </table>
+    <p>Classification wants the <strong>posterior</strong>: what class is most likely given this row of features?</p>
+  </section>
+
+  <!-- Section 3: Bayes Theorem -->
+  <section>
+    <h2>3. Bayes Theorem</h2>
+    <div class="formula-box">
+      P(C | x) = P(x | C) · P(C) / P(x)
+    </div>
+
+    <p><strong>What it says:</strong> To get the posterior, multiply the prior by the likelihood, then normalise.</p>
+
+    <table>
+      <tr><th>Term</th><th>Role in classification</th></tr>
+      <tr><td>P(C)</td><td>Prior — base rate from training data ("how common is fraud overall?")</td></tr>
+      <tr><td>P(x | C)</td><td>Likelihood — "how likely is this pattern of features if it's fraud?"</td></tr>
+      <tr><td>P(x)</td><td>Evidence — same for all classes → we <strong>ignore it</strong> when comparing classes</td></tr>
+      <tr><td>P(C | x)</td><td>Posterior — what we actually want: "is this fraud, given these signals?"</td></tr>
+    </table>
+
+    <div class="callout">
+      Since we're comparing classes, P(x) cancels out. We just compare P(x|C)·P(C) across all classes and pick the largest. This is called <strong>MAP estimation</strong> (Maximum A Posteriori).
+    </div>
+  </section>
+
+  <!-- Section 4: Naive Bayes Classifier -->
+  <section>
+    <h2>4. Naive Bayes Classification</h2>
+
+    <h3>The classification rule</h3>
+    <p>For a new instance with features x = (x₁, x₂, ..., xₙ), predict the class with the highest score:</p>
+    <div class="formula-box">
+      ĉ = argmax<sub>C</sub> P(C) · P(x₁ | C) · P(x₂ | C) · ... · P(xₙ | C)
+    </div>
+    <p>This applies the <strong>Naive independence assumption</strong>: features are treated as independent given the class.</p>
+
+    <div class="fraud-callout">
+      Naive Bayes for mass-registration bot detection: score P(fraud | email_domain) × P(fraud | IP_country) × P(fraud | reg_speed) × P(fraud | device). None of these are truly independent — bots tend to cluster on cheap domains, VPNs, and fast registrations together — but Naive Bayes still works as a signal combiner because all signals push the same direction.
+    </div>
+
+    <h3>Training: how it learns from data</h3>
+    <div class="step-box">
+      <span class="step-num">1</span> <strong>Count class occurrences</strong> → prior P(C) = count(C) / total rows
+    </div>
+    <div class="step-box">
+      <span class="step-num">2</span> <strong>For each feature, count value occurrences within each class</strong> → likelihood P(x | C) = count(x in C) / count(C)
+    </div>
+    <div class="step-box">
+      <span class="step-num">3</span> <strong>Store the probability table</strong> — this is the "model"
+    </div>
+    <div class="step-box">
+      <span class="step-num">4</span> <strong>To classify a new row:</strong> look up each feature's probability in the table, multiply them together with the prior, pick the winning class
+    </div>
+  </section>
+
+  <!-- Section 5: Golf Dataset Worked Example -->
+  <section>
+    <h2>5. Worked Example: Golf Dataset (Exercise 6)</h2>
+    <p><strong>14 rows, 4 nominal features, binary class (Play = yes / no)</strong></p>
+
+    <table class="golf-table">
+      <tr><th>Outlook</th><th>Temperature</th><th>Humidity</th><th>Wind</th><th>Play</th></tr>
+      <tr><td>Sunny</td><td>Hot</td><td>High</td><td>Weak</td><td><strong>No</strong></td></tr>
+      <tr><td>Sunny</td><td>Hot</td><td>High</td><td>Strong</td><td><strong>No</strong></td></tr>
+      <tr><td>Overcast</td><td>Hot</td><td>High</td><td>Weak</td><td><strong>Yes</strong></td></tr>
+      <tr><td>Rain</td><td>Mild</td><td>High</td><td>Weak</td><td><strong>Yes</strong></td></tr>
+      <tr><td>Rain</td><td>Cool</td><td>Normal</td><td>Weak</td><td><strong>Yes</strong></td></tr>
+      <tr><td>Rain</td><td>Cool</td><td>Normal</td><td>Strong</td><td><strong>No</strong></td></tr>
+      <tr><td>Overcast</td><td>Cool</td><td>Normal</td><td>Strong</td><td><strong>Yes</strong></td></tr>
+      <tr><td>Sunny</td><td>Mild</td><td>High</td><td>Weak</td><td><strong>No</strong></td></tr>
+      <tr><td>Sunny</td><td>Cool</td><td>Normal</td><td>Weak</td><td><strong>Yes</strong></td></tr>
+      <tr><td>Rain</td><td>Mild</td><td>Normal</td><td>Weak</td><td><strong>Yes</strong></td></tr>
+      <tr><td>Sunny</td><td>Mild</td><td>Normal</td><td>Strong</td><td><strong>Yes</strong></td></tr>
+      <tr><td>Overcast</td><td>Mild</td><td>High</td><td>Strong</td><td><strong>Yes</strong></td></tr>
+      <tr><td>Overcast</td><td>Hot</td><td>Normal</td><td>Weak</td><td><strong>Yes</strong></td></tr>
+      <tr><td>Rain</td><td>Mild</td><td>High</td><td>Strong</td><td><strong>No</strong></td></tr>
+    </table>
+
+    <h3>Step 1: Prior probabilities</h3>
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="label">P(Play = yes)</div>
+        <div class="value">9/14 ≈ 0.643</div>
+        <div class="detail">9 "yes" days out of 14 total</div>
+      </div>
+      <div class="result-box" style="background:#fdecea; border-color:#e74c3c;">
+        <div class="label" style="color:#c0392b;">P(Play = no)</div>
+        <div class="value" style="color:#c0392b;">5/14 ≈ 0.357</div>
+        <div class="detail">5 "no" days out of 14 total</div>
+      </div>
+    </div>
+
+    <h3>Step 2: Likelihood table (Exercise 6c)</h3>
+
+    <h4>Outlook</h4>
+    <table>
+      <tr><th>Outlook</th><th>Count | Yes</th><th>P(· | yes)</th><th>Count | No</th><th>P(· | no)</th></tr>
+      <tr><td>Sunny</td><td>2</td><td>2/9 ≈ 0.222</td><td>3</td><td>3/5 = 0.600</td></tr>
+      <tr><td>Overcast</td><td>4</td><td>4/9 ≈ 0.444</td><td>0</td><td>0/5 = <strong>0 ⚠️</strong></td></tr>
+      <tr><td>Rain</td><td>3</td><td>3/9 ≈ 0.333</td><td>2</td><td>2/5 = 0.400</td></tr>
+    </table>
+
+    <h4>Temperature</h4>
+    <table>
+      <tr><th>Temperature</th><th>Count | Yes</th><th>P(· | yes)</th><th>Count | No</th><th>P(· | no)</th></tr>
+      <tr><td>Hot</td><td>2</td><td>2/9 ≈ 0.222</td><td>2</td><td>2/5 = 0.400</td></tr>
+      <tr><td>Mild</td><td>4</td><td>4/9 ≈ 0.444</td><td>2</td><td>2/5 = 0.400</td></tr>
+      <tr><td>Cool</td><td>3</td><td>3/9 ≈ 0.333</td><td>1</td><td>1/5 = 0.200</td></tr>
+    </table>
+
+    <h4>Humidity</h4>
+    <table>
+      <tr><th>Humidity</th><th>Count | Yes</th><th>P(· | yes)</th><th>Count | No</th><th>P(· | no)</th></tr>
+      <tr><td>High</td><td>3</td><td>3/9 ≈ 0.333</td><td>4</td><td>4/5 = 0.800</td></tr>
+      <tr><td>Normal</td><td>6</td><td>6/9 ≈ 0.667</td><td>1</td><td>1/5 = 0.200</td></tr>
+    </table>
+
+    <h4>Wind</h4>
+    <table>
+      <tr><th>Wind</th><th>Count | Yes</th><th>P(· | yes)</th><th>Count | No</th><th>P(· | no)</th></tr>
+      <tr><td>Weak</td><td>6</td><td>6/9 ≈ 0.667</td><td>2</td><td>2/5 = 0.400</td></tr>
+      <tr><td>Strong</td><td>3</td><td>3/9 ≈ 0.333</td><td>3</td><td>3/5 = 0.600</td></tr>
+    </table>
+
+    <h3>Step 3: Classify a new instance (Exercise 6f)</h3>
+    <p><strong>New day:</strong> Outlook = Sunny, Temperature = Hot, Humidity = Normal, Wind = Weak</p>
+
+    <div class="calc-box">
+      Score(yes) = P(yes) × P(Sunny|yes) × P(Hot|yes) × P(Normal|yes) × P(Weak|yes)
+               = (9/14) × (2/9) × (2/9) × (6/9) × (6/9)
+               = 0.643 × 0.222 × 0.222 × 0.667 × 0.667
+               = <strong>0.0141</strong>
+
+      Score(no)  = P(no)  × P(Sunny|no)  × P(Hot|no)  × P(Normal|no)  × P(Weak|no)
+               = (5/14) × (3/5)  × (2/5)  × (1/5)  × (2/5)
+               = 0.357 × 0.600 × 0.400 × 0.200 × 0.400
+               = <strong>0.0069</strong>
+    </div>
+
+    <div class="result-box">
+      <div class="label">Prediction</div>
+      <div class="value">Play = YES</div>
+      <div class="detail">Score(yes) = 0.0141 &gt; Score(no) = 0.0069 → go play golf!</div>
+    </div>
+  </section>
+
+  <!-- Section 6: Laplace Correction -->
+  <section>
+    <h2>6. Laplace Correction (Smoothing)</h2>
+
+    <div class="warning-box">
+      P(Overcast | no) = 0/5 = <strong>0</strong>. If a future row has Overcast weather, the entire score for class "no" becomes zero — one unseen combination wipes out all the other evidence. This is too extreme.
+    </div>
+
+    <p><strong>Fix:</strong> Add 1 to every count. Add k (number of unique values for that feature) to the denominator:</p>
+    <div class="formula-box">
+      P(x | C) = (count(x, C) + 1) / (count(C) + k)
+    </div>
+
+    <p><strong>Overcast | no</strong> after Laplace (3 unique Outlook values, 5 "no" examples):</p>
+    <div class="calc-box">
+      P(Overcast | no) = (0 + 1) / (5 + 3) = 1/8 = 0.125  (instead of 0)
+    </div>
+    <p>All other cells get the same treatment — slightly adjusted, but no longer zero.</p>
+
+    <div class="callout">
+      Laplace smoothing is the standard fix for zero-probability cells. RapidMiner's Naive Bayes operator applies it automatically. You'll see slightly different numbers in the Distribution Table compared to the raw counts — that's why.
+    </div>
+  </section>
+
+  <!-- Section 7: Gaussian NB -->
+  <section>
+    <h2>7. Gaussian Naive Bayes (Continuous Features)</h2>
+
+    <p>For numeric attributes, there's no frequency table. Instead, fit a <strong>Gaussian (normal) distribution</strong> per class:</p>
+    <div class="formula-box">
+      P(xᵢ | C) = (1 / √(2π·σ²)) · exp(−(xᵢ − μ)²/(2σ²))
+    </div>
+    <p>Where μ and σ² are estimated from the training data for class C.</p>
+
+    <table>
+      <tr><th>Parameter</th><th>What it captures</th></tr>
+      <tr><td>μ (mean)</td><td>Typical feature value for this class</td></tr>
+      <tr><td>σ² (variance)</td><td>How spread out the values are for this class</td></tr>
+    </table>
+
+    <div class="fraud-callout">
+      Account age (days since creation): fraud class might be μ = 15 days, σ = 8 days (freshly created accounts). Legitimate users might be μ = 400 days, σ = 200 days. A new account aged 10 days gets a high P(10 | fraud) and a very low P(10 | legit), contributing strongly to a fraud prediction.
+    </div>
+
+    <p>RapidMiner's Naive Bayes automatically detects nominal vs numeric attributes and applies the right model (frequency table vs Gaussian) for each one.</p>
+  </section>
+
+  <!-- Section 8: RapidMiner -->
+  <section>
+    <h2>8. Naive Bayes in RapidMiner (Exercise 6)</h2>
+
+    <p><strong>Operator:</strong> <code>Naive Bayes</code> — found under Classification → Probabilistic</p>
+
+    <table>
+      <tr><th>Output port</th><th>What it gives you</th></tr>
+      <tr><td>Model</td><td>Connect to Apply Model → produces predictions</td></tr>
+      <tr><td>Distribution Table</td><td>The learned probability table — verify your hand calculations here</td></tr>
+    </table>
+
+    <div class="setup-box">Exercise 6 process:
+  Retrieve Golf
+    → Naive Bayes ─── mod ─→ Apply Model → Performance
+                 └── dist ─→ Distribution Table (verify Step 2 above)
+
+  Also:
+    → Example Set (new instance: Sunny, Hot, Normal, Weak)
+         → Apply Model → check prediction matches your hand calc</div>
+
+    <div class="callout">
+      The Distribution Table shows the conditional probability P(x | C) for every attribute-value-class combination. The numbers include Laplace smoothing, so they'll differ slightly from your raw-count calculations in Step 2 — that's expected.
+    </div>
+  </section>
+
+  <!-- Key Formulas -->
+  <section>
+    <h2>Key Formulas — Exam Reference</h2>
+    <table>
+      <tr><th>Formula</th><th>What it's for</th></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">P(A | B) = P(A ∩ B) / P(B)</td><td>Conditional probability</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">P(C | x) = P(x | C) · P(C) / P(x)</td><td>Bayes Theorem (posterior from prior × likelihood)</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">ĉ = argmax<sub>C</sub> P(C) · ∏ P(xᵢ | C)</td><td>Naive Bayes MAP classification rule</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">P(x | C) = (count + 1) / (n + k)</td><td>Laplace smoothing</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">P(xᵢ | C) = Gaussian(μ<sub>C</sub>, σ<sub>C</sub>)</td><td>Continuous attributes</td></tr>
+    </table>
+  </section>
+
+  <!-- Exercise 6 Checklist -->
+  <section>
+    <h2>Exercise 6 — What to Do</h2>
+    <ul>
+      <li><strong>a)</strong> Load Golf dataset, restrict to nominal attributes only</li>
+      <li><strong>b)</strong> Inspect: 14 rows, 4 inputs (Outlook, Temperature, Humidity, Wind), 1 label (Play)</li>
+      <li><strong>c)</strong> Compute probability table by hand — priors + all 4 likelihood tables (use the tables in Section 5 above)</li>
+      <li><strong>d)</strong> Train Naive Bayes in RapidMiner (no split needed for this exercise — just train on all 14)</li>
+      <li><strong>e)</strong> Check Distribution Table → compare to your hand calculations</li>
+      <li><strong>f)</strong> Apply model by hand to new instance (Sunny, Hot, Normal, Weak) → verify prediction = Yes</li>
+      <li><strong>g)</strong> Apply model in RapidMiner to that instance → verify Result tab shows Play = Yes</li>
+    </ul>
+  </section>
+
+  <div class="footer">
+    Data Science Platform — Week 7 &nbsp;|&nbsp; BHT Berlin WS 2026/27 &nbsp;|&nbsp; Nov 16, 2026
+  </div>
+
+</div>
+</body>
+</html>

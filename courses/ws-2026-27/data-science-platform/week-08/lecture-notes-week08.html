@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSP Week 8 — Information Theory</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #1a1a2e;
+    background: #f8f9fb;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  .header {
+    background: linear-gradient(135deg, #1a3a2a 0%, #2d7a4f 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+  }
+  .header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .header .subtitle { opacity: 0.85; font-size: 0.95rem; }
+  .header .meta { margin-top: 0.6rem; font-size: 0.83rem; opacity: 0.7; }
+
+  section {
+    background: #fff;
+    border-radius: 10px;
+    padding: 1.8rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  section h2 {
+    font-size: 1.1rem;
+    color: #1a3a2a;
+    border-bottom: 2px solid #d4edda;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.2rem;
+  }
+  section h3 { font-size: 0.98rem; color: #2d7a4f; margin: 1.2rem 0 0.5rem; font-weight: 600; }
+  section h4 { font-size: 0.9rem; color: #1a3a2a; margin: 0.9rem 0 0.3rem; font-weight: 600; }
+
+  p { margin: 0.5rem 0; color: #2c3e50; }
+  ul { padding-left: 1.4rem; margin: 0.4rem 0; }
+  li { margin: 0.3rem 0; color: #2c3e50; }
+
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+  th { background: #1a3a2a; color: white; padding: 0.55rem 0.8rem; text-align: left; }
+  td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #e8eef6; }
+  tr:nth-child(even) td { background: #f4fdf6; }
+  tr:last-child td { border-bottom: none; }
+
+  .formula-box {
+    background: #f0f7ff;
+    border-left: 4px solid #2d7a9f;
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    font-family: 'Georgia', serif;
+    font-size: 1.05rem;
+    color: #1a2a5e;
+  }
+
+  .callout {
+    background: #fff8e1;
+    border-left: 4px solid #f39c12;
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.8rem 0;
+    font-size: 0.92rem;
+  }
+  .callout::before {
+    content: '💡 Insight';
+    display: block;
+    font-weight: 700;
+    color: #e67e22;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+  }
+
+  .fraud-callout {
+    background: #fce4ec;
+    border-left: 4px solid #c0392b;
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.8rem 0;
+    font-size: 0.92rem;
+  }
+  .fraud-callout::before {
+    content: '🔍 Fraud/Risk Connection';
+    display: block;
+    font-weight: 700;
+    color: #c0392b;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+  }
+
+  .setup-box {
+    background: #1a1a2e;
+    color: #e8f4f8;
+    border-radius: 8px;
+    padding: 1.1rem 1.3rem;
+    font-family: 'Menlo', 'Courier New', monospace;
+    font-size: 0.83rem;
+    line-height: 1.7;
+    margin: 0.8rem 0;
+  }
+
+  .calc-box {
+    background: #f8f4ff;
+    border-left: 4px solid #8e44ad;
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    font-family: 'Menlo', monospace;
+    font-size: 0.88rem;
+    line-height: 1.9;
+  }
+
+  .result-box {
+    background: #e8f5e9;
+    border-left: 4px solid #27ae60;
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+  }
+  .result-box .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: #219a52; font-weight: 700; margin-bottom: 0.3rem; }
+  .result-box .value { font-size: 1.2rem; font-weight: 700; color: #1a3a2a; }
+  .result-box .detail { font-size: 0.85rem; color: #555; margin-top: 0.2rem; }
+
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0.8rem 0; }
+
+  .entropy-visual {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin: 1rem 0;
+    padding: 1rem;
+    background: #f4fdf6;
+    border-radius: 8px;
+  }
+  .entropy-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+  .entropy-bar .bar {
+    width: 100%;
+    background: #2d7a4f;
+    border-radius: 4px 4px 0 0;
+    min-height: 4px;
+    margin-bottom: 0.4rem;
+    transition: height 0.3s;
+  }
+  .entropy-bar .bar-label { font-size: 0.78rem; color: #2c3e50; text-align: center; }
+  .entropy-bar .bar-value { font-size: 0.72rem; color: #2d7a4f; font-weight: 700; text-align: center; }
+
+  .step-box {
+    background: #f9f9ff;
+    border: 1px solid #dde4f5;
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin: 0.6rem 0;
+  }
+  .step-num {
+    display: inline-block;
+    background: #1a3a2a;
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    text-align: center;
+    line-height: 24px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+  }
+
+  .footer {
+    text-align: center;
+    color: #aaa;
+    font-size: 0.8rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e8eef6;
+  }
+
+  .highlight-row td { background: #d4edda !important; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Week 8 — Information Theory</h1>
+    <div class="subtitle">Data Science Platform | Part VII: Tool — Information Theory</div>
+    <div class="meta">BHT Berlin &nbsp;|&nbsp; Nov 23, 2026 (Week 8) &nbsp;|&nbsp; Prof. Dr. P. Erdelt</div>
+  </div>
+
+  <!-- Section 1: Motivation -->
+  <section>
+    <h2>1. Motivation: Measuring Feature Usefulness</h2>
+    <p><strong>Problem:</strong> You have many features. Which ones actually help predict the label?</p>
+    <p>Intuition isn't enough. We need a number that quantifies how much a feature <em>reduces uncertainty</em> about the class label.</p>
+
+    <div class="fraud-callout">
+      At eBay, ranking seller features by Information Gain reveals whether "account age" or "listing price ratio" is a stronger predictor of fraud. Features with near-zero IG are noise — they don't improve the model and can be dropped to reduce overfitting.
+    </div>
+
+    <p><strong>Core idea:</strong> Useful feature = reduces how uncertain you are about the label = high <strong>Information Gain</strong>.</p>
+  </section>
+
+  <!-- Section 2: Entropy -->
+  <section>
+    <h2>2. Entropy — Measuring Uncertainty</h2>
+    <p>Entropy measures how "uncertain" or "surprising" a random variable X is:</p>
+    <div class="formula-box">
+      H(X) = −Σ P(x) · log₂ P(x)
+    </div>
+    <p>Units: <strong>bits</strong> (log base 2). Entropy is always ≥ 0.</p>
+
+    <h3>Intuition</h3>
+    <table>
+      <tr><th>Situation</th><th>Entropy</th><th>Why</th></tr>
+      <tr><td>One outcome is certain (P = 1)</td><td>H = 0</td><td>No surprise — you always know what happens</td></tr>
+      <tr><td>Two equally likely outcomes</td><td>H = 1 bit</td><td>Fair coin — maximum 1-bit uncertainty</td></tr>
+      <tr><td>All outcomes equally likely</td><td>H = log₂(n)</td><td>Maximum uncertainty for n outcomes</td></tr>
+    </table>
+
+    <h3>Examples</h3>
+
+    <div class="step-box">
+      <strong>Fair coin</strong> (P(H) = P(T) = 1/2):
+      <div class="calc-box">H = −(1/2)·log₂(1/2) − (1/2)·log₂(1/2) = 1 bit</div>
+    </div>
+
+    <div class="step-box">
+      <strong>Biased coin</strong> (P(H) = 9/10, P(T) = 1/10):
+      <div class="calc-box">H = −(9/10)·log₂(9/10) − (1/10)·log₂(1/10) ≈ 0.469 bits
+      (less uncertainty — you mostly expect Heads)</div>
+    </div>
+
+    <div class="step-box">
+      <strong>Three equally likely labels</strong> {green, red, blue}, each P = 1/3:
+      <div class="calc-box">H = −3 × (1/3)·log₂(1/3) = log₂(3) ≈ 1.585 bits</div>
+    </div>
+
+    <div class="callout">
+      log₂(1/p) = −log₂(p) is the "surprise" of a single outcome with probability p. Rare events (small p) are more surprising. Entropy is the weighted average surprise across all outcomes.
+    </div>
+  </section>
+
+  <!-- Section 3: Joint and Conditional Entropy -->
+  <section>
+    <h2>3. Joint and Conditional Entropy</h2>
+
+    <h3>Joint Entropy H(X, Y)</h3>
+    <p>The entropy of two variables considered together:</p>
+    <div class="formula-box">
+      H(X, Y) = −ΣΣ P(x, y) · log₂ P(x, y)
+    </div>
+
+    <table>
+      <tr><th>Special case</th><th>Result</th></tr>
+      <tr><td>X and Y are independent</td><td>H(X, Y) = H(X) + H(Y)</td></tr>
+      <tr><td>Y is fully determined by X</td><td>H(X, Y) = H(X)</td></tr>
+    </table>
+
+    <h3>Conditional Entropy H(X | Y)</h3>
+    <p>How much uncertainty in X remains <em>after</em> knowing Y?</p>
+    <div class="formula-box">
+      H(X | Y) = Σ P(y) · H(X | Y = y)
+    </div>
+    <p>Equivalent formula using joint entropy:</p>
+    <div class="formula-box">
+      H(X | Y) = H(X, Y) − H(Y)
+    </div>
+
+    <div class="callout">
+      Conditional entropy is always ≤ H(X): knowing something can only reduce (or at worst keep equal) the uncertainty. It never increases it. This makes it a natural "residual uncertainty after feature Y."
+    </div>
+  </section>
+
+  <!-- Section 4: Information Gain -->
+  <section>
+    <h2>4. Mutual Information (Information Gain)</h2>
+    <div class="formula-box">
+      I(X; Y) = H(X) − H(X | Y)
+    </div>
+    <p>The <strong>reduction</strong> in uncertainty about X when you learn Y.</p>
+    <p>For feature selection with a label:</p>
+    <div class="formula-box">
+      I(A; Label) = H(Label) − H(Label | A)
+    </div>
+
+    <table>
+      <tr><th>IG value</th><th>Meaning</th></tr>
+      <tr><td>I = H(Label) (maximum)</td><td>Attribute A perfectly predicts the label — zero residual uncertainty</td></tr>
+      <tr><td>I = 0 (minimum)</td><td>Attribute A tells you nothing about the label — useless feature</td></tr>
+    </table>
+
+    <p>Alternative formula:</p>
+    <div class="formula-box">
+      I(X; Y) = H(X) + H(Y) − H(X, Y)
+    </div>
+
+    <div class="callout">
+      I(X; Y) = I(Y; X) — mutual information is symmetric. The information A tells you about Label is the same as the information Label tells you about A.
+    </div>
+  </section>
+
+  <!-- Section 5: Worked Example -->
+  <section>
+    <h2>5. Worked Example: Exercise 7</h2>
+    <p><strong>3 rows, 2 attributes (A1, A2), 1 label</strong></p>
+
+    <table>
+      <tr><th>A1</th><th>A2</th><th>Label</th></tr>
+      <tr><td>small</td><td>light</td><td>green</td></tr>
+      <tr><td>medium</td><td>heavy</td><td>red</td></tr>
+      <tr><td>big</td><td>heavy</td><td>blue</td></tr>
+    </table>
+
+    <h3>Step 1: H(Label)</h3>
+    <p>3 unique labels, each P = 1/3:</p>
+    <div class="calc-box">H(Label) = −3 × (1/3)·log₂(1/3) = log₂(3)</div>
+
+    <h3>Step 2: H(A1) and H(A2)</h3>
+
+    <div class="step-box">
+      <strong>H(A1):</strong> all 3 values are unique (small, medium, big) → each P = 1/3
+      <div class="calc-box">H(A1) = −3 × (1/3)·log₂(1/3) = log₂(3)</div>
+    </div>
+
+    <div class="step-box">
+      <strong>H(A2):</strong> light → 1 row (P = 1/3), heavy → 2 rows (P = 2/3)
+      <div class="calc-box">H(A2) = −(1/3)·log₂(1/3) − (2/3)·log₂(2/3)
+     = (1/3)·log₂(3) + (2/3)·(log₂(3) − 1)
+     = log₂(3) − 2/3</div>
+    </div>
+
+    <h3>Step 3: Joint Entropy</h3>
+
+    <div class="step-box">
+      <strong>H(A1, Label):</strong> Every (A1, Label) pair is unique — 3 combinations each P = 1/3
+      <div class="calc-box">H(A1, Label) = log₂(3)</div>
+    </div>
+
+    <div class="step-box">
+      <strong>H(A2, Label):</strong> Pairs: (light, green), (heavy, red), (heavy, blue) — all unique, each P = 1/3
+      <div class="calc-box">H(A2, Label) = log₂(3)</div>
+    </div>
+
+    <h3>Step 4: Conditional Entropy H(Label | A)</h3>
+
+    <div class="step-box">
+      <strong>H(Label | A1)</strong> = H(A1, Label) − H(A1) = log₂(3) − log₂(3) = <strong>0</strong>
+      <br><small style="color:#555;">A1 perfectly predicts the label — once you know A1, there's no remaining uncertainty.</small>
+    </div>
+
+    <div class="step-box">
+      <strong>H(Label | A2)</strong> = H(A2, Label) − H(A2) = log₂(3) − (log₂(3) − 2/3) = <strong>2/3</strong>
+      <br><small style="color:#555;">Verification: P(light)·H(Label|light) + P(heavy)·H(Label|heavy) = (1/3)·0 + (2/3)·1 = 2/3 ✓</small>
+
+      <div class="calc-box">H(Label | A2 = light) = 0        (only 1 label: green → certain)
+H(Label | A2 = heavy) = −2×(1/2)·log₂(1/2) = 1  (red or blue, 50/50)
+
+H(Label | A2) = (1/3)·0 + (2/3)·1 = 2/3</div>
+    </div>
+
+    <h3>Step 5: Information Gain</h3>
+
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="label">I(A1; Label)</div>
+        <div class="value">log₂(3) ≈ 1.585 bits</div>
+        <div class="detail">= H(Label) − 0 &nbsp;→&nbsp; perfect predictor</div>
+      </div>
+      <div class="result-box" style="background:#fff3e0; border-color:#e67e22;">
+        <div class="label" style="color:#c97a1e;">I(A2; Label)</div>
+        <div class="value" style="color:#b05a00;">log₂(3) − 2/3 ≈ 0.918 bits</div>
+        <div class="detail">= H(Label) − 2/3 &nbsp;→&nbsp; weaker predictor</div>
+      </div>
+    </div>
+
+    <div class="result-box" style="background:#d4edda; border-color:#27ae60;">
+      <div class="label">Answer to Exercise 7a</div>
+      <div class="value">A1 has higher Information Gain</div>
+      <div class="detail">log₂(3) > log₂(3) − 2/3 &nbsp;→&nbsp; A1 is a perfect predictor (each value maps to exactly one class)</div>
+    </div>
+
+    <h3>Full Summary Table</h3>
+    <table>
+      <tr><th>Quantity</th><th>A1</th><th>A2</th></tr>
+      <tr><td>H(·)</td><td>log₂(3)</td><td>log₂(3) − 2/3</td></tr>
+      <tr><td>H(·, Label)</td><td>log₂(3)</td><td>log₂(3)</td></tr>
+      <tr><td>H(Label | ·)</td><td>0</td><td>2/3</td></tr>
+      <tr class="highlight-row"><td><strong>I(·; Label)</strong></td><td><strong>log₂(3) ≈ 1.585 bits</strong></td><td><strong>log₂(3) − 2/3 ≈ 0.918 bits</strong></td></tr>
+    </table>
+  </section>
+
+  <!-- Section 6: RapidMiner -->
+  <section>
+    <h2>6. Information Gain in RapidMiner (Exercise 7b)</h2>
+
+    <p><strong>Operator:</strong> <code>Weight by Information Gain</code> — found under Feature Weighting.</p>
+    <p>Takes an ExampleSet with a label attribute and outputs a <strong>Weight Table</strong> ranking attributes by their IG with respect to the label.</p>
+
+    <div class="setup-box">Process:
+  Retrieve (3-row table: A1, A2, Label)
+    → Set Role (Label = "label")
+    → Weight by Information Gain
+         → Weight Table
+              A1: ~1.585
+              A2: ~0.918
+              (A1 ranked higher)</div>
+
+    <div class="callout">
+      Note: RapidMiner uses log₂ by default (bits). Some implementations use natural log (nats) — check the axis label if the numbers don't match. The ranking is always the same regardless of log base.
+    </div>
+  </section>
+
+  <!-- Key Formulas -->
+  <section>
+    <h2>Key Formulas — Exam Reference</h2>
+    <table>
+      <tr><th>Formula</th><th>What it's for</th></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">H(X) = −Σ P(x)·log₂P(x)</td><td>Entropy (uncertainty of X)</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">H(X, Y) = −ΣΣ P(x,y)·log₂P(x,y)</td><td>Joint entropy</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">H(X | Y) = H(X, Y) − H(Y)</td><td>Conditional entropy</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">I(X; Y) = H(X) − H(X | Y)</td><td>Information Gain (mutual information)</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">I(X; Y) = H(X) + H(Y) − H(X, Y)</td><td>Alternative IG formula</td></tr>
+    </table>
+  </section>
+
+  <!-- Exercise 7 checklist -->
+  <section>
+    <h2>Exercise 7 — What to Do</h2>
+    <ul>
+      <li><strong>a)</strong> Compute I(A1, Label) and I(A2, Label) by hand using the 3-row table — show all steps: H(A1), H(A2), H(Label), H(A1,Label), H(A2,Label), H(Label|A1), H(Label|A2), then IG. Use algebraic format: write log₂(3) not 1.585. <strong>Answer: A1 wins.</strong></li>
+      <li><strong>b)</strong> Load the table into RapidMiner (or use the provided data.csv) → run Weight by Information Gain → verify the Weight Table shows A1 ranked above A2.</li>
+    </ul>
+  </section>
+
+  <div class="footer">
+    Data Science Platform — Week 8 &nbsp;|&nbsp; BHT Berlin WS 2026/27 &nbsp;|&nbsp; Nov 23, 2026
+  </div>
+
+</div>
+</body>
+</html>
