@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASE Week 9 — OOP, UML, SOLID, Clean Code</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.65; color: #1a1a2e; background: #f8f9fb; }
+  .page { max-width: 900px; margin: 0 auto; padding: 32px 24px 60px; }
+
+  /* Header */
+  .header { background: #1a1a2e; color: white; padding: 28px 32px; border-radius: 10px; margin-bottom: 32px; }
+  .header h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.5px; }
+  .header .meta { font-size: 0.9rem; color: #a0aec0; margin-top: 6px; }
+  .header .meta span { margin-right: 20px; }
+
+  /* Key concepts box */
+  .concepts-box { background: #eef2ff; border-left: 4px solid #4f46e5; border-radius: 6px; padding: 18px 22px; margin-bottom: 32px; }
+  .concepts-box h2 { font-size: 1rem; font-weight: 700; color: #4f46e5; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .concepts-box ul { list-style: none; }
+  .concepts-box ul li { padding: 3px 0; padding-left: 18px; position: relative; color: #2d3748; }
+  .concepts-box ul li::before { content: "→"; position: absolute; left: 0; color: #4f46e5; font-weight: 600; }
+
+  /* Sections */
+  h2.section { font-size: 1.3rem; font-weight: 700; color: #1a1a2e; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin: 36px 0 18px; }
+  h3 { font-size: 1.05rem; font-weight: 700; color: #2d3748; margin: 22px 0 10px; }
+  h4 { font-size: 0.95rem; font-weight: 700; color: #4f46e5; margin: 16px 0 8px; }
+  p { margin-bottom: 12px; color: #2d3748; }
+
+  /* Code blocks */
+  pre { background: #1a1a2e; color: #e2e8f0; padding: 18px 20px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; line-height: 1.6; margin: 14px 0; }
+  code { font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace; }
+  p code, li code { background: #eef2ff; color: #4f46e5; padding: 2px 6px; border-radius: 4px; font-size: 0.85rem; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.88rem; }
+  th { background: #1a1a2e; color: white; padding: 10px 14px; text-align: left; }
+  td { padding: 9px 14px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) { background: #f8f9fb; }
+  tr:hover { background: #eef2ff; }
+
+  /* Lists */
+  ul, ol { padding-left: 24px; margin-bottom: 12px; }
+  li { margin-bottom: 5px; color: #2d3748; }
+
+  /* Callout boxes */
+  .callout { border-radius: 8px; padding: 16px 20px; margin: 18px 0; }
+  .callout.tip { background: #f0fdf4; border-left: 4px solid #22c55e; }
+  .callout.tip strong { color: #16a34a; }
+  .callout.warn { background: #fff7ed; border-left: 4px solid #f97316; }
+  .callout.warn strong { color: #c2410c; }
+  .callout.industry { background: #fdf4ff; border-left: 4px solid #a855f7; }
+  .callout.industry strong { color: #7e22ce; }
+
+  /* SOLID cards */
+  .solid-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+  .solid-card { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 18px; border-top: 4px solid #4f46e5; }
+  .solid-card h4 { color: #4f46e5; margin: 0 0 8px; font-size: 0.95rem; }
+  .solid-card .letter { font-size: 2rem; font-weight: 800; color: #e2e8f0; float: right; line-height: 1; margin-top: -4px; }
+  .solid-card p { font-size: 0.88rem; margin-bottom: 0; }
+
+  /* Schedule table */
+  .schedule tr.graded { background: #fff3e0; font-weight: 700; }
+  .schedule tr.graded td { color: #c2410c; }
+  .schedule tr.deadline { background: #f0fdf4; }
+
+  /* UML relationship table */
+  .uml-table th:first-child { width: 120px; }
+
+  /* Page dividers */
+  hr { border: none; border-top: 2px solid #e2e8f0; margin: 36px 0; }
+
+  /* Before/after */
+  .ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+  .ba-grid .label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #718096; margin-bottom: 4px; }
+  .ba-grid .bad .label { color: #e53e3e; }
+  .ba-grid .good .label { color: #38a169; }
+
+  @media print {
+    body { background: white; }
+    .page { padding: 20px; }
+    pre { page-break-inside: avoid; }
+    h2.section { page-break-before: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Advanced Software Engineering — Week 9</h1>
+    <div class="meta">
+      <span>01.12.2026</span>
+      <span>Prof. Dr. Selcan Ipek-Ugay</span>
+      <span>Part II begins</span>
+    </div>
+  </div>
+
+  <div class="concepts-box">
+    <h2>Key concepts this week</h2>
+    <ul>
+      <li>OOP: class vs. object, encapsulation, inheritance, polymorphism, modularization</li>
+      <li>UML: 7 diagram types; focus on Use Case, Class, and Sequence diagrams</li>
+      <li>Mermaid: diagram-as-code, renders in GitHub Markdown</li>
+      <li>SOLID: SRP, OCP, LSP, ISP, DIP — all applied to your OSM Berlin app</li>
+      <li>Clean Code: DRY, KISS, YAGNI; names, small functions, no magic numbers</li>
+    </ul>
+  </div>
+
+  <!-- PART II SCHEDULE -->
+  <h2 class="section">Part II Schedule</h2>
+  <table class="schedule">
+    <tr><th>Date</th><th>Topic</th><th>Project task</th></tr>
+    <tr><td>01.12.</td><td>OOP, UML, SOLID, Clean Code</td><td>Read and describe your app structure</td></tr>
+    <tr class="deadline"><td>08.12.</td><td>TDD + DDD; Event Storming exercise</td><td><strong>Domain model — due Sun 13.12. 23:55</strong></td></tr>
+    <tr><td>15.12.</td><td>Design Patterns; ungraded trial test</td><td>Apply patterns, improve design</td></tr>
+    <tr class="graded"><td>22.12.</td><td>GRADED MOODLE TEST (on site)</td><td>Covers all Part II topics so far</td></tr>
+    <tr><td>29.12.</td><td>No lecture — Christmas</td><td>—</td></tr>
+    <tr><td>05.01.</td><td>Quality Assurance</td><td>Tests, CI in repo</td></tr>
+    <tr><td>12.01.</td><td>No lecture</td><td>Finalize code, tests, documentation</td></tr>
+    <tr><td>19/26.01.</td><td>Project presentations (8:00–11:30)</td><td>Present and defend design</td></tr>
+  </table>
+  <div class="callout warn">
+    <strong>Grading reminder:</strong> Part I (Dr. Stein) = 50% | Part II = 25% Moodle test + 25% project presentation
+  </div>
+
+  <hr>
+
+  <!-- OOP -->
+  <h2 class="section">1. Object-Oriented Programming (OOP)</h2>
+  <p>OOP organises software as cooperating objects. Each object bundles <strong>data (attributes)</strong> and <strong>behaviour (methods)</strong>.</p>
+
+  <h3>Class vs. Object</h3>
+  <ul>
+    <li><strong>Class</strong> = blueprint / template</li>
+    <li><strong>Object</strong> = concrete instance created from that blueprint</li>
+  </ul>
+  <pre><code>class Car:
+    def __init__(self, brand: str, model: str, year: int):
+        self.brand = brand
+        self.model = model
+        self.year = year
+
+tesla = Car("Tesla", "Model 3", 2023)   # object 1
+bmw   = Car("BMW",   "X5",      2022)   # object 2</code></pre>
+  <div class="callout industry">
+    <strong>eBay example:</strong> <code>Seller</code> is the class. Each individual seller account on eBay is an object — it has the same attributes (<code>seller_id</code>, <code>registration_date</code>, <code>risk_score</code>) but different values.
+  </div>
+
+  <h3>Encapsulation</h3>
+  <p>Hide internal data with <code>__attribute</code> (double underscore = private). Access only via getter/setter methods.</p>
+  <pre><code>class Vehicle:
+    def __init__(self, brand: str, model: str):
+        self.__brand = brand   # private — callers can't set directly
+        self.__model = model
+
+    def get_brand(self) -> str:
+        return self.__brand
+
+    def set_brand(self, brand: str) -> None:
+        self.__brand = brand</code></pre>
+  <p><strong>Why it matters:</strong> at eBay, an <code>Account</code>'s <code>__risk_score</code> is private — only the scoring engine can update it. External code reads it via <code>get_risk_score()</code> but can't corrupt it.</p>
+
+  <h3>Inheritance ("is-a" relationship)</h3>
+  <p>Subclasses inherit from a parent. Use <code>super().__init__()</code> to call the parent constructor.</p>
+  <pre><code>class Car(Vehicle):   # Car is-a Vehicle
+    def __init__(self, brand: str, model: str, num_doors: int):
+        super().__init__(brand, model)   # get brand/model from parent
+        self.__num_doors = num_doors
+
+class Truck(Vehicle):   # Truck is-a Vehicle
+    def __init__(self, brand: str, model: str, cargo_capacity: float):
+        super().__init__(brand, model)
+        self.__cargo_capacity = cargo_capacity</code></pre>
+
+  <h3>Polymorphism (method overriding)</h3>
+  <p>Different classes implement the same method name differently. The caller doesn't need to know which class it has.</p>
+  <pre><code>class Vehicle:
+    def start_engine(self): return "Generic start"
+
+class Car(Vehicle):
+    def start_engine(self): return "Car engine purrs quietly"
+
+class Truck(Vehicle):
+    def start_engine(self): return "Truck engine rumbles loudly"
+
+vehicles = [Car(), Truck()]
+for v in vehicles:
+    print(v.start_engine())   # calls each class's own version</code></pre>
+  <div class="callout tip">
+    <strong>In your OSM app:</strong> <code>Count</code>, <code>PerKm2</code>, and <code>PerTenThousandResidents</code> all implement <code>value(area)</code> differently. The map code just calls <code>ind.value(area)</code> without caring which one — that's polymorphism.
+  </div>
+
+  <h3>OOP in your OSM app: from reality to classes</h3>
+  <table>
+    <tr><th>In reality</th><th>Class</th><th>Attributes</th><th>Behaviour</th></tr>
+    <tr><td>A point on the map</td><td><code>PointOfInterest</code></td><td>osm_id, name, lat, lon</td><td>(immutable data)</td></tr>
+    <tr><td>A district or PLZ area</td><td><code>Area</code></td><td>key, residents, area_km2</td><td>add(poi), count</td></tr>
+    <tr><td>A way to measure</td><td><code>Indicator</code> (abstract)</td><td>—</td><td>value(area)</td></tr>
+    <tr><td>Count / per km² / per 10k</td><td><code>Count</code>, <code>PerKm2</code>, <code>PerTenThousandResidents</code></td><td>e.g. MIN_RESIDENTS</td><td>value(area) each their own way</td></tr>
+  </table>
+  <div class="callout warn">
+    <strong>Question for your project:</strong> Where does your app already use objects like these? Where does it still use plain functions, DataFrames, and global variables?
+  </div>
+
+  <hr>
+
+  <!-- UML -->
+  <h2 class="section">2. Modelling with UML</h2>
+  <p>UML = Unified Modeling Language. Standard visual language for software systems (created 1990s, current version 2.5.1).</p>
+
+  <h3>Two families</h3>
+  <ul>
+    <li><strong>Behaviour diagrams</strong> (dynamic — what happens): Use Case, Activity, State, Sequence</li>
+    <li><strong>Structure diagrams</strong> (static — what exists): Class, Component, Deployment, Object</li>
+  </ul>
+
+  <h3>Which diagram for which question?</h3>
+  <table>
+    <tr><th>Diagram</th><th>Question it answers</th><th>OSM project example</th></tr>
+    <tr><td><strong>Use Case</strong></td><td>Who uses the system and for what?</td><td>Analyst selects source, views map</td></tr>
+    <tr><td><strong>Class</strong></td><td>Which things exist and how are they related?</td><td>Area, PointOfInterest, Indicator</td></tr>
+    <tr><td><strong>Sequence</strong></td><td>Who talks to whom, in which order?</td><td>From indicator selection to map display</td></tr>
+    <tr><td>Activity</td><td>Which steps does a process have?</td><td>Download → clean → aggregate OSM data</td></tr>
+    <tr><td>State</td><td>Which states does an object have?</td><td>App: loading / ready / error</td></tr>
+    <tr><td>Component/Deployment</td><td>How is it split and where does it run?</td><td>Streamlit app + data folder + cloud</td></tr>
+  </table>
+
+  <h3>Use Case diagram</h3>
+  <p>Actors: <strong>Analyst</strong> (human user), <strong>OSM/Overpass</strong> (external system). Use cases are ovals inside the system boundary rectangle.</p>
+  <div class="callout tip">
+    <strong>Key symbols:</strong> oval = use case | stick figure = actor | rectangle = system boundary | lines connect actors to their use cases
+  </div>
+
+  <h3>Class diagram: from Python to UML</h3>
+  <p>Three compartments: <strong>Name</strong> / <strong>Attributes</strong> / <strong>Operations (methods)</strong></p>
+  <p>Visibility: <code>+</code> public, <code>−</code> private, <code>#</code> protected. Abstract class: name in italics or <code>«abstract»</code>.</p>
+
+  <table class="uml-table">
+    <tr><th>Relationship</th><th>UML notation</th><th>Meaning</th><th>OSM example</th></tr>
+    <tr><td>Association</td><td>solid line</td><td>knows / uses</td><td>Area ↔ PointOfInterest</td></tr>
+    <tr><td>Aggregation</td><td>hollow diamond</td><td>whole-part, parts survive</td><td>Report holds Areas</td></tr>
+    <tr><td>Composition</td><td>filled diamond</td><td>whole-part, parts die with whole</td><td>Area contains its points</td></tr>
+    <tr><td>Inheritance</td><td>hollow triangle</td><td>is-a</td><td><code>class Count(Indicator)</code></td></tr>
+    <tr><td>Realization</td><td>dashed + hollow triangle</td><td>implements interface</td><td><code>FakeClient → LLMClient</code></td></tr>
+    <tr><td>Dependency</td><td>dashed arrow</td><td>uses temporarily</td><td><code>Indicator.value(area)</code></td></tr>
+  </table>
+
+  <h3>Sequence diagram: from selection to map</h3>
+  <p>Solid arrows = calls, dashed arrows = returns. Participants (lifelines) across the top.</p>
+  <pre><code>User  →  Streamlit UI  →  DataSource  →  Indicator  →  MapBuilder
+ │            │                │               │               │
+ │ select source+indicator     │               │               │
+ │─────────────▶              │               │               │
+ │            │  load(source) │               │               │
+ │            │───────────────▶               │               │
+ │            │◀ ─ ─ ─ ─ areas─ ─ ─ ─ ─ ─ ─  │               │
+ │            │  value(area)  for each area ──▶               │
+ │            │◀ ─ ─ ─ ─ ─ ─ ─ values ─ ─ ─ ─               │
+ │            │  build_map(areas, values) ─────────────────── ▶
+ │            │◀ ─ ─ ─ ─ ─ ─ ─ map ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ │
+ │  show map  │               │               │               │
+ │◀───────────│               │               │               │</code></pre>
+
+  <h3>Mermaid: diagram as code</h3>
+  <pre><code>```mermaid
+classDiagram
+    class Area {
+        +str key
+        +int residents
+        +add(poi)
+        +count() int
+    }
+    class PointOfInterest {
+        +int osm_id
+        +str name
+    }
+    Area "1" *-- "*" PointOfInterest : contains
+    Indicator &lt;|-- Count
+    Indicator &lt;|-- PerKm2
+    Indicator ..&gt; Area : uses
+```</code></pre>
+  <div class="callout tip">
+    <strong>Tip:</strong> GitHub renders Mermaid blocks in Markdown files automatically. Use it in your README or docs for living diagrams. GenAI can generate a first draft — always check for invented classes or wrong arrow directions.
+  </div>
+
+  <hr>
+
+  <!-- SOLID -->
+  <h2 class="section">3. SOLID Principles</h2>
+  <p>Five principles for maintainable OOP design.</p>
+
+  <div class="solid-grid">
+    <div class="solid-card">
+      <span class="letter">S</span>
+      <h4>Single Responsibility Principle</h4>
+      <p>One class, one reason to change. If a module handles UI, data loading, AND computation — split it.</p>
+    </div>
+    <div class="solid-card">
+      <span class="letter">O</span>
+      <h4>Open/Closed Principle</h4>
+      <p>Open for extension, closed for modification. New indicator = new class, old code untouched.</p>
+    </div>
+    <div class="solid-card">
+      <span class="letter">L</span>
+      <h4>Liskov Substitution Principle</h4>
+      <p>Subclasses must honour the same contract as the base. Every <code>Indicator</code> returns <code>float | None</code> — never raises.</p>
+    </div>
+    <div class="solid-card">
+      <span class="letter">I</span>
+      <h4>Interface Segregation Principle</h4>
+      <p>Small, focused interfaces. The chatbot needs only <code>ask(prompt) → str</code>. Don't force it to depend on the whole data layer.</p>
+    </div>
+  </div>
+  <div class="solid-card" style="margin-top:14px; border-top-color:#a855f7;">
+    <span class="letter" style="color:#e9d5ff;">D</span>
+    <h4 style="color:#7e22ce;">Dependency Inversion Principle</h4>
+    <p>High-level logic depends on abstractions (Protocol/ABC), not concrete classes. The concrete object is <em>injected</em> in. Enables testing with a <code>FakeClient</code> — no network, no API key.</p>
+  </div>
+
+  <h3>SRP + OCP in code</h3>
+  <div class="ba-grid">
+    <div class="bad">
+      <div class="label">Bad (OCP violation)</div>
+      <pre><code>def compute(kind, area):
+    if kind == "count":
+        return area.count
+    elif kind == "km2":
+        return area.count / area.area_km2
+    # adding a 4th: edit this again!</code></pre>
+    </div>
+    <div class="good">
+      <div class="label">Good (OCP satisfied)</div>
+      <pre><code>class Indicator(ABC):
+    @abstractmethod
+    def value(self, area): ...
+
+class Count(Indicator):
+    def value(self, area):
+        return float(area.count)
+
+# new indicator = new class only
+class PerKm2(Indicator):
+    def value(self, area):
+        return area.count / area.area_km2</code></pre>
+    </div>
+  </div>
+
+  <h3>LSP in code</h3>
+  <pre><code>class PerTenThousandResidents(Indicator):
+    MIN_RESIDENTS = 500
+
+    def value(self, area) -> float | None:
+        # contract: returns float, or None when not meaningful
+        if area.residents &lt; self.MIN_RESIDENTS:
+            return None
+        return area.count / area.residents * 10_000
+
+# caller handles ALL indicators the same way — that's LSP
+values = {a.key: ind.value(a) for a in areas}
+valid  = {k: v for k, v in values.items() if v is not None}</code></pre>
+
+  <h3>DIP in code</h3>
+  <pre><code>from typing import Protocol
+
+class LLMClient(Protocol):
+    def ask(self, prompt: str) -> str: ...
+
+def answer(question: str, summary: str, client: LLMClient) -> str:
+    return client.ask(f"Data: {summary}\nQuestion: {question}")
+
+# Test double: no network, no API key
+class FakeClient:
+    def ask(self, prompt: str) -> str:
+        return "Mitte has the most pharmacies."
+
+def test_answer():
+    result = answer("Which district?", "...", FakeClient())
+    assert "Mitte" in result</code></pre>
+
+  <hr>
+
+  <!-- Clean Code -->
+  <h2 class="section">4. Clean Coding</h2>
+  <p><strong>Code is read far more often than it is written.</strong> Simple beats clever. Easy to change without fear.</p>
+  <p><strong>Boy Scout Rule:</strong> leave the code a little cleaner than you found it. Small improvements, not big rewrites.</p>
+
+  <h3>Habits of clean code</h3>
+  <ul>
+    <li>Meaningful names — no <code>a</code>, <code>p</code>, <code>tmp</code></li>
+    <li>Small functions that do one thing</li>
+    <li>No magic numbers → use named constants</li>
+    <li>Few parameters, no hidden side effects</li>
+    <li>Comments explain <strong>WHY</strong>, not WHAT</li>
+    <li>Consistent formatting (let tools like <code>ruff</code> handle it)</li>
+  </ul>
+
+  <h3>Before / After</h3>
+  <div class="ba-grid">
+    <div class="bad">
+      <div class="label">Before</div>
+      <pre><code>def calc(a, p):
+    if p >= 500:
+        return a / p * 10000
+    else:
+        return None</code></pre>
+    </div>
+    <div class="good">
+      <div class="label">After</div>
+      <pre><code>MIN_RESIDENTS = 500
+PER = 10_000
+
+def per_10k_residents(
+    count: int, residents: int
+) -> float | None:
+    """Objects per 10,000 residents."""
+    if residents &lt; MIN_RESIDENTS:
+        return None
+    return count / residents * PER</code></pre>
+    </div>
+  </div>
+  <p><strong>What changed:</strong> meaningful names, named constants, type hints, docstring, early return. <strong>What didn't change:</strong> the behaviour.</p>
+
+  <h3>DRY · KISS · YAGNI</h3>
+  <table>
+    <tr><th>Acronym</th><th>Stands for</th><th>Rule</th></tr>
+    <tr><td><strong>DRY</strong></td><td>Don't Repeat Yourself</td><td>One piece of knowledge, one place. Copy-paste across modules is a warning sign.</td></tr>
+    <tr><td><strong>KISS</strong></td><td>Keep It Simple</td><td>The simplest design that works. Clever one-liners are hard to debug.</td></tr>
+    <tr><td><strong>YAGNI</strong></td><td>You Aren't Gonna Need It</td><td>Build for today's requirement. Refactor when a real need appears.</td></tr>
+  </table>
+
+  <hr>
+
+  <!-- What to do next -->
+  <h2 class="section">5. What to do before 08.12.</h2>
+  <ul>
+    <li>Read your app code and answer: <em>where are you already using objects, and where are you using plain functions / DataFrames / global variables?</em></li>
+    <li>Start thinking about the <strong>domain model</strong> for your toilet app — which are the key "things"? (<code>Toilet</code>, <code>District</code>, <code>AccessFilter</code>...)</li>
+    <li><strong>Domain model due: Sunday 13.12. 23:55</strong> (upload to Moodle after Dec 8 lecture)</li>
+    <li>Ungraded trial test: 15.12. | Graded Moodle test: <strong>22.12. on site</strong></li>
+  </ul>
+
+</div>
+</body>
+</html>

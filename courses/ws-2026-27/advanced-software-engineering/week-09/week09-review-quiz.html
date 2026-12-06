@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ASE Week 9 — Review Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 1.65; color: #111; background: white; max-width: 860px; margin: 0 auto; padding: 32px 24px; }
+
+  h1 { font-size: 1.5rem; color: #1a1a2e; margin-bottom: 4px; }
+  .meta { font-size: 0.85rem; color: #64748b; margin-bottom: 28px; }
+
+  h2 { font-size: 1.1rem; color: #1a1a2e; margin: 28px 0 10px; padding-bottom: 5px; border-bottom: 2px solid #e2e8f0; }
+  h3 { font-size: 0.95rem; font-weight: 700; color: #374151; margin: 20px 0 6px; }
+
+  .recap { background: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 24px; }
+  .recap ul { padding-left: 18px; }
+  .recap li { margin-bottom: 5px; }
+
+  .question-block { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; }
+  .question-num { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 6px; }
+  .question-text { font-weight: 600; color: #1e293b; margin-bottom: 10px; }
+  .question-text code { background: #e2e8f0; padding: 1px 5px; border-radius: 3px; font-size: 0.88rem; }
+
+  .options { list-style: none; padding: 0; }
+  .options li { padding: 5px 10px; border-radius: 4px; margin-bottom: 3px; cursor: default; }
+  .options li::before { content: attr(data-label) ") "; font-weight: 700; color: #64748b; }
+
+  pre { background: #0f172a; color: #e2e8f0; padding: 12px 16px; border-radius: 6px; font-size: 0.82rem; line-height: 1.6; margin: 8px 0; white-space: pre-wrap; }
+  code { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+
+  .answer-key { margin-top: 48px; border-top: 3px dashed #e2e8f0; padding-top: 32px; }
+  .answer-key h2 { color: #7c3aed; border-bottom-color: #7c3aed; }
+  .answer-block { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; }
+  .answer-block .q-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: #7c3aed; margin-bottom: 6px; }
+  .answer-block .answer-text { color: #1e293b; }
+  .answer-block .answer-text code { background: #ede9fe; padding: 1px 5px; border-radius: 3px; font-size: 0.85rem; }
+  .correct-label { display: inline-block; background: #dcfce7; color: #15803d; font-weight: 700; padding: 1px 7px; border-radius: 10px; font-size: 0.75rem; margin-bottom: 4px; }
+
+  .difficulty { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; margin-left: 8px; }
+  .easy   { background: #dcfce7; color: #15803d; }
+  .medium { background: #fef3c7; color: #b45309; }
+  .hard   { background: #fee2e2; color: #b91c1c; }
+
+  @media print {
+    .answer-key { page-break-before: always; }
+    .question-block { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>ASE Week 9 — Review Quiz</h1>
+<div class="meta">OOP · UML · SOLID · Clean Code | 01.12.2026 | Prof. Dr. Selcan Ipek-Ugay</div>
+
+<!-- RECAP -->
+<h2>What we covered this week</h2>
+<div class="recap">
+  <ul>
+    <li><strong>OOP fundamentals:</strong> Class vs. object, encapsulation (<code>__attr</code>), inheritance (<code>super().__init__()</code>), polymorphism (same method, different implementations), modularization</li>
+    <li><strong>UML:</strong> 7 diagram types — focus today on Use Case, Class diagram, Sequence diagram; Mermaid for diagram-as-code in GitHub</li>
+    <li><strong>Class diagram relationships:</strong> Association, Aggregation, Composition, Inheritance, Realization, Dependency — each has a distinct symbol</li>
+    <li><strong>SOLID:</strong> 5 principles applied to your OSM app — SRP (split responsibilities), OCP (<code>Indicator</code> ABC), LSP (<code>float | None</code> contract), ISP (<code>LLMClient</code> Protocol), DIP (<code>FakeClient</code> injection)</li>
+    <li><strong>Clean Code:</strong> DRY/KISS/YAGNI, meaningful names, constants over magic numbers, comments explain WHY not WHAT</li>
+    <li><strong>Part II project kicks off:</strong> domain model due Sun 13.12. 23:55; graded Moodle test 22.12.</li>
+  </ul>
+</div>
+
+<!-- QUESTIONS -->
+<h2>Questions</h2>
+
+<div class="question-block">
+  <div class="question-num">Question 1 <span class="difficulty easy">Easy</span></div>
+  <div class="question-text">What is the difference between a <em>class</em> and an <em>object</em> in OOP?</div>
+  <p>Give a one-line definition for each, then write one line of Python showing the relationship.</p>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 2 <span class="difficulty easy">Easy</span></div>
+  <div class="question-text">In Python, how do you make an attribute private? Why does encapsulation matter?</div>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 3 <span class="difficulty medium">Medium</span></div>
+  <div class="question-text">What is the purpose of <code>super().__init__(...)</code> in an inheritance chain? Complete the code below:</div>
+<pre><code>class Vehicle:
+    def __init__(self, brand: str):
+        self.brand = brand
+
+class Truck(Vehicle):
+    def __init__(self, brand: str, payload_tons: float):
+        # your line here
+        self.payload_tons = payload_tons</code></pre>
+  <p>What would happen if you forgot the <code>super()</code> call?</p>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 4 <span class="difficulty medium">Medium</span></div>
+  <div class="question-text">Match each UML diagram type to the question it answers:</div>
+  <ul class="options">
+    <li data-label="A">Use Case</li>
+    <li data-label="B">Class diagram</li>
+    <li data-label="C">Sequence diagram</li>
+    <li data-label="D">Activity diagram</li>
+  </ul>
+  <br>
+  <ul class="options">
+    <li data-label="1">Who calls whom, in which order?</li>
+    <li data-label="2">Who uses the system and for what?</li>
+    <li data-label="3">Which things exist and how are they related?</li>
+    <li data-label="4">What steps does a process have?</li>
+  </ul>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 5 <span class="difficulty medium">Medium</span></div>
+  <div class="question-text">Explain the difference between <strong>Aggregation</strong> and <strong>Composition</strong> in a UML class diagram. Give a real example of each from the OSM Berlin project.</div>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 6 <span class="difficulty medium">Medium</span></div>
+  <div class="question-text">The code below violates the Open/Closed Principle. Identify the problem and sketch a fix using an abstract base class:</div>
+<pre><code>def compute_indicator(kind: str, area):
+    if kind == "count":
+        return float(area.count)
+    elif kind == "km2":
+        return area.count / area.area_km2
+    elif kind == "per10k":
+        return area.count / area.residents * 10_000
+    else:
+        raise ValueError(f"Unknown kind: {kind}")</code></pre>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 7 <span class="difficulty medium">Medium</span></div>
+  <div class="question-text">What does the Liskov Substitution Principle require? The <code>Indicator</code> base class has this signature:</div>
+<pre><code>class Indicator(ABC):
+    @abstractmethod
+    def value(self, area) -> float | None: ...</code></pre>
+  <p>A new subclass <code>PerSquareMeter</code> raises <code>ZeroDivisionError</code> when <code>area.area_km2 == 0</code>. Does this violate LSP? Why or why not? How should it be fixed?</p>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 8 <span class="difficulty hard">Hard</span></div>
+  <div class="question-text">Dependency Inversion + testability. Rewrite <code>ask_chatbot()</code> below so that the LLM client is injected and a test can run without any network call:</div>
+<pre><code>import openai
+
+def ask_chatbot(question: str, context: str) -> str:
+    client = openai.OpenAI()          # hardcoded concrete dependency
+    resp = client.chat.completions.create(
+        model="gpt-4o",
+        messages=[{"role": "user",
+                   "content": f"Data: {context}\nQ: {question}"}]
+    )
+    return resp.choices[0].message.content
+
+# also write: a test for ask_chatbot() that does NOT call the network</code></pre>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 9 <span class="difficulty easy">Easy</span></div>
+  <div class="question-text">What do DRY, KISS, and YAGNI stand for? Give a one-sentence rule for each.</div>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 10 <span class="difficulty hard">Hard</span></div>
+  <div class="question-text">Write the Mermaid <code>classDiagram</code> code for the following design. Use correct relationship arrows.</div>
+  <ul style="padding-left:20px; margin-top:8px;">
+    <li><code>Indicator</code> is an abstract class with <code>+value(area): float|None</code></li>
+    <li><code>Count</code> and <code>PerKm2</code> both inherit from <code>Indicator</code></li>
+    <li><code>Area</code> has <code>+key: str</code>, <code>+residents: int</code>, <code>+area_km2: float</code></li>
+    <li><code>Area</code> is composed of zero or more <code>PointOfInterest</code> objects</li>
+    <li><code>Indicator</code> depends on <code>Area</code> (uses it temporarily in <code>value()</code>)</li>
+  </ul>
+</div>
+
+<!-- ANSWER KEY -->
+<div class="answer-key">
+<h2>Answer Key</h2>
+
+<div class="answer-block">
+  <div class="q-label">Q1 — Class vs Object</div>
+  <div class="answer-text">
+    <p><strong>Class</strong> = a blueprint/template defining attributes and methods. <strong>Object</strong> = a concrete instance created from that blueprint.</p>
+    <pre><code>class Car:          # blueprint
+    def __init__(self, brand): self.brand = brand
+
+tesla = Car("Tesla")   # object (instance)</code></pre>
+  </div>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q2 — Encapsulation</div>
+  <div class="answer-text">
+    <p>Prefix with <code>__</code> (double underscore) to make an attribute private: <code>self.__balance</code>. Python name-mangles it to <code>_ClassName__balance</code>, preventing accidental external writes.</p>
+    <p>Matters because it hides implementation details — callers can only interact via getter/setter methods, so the internal representation can change without breaking callers, and invariants (e.g. balance can't go negative) can be enforced in one place.</p>
+  </div>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q3 — super().__init__()</div>
+  <div class="answer-text">
+    <p><code>super().__init__(...)</code> calls the parent class's constructor, initialising its attributes. Without it, <code>Truck</code> objects would not have <code>self.brand</code>.</p>
+    <pre><code>class Truck(Vehicle):
+    def __init__(self, brand: str, payload_tons: float):
+        super().__init__(brand)       # ← initialises self.brand
+        self.payload_tons = payload_tons</code></pre>
+    <p>If you omit it, <code>self.brand</code> won't exist and any code that calls <code>truck.brand</code> will raise <code>AttributeError</code>.</p>
+  </div>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q4 — UML diagram matching</div>
+  <div class="answer-text">
+    <span class="correct-label">Answers</span>
+    <p>A–2: Use Case → "Who uses the system and for what?"<br>
+       B–3: Class → "Which things exist and how are they related?"<br>
+       C–1: Sequence → "Who calls whom, in which order?"<br>
+       D–4: Activity → "What steps does a process have?"</p>
+  </div>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q5 — Aggregation vs Composition</div>
+  <div class="answer-text">
+    <p><strong>Aggregation</strong> (hollow diamond ◇): whole-part relationship where the parts can survive independently. The whole doesn't own the parts. Example: a <em>Report</em> aggregates <em>Areas</em> — if the report is deleted, the Area objects still exist in memory.</p>
+    <p><strong>Composition</strong> (filled diamond ◆): strong whole-part ownership — parts die with the whole. Example: an <em>Area</em> in the OSM app owns its <code>PointOfInterest</code> objects — when the Area is gone, those point objects have no meaningful existence without it.</p>
+  </div>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q6 — Open/Closed Principle fix</div>
+  <div class="answer-text">
+    <p><strong>Problem:</strong> every new indicator type requires editing <code>compute_indicator()</code> — it grows by another <code>elif</code>. The function is "open for modification" when it should be "closed."</p>
+    <pre><code>from abc import ABC, abstractmethod
+
+class Indicator(ABC):
+    @abstractmethod
+    def value(self, area) -> float | None: ...
+
+class Count(Indicator):
+    def value(self, area): return float(area.count)
+
+class PerKm2(Indicator):
+    def value(self, area): return area.count / area.area_km2
+
+class PerTenThousandResidents(Indicator):
+    MIN_RESIDENTS = 500
+    def value(self, area):
+        if area.residents < self.MIN_RESIDENTS: return None
+        return area.count / area.residents * 10_000
+
+# caller never changes:
+def compute(ind: Indicator, area):
+    return ind.value(area)</code></pre>
+    <p>Adding a new indicator = write a new class. Touch nothing else.</p>
+  </div>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q7 — Liskov Substitution + ZeroDivisionError</div>
+  <div class="answer-text">
+    <p><strong>Yes, it violates LSP.</strong> The base class contract says <code>value()</code> returns <code>float | None</code> and never raises. Any caller that handles the return value with <code>if v is not None</code> will crash on <code>PerSquareMeter</code> in edge cases the base class never promised to raise.</p>
+    <p><strong>Fix:</strong> handle the edge case inside the subclass:</p>
+    <pre><code>class PerSquareMeter(Indicator):
+    def value(self, area) -> float | None:
+        if area.area_km2 == 0:
+            return None   # honour the contract
+        return area.count / area.area_km2</code></pre>
+  </div>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q8 — Dependency Inversion + testability</div>
+  <div class="answer-text">
+    <pre><code>from typing import Protocol
+
+class LLMClient(Protocol):
+    def ask(self, prompt: str) -> str: ...
+
+def ask_chatbot(question: str, context: str,
+                client: LLMClient) -> str:
+    return client.ask(f"Data: {context}\nQ: {question}")
+
+# --- production ---
+class OpenAIClient:
+    def ask(self, prompt: str) -> str:
+        import openai
+        c = openai.OpenAI()
+        r = c.chat.completions.create(
+            model="gpt-4o",
+            messages=[{"role": "user", "content": prompt}]
+        )
+        return r.choices[0].message.content
+
+# --- test: no network, no API key ---
+class FakeClient:
+    def ask(self, prompt: str) -> str:
+        return "Mitte has the highest density."
+
+def test_ask_chatbot():
+    result = ask_chatbot(
+        "Which district?", "...", FakeClient()
+    )
+    assert "Mitte" in result</code></pre>
+    <p>Key idea: <code>ask_chatbot</code> depends on the <em>Protocol</em>, not on <code>openai</code>. The concrete client is injected by the caller.</p>
+  </div>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q9 — DRY / KISS / YAGNI</div>
+  <div class="answer-text">
+    <p><strong>DRY — Don't Repeat Yourself:</strong> every piece of knowledge has one authoritative place in the code; duplication means two things to update when one fact changes.</p>
+    <p><strong>KISS — Keep It Simple:</strong> prefer the simplest design that solves today's problem; complexity that isn't needed yet is a maintenance debt.</p>
+    <p><strong>YAGNI — You Aren't Gonna Need It:</strong> don't build features for hypothetical future requirements; build them when the real need arises.</p>
+  </div>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q10 — Mermaid classDiagram</div>
+  <div class="answer-text">
+    <pre><code>```mermaid
+classDiagram
+    class Indicator {
+        &lt;&lt;abstract&gt;&gt;
+        +value(area) float|None
+    }
+    class Count {
+        +value(area) float|None
+    }
+    class PerKm2 {
+        +value(area) float|None
+    }
+    class Area {
+        +key str
+        +residents int
+        +area_km2 float
+    }
+    class PointOfInterest {
+        +osm_id int
+        +lat float
+        +lon float
+    }
+
+    Indicator &lt;|-- Count
+    Indicator &lt;|-- PerKm2
+    Area "1" *-- "*" PointOfInterest
+    Indicator ..&gt; Area : uses
+```</code></pre>
+    <p>Key arrows: <code>&lt;|--</code> = inheritance, <code>*--</code> = composition, <code>..&gt;</code> = dependency.</p>
+  </div>
+</div>
+
+</div><!-- /answer-key -->
+</body>
+</html>

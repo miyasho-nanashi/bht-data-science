@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSP Week 9 — Information Retrieval &amp; Refined Evaluation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #1a1a2e;
+    background: #f8f9fb;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+
+  .header {
+    background: linear-gradient(135deg, #1a2a3a 0%, #2d6a8f 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+  }
+  .header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .header .subtitle { opacity: 0.85; font-size: 0.95rem; }
+  .header .meta { margin-top: 0.6rem; font-size: 0.83rem; opacity: 0.7; }
+
+  section {
+    background: #fff;
+    border-radius: 10px;
+    padding: 1.8rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  section h2 {
+    font-size: 1.1rem;
+    color: #1a2a3a;
+    border-bottom: 2px solid #cce0f0;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.2rem;
+  }
+  section h3 { font-size: 0.98rem; color: #2d6a8f; margin: 1.2rem 0 0.5rem; font-weight: 600; }
+  section h4 { font-size: 0.9rem; color: #1a2a3a; margin: 0.9rem 0 0.3rem; font-weight: 600; }
+
+  p { margin: 0.5rem 0; color: #2c3e50; }
+  ul { padding-left: 1.4rem; margin: 0.4rem 0; }
+  ol { padding-left: 1.4rem; margin: 0.4rem 0; }
+  li { margin: 0.3rem 0; color: #2c3e50; }
+
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+  th { background: #1a2a3a; color: white; padding: 0.55rem 0.8rem; text-align: left; }
+  td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #e8eef6; }
+  tr:nth-child(even) td { background: #f4f8fd; }
+  tr:last-child td { border-bottom: none; }
+
+  .formula-box {
+    background: #f0f7ff;
+    border-left: 4px solid #2d6a8f;
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    font-family: 'Georgia', serif;
+    font-size: 1.05rem;
+    color: #1a2a5e;
+  }
+
+  .callout {
+    background: #fff8e1;
+    border-left: 4px solid #f39c12;
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.8rem 0;
+    font-size: 0.92rem;
+  }
+  .callout::before {
+    content: 'Insight';
+    display: block;
+    font-weight: 700;
+    color: #e67e22;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+  }
+
+  .fraud-callout {
+    background: #fce4ec;
+    border-left: 4px solid #c0392b;
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.8rem 0;
+    font-size: 0.92rem;
+  }
+  .fraud-callout::before {
+    content: 'Fraud/Risk Connection';
+    display: block;
+    font-weight: 700;
+    color: #c0392b;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+  }
+
+  .setup-box {
+    background: #1a1a2e;
+    color: #e8f4f8;
+    border-radius: 8px;
+    padding: 1.1rem 1.3rem;
+    font-family: 'Menlo', 'Courier New', monospace;
+    font-size: 0.83rem;
+    line-height: 1.7;
+    margin: 0.8rem 0;
+  }
+
+  .calc-box {
+    background: #f8f4ff;
+    border-left: 4px solid #8e44ad;
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    font-family: 'Menlo', monospace;
+    font-size: 0.88rem;
+    line-height: 1.9;
+  }
+
+  .result-box {
+    background: #e8f5e9;
+    border-left: 4px solid #27ae60;
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+  }
+  .result-box .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: #219a52; font-weight: 700; margin-bottom: 0.3rem; }
+  .result-box .value { font-size: 1.1rem; font-weight: 700; color: #1a3a2a; }
+  .result-box .detail { font-size: 0.85rem; color: #555; margin-top: 0.2rem; }
+
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0.8rem 0; }
+
+  .step-box {
+    background: #f9f9ff;
+    border: 1px solid #dde4f5;
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin: 0.6rem 0;
+  }
+  .step-num {
+    display: inline-block;
+    background: #1a2a3a;
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    text-align: center;
+    line-height: 24px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+  }
+
+  .pipeline-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0.8rem 0;
+  }
+  .pipeline-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 0.6rem 0.9rem;
+    background: #f4f8fd;
+    border-radius: 6px;
+    border-left: 3px solid #2d6a8f;
+  }
+  .pipeline-step .num {
+    background: #2d6a8f;
+    color: white;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .pipeline-step .text { flex: 1; font-size: 0.9rem; }
+  .pipeline-step .text strong { color: #1a2a3a; }
+
+  .roc-diagram {
+    background: #f8faff;
+    border: 1px solid #d0dff0;
+    border-radius: 8px;
+    padding: 1.2rem;
+    margin: 0.8rem 0;
+  }
+  .roc-diagram svg { display: block; margin: 0 auto; }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin: 0.8rem 0;
+  }
+  .metric-card {
+    background: #f4f8fd;
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    border-top: 3px solid #2d6a8f;
+  }
+  .metric-card .metric-name { font-weight: 700; color: #1a2a3a; font-size: 0.9rem; }
+  .metric-card .metric-formula { font-family: Georgia, serif; color: #2d6a8f; font-size: 0.95rem; margin: 0.2rem 0; }
+  .metric-card .metric-desc { font-size: 0.82rem; color: #666; }
+
+  .highlight-row td { background: #cce5ff !important; font-weight: 600; }
+
+  .confusion-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    margin: 0.8rem 0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .confusion-cell {
+    padding: 0.9rem;
+    text-align: center;
+    font-size: 0.88rem;
+    border: 1px solid #c8daf0;
+  }
+  .confusion-header { background: #1a2a3a; color: white; font-weight: 600; }
+  .confusion-tp { background: #d4edda; color: #155724; font-weight: 600; }
+  .confusion-fn { background: #fff3cd; color: #856404; font-weight: 600; }
+  .confusion-fp { background: #fff3cd; color: #856404; font-weight: 600; }
+  .confusion-tn { background: #d4edda; color: #155724; font-weight: 600; }
+  .confusion-axis { background: #e9eef5; font-weight: 600; color: #1a2a3a; }
+
+  .auc-scale {
+    display: flex;
+    align-items: stretch;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 0.8rem 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .auc-segment {
+    flex: 1;
+    padding: 0.6rem 0.5rem;
+    text-align: center;
+    color: white;
+  }
+
+  .footer {
+    text-align: center;
+    color: #aaa;
+    font-size: 0.8rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e8eef6;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Week 9 — Information Retrieval &amp; Refined Evaluation</h1>
+    <div class="subtitle">Data Science Platform | Part VIII: Tool — Information Retrieval + ROC / Lift</div>
+    <div class="meta">BHT Berlin &nbsp;|&nbsp; Nov 30, 2026 (Week 9) &nbsp;|&nbsp; Prof. Dr. P. Erdelt</div>
+  </div>
+
+  <!-- Section 1: Text Vectorisation Pipeline -->
+  <section>
+    <h2>1. The Text Vectorisation Pipeline</h2>
+    <p>Computers can't work with raw text — we convert documents to numeric vectors so a classifier can process them.</p>
+
+    <div class="pipeline-steps">
+      <div class="pipeline-step"><div class="num">1</div><div class="text"><strong>Tokenise</strong> — split into individual words/tokens</div></div>
+      <div class="pipeline-step"><div class="num">2</div><div class="text"><strong>Normalise</strong> — lowercase, strip punctuation</div></div>
+      <div class="pipeline-step"><div class="num">3</div><div class="text"><strong>Remove stop words</strong> <em>(optional)</em> — drop "the", "a", "is" — common but uninformative</div></div>
+      <div class="pipeline-step"><div class="num">4</div><div class="text"><strong>Stem / Lemmatise</strong> <em>(optional)</em> — "running" → "run", "better" → "good"</div></div>
+      <div class="pipeline-step"><div class="num">5</div><div class="text"><strong>Bag of Words</strong> — count how often each vocabulary term appears per document</div></div>
+      <div class="pipeline-step"><div class="num">6</div><div class="text"><strong>TF-IDF weighting</strong> — re-scale counts to reflect true information value</div></div>
+    </div>
+
+    <div class="fraud-callout">
+      At eBay, item listing titles are vectorised this way before classification. TF-IDF emphasises unusual words like "replica" or "inspired" (rare across legitimate listings but common in counterfeit ones) while suppressing noise like "new" or "free shipping" that appears in almost every listing.
+    </div>
+  </section>
+
+  <!-- Section 2: TF-IDF -->
+  <section>
+    <h2>2. TF-IDF: The Formula</h2>
+
+    <h3>Term Frequency (TF)</h3>
+    <p>Normalise raw counts by document length — removes length bias:</p>
+    <div class="formula-box">
+      TF(t, d) = count(t in d) / total terms in d
+    </div>
+
+    <h3>Inverse Document Frequency (IDF)</h3>
+    <p>Penalise terms that appear in every document — they're not distinctive:</p>
+    <div class="formula-box">
+      IDF(t) = ln(N / N<sub>t</sub>)
+    </div>
+    <p>Where N = total documents, N<sub>t</sub> = documents containing term t</p>
+    <p><em>Note: this course uses natural log (ln). Some sources use log₂ — the ranking is the same.</em></p>
+
+    <table>
+      <tr><th>Term appears in…</th><th>IDF value</th><th>Meaning</th></tr>
+      <tr><td>All N documents</td><td>ln(N/N) = 0</td><td>Zeroed out — stop word effect</td></tr>
+      <tr><td>Half the documents</td><td>ln(2) ≈ 0.693</td><td>Moderate weight</td></tr>
+      <tr><td>Only 1 document</td><td>ln(N)</td><td>Maximum weight — highly distinctive</td></tr>
+    </table>
+
+    <h3>TF-IDF</h3>
+    <div class="formula-box">
+      TF-IDF(t, d) = TF(t, d) × IDF(t)
+    </div>
+    <p>High value → term is <strong>frequent in this document</strong> AND <strong>rare across the corpus</strong>.</p>
+  </section>
+
+  <!-- Section 3: Worked Example -->
+  <section>
+    <h2>3. Worked Example — Exercise 8 Task 1</h2>
+
+    <p><strong>Corpus (N = 4 documents):</strong></p>
+    <table>
+      <tr><th>#</th><th>Document</th><th>Terms</th></tr>
+      <tr><td>D1</td><td>"The car"</td><td>2</td></tr>
+      <tr><td>D2</td><td>"The house"</td><td>2</td></tr>
+      <tr><td>D3</td><td>"The car house"</td><td>3</td></tr>
+      <tr><td>D4</td><td>"The car house key"</td><td>4</td></tr>
+    </table>
+    <p><strong>Vocabulary:</strong> {the, car, house, key}</p>
+
+    <h3>Step 1: TF table (count / total)</h3>
+    <table>
+      <tr><th></th><th>the</th><th>car</th><th>house</th><th>key</th></tr>
+      <tr><td><strong>D1</strong></td><td>1/2 = 0.500</td><td>1/2 = 0.500</td><td>0</td><td>0</td></tr>
+      <tr><td><strong>D2</strong></td><td>1/2 = 0.500</td><td>0</td><td>1/2 = 0.500</td><td>0</td></tr>
+      <tr><td><strong>D3</strong></td><td>1/3 ≈ 0.333</td><td>1/3 ≈ 0.333</td><td>1/3 ≈ 0.333</td><td>0</td></tr>
+      <tr><td><strong>D4</strong></td><td>1/4 = 0.250</td><td>1/4 = 0.250</td><td>1/4 = 0.250</td><td>1/4 = 0.250</td></tr>
+    </table>
+
+    <h3>Step 2: IDF values (N = 4)</h3>
+    <table>
+      <tr><th>Term</th><th>Appears in (N<sub>t</sub>)</th><th>IDF = ln(4 / N<sub>t</sub>)</th></tr>
+      <tr><td><strong>the</strong></td><td>D1, D2, D3, D4 → 4 docs</td><td>ln(4/4) = ln(1) = <strong>0</strong></td></tr>
+      <tr><td><strong>car</strong></td><td>D1, D3, D4 → 3 docs</td><td>ln(4/3) ≈ <strong>0.288</strong></td></tr>
+      <tr><td><strong>house</strong></td><td>D2, D3, D4 → 3 docs</td><td>ln(4/3) ≈ <strong>0.288</strong></td></tr>
+      <tr><td><strong>key</strong></td><td>D4 only → 1 doc</td><td>ln(4/1) = ln(4) ≈ <strong>1.386</strong></td></tr>
+    </table>
+
+    <h3>Step 3: TF-IDF = TF × IDF</h3>
+    <table>
+      <tr><th></th><th>the (×0)</th><th>car (×0.288)</th><th>house (×0.288)</th><th>key (×1.386)</th></tr>
+      <tr><td><strong>D1</strong></td><td>0</td><td>0.500×0.288 = <strong>0.144</strong></td><td>0</td><td>0</td></tr>
+      <tr><td><strong>D2</strong></td><td>0</td><td>0</td><td>0.500×0.288 = <strong>0.144</strong></td><td>0</td></tr>
+      <tr><td><strong>D3</strong></td><td>0</td><td>0.333×0.288 = <strong>0.096</strong></td><td>0.333×0.288 = <strong>0.096</strong></td><td>0</td></tr>
+      <tr><td><strong>D4</strong></td><td>0</td><td>0.250×0.288 = <strong>0.072</strong></td><td>0.250×0.288 = <strong>0.072</strong></td><td>0.250×1.386 = <strong>0.347</strong></td></tr>
+    </table>
+
+    <div class="result-box">
+      <div class="label">Key Observations</div>
+      <div class="detail" style="margin-top:0.3rem;">
+        <strong>"the" → 0 everywhere</strong> — appears in all 4 docs → IDF = 0 → automatically treated as stop word<br>
+        <strong>"key" → highest weight (0.347) in D4</strong> — unique to one document → maximum IDF<br>
+        <strong>D1, D2 have higher per-term weights</strong> — fewer total terms → higher TF for each
+      </div>
+    </div>
+
+    <div class="callout">
+      This is exactly why TF-IDF works as a stop-word remover automatically — you don't have to define a stop-word list by hand. Any term ubiquitous across the corpus gets zeroed out naturally by IDF.
+    </div>
+  </section>
+
+  <!-- Section 4: Confusion Matrix -->
+  <section>
+    <h2>4. Confusion Matrix — IR Edition</h2>
+    <p>For IR, "positive" = relevant document, "predicted positive" = retrieved by the system.</p>
+
+    <div class="confusion-grid">
+      <div class="confusion-cell confusion-header"></div>
+      <div class="confusion-cell confusion-header">Predicted Positive<br><small>(Retrieved)</small></div>
+      <div class="confusion-cell confusion-header">Predicted Negative<br><small>(Not Retrieved)</small></div>
+      <div class="confusion-cell confusion-axis">Actually Positive<br><small>(Relevant)</small></div>
+      <div class="confusion-cell confusion-tp">TP<br><small>Retrieved &amp; Relevant</small></div>
+      <div class="confusion-cell confusion-fn">FN<br><small>Missed Relevant<br>→ Error Type II</small></div>
+      <div class="confusion-cell confusion-axis">Actually Negative<br><small>(Not Relevant)</small></div>
+      <div class="confusion-cell confusion-fp">FP<br><small>Retrieved but Irrelevant<br>→ Error Type I</small></div>
+      <div class="confusion-cell confusion-tn">TN<br><small>Correctly Ignored</small></div>
+    </div>
+
+    <table style="margin-top:1rem;">
+      <tr><th>Name</th><th>Alias</th><th>What it means</th></tr>
+      <tr><td><strong>FP</strong> — false positive</td><td>Error Type I / false alarm</td><td>Flagged as relevant but isn't</td></tr>
+      <tr><td><strong>FN</strong> — false negative</td><td>Error Type II / miss</td><td>Relevant but not flagged</td></tr>
+    </table>
+  </section>
+
+  <!-- Section 5: Metrics -->
+  <section>
+    <h2>5. Evaluation Metrics</h2>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-name">Precision</div>
+        <div class="metric-formula">TP / (TP + FP)</div>
+        <div class="metric-desc">Of what I retrieved, how much was actually relevant?</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-name">Recall / Sensitivity / TPR</div>
+        <div class="metric-formula">TP / (TP + FN)</div>
+        <div class="metric-desc">Of all relevant, how much did I successfully find?</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-name">Specificity</div>
+        <div class="metric-formula">TN / (TN + FP)</div>
+        <div class="metric-desc">Of all negatives, how many did I correctly ignore?</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-name">Fall-out / FPR</div>
+        <div class="metric-formula">FP / (FP + TN)</div>
+        <div class="metric-desc">Of all negatives, how many did I incorrectly flag? (= 1 − Specificity)</div>
+      </div>
+    </div>
+
+    <h3>The Precision-Recall Trade-off</h3>
+    <p>Lowering the classification threshold → more items retrieved → <strong>Recall ↑, Precision ↓</strong></p>
+    <p>Raising the threshold → fewer items retrieved → <strong>Recall ↓, Precision ↑</strong></p>
+
+    <div class="fraud-callout">
+      eBay seller review queue: lowering the fraud threshold flags more accounts for review (higher Recall — fewer fraudsters slip through), but analysts spend more time on legitimate sellers incorrectly flagged (lower Precision). Lift charts help decide where to set the threshold given your analyst capacity.
+    </div>
+  </section>
+
+  <!-- Section 6: ROC Curve -->
+  <section>
+    <h2>6. ROC Curve</h2>
+    <p>The <strong>Receiver Operating Characteristic</strong> curve plots classifier performance across <em>all possible thresholds</em>.</p>
+
+    <table>
+      <tr><th>Axis</th><th>Metric</th><th>Formula</th></tr>
+      <tr><td><strong>X-axis</strong></td><td>FPR (Fall-out)</td><td>FP / (FP + TN)</td></tr>
+      <tr><td><strong>Y-axis</strong></td><td>TPR (Recall / Sensitivity)</td><td>TP / (TP + FN)</td></tr>
+    </table>
+
+    <h3>Key Reference Points</h3>
+    <table>
+      <tr><th>Point</th><th>Location</th><th>Meaning</th></tr>
+      <tr><td>Threshold = 1 (all negative)</td><td>(0, 0) — bottom left</td><td>No detections, no false alarms</td></tr>
+      <tr><td>Threshold = 0 (all positive)</td><td>(1, 1) — top right</td><td>Everything detected, everything falsely flagged too</td></tr>
+      <tr class="highlight-row"><td>Perfect classifier</td><td>(0, 1) — top left</td><td>All positives found, zero false alarms</td></tr>
+      <tr><td>Random guessing</td><td>Diagonal (y = x)</td><td>Your hit rate equals your false alarm rate — no value</td></tr>
+    </table>
+
+    <!-- ASCII ROC Diagram -->
+    <div class="roc-diagram">
+      <div style="font-family: monospace; font-size: 0.82rem; line-height: 1.6; color: #1a2a3a; white-space: pre;">
+ TPR  1.0 |★ perfect            ╭────────────
+ (Recall)  |     Good classifier  ╭──╯
+           |                   ╭──╯
+      0.5  |          ╭──╯
+           |   ╭──╯ ← random (diagonal)
+      0.0  |╭──────────────────────────────
+           0.0        0.5             1.0 FPR
+                                      (Fall-out)
+
+   ★ Perfect = top-left corner (0, 1)
+      </div>
+    </div>
+
+    <h3>AUC — Area Under the Curve</h3>
+    <div class="auc-scale">
+      <div class="auc-segment" style="background:#c0392b; flex:0.5;">0.0–0.5<br><small>Worse than random</small></div>
+      <div class="auc-segment" style="background:#e67e22; flex:0.5;">0.5<br><small>Random</small></div>
+      <div class="auc-segment" style="background:#f1c40f; color:#333; flex:1;">0.5–0.7<br><small>Poor</small></div>
+      <div class="auc-segment" style="background:#2ecc71; flex:1.5;">0.7–0.9<br><small>Good</small></div>
+      <div class="auc-segment" style="background:#27ae60; flex:1.">0.9–1.0<br><small>Excellent</small></div>
+      <div class="auc-segment" style="background:#1a7a4a; flex:0.5;">1.0<br><small>Perfect</small></div>
+    </div>
+
+    <div class="callout">
+      AUC is threshold-independent — it summarises the entire ROC curve in one number. Use it to compare classifiers. AUC = 0.75 means: "pick any random positive and random negative — there's a 75% chance the model scores the positive higher."
+    </div>
+  </section>
+
+  <!-- Section 7: Lift -->
+  <section>
+    <h2>7. Lift and Lift Chart</h2>
+
+    <h3>The Problem Lift Solves</h3>
+    <p>Your model detects 60% of fraud cases. Good? Only if the baseline (random guess) is <em>less</em> than 60%. If 60% of your dataset is fraud, you've gained nothing.</p>
+
+    <div class="formula-box">
+      Lift = (% positives found in top-N%) / (overall positive rate in full dataset)
+    </div>
+
+    <h3>How to Build a Lift Chart</h3>
+    <div class="step-box">
+      <span class="step-num">1</span> Score all test instances with your model (output probability / score)
+    </div>
+    <div class="step-box">
+      <span class="step-num">2</span> Sort instances by score, <strong>descending</strong> (most likely positive first)
+    </div>
+    <div class="step-box">
+      <span class="step-num">3</span> Divide into deciles (10% groups)
+    </div>
+    <div class="step-box">
+      <span class="step-num">4</span> For each decile: count what % of that group is truly positive
+    </div>
+    <div class="step-box">
+      <span class="step-num">5</span> Divide by overall positive rate → that's the Lift at that decile
+    </div>
+
+    <h3>Worked Example</h3>
+    <div class="calc-box">
+Dataset: 1000 sellers, 100 fraudulent (baseline = 10%)
+
+Top 10% by model score (100 sellers): 60 are actual fraud
+  → Precision at 10% = 60/100 = 60%
+  → Lift at 10% = 60% / 10% = 6.0
+
+Top 20% by model score (200 sellers): 80 are actual fraud
+  → Precision at 20% = 80/200 = 40%
+  → Lift at 20% = 40% / 10% = 4.0
+
+At 100% (all sellers):
+  → Precision = 100/1000 = 10% = baseline
+  → Lift = 10% / 10% = 1.0 (no lift at full dataset)</div>
+
+    <div class="result-box">
+      <div class="label">Operational meaning</div>
+      <div class="value">Lift = 6× at 10%</div>
+      <div class="detail">If you review the top 10% of sellers flagged by the model, you are 6 times more likely to find actual fraudsters than if you reviewed 10% of sellers at random. Same analyst time, 6× more productive.</div>
+    </div>
+
+    <h3>Lift Chart Shape</h3>
+    <table>
+      <tr><th>Shape</th><th>Interpretation</th></tr>
+      <tr><td>Steep initial rise, flattens early</td><td>Good model — concentrates positives at top</td></tr>
+      <tr><td>Gradual slope throughout</td><td>Weak model — doesn't discriminate well</td></tr>
+      <tr><td>Flat line at 1.0</td><td>Random classifier — no lift at any threshold</td></tr>
+      <tr><td>All positives in top-N%</td><td>Perfect model — Lift = 1/positive-rate at top</td></tr>
+    </table>
+
+    <div class="fraud-callout">
+      eBay's risk team uses Lift charts to decide how many sellers to put in manual review. If the model has Lift = 5× in the top 20%, reviewing that 20% captures the same fraud as reviewing the full portfolio — but only requires 20% of analyst time.
+    </div>
+  </section>
+
+  <!-- Section 8: When to Use Which Metric -->
+  <section>
+    <h2>8. Which Metric to Use When?</h2>
+    <table>
+      <tr><th>Metric</th><th>Use when…</th><th>Example</th></tr>
+      <tr><td>Accuracy</td><td>Classes are balanced</td><td>Balanced test, equal cost of errors</td></tr>
+      <tr><td>Precision</td><td>FP is costly</td><td>Spam filter — blocking legit email is bad</td></tr>
+      <tr><td>Recall</td><td>FN is costly</td><td>Cancer detection — missing a tumour is catastrophic</td></tr>
+      <tr><td>F1</td><td>Need balance of P and R</td><td>Imbalanced dataset, both errors matter</td></tr>
+      <tr class="highlight-row"><td>AUC-ROC</td><td>Threshold-independent comparison</td><td>Comparing two fraud models overall</td></tr>
+      <tr class="highlight-row"><td>Lift</td><td>Fixed operational budget</td><td>"Review top 10% — which model is better?"</td></tr>
+    </table>
+  </section>
+
+  <!-- Section 9: Exercise 8 Checklist -->
+  <section>
+    <h2>9. Exercise 8 — What to Do</h2>
+
+    <h3>Task 1: Text Vectorisation (by hand)</h3>
+    <ul>
+      <li>Build the TF table: for each of the 4 docs, calculate TF for each of the 4 vocabulary terms</li>
+      <li>Compute IDF for each term using ln(N / N<sub>t</sub>) with N = 4</li>
+      <li>Multiply TF × IDF to get the final TF-IDF vectors</li>
+      <li>Key answers: "the" = 0 everywhere, "key" in D4 = 0.347 (highest single value)</li>
+    </ul>
+
+    <h3>Task 2: Lift Chart in RapidMiner</h3>
+    <ul>
+      <li>Load the LIFT CHART template process</li>
+      <li>Run it to generate the ROC/Lift chart visualization</li>
+      <li>Answer questions a–j about what you observe:
+        <ul>
+          <li>Read the AUC from the ROC chart</li>
+          <li>Find the Lift value at specific thresholds/deciles</li>
+          <li>Compare what a "good model" curve looks like vs. the diagonal</li>
+          <li>Connect: high AUC → steep Lift curve in early deciles</li>
+        </ul>
+      </li>
+    </ul>
+
+    <div class="callout">
+      The ROC playground linked on Moodle lets you interactively adjust a classifier and watch the ROC curve update in real time — a great way to build intuition for how TPR and FPR move together as the threshold changes.
+    </div>
+  </section>
+
+  <!-- Key Formulas -->
+  <section>
+    <h2>Key Formulas — Exam Reference</h2>
+    <table>
+      <tr><th>Formula</th><th>What it's for</th></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">TF(t,d) = count(t,d) / total terms in d</td><td>Term frequency</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">IDF(t) = ln(N / N<sub>t</sub>)</td><td>Inverse document frequency (ln = natural log)</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">TF-IDF(t,d) = TF(t,d) × IDF(t)</td><td>Final term weight for document vector</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">Precision = TP / (TP + FP)</td><td>Quality of retrieved set</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">Recall = TPR = TP / (TP + FN)</td><td>Coverage of positives (ROC y-axis)</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">FPR = FP / (FP + TN)</td><td>False alarm rate (ROC x-axis)</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">Specificity = TN / (TN + FP) = 1 − FPR</td><td>True negative rate</td></tr>
+      <tr><td style="font-family:Georgia;font-size:0.95rem;">Lift = (% pos in top-N) / (overall % pos)</td><td>Improvement over random at threshold</td></tr>
+    </table>
+  </section>
+
+  <div class="footer">
+    Data Science Platform — Week 9 &nbsp;|&nbsp; BHT Berlin WS 2026/27 &nbsp;|&nbsp; Nov 30, 2026
+  </div>
+
+</div>
+</body>
+</html>

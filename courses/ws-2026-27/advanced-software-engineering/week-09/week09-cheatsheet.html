@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ASE Week 9 Cheatsheet — OOP / UML / SOLID / Clean Code</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; font-size: 12px; line-height: 1.5; color: #111; background: white; }
+  .page { max-width: 1100px; margin: 0 auto; padding: 16px; }
+
+  .title-bar { background: #1a1a2e; color: white; padding: 10px 16px; border-radius: 6px; margin-bottom: 14px; display: flex; align-items: baseline; gap: 16px; }
+  .title-bar h1 { font-size: 1.1rem; }
+  .title-bar .sub { font-size: 0.8rem; color: #a0aec0; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+
+  .card { background: white; border: 1px solid #dee2e6; border-radius: 6px; overflow: hidden; }
+  .card-header { padding: 7px 11px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: white; }
+  .oop .card-header   { background: #1a1a2e; }
+  .uml .card-header   { background: #047857; }
+  .solid .card-header { background: #b91c1c; }
+  .clean .card-header { background: #1d4ed8; }
+  .dates .card-header { background: #7c3aed; }
+  .card-body { padding: 10px 12px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th { background: #f1f5f9; padding: 5px 8px; text-align: left; font-weight: 700; color: #374151; border-bottom: 1px solid #dee2e6; }
+  td { padding: 5px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+
+  pre { background: #0f172a; color: #e2e8f0; padding: 8px 10px; border-radius: 4px; font-size: 0.72rem; line-height: 1.55; overflow-x: auto; margin: 6px 0; white-space: pre-wrap; }
+  code { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+  .kw { color: #93c5fd; }  /* keyword */
+  .fn { color: #a3e635; }  /* function */
+  .st { color: #fca5a5; }  /* string */
+  .cm { color: #64748b; }  /* comment */
+
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; margin: 2px 2px; }
+  .pill-blue   { background: #dbeafe; color: #1d4ed8; }
+  .pill-red    { background: #fee2e2; color: #b91c1c; }
+  .pill-green  { background: #dcfce7; color: #15803d; }
+  .pill-purple { background: #f3e8ff; color: #7e22ce; }
+
+  .letter-badge { font-size: 1.5rem; font-weight: 800; color: #e2e8f0; float: right; line-height: 1; }
+
+  .schedule-row { font-size: 0.8rem; }
+  .schedule-row.important { background: #fff3e0; font-weight: 700; }
+  .schedule-row.deadline  { background: #f0fdf4; }
+
+  .def-list { font-size: 0.82rem; }
+  .def-list dt { font-weight: 700; color: #1a1a2e; padding-top: 5px; }
+  .def-list dd { padding-left: 10px; color: #374151; padding-bottom: 3px; }
+
+  @media print {
+    body { font-size: 11px; }
+    .page { padding: 8px; }
+    .grid { grid-template-columns: 1fr 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="title-bar">
+    <h1>ASE Week 9 Cheatsheet</h1>
+    <span class="sub">OOP · UML · SOLID · Clean Code | 01.12.2026 | Prof. Ipek-Ugay</span>
+  </div>
+
+  <div class="grid">
+
+    <!-- OOP CARD -->
+    <div class="card oop">
+      <div class="card-header">OOP Core Concepts</div>
+      <div class="card-body">
+        <dl class="def-list">
+          <dt>Class vs Object</dt>
+          <dd>Class = blueprint. Object = instance. <code>tesla = Car("Tesla", ...)</code></dd>
+
+          <dt>Encapsulation</dt>
+          <dd><code>self.__attr</code> = private. Access via <code>get_x()</code> / <code>set_x()</code> only. Prevents corrupt state.</dd>
+
+          <dt>Inheritance (is-a)</dt>
+          <dd><code>class Car(Vehicle):</code> + <code>super().__init__(...)</code> — reuse parent attributes without re-implementing.</dd>
+
+          <dt>Polymorphism</dt>
+          <dd>Different classes, same method name. Each implements differently. Caller doesn't need to know which.</dd>
+
+          <dt>Modularization</dt>
+          <dd>Separate into logical files/modules. Improves maintainability, reuse, testability.</dd>
+        </dl>
+        <pre><code><span class="kw">class</span> <span class="fn">Indicator</span>(ABC):
+    @abstractmethod
+    <span class="kw">def</span> <span class="fn">value</span>(<span class="kw">self</span>, area): ...
+
+<span class="kw">class</span> <span class="fn">Count</span>(Indicator):
+    <span class="kw">def</span> <span class="fn">value</span>(<span class="kw">self</span>, area):
+        <span class="kw">return</span> float(area.count)
+
+<span class="kw">class</span> <span class="fn">PerKm2</span>(Indicator):
+    <span class="kw">def</span> <span class="fn">value</span>(<span class="kw">self</span>, area):
+        <span class="kw">return</span> area.count / area.area_km2
+<span class="cm"># ↑ polymorphism: same value() call, different logic</span></code></pre>
+      </div>
+    </div>
+
+    <!-- UML CARD -->
+    <div class="card uml">
+      <div class="card-header">UML Diagram Types</div>
+      <div class="card-body">
+        <table>
+          <tr><th>Diagram</th><th>Question</th></tr>
+          <tr><td><strong>Use Case</strong></td><td>Who uses the system for what?</td></tr>
+          <tr><td><strong>Class</strong></td><td>What things exist + relationships?</td></tr>
+          <tr><td><strong>Sequence</strong></td><td>Who calls whom, in which order?</td></tr>
+          <tr><td>Activity</td><td>What steps does a process have?</td></tr>
+          <tr><td>State</td><td>What states does an object have?</td></tr>
+          <tr><td>Component</td><td>How is it split + where does it run?</td></tr>
+        </table>
+
+        <p style="margin-top:8px; font-weight:700; font-size:0.78rem; color:#047857;">CLASS DIAGRAM VISIBILITY</p>
+        <div>
+          <span class="pill pill-blue">+ public</span>
+          <span class="pill pill-red">− private</span>
+          <span class="pill pill-purple"># protected</span>
+          <span class="pill pill-green">«abstract»</span>
+        </div>
+
+        <p style="margin-top:8px; font-weight:700; font-size:0.78rem; color:#047857;">RELATIONSHIPS</p>
+        <table>
+          <tr><th>Symbol</th><th>Meaning</th></tr>
+          <tr><td>solid line</td><td>Association (uses/knows)</td></tr>
+          <tr><td>hollow ◇</td><td>Aggregation (whole-part, parts survive)</td></tr>
+          <tr><td>filled ◆</td><td>Composition (parts die with whole)</td></tr>
+          <tr><td>hollow △</td><td>Inheritance (is-a)</td></tr>
+          <tr><td>dashed + △</td><td>Realization (implements interface)</td></tr>
+          <tr><td>dashed →</td><td>Dependency (uses temporarily)</td></tr>
+        </table>
+
+        <pre><code><span class="cm">```mermaid
+classDiagram
+  Indicator &lt;|-- Count
+  Indicator &lt;|-- PerKm2
+  Indicator ..&gt; Area : uses
+  Area "1" *-- "*" PointOfInterest
+```</span></code></pre>
+      </div>
+    </div>
+
+    <!-- SOLID CARD -->
+    <div class="card solid">
+      <div class="card-header">SOLID Principles</div>
+      <div class="card-body">
+        <table>
+          <tr><th>Letter</th><th>Name</th><th>Rule</th></tr>
+          <tr>
+            <td><strong>S</strong></td>
+            <td>Single Responsibility</td>
+            <td>One class, one reason to change. Split UI / data / logic.</td>
+          </tr>
+          <tr>
+            <td><strong>O</strong></td>
+            <td>Open/Closed</td>
+            <td>Extend via new class; don't edit existing code. No growing if/elif.</td>
+          </tr>
+          <tr>
+            <td><strong>L</strong></td>
+            <td>Liskov Substitution</td>
+            <td>Subclass must honour parent contract. <code>Indicator.value()</code> → always <code>float | None</code>, never raises.</td>
+          </tr>
+          <tr>
+            <td><strong>I</strong></td>
+            <td>Interface Segregation</td>
+            <td>Small focused interfaces. Chatbot needs only <code>ask(prompt)</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>D</strong></td>
+            <td>Dependency Inversion</td>
+            <td>Depend on Protocol/ABC, not concrete class. Inject the object in. Enables <code>FakeClient</code> for tests.</td>
+          </tr>
+        </table>
+
+        <pre><code><span class="cm"># DIP example</span>
+<span class="kw">class</span> <span class="fn">LLMClient</span>(Protocol):
+    <span class="kw">def</span> <span class="fn">ask</span>(<span class="kw">self</span>, prompt: str) -> str: ...
+
+<span class="kw">def</span> <span class="fn">answer</span>(q, summary, client: LLMClient) -> str:
+    <span class="kw">return</span> client.ask(f<span class="st">"Data:{summary}\nQ:{q}"</span>)
+
+<span class="cm"># Test: no network needed</span>
+<span class="kw">class</span> <span class="fn">FakeClient</span>:
+    <span class="kw">def</span> <span class="fn">ask</span>(<span class="kw">self</span>, p): <span class="kw">return</span> <span class="st">"Mitte is highest"</span></code></pre>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+  <div class="grid-2">
+
+    <!-- CLEAN CODE CARD -->
+    <div class="card clean">
+      <div class="card-header">Clean Coding</div>
+      <div class="card-body">
+        <table>
+          <tr><th>Principle</th><th>Rule</th></tr>
+          <tr><td><strong>DRY</strong></td><td>Don't Repeat Yourself — one piece of knowledge, one place</td></tr>
+          <tr><td><strong>KISS</strong></td><td>Keep It Simple — simplest design that works; clever ≠ good</td></tr>
+          <tr><td><strong>YAGNI</strong></td><td>You Aren't Gonna Need It — build for today, not for hypotheticals</td></tr>
+          <tr><td><strong>Boy Scout</strong></td><td>Leave code a little cleaner than you found it</td></tr>
+          <tr><td><strong>Names</strong></td><td>Meaningful: <code>per_10k_residents()</code> not <code>calc(a, p)</code></td></tr>
+          <tr><td><strong>Constants</strong></td><td><code>MIN_RESIDENTS = 500</code> not magic <code>500</code> in code</td></tr>
+          <tr><td><strong>Comments</strong></td><td>Explain WHY, not WHAT. Code itself shows what.</td></tr>
+          <tr><td><strong>Functions</strong></td><td>Small, do one thing. Few parameters. No hidden side effects.</td></tr>
+        </table>
+        <div class="grid-2" style="margin-top:8px; gap:8px;">
+          <div>
+            <div style="font-size:0.72rem;font-weight:700;color:#b91c1c;margin-bottom:3px;">BEFORE</div>
+            <pre><code><span class="kw">def</span> <span class="fn">calc</span>(a, p):
+    <span class="kw">if</span> p >= 500:
+        <span class="kw">return</span> a / p * 10000
+    <span class="kw">return</span> None</code></pre>
+          </div>
+          <div>
+            <div style="font-size:0.72rem;font-weight:700;color:#15803d;margin-bottom:3px;">AFTER</div>
+            <pre><code>MIN_RESIDENTS = 500
+PER = 10_000
+
+<span class="kw">def</span> <span class="fn">per_10k_residents</span>(
+    count: int, residents: int
+) -> float | None:
+    <span class="kw">if</span> residents &lt; MIN_RESIDENTS:
+        <span class="kw">return</span> None
+    <span class="kw">return</span> count / residents * PER</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCHEDULE + KEY DATES -->
+    <div class="card dates">
+      <div class="card-header">Part II Schedule &amp; Key Dates</div>
+      <div class="card-body">
+        <table>
+          <tr><th>Date</th><th>Topic / Task</th></tr>
+          <tr class="schedule-row"><td>01.12.</td><td>OOP, UML, SOLID, Clean Code (today)</td></tr>
+          <tr class="schedule-row deadline"><td>08.12.</td><td>TDD + DDD — start domain model</td></tr>
+          <tr class="schedule-row important"><td>13.12.</td><td>⚑ Domain model due (Sun 23:55 Moodle)</td></tr>
+          <tr class="schedule-row"><td>15.12.</td><td>Design Patterns + ungraded trial test</td></tr>
+          <tr class="schedule-row important"><td>22.12.</td><td>🏆 GRADED MOODLE TEST on site</td></tr>
+          <tr class="schedule-row"><td>29.12.</td><td>No lecture (Christmas)</td></tr>
+          <tr class="schedule-row"><td>05.01.</td><td>Quality Assurance (tests, CI)</td></tr>
+          <tr class="schedule-row"><td>12.01.</td><td>No lecture — finalise submission</td></tr>
+          <tr class="schedule-row important"><td>19/26.01.</td><td>🎤 Project presentations (sign up for slot)</td></tr>
+        </table>
+
+        <p style="margin-top:10px; font-size:0.82rem; font-weight:700;">Grading breakdown</p>
+        <table style="margin-top:5px;">
+          <tr><td><strong>50%</strong></td><td>Dr. Stein Part I (assignments — done)</td></tr>
+          <tr><td><strong>25%</strong></td><td>Moodle test 22.12.</td></tr>
+          <tr><td><strong>25%</strong></td><td>Project presentation Jan 19/26</td></tr>
+        </table>
+
+        <p style="margin-top:10px; font-size:0.82rem; font-weight:700;">Test topics (22.12.)</p>
+        <div>
+          <span class="pill pill-blue">OOP</span>
+          <span class="pill pill-blue">UML</span>
+          <span class="pill pill-red">SOLID</span>
+          <span class="pill pill-blue">Clean Code</span>
+          <span class="pill pill-green">TDD</span>
+          <span class="pill pill-green">DDD</span>
+          <span class="pill pill-purple">Design Patterns</span>
+        </div>
+
+        <p style="margin-top:10px; font-size:0.82rem; font-weight:700;">5 ASE Categories</p>
+        <table style="margin-top:5px;">
+          <tr><td>Development Methods</td><td>Agile, TDD, DDD, SOLID</td></tr>
+          <tr><td>Standards</td><td>UML, Clean Code, review checklists</td></tr>
+          <tr><td>Tools</td><td>VS Code, GitHub Desktop, Mermaid</td></tr>
+          <tr><td>Measurements</td><td>Code coverage, lines of code metrics</td></tr>
+          <tr><td>Experience</td><td>Best practices, documented lessons</td></tr>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /grid-2 -->
+
+</div>
+</body>
+</html>
