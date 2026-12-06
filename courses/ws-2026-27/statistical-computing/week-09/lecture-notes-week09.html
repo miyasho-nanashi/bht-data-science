@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Statistical Computing Week 9 — Confidence Intervals</title>
+<style>
+  :root {
+    --navy: #1e3a5f; --blue: #2563eb; --teal: #0f766e;
+    --purple: #7c3aed; --amber: #b45309; --red: #dc2626;
+    --green: #15803d;
+    --bg: #f0f4f8; --card: #ffffff; --border: #cbd5e1;
+    --text: #1e293b; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 1.5rem; }
+  .page-header { background: var(--navy); color: white; border-radius: 12px; padding: 1.5rem 2rem; margin-bottom: 1.5rem; }
+  .page-header h1 { font-size: 1.5rem; margin-bottom: 0.3rem; }
+  .page-header .meta { color: #94a3b8; font-size: 0.9rem; display: flex; gap: 2rem; flex-wrap: wrap; }
+  .page-header .meta span::before { content: "· "; }
+  .page-header .meta span:first-child::before { content: ""; }
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 1.2rem; overflow: hidden; }
+  .section-header { padding: 0.7rem 1.2rem; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: white; }
+  .section-body { padding: 1.2rem; }
+  .h-navy { background: var(--navy); } .h-blue { background: var(--blue); }
+  .h-teal { background: var(--teal); } .h-purple { background: var(--purple); }
+  .h-amber { background: var(--amber); } .h-red { background: var(--red); }
+  .h-green { background: var(--green); }
+  pre { background: var(--code-bg); color: var(--code-fg); border-radius: 8px; padding: 1rem 1.2rem; margin: 0.8rem 0; overflow-x: auto; font-family: 'SF Mono','Fira Code','Cascadia Code',monospace; font-size: 0.88rem; line-height: 1.6; }
+  code { font-family: 'SF Mono','Fira Code','Cascadia Code',monospace; background: #f1f5f9; color: var(--red); padding: 1px 5px; border-radius: 3px; font-size: 0.87em; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+  th { background: #f1f5f9; padding: 0.5rem 0.8rem; border: 1px solid #e2e8f0; text-align: left; font-weight: 600; }
+  td { padding: 0.45rem 0.8rem; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .callout { border-radius: 6px; padding: 0.7rem 1rem; margin: 0.8rem 0; font-size: 0.9rem; }
+  .callout-tip  { background: #f0fdf4; border-left: 4px solid #22c55e; }
+  .callout-warn { background: #fefce8; border-left: 4px solid #eab308; }
+  .callout-info { background: #eff6ff; border-left: 4px solid var(--blue); }
+  .callout-rule { background: #faf5ff; border-left: 4px solid var(--purple); }
+  .callout-exam { background: #fff1f2; border-left: 4px solid var(--red); }
+  h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--navy); }
+  h3 { font-size: 0.95rem; font-weight: 700; margin: 1rem 0 0.4rem; }
+  p { margin: 0.5rem 0; } ul, ol { margin: 0.5rem 0 0.5rem 1.4rem; } li { margin-bottom: 0.2rem; }
+  strong { font-weight: 700; }
+  .formula { background: #f8f0ff; border: 1px solid #d8b4fe; border-radius: 6px; padding: 0.6rem 1rem; font-family: 'SF Mono',monospace; font-size: 0.92rem; margin: 0.6rem 0; text-align: center; }
+  .formula-block { background: #f8f0ff; border: 1px solid #d8b4fe; border-radius: 6px; padding: 0.8rem 1.2rem; font-family: 'SF Mono',monospace; font-size: 0.88rem; margin: 0.6rem 0; white-space: pre-line; }
+  .answer { background: #f0fdf4; border: 2px solid #bbf7d0; border-radius: 8px; padding: 0.8rem 1.2rem; margin: 0.8rem 0; }
+  .answer .ans-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #16a34a; margin-bottom: 0.3rem; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+  .notice { background: #fef9c3; border: 1px solid #fde047; border-radius: 8px; padding: 0.7rem 1.2rem; margin-bottom: 1.2rem; font-size: 0.9rem; }
+  .verdict-yes { background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 700; }
+  .verdict-no  { background: #fee2e2; color: #b91c1c; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 700; }
+  .verdict-warn { background: #fef3c7; color: #b45309; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 700; }
+  .step { counter-increment: step; margin: 0.6rem 0; padding: 0.6rem 0.9rem; background: #f8fafc; border-radius: 6px; border-left: 3px solid var(--blue); }
+  .step::before { content: "Step " counter(step) " — "; font-weight: 700; color: var(--blue); }
+  .steps { counter-reset: step; }
+  .exam-box { background: #fff1f2; border: 2px solid #fecaca; border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; }
+  .exam-box .exam-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--red); margin-bottom: 0.5rem; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Statistical Computing — Week 9</h1>
+  <div class="meta">
+    <span>Prof. Dr. Ulrike Grömping</span>
+    <span>BHT Berlin WiSe 2026/27</span>
+    <span>2026-12-03</span>
+    <span>Ex09: CLT Applications &amp; Confidence Intervals</span>
+  </div>
+</div>
+
+<div class="notice">
+  <strong>⚠️ Exam critical:</strong> Prerequisite exam Dec 9 (Rmd, 60 min, no AI). This exercise is the foundation — know the CI formula, t vs z, and both interpretations.
+</div>
+
+<!-- PART 1: CLT RAINFALL -->
+<div class="section">
+  <div class="section-header h-navy">Part 1 — Applying the CLT: Monthly Rainfall</div>
+  <div class="section-body">
+    <p><strong>Setup:</strong> Monthly rainfall Xi ~ ?(µ=75mm, σ²=85mm²), independent years. Sample mean over n=50 years: X̄.</p>
+    <p>The shape of Xi doesn't matter — CLT handles it.</p>
+
+    <h3>Distribution of X̄</h3>
+    <div class="formula">X̄ ~ N(µ, σ²/n) = N(75, 85/50) = N(75, 1.7)</div>
+    <div class="two-col">
+      <div>
+        <table>
+          <tr><th>Quantity</th><th>Value</th></tr>
+          <tr><td>Mean of X̄</td><td>µ = 75 mm</td></tr>
+          <tr><td>Variance of X̄</td><td>σ²/n = 85/50 = <strong>1.7</strong> mm²</td></tr>
+          <tr><td>SD of X̄</td><td>√1.7 ≈ <strong>1.304</strong> mm</td></tr>
+        </table>
+      </div>
+      <div>
+        <pre><code>sigma2   &lt;- 85
+n        &lt;- 50
+var_xbar &lt;- sigma2 / n     # 1.7
+sd_xbar  &lt;- sqrt(var_xbar) # 1.304
+sd_xbar</code></pre>
+      </div>
+    </div>
+    <div class="callout callout-warn">
+      <strong>⚠️ Common error:</strong> σ² = 85 is the <em>population variance</em>. The variance of X̄ is σ²/n = 1.7. The SD of X̄ is √<strong>1.7</strong> ≈ 1.304, NOT √85 ≈ 9.22. Never confuse σ² and σ²/n.
+    </div>
+
+    <h3>Part b — Standardize P(73 ≤ X̄ ≤ 77)</h3>
+    <p>Standardize: Z = (X̄ − µ) / (σ/√n) = (X̄ − 75) / √1.7</p>
+    <div class="formula-block">P(73 ≤ X̄ ≤ 77) = P((73−75)/√1.7 ≤ Z ≤ (77−75)/√1.7)
+                    = P(−2/√1.7 ≤ Z ≤ 2/√1.7)
+                    = P(−k ≤ Z ≤ k)   where k = 2/√1.7 ≈ 1.534</div>
+    <p>Both bounds are ±2 mm from the true mean of 75, so k is symmetric.</p>
+
+    <h3>Part c — Compute probability</h3>
+    <pre><code>k &lt;- 2 / sqrt(1.7)
+k    # 1.534255
+
+pnorm(k) - pnorm(-k)   # ≈ 0.875
+2 * pnorm(k) - 1       # same (by symmetry)</code></pre>
+    <div class="answer">
+      <div class="ans-label">Result</div>
+      <p>P(73 ≤ X̄ ≤ 77) ≈ <strong>0.875</strong> — 87.5% chance the 50-year average falls within 2mm of the true mean.</p>
+    </div>
+
+    <h3>Part d — Find k such that P(−k ≤ Z ≤ k) = 0.95</h3>
+    <p>P(−k ≤ Z ≤ k) = 0.95 → P(Z ≤ k) = 0.975 (by symmetry: 2.5% tail on each side)</p>
+    <pre><code>qnorm(0.975)   # 1.959964 ≈ 1.96</code></pre>
+    <div class="callout callout-rule">
+      <strong>k = 1.96</strong> is the universal 95% z-quantile you'll see everywhere. Memorize it.
+    </div>
+  </div>
+</div>
+
+<!-- PART 2: CI PEN AND PAPER -->
+<div class="section">
+  <div class="section-header h-blue">Part 2 — Confidence Intervals (Pen and Paper)</div>
+  <div class="section-body">
+    <p><strong>Setup:</strong> 15 women in a keep-fit class. n=15, x̄=129 mmHg, sx=15 mmHg. Construct a <strong>99% CI</strong> for µ.</p>
+
+    <h3>Part a — Target population</h3>
+    <p>Women who regularly participate in keep-fit classes (similar to those in the sample). Don't generalize to "all women" — the sample is not representative of that.</p>
+
+    <h3>Part b — Calculating the 99% CI</h3>
+    <div class="callout callout-rule">
+      <strong>CI formula (σ unknown → use t):</strong><br>
+      CI = x̄ ± t(α/2, n−1) · sx/√n<br>
+      For 99%: α = 0.01, α/2 = 0.005, df = n−1 = 14
+    </div>
+
+    <div class="steps">
+      <div class="step">Get the t critical value: <code>qt(0.995, df=14)</code> = <strong>2.977</strong></div>
+      <div class="step">Compute SE = sx/√n = 15/√15 = √15 ≈ <strong>3.873</strong> mm</div>
+      <div class="step">Margin = t_crit × SE = 2.977 × 3.873 ≈ <strong>11.53</strong></div>
+      <div class="step">CI = 129 ± 11.53 = <strong>[117.47, 140.53]</strong> mmHg</div>
+    </div>
+
+    <pre><code>n      &lt;- 15
+xbar   &lt;- 129
+sx     &lt;- 15
+t_crit &lt;- qt(0.995, df = n - 1)   # 2.977
+SE     &lt;- sx / sqrt(n)             # 3.873
+margin &lt;- t_crit * SE              # 11.53
+c(xbar - margin, xbar + margin)    # [117.47, 140.53]</code></pre>
+
+    <h3>Part c — Informal interpretation</h3>
+    <div class="answer">
+      <div class="ans-label">Informal (acceptable)</div>
+      <p>"We are 99% confident that the true mean systolic blood pressure of women who regularly participate in keep-fit classes is between approximately <strong>117 and 141 mmHg</strong>."</p>
+    </div>
+
+    <h3>Part d — Formal (frequentist) interpretation</h3>
+    <div class="answer">
+      <div class="ans-label">Formal (required for exams)</div>
+      <p>"If we were to repeat this study many times and construct a 99% confidence interval each time, then <strong>99% of those intervals</strong> would contain the true population mean µ."</p>
+    </div>
+    <div class="callout callout-warn">
+      <strong>Critical distinction:</strong> µ is a fixed unknown constant — it either is or isn't in your interval. You can't say "there is a 99% probability that µ is in [117, 141]" because µ doesn't have a probability distribution. The 99% refers to the <em>method</em>, not to this specific interval.
+    </div>
+    <table>
+      <tr><th>Statement</th><th>Verdict</th></tr>
+      <tr><td>"99% chance µ is in [117.5, 140.5]"</td><td><span class="verdict-no">WRONG</span> — µ is fixed, not random</td></tr>
+      <tr><td>"99% of such intervals from this method contain µ"</td><td><span class="verdict-yes">CORRECT</span></td></tr>
+      <tr><td>"We are 99% confident µ is in [117.5, 140.5]"</td><td><span class="verdict-yes">OK</span> (informal, acceptable)</td></tr>
+    </table>
+
+    <h3>Part e — Compare t-CI vs z-CI</h3>
+    <pre><code>z_crit &lt;- qnorm(0.995)     # 2.576 — if σ were known
+t_crit &lt;- qt(0.995, 14)   # 2.977 — correct for sx</code></pre>
+    <table>
+      <tr><th></th><th>Critical value</th><th>Margin</th><th>Interval width</th></tr>
+      <tr><td>z-based (σ known)</td><td>2.576</td><td>9.98</td><td>19.96</td></tr>
+      <tr><td><strong>t-based (sx, df=14)</strong></td><td><strong>2.977</strong></td><td><strong>11.53</strong></td><td><strong>23.06</strong></td></tr>
+    </table>
+    <div class="callout callout-rule">
+      <strong>Rule:</strong> Always use t when σ is unknown (which is almost always in practice). The t-CI is wider — it accounts for extra uncertainty in estimating σ with sx from a small sample. As n → ∞, t → z.
+    </div>
+  </div>
+</div>
+
+<!-- PART 3: R FUNCTION -->
+<div class="section">
+  <div class="section-header h-teal">Part 3 — Confidence Intervals in R</div>
+  <div class="section-body">
+
+    <h3>Part a — 95% CI function</h3>
+    <pre><code>confInt &lt;- function(x) {
+  n      &lt;- sum(!is.na(x))
+  xbar   &lt;- mean(x, na.rm = TRUE)
+  sx     &lt;- sd(x, na.rm = TRUE)
+  t_crit &lt;- qt(0.975, df = n - 1)
+  margin &lt;- t_crit * sx / sqrt(n)
+  c(lower = xbar - margin, upper = xbar + margin)
+}</code></pre>
+
+    <h3>Part b — With configurable confidence level</h3>
+    <pre><code>confInt &lt;- function(x, level = 0.95) {
+  n      &lt;- sum(!is.na(x))
+  xbar   &lt;- mean(x, na.rm = TRUE)
+  sx     &lt;- sd(x, na.rm = TRUE)
+  alpha  &lt;- 1 - level
+  t_crit &lt;- qt(1 - alpha/2, df = n - 1)
+  margin &lt;- t_crit * sx / sqrt(n)
+  c(lower = xbar - margin, upper = xbar + margin)
+}</code></pre>
+
+    <table>
+      <tr><th>Code</th><th>What it computes</th><th>Formula role</th></tr>
+      <tr><td><code>sum(!is.na(x))</code></td><td>n, ignoring NA</td><td>sample size</td></tr>
+      <tr><td><code>mean(x, na.rm = TRUE)</code></td><td>x̄</td><td>sample mean</td></tr>
+      <tr><td><code>sd(x, na.rm = TRUE)</code></td><td>sx (uses n−1)</td><td>sample sd</td></tr>
+      <tr><td><code>qt(1 − alpha/2, df = n−1)</code></td><td>t critical value</td><td>t(α/2, n−1)</td></tr>
+      <tr><td><code>t_crit * sx / sqrt(n)</code></td><td>margin of error</td><td>±width</td></tr>
+    </table>
+
+    <div class="callout callout-info">
+      <strong>Why <code>1 − alpha/2</code>?</strong> For 95% CI: α=0.05, α/2=0.025. We want t such that P(−t ≤ T ≤ t) = 0.95, so P(T ≤ t) = 0.975 = 1 − 0.025 = 1 − α/2.
+    </div>
+
+    <h3>Part c — Apply to <code>airquality$Temp</code></h3>
+    <pre><code>data(airquality)
+confInt(airquality$Temp)
+# lower     upper
+# 76.37...  79.40...</code></pre>
+
+    <h3>Part d — Compare with <code>t.test()</code></h3>
+    <pre><code>t.test(airquality$Temp)
+# Output:
+#   mean of x: 77.88235
+#   95 percent confidence interval:
+#    76.37143 79.39328
+
+# Quick extraction:
+t.test(airquality$Temp)$conf.int</code></pre>
+    <div class="callout callout-tip">
+      <strong>Verification:</strong> <code>confInt()</code> and <code>t.test()$conf.int</code> should give identical results. If they differ, check NA handling.
+    </div>
+  </div>
+</div>
+
+<!-- PART 4: INTUITION -->
+<div class="section">
+  <div class="section-header h-purple">Part 4 — Building Intuition</div>
+  <div class="section-body">
+
+    <h3>What does "99% confidence" actually mean?</h3>
+    <p>Imagine repeating the blood pressure study 100 times, each time with 15 different women. Each repetition gives a different x̄ and sx → a different interval. Approximately <strong>99 of those 100 intervals</strong> will contain the true µ. One will miss.</p>
+    <p>Your computed interval is one of those 100. You don't know if it's one of the 99 lucky ones or the unlucky 1.</p>
+
+    <h3>Wider CI = more confident, but less informative</h3>
+    <table>
+      <tr><th>Confidence level</th><th>t_crit (df=14)</th><th>Margin</th><th>Width</th></tr>
+      <tr><td>90%</td><td>qt(0.95, 14) = 1.761</td><td>6.82</td><td>13.6</td></tr>
+      <tr><td>95%</td><td>qt(0.975, 14) = 2.145</td><td>8.31</td><td>16.6</td></tr>
+      <tr><td><strong>99%</strong></td><td><strong>qt(0.995, 14) = 2.977</strong></td><td><strong>11.53</strong></td><td><strong>23.1</strong></td></tr>
+    </table>
+    <p>More confidence requires a wider net. 100% confidence would require an infinitely wide interval — useless in practice.</p>
+
+    <h3>Why t and not z?</h3>
+    <p>When σ is unknown, you replace it with sx — but sx itself varies from sample to sample. This extra source of variability makes the sampling distribution of (X̄ − µ)/(sx/√n) heavier-tailed than normal. That's what the t-distribution captures. With larger n, sx estimates σ more reliably, so the t-distribution converges to z.</p>
+  </div>
+</div>
+
+<!-- PART 5: COMMON MISTAKES -->
+<div class="section">
+  <div class="section-header h-red">Part 5 — Common Mistakes to Avoid</div>
+  <div class="section-body">
+    <table>
+      <tr><th>Mistake</th><th>Correct version</th></tr>
+      <tr><td>Using σ²/n as the SD of X̄</td><td>SD(X̄) = <strong>√(σ²/n)</strong>, not σ²/n</td></tr>
+      <tr><td>Using z instead of t for small n with unknown σ</td><td>Use <code>qt(...)</code> not <code>qnorm(...)</code></td></tr>
+      <tr><td>"95% probability that µ is in [a, b]"</td><td>"95% of such intervals contain µ"</td></tr>
+      <tr><td>Forgetting to handle NA in confInt()</td><td><code>sum(!is.na(x))</code>, <code>na.rm = TRUE</code></td></tr>
+      <tr><td>Using n instead of n−1 degrees of freedom</td><td>df = <strong>n−1</strong> always for one-sample t-CI</td></tr>
+      <tr><td>Using qt(0.95, ...) for 95% CI</td><td>Use <code>qt(0.975, ...)</code> for two-sided 95% CI</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- KEY FORMULAS CHEATSHEET -->
+<div class="section">
+  <div class="section-header h-green">Key Formulas — Exam Cheatsheet</div>
+  <div class="section-body">
+
+    <div class="two-col">
+      <div>
+        <h3>CLT for X̄</h3>
+        <div class="formula-block">X̄ ~ N(µ, σ²/n)
+
+Z = (X̄ − µ) / (σ/√n)
+
+P(-k ≤ Z ≤ k) = 2·Φ(k) − 1</div>
+      </div>
+      <div>
+        <h3>Confidence interval</h3>
+        <div class="formula-block">CI = x̄ ± t(α/2, n−1) · sx/√n
+
+α = 1 − confidence level
+df = n − 1
+SE = sx / √n</div>
+      </div>
+    </div>
+
+    <h3>R commands summary</h3>
+    <table>
+      <tr><th>Task</th><th>R command</th></tr>
+      <tr><td>t critical value (two-sided)</td><td><code>qt(1 − alpha/2, df = n − 1)</code></td></tr>
+      <tr><td>z critical value (two-sided)</td><td><code>qnorm(1 − alpha/2)</code></td></tr>
+      <tr><td>95% z-quantile (k=1.96)</td><td><code>qnorm(0.975)</code></td></tr>
+      <tr><td>Find k for P(−k ≤ Z ≤ k) = p</td><td><code>qnorm((1+p)/2)</code></td></tr>
+      <tr><td>Compute P(−k ≤ Z ≤ k)</td><td><code>2 * pnorm(k) − 1</code></td></tr>
+      <tr><td>Standard error of x̄</td><td><code>sd(x) / sqrt(n)</code></td></tr>
+      <tr><td>Quick t-test + CI</td><td><code>t.test(x)</code> or <code>t.test(x)$conf.int</code></td></tr>
+    </table>
+
+    <div class="exam-box">
+      <div class="exam-title">Dec 9 Exam — Must Know</div>
+      <ul>
+        <li>CI formula: x̄ ± t(α/2, n−1) · sx/√n</li>
+        <li>How to get t_crit in R: <code>qt(1 − alpha/2, df = n−1)</code></li>
+        <li>Formal interpretation: "99% of such intervals contain µ" (NOT "99% probability")</li>
+        <li>CLT variance: σ²/n (then √ for SD) — don't confuse σ² and σ²/n</li>
+        <li>Standardization: Z = (X̄ − µ)/(σ/√n)</li>
+        <li>How to build <code>confInt()</code> from scratch</li>
+        <li>NA handling: <code>sum(!is.na(x))</code>, <code>na.rm = TRUE</code></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
