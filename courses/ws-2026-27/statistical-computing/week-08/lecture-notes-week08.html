@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Statistical Computing Week 8 — Properties of Estimators</title>
+<style>
+  :root {
+    --navy: #1e3a5f; --blue: #2563eb; --teal: #0f766e;
+    --purple: #7c3aed; --amber: #b45309; --red: #dc2626;
+    --bg: #f0f4f8; --card: #ffffff; --border: #cbd5e1;
+    --text: #1e293b; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 1.5rem; }
+  .page-header { background: var(--navy); color: white; border-radius: 12px; padding: 1.5rem 2rem; margin-bottom: 1.5rem; }
+  .page-header h1 { font-size: 1.5rem; margin-bottom: 0.3rem; }
+  .page-header .meta { color: #94a3b8; font-size: 0.9rem; display: flex; gap: 2rem; flex-wrap: wrap; }
+  .page-header .meta span::before { content: "· "; }
+  .page-header .meta span:first-child::before { content: ""; }
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 1.2rem; overflow: hidden; }
+  .section-header { padding: 0.7rem 1.2rem; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: white; }
+  .section-body { padding: 1.2rem; }
+  .h-navy { background: var(--navy); } .h-blue { background: var(--blue); }
+  .h-teal { background: var(--teal); } .h-purple { background: var(--purple); }
+  .h-amber { background: var(--amber); } .h-red { background: var(--red); }
+  pre { background: var(--code-bg); color: var(--code-fg); border-radius: 8px; padding: 1rem 1.2rem; margin: 0.8rem 0; overflow-x: auto; font-family: 'SF Mono','Fira Code','Cascadia Code',monospace; font-size: 0.88rem; line-height: 1.6; }
+  code { font-family: 'SF Mono','Fira Code','Cascadia Code',monospace; background: #f1f5f9; color: var(--red); padding: 1px 5px; border-radius: 3px; font-size: 0.87em; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+  th { background: #f1f5f9; padding: 0.5rem 0.8rem; border: 1px solid #e2e8f0; text-align: left; font-weight: 600; }
+  td { padding: 0.45rem 0.8rem; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .callout { border-radius: 6px; padding: 0.7rem 1rem; margin: 0.8rem 0; font-size: 0.9rem; }
+  .callout-tip  { background: #f0fdf4; border-left: 4px solid #22c55e; }
+  .callout-warn { background: #fefce8; border-left: 4px solid #eab308; }
+  .callout-info { background: #eff6ff; border-left: 4px solid var(--blue); }
+  .callout-rule { background: #faf5ff; border-left: 4px solid var(--purple); }
+  .callout-danger { background: #fff1f2; border-left: 4px solid var(--red); }
+  h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--navy); }
+  h3 { font-size: 0.95rem; font-weight: 700; margin: 1rem 0 0.4rem; }
+  p { margin: 0.5rem 0; } ul, ol { margin: 0.5rem 0 0.5rem 1.4rem; } li { margin-bottom: 0.2rem; }
+  strong { font-weight: 700; }
+  .formula { background: #f8f0ff; border: 1px solid #d8b4fe; border-radius: 6px; padding: 0.6rem 1rem; font-family: 'Georgia', 'Times New Roman', serif; font-size: 1rem; margin: 0.6rem 0; text-align: center; }
+  .formula-sm { background: #f8f0ff; border: 1px solid #d8b4fe; border-radius: 6px; padding: 0.4rem 0.8rem; font-family: 'Georgia','Times New Roman',serif; font-size: 0.9rem; margin: 0.4rem 0; text-align: center; }
+  .answer { background: #f0fdf4; border: 2px solid #bbf7d0; border-radius: 8px; padding: 0.8rem 1.2rem; margin: 0.8rem 0; }
+  .answer .ans-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #16a34a; margin-bottom: 0.3rem; }
+  .step { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.7rem 1rem; margin: 0.5rem 0; }
+  .step-num { display: inline-block; background: var(--navy); color: white; border-radius: 50%; width: 1.4rem; height: 1.4rem; text-align: center; line-height: 1.4rem; font-size: 0.75rem; font-weight: 700; margin-right: 0.5rem; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .verdict-yes { color: #16a34a; font-weight: 700; }
+  .verdict-no { color: var(--red); font-weight: 700; }
+  .verdict-unknown { color: var(--amber); font-weight: 700; }
+  .summary-box { background: #f0f9ff; border: 2px solid #bae6fd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 0.3rem 0; }
+  .checklist li::before { content: "☐ "; font-size: 1.1em; }
+  .algebra { background: #fafaf0; border: 1px solid #d4c97a; border-radius: 6px; padding: 0.8rem 1rem; font-family: 'Georgia','Times New Roman',serif; font-size: 0.95rem; margin: 0.6rem 0; line-height: 2; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Statistical Computing — Week 8</h1>
+  <div class="meta">
+    <span>Prof. Dr. Ulrike Grömping</span>
+    <span>BHT Berlin WiSe 2026/27</span>
+    <span>2026-11-25</span>
+    <span>Ex08b: Properties of Estimators</span>
+    <span style="color:#fbbf24;">⚑ Prerequisite exam: Dec 9</span>
+  </div>
+</div>
+
+<!-- THE BIG IDEA -->
+<div class="section">
+  <div class="section-header h-navy">The Big Idea</div>
+  <div class="section-body">
+    <p>An <strong>estimator</strong> is a formula you apply to your sample to guess some unknown population quantity (the <strong>estimand</strong>). Different estimators for the same thing can have different quality properties. This exercise teaches you how to evaluate them.</p>
+    <div class="callout callout-tip">
+      <strong>Fraud analogy:</strong> You want to estimate the true fraud rate on eBay (the estimand). You could use the raw fraud rate from your sample, or a version that adjusts for small-sample bias. Each is an estimator. How do you know which is better? You check: is it biased? How spread out is it? Does it improve with more data?
+    </div>
+  </div>
+</div>
+
+<!-- PART 1: REFERENCE SHEET -->
+<div class="section">
+  <div class="section-header h-blue">Part 1 — Reference Sheet: All 9 Rules</div>
+  <div class="section-body">
+    <p>Assume: X₁, X₂, …, Xₙ are i.i.d. from a distribution with mean µ and variance σ².</p>
+    <table>
+      <tr><th>#</th><th>Rule</th><th>Formula</th></tr>
+      <tr><td><strong>1</strong></td><td>Sample mean X̄</td><td>E(X̄) = µ &nbsp;&nbsp; Var(X̄) = σ²/n</td></tr>
+      <tr><td><strong>2</strong></td><td>Linearity of E (linear only)</td><td>E(a + bX) = a + b·E(X) &nbsp;|&nbsp; ⚠ E(1/X) ≠ 1/E(X)</td></tr>
+      <tr><td><strong>3</strong></td><td>Variance of independent sum</td><td>Var(X₁ + X₂) = Var(X₁) + Var(X₂)</td></tr>
+      <tr><td><strong>4</strong></td><td>Variance under linear transform</td><td>Var(a + bX) = b² · Var(X)</td></tr>
+      <tr><td><strong>5</strong></td><td>Bias</td><td>bias(θ̂; θ) = E(θ̂) − θ</td></tr>
+      <tr><td><strong>6</strong></td><td>Standard error</td><td>SE(θ̂) = √Var(θ̂)</td></tr>
+      <tr><td><strong>7</strong></td><td>MSE</td><td>MSE(θ̂; θ) = bias(θ̂; θ)² + Var(θ̂)</td></tr>
+      <tr><td><strong>8</strong></td><td>Consistency (via MSE)</td><td>MSE → 0 as n → ∞ ⟹ consistent</td></tr>
+      <tr><td><strong>9</strong></td><td>Consistency through continuous g</td><td>If θ̂ consistent for θ, g continuous at θ ⟹ g(θ̂) consistent for g(θ)</td></tr>
+    </table>
+    <div class="callout callout-danger">
+      <strong>Critical distinction:</strong> Rule 2 says E carries through <em>linear</em> functions only. For nonlinear functions (like 1/X, X², log X), you <em>cannot</em> compute the expected value this way. But Rule 9 still lets you reason about consistency.
+    </div>
+  </div>
+</div>
+
+<!-- PART 2: WHAT TO CHECK -->
+<div class="section">
+  <div class="section-header h-teal">Part 2 — Checklist: What to Inspect for Every Estimator</div>
+  <div class="section-body">
+    <table>
+      <tr><th>Step</th><th>Property</th><th>How to find it</th><th>What to conclude</th></tr>
+      <tr><td>1</td><td>E(θ̂)</td><td>Apply rules 1–2</td><td>What value does the estimator aim at on average?</td></tr>
+      <tr><td>2</td><td>Bias = E(θ̂) − θ</td><td>Subtract the estimand</td><td>Zero → unbiased; → 0 as n→∞ → asymptotically unbiased</td></tr>
+      <tr><td>3</td><td>Var(θ̂)</td><td>Apply rules 3–4</td><td>How spread out is the estimator?</td></tr>
+      <tr><td>4</td><td>SE = √Var(θ̂)</td><td>Take square root</td><td>Typical distance from true value (from variance alone)</td></tr>
+      <tr><td>5</td><td>MSE = bias² + Var</td><td>Combine steps 2+3</td><td>Total error (combines bias and spread)</td></tr>
+      <tr><td>6</td><td>Consistent?</td><td>Check if MSE → 0</td><td>Gets arbitrarily close to truth as n grows?</td></tr>
+    </table>
+    <div class="callout callout-warn">
+      For <strong>nonlinear functions</strong>: skip steps 1–5 (can't compute them). Go straight to <strong>Rule 9</strong> for consistency.
+    </div>
+  </div>
+</div>
+
+<!-- EXERCISE 1 -->
+<div class="section">
+  <div class="section-header h-purple">Exercise 1 — µ̂ = X̄ + 0.001 (estimating µ)</div>
+  <div class="section-body">
+    <p>Add a tiny positive constant to the sample mean. What effect does this have?</p>
+
+    <div class="step"><span class="step-num">1</span><strong>Expected value</strong>
+      <div class="algebra">E(X̄ + 0.001) = E(X̄) + 0.001 = µ + 0.001</div>
+      <p style="font-size:0.88rem;margin-top:0.3rem;">Rule 2: constants pass straight through E(·)</p>
+    </div>
+
+    <div class="step"><span class="step-num">2</span><strong>Bias</strong>
+      <div class="algebra">bias = E(µ̂) − µ = (µ + 0.001) − µ = 0.001</div>
+      <ul>
+        <li><span class="verdict-no">Not unbiased</span> — bias = 0.001 ≠ 0</li>
+        <li><span class="verdict-no">Not asymptotically unbiased</span> — bias = 0.001 for <em>all</em> n, never shrinks</li>
+      </ul>
+    </div>
+
+    <div class="step"><span class="step-num">3</span><strong>Variance</strong>
+      <div class="algebra">Var(X̄ + 0.001) = 1² · Var(X̄) = σ²/n</div>
+      <p style="font-size:0.88rem;margin-top:0.3rem;">Rule 4 with a=0.001, b=1: Var(a + bX̄) = b²·Var(X̄). Adding a constant never changes variance.</p>
+    </div>
+
+    <div class="step"><span class="step-num">4</span><strong>Standard error</strong>
+      <div class="algebra">SE = √(σ²/n) = σ/√n</div>
+    </div>
+
+    <div class="step"><span class="step-num">5</span><strong>MSE</strong>
+      <div class="algebra">MSE = bias² + Var = (0.001)² + σ²/n = 0.000001 + σ²/n</div>
+    </div>
+
+    <div class="step"><span class="step-num">6</span><strong>Consistency</strong>
+      <p>As n → ∞: &nbsp; σ²/n → 0 ✓ &nbsp; but &nbsp; (0.001)² = 0.000001 stays fixed ✗</p>
+      <p>MSE → 0.000001 ≠ 0 → <span class="verdict-no">NOT consistent</span></p>
+    </div>
+
+    <div class="summary-box">
+      <table>
+        <tr><th>Property</th><th>Value</th><th>Verdict</th></tr>
+        <tr><td>E(µ̂)</td><td>µ + 0.001</td><td>—</td></tr>
+        <tr><td>Bias</td><td>0.001</td><td class="verdict-no">Biased</td></tr>
+        <tr><td>Asymp. unbiased?</td><td>Bias constant 0.001 for all n</td><td class="verdict-no">No</td></tr>
+        <tr><td>Var(µ̂)</td><td>σ²/n</td><td>Shrinks with n</td></tr>
+        <tr><td>SE</td><td>σ/√n</td><td>—</td></tr>
+        <tr><td>MSE</td><td>0.000001 + σ²/n</td><td>Approaches 0.000001</td></tr>
+        <tr><td>Consistent?</td><td>MSE → 0.000001 ≠ 0</td><td class="verdict-no">Not consistent</td></tr>
+      </table>
+    </div>
+    <div class="callout callout-info">
+      <strong>Intuition:</strong> Even with infinite data, this estimator always overshoots the true µ by exactly 0.001. The variance disappears with more data, but the bias is a permanent offset. No amount of data can fix a constant bias.
+    </div>
+  </div>
+</div>
+
+<!-- EXERCISE 2 -->
+<div class="section">
+  <div class="section-header h-amber">Exercise 2 — µ̂ = X̄ · (n−1)/(n+1) (estimating µ)</div>
+  <div class="section-body">
+    <p>Multiply the sample mean by a "shrinkage factor" (n−1)/(n+1) which is always slightly less than 1.</p>
+    <div class="callout callout-info">For n=10: factor = 9/11 ≈ 0.818. For n=100: factor = 99/101 ≈ 0.980. For n → ∞: factor → 1.</div>
+
+    <div class="step"><span class="step-num">1</span><strong>Expected value</strong> (let c = (n−1)/(n+1))
+      <div class="algebra">E(X̄ · c) = c · E(X̄) = c · µ = µ · (n−1)/(n+1)</div>
+      <p style="font-size:0.88rem;margin-top:0.3rem;">Rule 2: E(bX) = b·E(X). Here c is a constant (for given n).</p>
+    </div>
+
+    <div class="step"><span class="step-num">2</span><strong>Bias</strong>
+      <div class="algebra">bias = E(µ̂) − µ = µ · (n−1)/(n+1) − µ</div>
+      <p>Factor out µ and find a common denominator:</p>
+      <div class="algebra">
+        = µ · [ (n−1)/(n+1) − 1 ]<br>
+        = µ · [ (n−1)/(n+1) − (n+1)/(n+1) ]<br>
+        = µ · [ (n−1 − n−1) / (n+1) ]<br>
+        = µ · [ −2 / (n+1) ]<br>
+        = −2µ / (n+1)
+      </div>
+      <ul>
+        <li><span class="verdict-no">Not unbiased</span> (for µ ≠ 0 — bias = −2µ/(n+1) ≠ 0)</li>
+        <li><span class="verdict-yes">Asymptotically unbiased</span> — as n → ∞: −2µ/(n+1) → 0 ✓</li>
+      </ul>
+    </div>
+
+    <div class="step"><span class="step-num">3</span><strong>Variance</strong>
+      <div class="algebra">Var(X̄ · c) = c² · Var(X̄) = [(n−1)/(n+1)]² · σ²/n = (n−1)² · σ² / [n · (n+1)²]</div>
+      <p style="font-size:0.88rem;margin-top:0.3rem;">Rule 4: Var(bX̄) = b²·Var(X̄)</p>
+    </div>
+
+    <div class="step"><span class="step-num">4</span><strong>Standard error</strong>
+      <div class="algebra">SE = [(n−1)/(n+1)] · σ/√n</div>
+    </div>
+
+    <div class="step"><span class="step-num">5</span><strong>MSE</strong>
+      <div class="algebra">MSE = [2µ/(n+1)]² + (n−1)²·σ²/[n·(n+1)²]<br>
+      = 4µ²/(n+1)² + (n−1)²·σ²/[n·(n+1)²]</div>
+    </div>
+
+    <div class="step"><span class="step-num">6</span><strong>Consistency</strong>
+      <p>As n → ∞, check each term of MSE:</p>
+      <ul>
+        <li>4µ²/(n+1)² → 0 ✓ &nbsp; (denominator (n+1)² grows quadratically)</li>
+        <li>(n−1)²·σ²/[n·(n+1)²] ≈ n²·σ²/(n·n²) = σ²/n → 0 ✓</li>
+      </ul>
+      <p>Both terms → 0, so MSE → 0 → <span class="verdict-yes">Consistent</span> ✓</p>
+    </div>
+
+    <div class="summary-box">
+      <table>
+        <tr><th>Property</th><th>Value</th><th>Verdict</th></tr>
+        <tr><td>E(µ̂)</td><td>µ(n−1)/(n+1)</td><td>—</td></tr>
+        <tr><td>Bias</td><td>−2µ/(n+1)</td><td class="verdict-no">Biased (for µ ≠ 0)</td></tr>
+        <tr><td>Asymp. unbiased?</td><td>Bias → 0 as n → ∞</td><td class="verdict-yes">Yes</td></tr>
+        <tr><td>Var(µ̂)</td><td>(n−1)²σ²/[n(n+1)²]</td><td>Shrinks with n</td></tr>
+        <tr><td>MSE</td><td>4µ²/(n+1)² + (n−1)²σ²/[n(n+1)²]</td><td>→ 0</td></tr>
+        <tr><td>Consistent?</td><td>MSE → 0</td><td class="verdict-yes">Yes</td></tr>
+      </table>
+    </div>
+    <div class="callout callout-info">
+      <strong>Intuition:</strong> With small n, the factor pulls the estimate below X̄. As n grows, (n−1)/(n+1) → 1 and the shrinkage disappears — the estimator behaves exactly like X̄. Since X̄ is consistent and the shrinkage vanishes, the whole thing converges to µ.
+    </div>
+  </div>
+</div>
+
+<!-- EXERCISE 3 -->
+<div class="section">
+  <div class="section-header h-teal">Exercise 3 — 1̂/µ = 1/X̄ (estimating 1/µ)</div>
+  <div class="section-body">
+    <div class="callout callout-danger">
+      <strong>Key flag:</strong> This is a <em>nonlinear</em> function of X̄. The rules of expectation do NOT apply directly. E(1/X̄) ≠ 1/E(X̄) = 1/µ.
+    </div>
+
+    <div class="step"><span class="step-num">1</span><strong>Expected value</strong>
+      <p><span class="verdict-unknown">Cannot be computed</span> from µ and σ² alone.</p>
+      <p>Rule 2 applies to linear functions only. 1/x is nonlinear. Without knowing the full distribution of X, we cannot compute E(1/X̄).</p>
+    </div>
+
+    <div class="step"><span class="step-num">2</span><strong>Bias</strong>
+      <p><span class="verdict-unknown">Cannot be determined exactly.</span> We cannot state whether it's unbiased.</p>
+    </div>
+
+    <div class="step"><span class="step-num">3</span><strong>Variance</strong>
+      <p><span class="verdict-unknown">Cannot be determined exactly.</span> Computing Var(1/X̄) requires E[(1/X̄)²], which we don't have.</p>
+    </div>
+
+    <div class="step"><span class="step-num">4–5</span><strong>SE and MSE</strong>
+      <p><span class="verdict-unknown">Cannot be determined exactly.</span></p>
+    </div>
+
+    <div class="step"><span class="step-num">6</span><strong>Consistency — use Rule 9 instead</strong>
+      <ol>
+        <li>X̄ is consistent for µ (Rule 8: Var(X̄) = σ²/n → 0, so MSE → 0)</li>
+        <li>g(x) = 1/x is <strong>continuous</strong> at x = µ, provided µ ≠ 0</li>
+        <li>By Rule 9: <span class="verdict-yes">1/X̄ is consistent for 1/µ</span> ✓</li>
+      </ol>
+    </div>
+
+    <div class="summary-box">
+      <table>
+        <tr><th>Property</th><th>Value</th><th>Verdict</th></tr>
+        <tr><td>E(1/X̄)</td><td>Cannot determine</td><td class="verdict-unknown">—</td></tr>
+        <tr><td>Bias</td><td>Cannot determine</td><td class="verdict-unknown">—</td></tr>
+        <tr><td>Asymp. unbiased?</td><td>Cannot determine</td><td class="verdict-unknown">—</td></tr>
+        <tr><td>Var(1/X̄)</td><td>Cannot determine</td><td class="verdict-unknown">—</td></tr>
+        <tr><td>MSE</td><td>Cannot determine</td><td class="verdict-unknown">—</td></tr>
+        <tr><td>Consistent?</td><td>Yes, by Rule 9 (if µ ≠ 0)</td><td class="verdict-yes">Yes</td></tr>
+      </table>
+    </div>
+    <div class="callout callout-rule">
+      <strong>Why Rule 9 works:</strong> X̄ gets arbitrarily close to µ as n grows. Since 1/x is a smooth, continuous function near µ (no jumps, no discontinuities), once X̄ ≈ µ, then 1/X̄ ≈ 1/µ. The closeness "transfers" through the function.
+    </div>
+  </div>
+</div>
+
+<!-- SIDE-BY-SIDE -->
+<div class="section">
+  <div class="section-header h-navy">Side-by-Side Comparison</div>
+  <div class="section-body">
+    <table>
+      <tr><th>Property</th><th>µ̂ = X̄ + 0.001</th><th>µ̂ = X̄·(n−1)/(n+1)</th><th>1̂/µ = 1/X̄</th></tr>
+      <tr><td>Estimand</td><td>µ</td><td>µ</td><td>1/µ</td></tr>
+      <tr><td>Unbiased?</td><td class="verdict-no">No (bias = 0.001)</td><td class="verdict-no">No (bias = −2µ/(n+1))</td><td class="verdict-unknown">Unknown</td></tr>
+      <tr><td>Asymp. unbiased?</td><td class="verdict-no">No — bias stays 0.001</td><td class="verdict-yes">Yes — bias → 0</td><td class="verdict-unknown">Unknown</td></tr>
+      <tr><td>Consistent?</td><td class="verdict-no">No — MSE → 0.000001</td><td class="verdict-yes">Yes — MSE → 0</td><td class="verdict-yes">Yes — Rule 9</td></tr>
+      <tr><td>Key reason</td><td>Constant bias survives</td><td>Both bias and var → 0</td><td>Continuity of 1/x</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- KEY ALGEBRA -->
+<div class="section">
+  <div class="section-header h-purple">Key Algebra to Memorize</div>
+  <div class="section-body">
+    <p>When you have a bias like µ · [(n−1)/(n+1) − 1], this simplification comes up repeatedly:</p>
+    <div class="algebra">
+      (n−1)/(n+1) − 1<br>
+      = (n−1)/(n+1) − (n+1)/(n+1) &nbsp; ← make common denominator<br>
+      = (n−1 − n−1) / (n+1) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ← combine numerators<br>
+      = −2 / (n+1) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ← simplify
+    </div>
+    <p>So bias = µ · (−2/(n+1)) = <strong>−2µ/(n+1)</strong>.</p>
+    <p>As n → ∞: denominator grows without bound → bias → 0 → asymptotically unbiased.</p>
+  </div>
+</div>
+
+<!-- EXAM PREP -->
+<div class="section">
+  <div class="section-header h-red">Exam Prep Checklist (Dec 9 Prerequisite + Feb 3 Final)</div>
+  <div class="section-body">
+    <ul class="checklist">
+      <li>State the formula for bias: <code>bias(θ̂; θ) = E(θ̂) − θ</code></li>
+      <li>State the formula for MSE: <code>MSE = bias² + Var(θ̂)</code></li>
+      <li>Know that adding a constant to X̄ does NOT change its variance</li>
+      <li>Apply Rule 4: <code>Var(bX̄) = b² · σ²/n</code></li>
+      <li>Explain the difference between unbiased and asymptotically unbiased</li>
+      <li>Know when an estimator is NOT consistent: when bias doesn't → 0 even as variance does</li>
+      <li>Know when to <em>skip</em> E and Var calculation: nonlinear functions — go to Rule 9</li>
+      <li>Apply Rule 9: state that X̄ is consistent, that g is continuous, conclude g(X̄) is consistent</li>
+      <li>Work through all 3 exercises from scratch on paper without notes</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>
