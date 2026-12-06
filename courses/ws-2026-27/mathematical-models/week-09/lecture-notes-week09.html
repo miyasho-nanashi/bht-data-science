@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathematical Models — Week 9: Uniform Distribution</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.6; background: #f5f5f5; color: #222; padding: 24px; }
+  .container { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 1.7em; color: #1a1a2e; margin-bottom: 4px; }
+  .meta { color: #666; font-size: 0.9em; margin-bottom: 6px; }
+  .self-study-note { background: #fff3cd; border-left: 4px solid #f0ad4e; padding: 10px 14px; border-radius: 4px; margin-bottom: 20px; font-size: 0.9em; color: #856404; }
+  h2 { font-size: 1.25em; color: #1a1a2e; margin: 28px 0 10px; border-bottom: 2px solid #dee2e6; padding-bottom: 4px; }
+  h3 { font-size: 1.05em; color: #333; margin: 18px 0 8px; }
+  p { margin-bottom: 10px; }
+  .card { background: white; border-radius: 8px; padding: 18px 22px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .banner { border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; }
+  .banner-teal { background: #e0f2f1; border-left: 5px solid #00897b; }
+  .banner-indigo { background: #e8eaf6; border-left: 5px solid #3949ab; }
+  .banner-orange { background: #fff3e0; border-left: 5px solid #f57c00; }
+  .banner-green { background: #e8f5e9; border-left: 5px solid #43a047; }
+  .banner h3 { margin-top: 0; }
+  .formula { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 12px 16px; font-family: 'Courier New', monospace; font-size: 1.0em; margin: 10px 0; }
+  .formula strong { color: #1a1a2e; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.9em; }
+  th { background: #1a1a2e; color: white; padding: 7px 10px; text-align: left; }
+  td { padding: 6px 10px; border-bottom: 1px solid #dee2e6; }
+  tr:nth-child(even) td { background: #f8f9fa; }
+  tr.highlight td { background: #fff3e0; font-weight: bold; }
+  pre { background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 14px 16px; font-size: 0.88em; overflow-x: auto; margin: 10px 0; }
+  code { font-family: 'Courier New', monospace; }
+  .comment { color: #6c7086; }
+  .check { color: #a6e3a1; }
+  .step-box { border-left: 3px solid #3949ab; padding: 8px 14px; margin: 8px 0; background: #f8f9ff; border-radius: 0 6px 6px 0; }
+  .step-box strong { color: #3949ab; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0; }
+  .box { background: #f8f9fa; border-radius: 6px; padding: 12px 16px; }
+  .kv { display: flex; gap: 10px; margin: 4px 0; }
+  .kv .k { font-weight: 600; min-width: 90px; color: #444; }
+  hr { border: none; border-top: 1px solid #dee2e6; margin: 20px 0; }
+  @media print { body { background: white; padding: 0; } .container { max-width: 100%; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Mathematical Models — Week 9</h1>
+<div class="meta">Prof. Dr. Marlene Müller &nbsp;|&nbsp; Tuesday, December 1, 2026</div>
+<div class="self-study-note">⚠️ Self-study week — professor was ill. This note covers the Uniform Distribution from the R self-study material.</div>
+
+<!-- DISCRETE TO CONTINUOUS -->
+<h2>From Discrete to Continuous</h2>
+<div class="card">
+  <p>All distributions we've seen so far — Binomial, Geometric, Poisson — were <strong>discrete</strong>: X takes a countable list of values {0, 1, 2, …}.</p>
+  <p>A <strong>continuous random variable</strong> can take <em>any</em> value in an interval. For example, X ~ U[3,5] can be 3.0, 3.75, 4.123…</p>
+  <table>
+    <tr><th>Discrete</th><th>Continuous</th></tr>
+    <tr><td>P(X = k) = f(k) &gt; 0</td><td>P(X = any single point) = <strong>0</strong></td></tr>
+    <tr><td>Σ f(x) = 1</td><td>∫ f(x) dx = 1</td></tr>
+    <tr><td>Sum for E(X) and probabilities</td><td>Integrate for E(X) and probabilities</td></tr>
+    <tr><td>CDF: sum up to k</td><td>CDF: area under curve up to x</td></tr>
+  </table>
+  <p style="margin-top:10px"><strong>Key rule for continuous RVs: probability = area under the curve of f(x).</strong></p>
+</div>
+
+<!-- UNIFORM DISTRIBUTION -->
+<h2>Uniform Distribution U[a, b]</h2>
+
+<div class="banner banner-teal">
+  <h3>What it models</h3>
+  <p>Every value in [a, b] is <em>equally likely</em>. Classic example: pick a random point on a line segment, pick a random time within an interval.</p>
+  <p><strong>X ~ U[a, b]</strong></p>
+</div>
+
+<div class="card">
+  <h3>pdf — the flat line</h3>
+  <div class="formula"><strong>f(x) = 1/(b−a)</strong> &nbsp; for a ≤ x ≤ b, and 0 elsewhere</div>
+  <p>The pdf is a horizontal rectangle of height 1/(b−a). Area = width × height = (b−a) × 1/(b−a) = <strong>1</strong> ✓</p>
+  <p>For U[3,5]: height = 1/2 = 0.5. The pdf is a flat line at y = 0.5 from x = 3 to x = 5.</p>
+</div>
+
+<div class="card">
+  <h3>CDF — the rising line</h3>
+  <div class="formula"><strong>F(x) = P(X ≤ x) = (x−a) / (b−a)</strong> &nbsp; for a ≤ x ≤ b</div>
+  <p>Rises linearly from F(a) = 0 to F(b) = 1. A straight diagonal line.</p>
+</div>
+
+<div class="banner banner-indigo">
+  <h3>Key Formulas</h3>
+  <div class="two-col">
+    <div>
+      <div class="kv"><span class="k">E(X)</span><span>= (a + b) / 2</span></div>
+      <div class="kv"><span class="k">Var(X)</span><span>= (b−a)² / 12</span></div>
+      <div class="kv"><span class="k">SD(X)</span><span>= (b−a) / √12</span></div>
+    </div>
+    <div>
+      <p>E(X) is the <strong>midpoint</strong> of the interval — makes intuitive sense.</p>
+      <p>Var is wider for larger intervals (more spread).</p>
+    </div>
+  </div>
+</div>
+
+<!-- PROBABILITY CALCULATION -->
+<h2>Calculating Probabilities</h2>
+<div class="card">
+  <p>For any interval [c, d] inside [a, b]:</p>
+  <div class="formula"><strong>P(c ≤ X ≤ d) = (d − c) × f(x) = (d − c) / (b − a)</strong></div>
+  <p>Or using the CDF:</p>
+  <div class="formula"><strong>P(c ≤ X ≤ d) = F(d) − F(c)</strong></div>
+  <p>Both give the same answer.</p>
+</div>
+
+<!-- WORKED EXAMPLE -->
+<h2>Worked Example — X ~ U[3, 5]</h2>
+<div class="banner banner-orange">
+  <h3>Setup</h3>
+  <p>a = 3, b = 5. The pdf is flat at f(x) = 1/2 = 0.5 on [3,5].</p>
+  <p><strong>Find: P(3.75 ≤ X ≤ 4.5)</strong></p>
+</div>
+
+<div class="card">
+  <div class="step-box">
+    <strong>Method 1 — Area (rectangle):</strong><br>
+    Width = 4.5 − 3.75 = 0.75<br>
+    Height = 0.5<br>
+    Area = 0.75 × 0.5 = <strong>0.375</strong>
+  </div>
+  <div class="step-box" style="margin-top:10px; border-color:#00897b;">
+    <strong>Method 2 — CDF subtraction:</strong><br>
+    F(4.5) = (4.5 − 3) / 2 = 1.5/2 = 0.75<br>
+    F(3.75) = (3.75 − 3) / 2 = 0.75/2 = 0.375<br>
+    F(4.5) − F(3.75) = 0.75 − 0.375 = <strong>0.375</strong> ✓
+  </div>
+</div>
+
+<pre><code><span class="comment">## Method 1: by hand (rectangle area)</span>
+0.5*4.5 - 0.5*3.75        <span class="comment"># → 0.375</span>
+
+<span class="comment">## Method 2: using punif (CDF)</span>
+punif(4.5, min=3, max=5) - punif(3.75, min=3, max=5)   <span class="comment"># → 0.375</span>
+punif(4.5, 3, 5) - punif(3.75, 3, 5)                   <span class="comment"># shorter form → 0.375</span>
+
+<span class="comment">## Graphs</span>
+curve(dunif(x, 3, 5), from=1, to=7, col="darkred", lwd=2)  <span class="comment"># pdf: flat box</span>
+curve(punif(x, 3, 5), from=1, to=7, col="darkred", lwd=2)  <span class="comment"># CDF: diagonal line</span></code></pre>
+
+<!-- R FUNCTIONS -->
+<h2>R Functions for Uniform Distribution</h2>
+<div class="card">
+  <p>Same d/p/q/r system as all distributions:</p>
+  <table>
+    <tr><th>Function</th><th>What it gives</th><th>Example</th></tr>
+    <tr><td><code>dunif(x, min, max)</code></td><td>pdf value f(x)</td><td><code>dunif(4, 3, 5)</code> → 0.5</td></tr>
+    <tr><td><code>punif(x, min, max)</code></td><td>CDF: P(X ≤ x)</td><td><code>punif(4, 3, 5)</code> → 0.5</td></tr>
+    <tr><td><code>qunif(p, min, max)</code></td><td>Quantile: x with P(X≤x)=p</td><td><code>qunif(0.75, 3, 5)</code> → 4.5</td></tr>
+    <tr><td><code>runif(n, min, max)</code></td><td>n random uniform samples</td><td><code>runif(10, 3, 5)</code></td></tr>
+  </table>
+  <p style="margin-top:12px"><strong>What the graphs look like:</strong></p>
+  <div class="two-col">
+    <div class="box"><strong>pdf (dunif):</strong> flat line at height 0.5 from x=3 to x=5; zero everywhere else — a rectangle</div>
+    <div class="box"><strong>CDF (punif):</strong> flat at 0 until x=3, rises diagonally to 1 at x=5, then flat at 1</div>
+  </div>
+</div>
+
+<!-- DISTRIBUTION TABLE -->
+<h2>All Distributions So Far</h2>
+<div class="card">
+  <table>
+    <tr><th>Distribution</th><th>Notation</th><th>Type</th><th>E(X)</th><th>Var(X)</th></tr>
+    <tr><td>Bernoulli</td><td>B(1,p)</td><td>Discrete</td><td>p</td><td>p(1−p)</td></tr>
+    <tr><td>Binomial</td><td>B(n,p)</td><td>Discrete</td><td>np</td><td>np(1−p)</td></tr>
+    <tr><td>Geometric</td><td>Geo(p)</td><td>Discrete</td><td>1/p</td><td>(1−p)/p²</td></tr>
+    <tr><td>Poisson</td><td>Poi(λ)</td><td>Discrete</td><td>λ</td><td>λ</td></tr>
+    <tr><td>Hypergeometric</td><td>H(N,M,n)</td><td>Discrete</td><td>nM/N</td><td>—</td></tr>
+    <tr class="highlight"><td><strong>Uniform</strong></td><td><strong>U[a,b]</strong></td><td><strong>Continuous</strong></td><td><strong>(a+b)/2</strong></td><td><strong>(b−a)²/12</strong></td></tr>
+  </table>
+</div>
+
+</div>
+</body>
+</html>
