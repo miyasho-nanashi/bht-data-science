@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python for Data Science — Week 9: Machine Learning 1</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #1a1a2e;
+    background: #f8f9fc;
+    padding: 0 0 60px 0;
+  }
+  header {
+    background: #3949AB;
+    color: white;
+    padding: 32px 40px 28px;
+  }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 6px; }
+  header .meta { font-size: 0.9rem; opacity: 0.85; }
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+  h2 {
+    font-size: 1.2rem;
+    color: #3949AB;
+    margin: 36px 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 2px solid #c5cae9;
+  }
+  h3 { font-size: 1rem; color: #283593; margin: 20px 0 6px; }
+  p { margin: 8px 0; }
+  pre {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    margin: 10px 0;
+  }
+  code {
+    font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', Menlo, monospace;
+  }
+  p code, li code, td code {
+    background: #e8eaf6;
+    color: #283593;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.88rem;
+  }
+  th {
+    background: #3949AB;
+    color: white;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  td { padding: 7px 12px; border-bottom: 1px solid #e0e4f0; }
+  tr:nth-child(even) td { background: #f0f2fb; }
+  .note {
+    background: #e8f5e9;
+    border-left: 4px solid #43a047;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+  .warn {
+    background: #fce4ec;
+    border-left: 4px solid #e53935;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+  .tip {
+    background: #e3f2fd;
+    border-left: 4px solid #1e88e5;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+  .math {
+    background: #fff8e1;
+    border-left: 4px solid #f9a825;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+    font-style: italic;
+  }
+  ul, ol { margin: 8px 0 8px 22px; }
+  li { margin: 3px 0; }
+  .quiz-section {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+  .quiz-section h2 { color: #e65100; border-bottom-color: #ffcc80; margin-top: 0; }
+  .q-block { margin: 16px 0; }
+  .q-block strong { color: #1a237e; }
+  details summary {
+    cursor: pointer;
+    color: #3949AB;
+    font-weight: 600;
+    margin-top: 4px;
+    user-select: none;
+  }
+  details[open] summary { color: #1b5e20; }
+  details .answer {
+    background: #e8f5e9;
+    border-left: 3px solid #43a047;
+    padding: 8px 12px;
+    margin-top: 6px;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.9rem;
+  }
+  .timeline {
+    border-left: 3px solid #3949AB;
+    margin: 12px 0;
+    padding: 0;
+    list-style: none;
+  }
+  .timeline li {
+    padding: 6px 0 6px 20px;
+    position: relative;
+    margin: 0;
+  }
+  .timeline li::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    background: #3949AB;
+    border-radius: 50%;
+    position: absolute;
+    left: -6.5px;
+    top: 10px;
+  }
+  .timeline .year {
+    font-weight: 700;
+    color: #3949AB;
+    margin-right: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Python for Data Science — Week 9</h1>
+    <div class="meta">
+      Topic: Machine Learning 1 — Introduction &amp; Simple Supervised Learning &nbsp;|&nbsp;
+      Lecturer: Felix Biessmann &nbsp;|&nbsp;
+      Wednesday, December 2, 2026
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+<h2>1. What is Machine Learning?</h2>
+<p><strong>Definition:</strong> Given a model class f(·) and some data x, Machine Learning learns a function f(x) that takes data as input and makes a prediction.</p>
+<p>ML systems:</p>
+<ul>
+  <li><strong>Learn rules from data</strong> — as opposed to hand-coded expert rules</li>
+  <li><strong>Perform cognitive tasks</strong> — emulating human cognition, pattern recognition</li>
+</ul>
+<p>The key shift: instead of a human writing rules, the <em>machine</em> discovers them from labelled examples.</p>
+<div class="note"><strong>Pipeline:</strong> Data + Labels → Training → Model f(x) → Predictions</div>
+
+<h2>2. A Short History of Machine Learning</h2>
+<ul class="timeline">
+  <li><span class="year">1632</span> Bodies as biological machines [Descartes]</li>
+  <li><span class="year">1948</span> <strong>Cybernetics — mechanics of cognition</strong> [Wiener] — first attempt to formalise/mechanise cognitive processes</li>
+  <li><span class="year">1950</span> Turing Test — "Can machines think?" [Turing]</li>
+  <li><span class="year">1958</span> Perceptron — first artificial neural network [Rosenblatt]</li>
+  <li><span class="year">1966</span> ELIZA — early chatbot [Weizenbaum]</li>
+  <li><span class="year">1973</span> AI winter — rule-based AI hits scalability wall [Lighthill]</li>
+  <li><span class="year">1980</span> Chinese Room argument — against machine "understanding" [Searle]</li>
+  <li><span class="year">2010+</span> New AI — machines learn rules from data [Russell &amp; Norvig]</li>
+</ul>
+<div class="tip"><strong>Key inflection point:</strong> The 1973 AI winter happened because classical AI (hand-made rules) had no scalability and no unified theory of cognition. The fix: let machines learn rules from data instead of hard-coding them.</div>
+
+<h2>3. What ML is NOT</h2>
+<p>ML is <strong>not</strong> expert systems with handcrafted logic. Compare:</p>
+
+<h3>Rule-based spam classifier (old AI):</h3>
+<pre><code>def classify_mail(text):
+    spam_score = 0
+    if 'Viagra' in text:
+        spam_score += 1
+    if 'money' not in text:
+        spam_score -= 1
+    return spam_score > 0</code></pre>
+
+<p><strong>Problems:</strong> Require domain experts to write rules; rules go stale; don't scale (thousands of patterns); don't generalise to new patterns.</p>
+
+<h3>ML spam classifier (new AI):</h3>
+<pre><code>def predict_spam(word_histogram={'Viagra': 1, ...}):
+    rules = {'Viagra': 10.0, 'Homework': -1.0, ...}  # learned from data
+    spam_score = sum(word_histogram[w] * rules[w] for w in rules)
+    return spam_score > 0</code></pre>
+
+<p>The rules are <strong>learned</strong> from labelled examples, not written by hand.</p>
+<div class="tip"><strong>Fraud/risk:</strong> eBay's early fraud detection used manual rule lists ("flag if price &lt; 20% of market"). These don't scale — there are too many fraud patterns. ML learns them automatically from historical fraud cases.</div>
+
+<h2>4. Rules and Data as Vectors</h2>
+<p>ML rules can be expressed as <strong>vector/matrix operations</strong> — this is what makes them mathematically tractable and optimisable.</p>
+<ul>
+  <li>A data point = a <strong>vector</strong> (array of feature values)</li>
+  <li>A dataset = a <strong>matrix</strong> (rows = examples, columns = features)</li>
+  <li>Learned rules = a <strong>weight vector w</strong></li>
+  <li>Prediction = <strong>inner product</strong>: score = x · w</li>
+</ul>
+<div class="math"><strong>Spam as a vector op:</strong> Word counts → feature vector x. Learned word weights → weight vector w. Spam score → x · w (dot product). This is the foundation of linear classifiers.</div>
+
+<h2>5. Training ML Models</h2>
+<p>Standard ML training procedure:</p>
+<ol>
+  <li>Pick a <strong>model</strong> (Neural Network, Linear Regression, SVM, Perceptron…)</li>
+  <li>Pick a <strong>loss function</strong> — measures prediction error</li>
+  <li>Pick a <strong>regularizer</strong> — controls model complexity, prevents overfitting</li>
+  <li>Pick an <strong>optimizer</strong> — usually gradient descent</li>
+  <li><strong>Minimise</strong> loss + regularizer on training data</li>
+  <li><strong>Evaluate</strong> on independent test data</li>
+</ol>
+
+<h3>Objective function</h3>
+<div class="math">
+  e(w) = l(x, w) + r(w)<br><br>
+  l(x, w) = <strong>loss</strong> — how bad are predictions? e.g. ||y − ŷ||²<br>
+  r(w) = <strong>regularizer</strong> — how complex is the model? e.g. ||w||² (penalises large weights)
+</div>
+
+<h2>6. Gradient Descent</h2>
+<p>Objective functions are minimised by <strong>gradient descent</strong>:</p>
+<div class="math">
+  w<sub>t+1</sub> ← w<sub>t</sub> − η ∇e(w)<br><br>
+  w = parameters to optimise (weights)<br>
+  η = <strong>learning rate</strong> (step size)<br>
+  ∇e(w) = gradient — direction of steepest increase
+</div>
+<p><strong>Intuition:</strong> Stand on a hilly landscape. At each step, look which direction is steepest downhill and take a small step. Repeat until you reach the minimum.</p>
+
+<h3>Key derivatives</h3>
+<table>
+  <tr><th>Function f(x)</th><th>Derivative f'(x)</th></tr>
+  <tr><td>xⁿ</td><td>nxⁿ⁻¹</td></tr>
+  <tr><td>x<sup>T</sup>w</td><td>w</td></tr>
+  <tr><td>x<sup>T</sup>x</td><td>2x</td></tr>
+</table>
+
+<h3>Stochastic Gradient Descent (SGD)</h3>
+<p>Standard GD computes the gradient over <strong>all</strong> data — expensive for large datasets. SGD estimates the gradient from a <strong>single data point</strong> (or mini-batch).</p>
+<table>
+  <tr><th>Failure mode</th><th>Consequence</th><th>Fix</th></tr>
+  <tr><td>η too small</td><td>Converges very slowly</td><td>Increase η</td></tr>
+  <tr><td>η too large</td><td>Overshoots minimum, oscillates</td><td>Decrease η</td></tr>
+  <tr><td>High feature variance</td><td>SGD thrashes on high-variance dimension</td><td>Standardise features (mean=0, std=1)</td></tr>
+</table>
+<div class="warn"><strong>SGD uses one point (or mini-batch), NOT all data</strong> — that's the whole point. Full-batch GD is more accurate per step but far slower per update.</div>
+
+<h2>7. Types of ML Models</h2>
+<table>
+  <tr><th>Type</th><th>Labels needed?</th><th>Output</th><th>Examples</th></tr>
+  <tr><td><strong>Unsupervised</strong></td><td>No</td><td>Structure in data</td><td>PCA, Autoencoders, k-means</td></tr>
+  <tr><td><strong>Supervised: Regression</strong></td><td>Yes (continuous)</td><td>Number</td><td>Linear Regression, Neural Networks</td></tr>
+  <tr><td><strong>Supervised: Classification</strong></td><td>Yes (categorical)</td><td>Class label</td><td>Logistic Regression, SVM, Perceptron</td></tr>
+</table>
+
+<h2>8. Linear Classification</h2>
+<p>A linear classifier draws a <strong>hyperplane</strong> (line in 2D, plane in 3D) to separate two classes.</p>
+<ul>
+  <li>If classes are <strong>not linearly separable</strong>, a <strong>feature transformation</strong> might make them separable — foundation of the kernel trick</li>
+  <li>A <strong>combination</strong> of linear classifiers (e.g. neural network) <strong>can</strong> create non-linear boundaries</li>
+  <li>With enough parameters, a model can <strong>memorise</strong> training data — this is <strong>overfitting</strong>, not learning</li>
+</ul>
+<div class="tip"><strong>Fraud/risk:</strong> Raw price ratio alone doesn't separate fraudulent from legit sellers — but combining price ratio, account age, and listing velocity (a feature transformation) often does.</div>
+
+<h2>9. Challenges of ML</h2>
+<table>
+  <tr><th>Challenge</th><th>Description</th></tr>
+  <tr><td>Data dependency</td><td>Behaviour defined by training data — can't test like normal software</td></tr>
+  <tr><td>Overfitting</td><td>Model memorises training data, fails on new data</td></tr>
+  <tr><td>Hyperparameters</td><td>Model selection (which architecture?) can't be directly optimised</td></tr>
+  <tr><td>Label scarcity</td><td>Supervised learning requires labelled examples</td></tr>
+  <tr><td>Interpretability</td><td>Hard to explain why a model made a decision</td></tr>
+</table>
+
+<h2>10. The Perceptron</h2>
+<p><strong>Frank Rosenblatt</strong> (American psychologist) invented the Perceptron in 1958 — the first neural network, originally implemented in hardware.</p>
+<p>The Perceptron is a <strong>binary linear classifier</strong>:</p>
+<ul>
+  <li>Prediction: <code>sign(x · w)</code> → +1 or −1</li>
+  <li>Update rule: when a point is misclassified, adjust w toward the correct side</li>
+</ul>
+
+<h3>Perceptron training algorithm</h3>
+<pre><code>def perceptron_train(X, Y, iterations=100, eta=0.1):
+    weights = np.random.randn(X.shape[1]) * 1e-5   # small random init
+
+    for it in range(iterations):
+        # find misclassified points
+        wrong = (np.sign(X @ weights) != Y).nonzero()[0]
+        if len(wrong) > 0:
+            # pick one misclassified point at random
+            rand_ex = np.random.choice(wrong)
+            # update: move weights toward correct classification
+            weights += eta * Y[rand_ex] * X[rand_ex]
+
+    return weights</code></pre>
+
+<div class="note">
+  <strong>Key ideas:</strong><br>
+  <code>X @ weights</code> = matrix-vector dot product — predictions for all samples at once<br>
+  <code>np.sign()</code> = converts a score to +1 or −1<br>
+  Update rule: <code>weights += eta * Y[i] * X[i]</code> — nudge weights toward correct side
+</div>
+<div class="warn"><strong>Limitation:</strong> The Perceptron only converges if data is <strong>linearly separable</strong>. For non-separable data, use logistic regression or neural networks.</div>
+
+<h3>Application: Handwritten digit recognition (MNIST)</h3>
+<ul>
+  <li>10 classes (digits 0–9), 16×16 pixel images</li>
+  <li>Train one <strong>binary</strong> perceptron per digit: "is this a 5 or not?"</li>
+  <li>Repeat for all 10 digits → 10 perceptrons → pick the most confident</li>
+</ul>
+
+<h2>11. Key Concepts Summary</h2>
+<table>
+  <tr><th>Concept</th><th>One-line definition</th></tr>
+  <tr><td>Machine Learning</td><td>Learning f(x) from data instead of hand-coding rules</td></tr>
+  <tr><td>Loss function l(x,w)</td><td>Measures prediction error: ||y − ŷ||²</td></tr>
+  <tr><td>Regularizer r(w)</td><td>Penalises complexity: ||w||²</td></tr>
+  <tr><td>Gradient descent</td><td>Iterative minimisation: w ← w − η ∇e(w)</td></tr>
+  <tr><td>SGD</td><td>Gradient estimated from one point, not all data</td></tr>
+  <tr><td>Learning rate η</td><td>Step size — too small: slow; too large: oscillates</td></tr>
+  <tr><td>Perceptron</td><td>Simplest linear classifier; update on misclassified points</td></tr>
+  <tr><td>Overfitting</td><td>Memorising training data; fails on new data</td></tr>
+  <tr><td>Feature transformation</td><td>Map data to new space where it becomes linearly separable</td></tr>
+</table>
+
+<!-- QUIZ SECTION -->
+<div class="quiz-section">
+  <h2>Review Quiz — Week 9: Machine Learning 1</h2>
+
+  <div class="q-block">
+    <strong>Q1.</strong> The Perceptron is a linear classifier. If the training data is NOT linearly separable, what happens?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">The Perceptron algorithm does NOT converge — it will keep updating weights indefinitely and never reach a stable solution. Use logistic regression or neural networks for non-separable data.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q2.</strong> Which of these statements about ML systems is true?
+    <ul>
+      <li>A) ML systems cannot learn from data, they only follow rules</li>
+      <li>B) ML systems perform cognitive tasks by learning from data</li>
+      <li>C) ML systems require a human to specify every rule</li>
+      <li>D) ML and rule-based AI are the same thing</li>
+    </ul>
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer"><strong>B.</strong> ML systems perform cognitive tasks by learning rules from data — that's the defining characteristic. Rules are discovered, not specified by a human.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q3.</strong> Which of these statements about SGD is correct?
+    <ul>
+      <li>A) SGD uses all data points to compute each gradient update</li>
+      <li>B) SGD uses one data point (or mini-batch) per update</li>
+      <li>C) SGD always converges to a better solution than full-batch GD</li>
+    </ul>
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer"><strong>B.</strong> SGD estimates the gradient from one data point (or a small mini-batch), making each update fast. Full-batch GD uses all data — more accurate per step but much slower. SGD converges in practice but to a noisier path.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q4.</strong> From the lecture's history of ML/AI: which of these statements are TRUE?
+    <ol>
+      <li>Descartes (1632) proposed that bodies work like biological machines</li>
+      <li>Rule-based AI systems failed because they could not scale — rules had to be hand-coded for every pattern</li>
+      <li>Cybernetics [Wiener, 1948] was described in the lecture as "the mechanics of cognition"</li>
+      <li>The Chinese Room argument [Searle, 1980] claims that correctly processing symbols implies true intelligence</li>
+    </ol>
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">
+        <strong>Statements 1, 2, and 3 are TRUE. Statement 4 is FALSE.</strong><br><br>
+        1 ✓ — Descartes 1632: bodies as biological machines<br>
+        2 ✓ — The 1973 AI winter is evidence of this<br>
+        3 ✓ — The lecture explicitly says "Cybernetics – mechanics of cognition [Wiener, 1948]"<br>
+        4 ✗ — Searle's argument is the OPPOSITE: correctly processing symbols does <em>not</em> imply understanding or intelligence (the Chinese Room is an argument <em>against</em> functionalism)
+      </div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q5.</strong> Write the perceptron weight update in one line of Python. Assume a misclassified example at index <code>i</code>, learning rate <code>eta</code>, data matrix <code>X</code>, labels <code>Y</code>.
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer"><pre style="margin:0">weights += eta * Y[i] * X[i]</pre>
+      Moves the weight vector toward the correct side by a step proportional to the learning rate and the true label (+1 or −1).</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q6.</strong> Why is ML harder to test than normal rule-based software?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">Rule-based software has deterministic logic — you can unit test each rule. An ML model's behaviour is defined by training data: the same code with different data produces a completely different model. You need held-out test sets and cross-validation, not just unit tests. Performance depends on data quality and distribution shifts.</div>
+    </details>
+  </div>
+
+</div>
+
+</div><!-- /container -->
+</body>
+</html>
