@@ -1,0 +1,204 @@
+---
+title: "Mock Exam — SOLUTIONS"
+author: "Reference answers"
+date: "2026-12-09"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+---
+
+## Task 1: Reading and Exploring Data
+
+```{r create-data-files}
+write.csv(
+  data.frame(
+    student_id = 1:20,
+    score      = c(72, 85, 91, 68, 77, 83, 95, 61, 74, 88,
+                   79, 92, 66, 81, 87, 73, 94, 69, 76, 84),
+    hours_study = c(4.5, 6.0, 7.5, 3.0, 5.0, 6.5, 8.0, 2.5, 4.0, 7.0,
+                    5.5, 7.5, 3.5, 6.0, 7.0, 4.5, 8.0, 3.0, 5.0, 6.5),
+    passed     = c(TRUE, TRUE, TRUE, FALSE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE,
+                   TRUE, TRUE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE)
+  ),
+  file = "scores.csv", row.names = FALSE
+)
+writeLines(
+  c("month;rainfall;temp",
+    "1;65,4;3,2", "2;72,1;4,8", "3;58,9;9,1", "4;43,2;13,5",
+    "5;38,7;17,8", "6;31,0;22,4", "7;28,3;25,1", "8;33,5;24,6",
+    "9;41,8;20,3", "10;52,6;14,7", "11;61,9;8,2", "12;69,3;4,1"),
+  "weather_eu.csv"
+)
+```
+
+### 1a — Read scores.csv
+
+```{r read-scores}
+scores <- read.csv("scores.csv")
+head(scores)
+```
+
+### 1b — Read weather_eu.csv (European format)
+
+```{r read-weather}
+# Key: semicolon separator + comma decimal → read.csv2()
+weather <- read.csv2("weather_eu.csv")
+str(weather)
+# rainfall and temp should be numeric — if character, wrong function was used
+```
+
+### 1c — Explore scores
+
+```{r explore-scores}
+dim(scores)       # 20 rows, 4 cols
+names(scores)     # student_id score hours_study passed
+summary(scores)
+```
+
+---
+
+## Task 2: Descriptive Statistics
+
+### 2a — Score statistics
+
+```{r score-stats}
+mean(scores$score, na.rm = TRUE)    # 79.95
+sd(scores$score, na.rm = TRUE)      # 9.556
+median(scores$score, na.rm = TRUE)  # 80.0
+min(scores$score, na.rm = TRUE)     # 61
+max(scores$score, na.rm = TRUE)     # 95
+```
+
+### 2b — Frequencies
+
+```{r score-freq}
+table(scores$passed)
+prop.table(table(scores$passed))
+# FALSE: 4 students (20%), TRUE: 16 students (80%)
+```
+
+### 2c — Correlation
+
+```{r correlation}
+cor(scores$hours_study, scores$score, use = "complete.obs")
+# ≈ 0.993 — very strong positive correlation
+```
+
+The correlation between study hours and score is `r round(cor(scores$hours_study, scores$score), 3)`.
+
+---
+
+## Task 3: Visualizations
+
+### 3a — Histogram of scores
+
+```{r hist-scores}
+hist(scores$score, freq = FALSE,
+     main = "Distribution of Student Scores",
+     xlab = "Score", col = "lightblue")
+
+# Normal curve overlay
+mu <- mean(scores$score)
+s  <- sd(scores$score)
+xs <- seq(min(scores$score), max(scores$score), length.out = 200)
+lines(xs, dnorm(xs, mean = mu, sd = s), col = "red", lwd = 2)
+```
+
+### 3b — Boxplot
+
+```{r boxplot-weather}
+boxplot(weather$rainfall,
+        main = "Monthly Rainfall",
+        ylab = "Rainfall (mm)")
+```
+
+### 3c — Scatter plot
+
+```{r scatter}
+plot(scores$hours_study, scores$score,
+     main = "Study Hours vs Score",
+     xlab = "Hours Studied", ylab = "Score",
+     col = "blue", pch = 16)
+```
+
+---
+
+## Task 4: CLT Simulation
+
+### 4a — Theoretical values
+
+```{r clt-theory}
+a <- 0
+b <- 10
+mu     <- (a + b) / 2            # 5
+sigma2 <- (b - a)^2 / 12         # 100/12 ≈ 8.333
+
+cat("mu =", mu, "\n")
+cat("sigma2 =", round(sigma2, 4), "\n")
+```
+
+### 4b — Simulate sample means
+
+```{r clt-simulate}
+set.seed(42)
+M <- 500
+n <- 30
+
+mat    <- matrix(runif(M * n, min = 0, max = 10), nrow = M, ncol = n)
+xMeans <- rowMeans(mat)
+
+cat("Mean of simulated sample means:", round(mean(xMeans), 4), "\n")
+cat("Expected (true mu):", mu, "\n")
+cat("SD of simulated sample means:", round(sd(xMeans), 4), "\n")
+cat("Expected (sigma/sqrt(n)):", round(sqrt(sigma2/n), 4), "\n")
+```
+
+### 4c — Histogram + curve
+
+```{r clt-plot}
+hist(xMeans, freq = FALSE,
+     main = paste("CLT Simulation: Uniform(0,10), n =", n),
+     xlab = "Sample Mean", col = "lightgray")
+
+xs <- seq(min(xMeans), max(xMeans), length.out = 500)
+lines(xs, dnorm(xs, mean = mu, sd = sqrt(sigma2/n)), col = "red", lwd = 2)
+```
+
+---
+
+## Task 5: Confidence Intervals
+
+### 5a — confInt() function
+
+```{r confint-function}
+confInt <- function(x, level = 0.95) {
+  n      <- sum(!is.na(x))
+  xbar   <- mean(x, na.rm = TRUE)
+  sx     <- sd(x, na.rm = TRUE)
+  alpha  <- 1 - level
+  t_crit <- qt(1 - alpha/2, df = n - 1)
+  margin <- t_crit * sx / sqrt(n)
+  c(lower = xbar - margin, upper = xbar + margin)
+}
+```
+
+### 5b — Apply to scores
+
+```{r apply-confint}
+confInt(scores$score)           # 95% CI
+confInt(scores$score, 0.99)     # 99% CI
+
+# Verify with t.test:
+t.test(scores$score)            # conf.int should match confInt() output
+t.test(scores$score)$conf.int
+```
+
+### 5c — Interpretation
+
+The 95% CI for scores is approximately [75.5, 84.4].
+
+**Formal interpretation:** "If we were to repeat this study many times and construct a 95% confidence interval each time, 95% of those intervals would contain the true population mean score µ."

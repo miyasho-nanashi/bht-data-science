@@ -1,0 +1,287 @@
+---
+title: "Statistical Computing — Mock Prerequisite Exam"
+author: "Your Name"
+date: "2026-12-09"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+---
+
+**Instructions:** Complete each task by filling in the R code where you see `# TODO`.
+When you are done, knit the file (Ctrl+Shift+K / Cmd+Shift+K) and check the output.
+The file must knit without errors to pass.
+
+---
+
+## Task 1: Reading and Exploring Data
+
+This task uses two data files. Run the chunk below first — it creates the files in your
+working directory so you can practice reading them.
+
+```{r create-data-files}
+# This chunk creates the data files for you — do NOT modify it
+write.csv(
+  data.frame(
+    student_id = 1:20,
+    score      = c(72, 85, 91, 68, 77, 83, 95, 61, 74, 88,
+                   79, 92, 66, 81, 87, 73, 94, 69, 76, 84),
+    hours_study = c(4.5, 6.0, 7.5, 3.0, 5.0, 6.5, 8.0, 2.5, 4.0, 7.0,
+                    5.5, 7.5, 3.5, 6.0, 7.0, 4.5, 8.0, 3.0, 5.0, 6.5),
+    passed     = c(TRUE, TRUE, TRUE, FALSE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE,
+                   TRUE, TRUE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE)
+  ),
+  file = "scores.csv", row.names = FALSE
+)
+
+# European format: semicolon-separated, comma for decimals
+writeLines(
+  c("month;rainfall;temp",
+    "1;65,4;3,2",
+    "2;72,1;4,8",
+    "3;58,9;9,1",
+    "4;43,2;13,5",
+    "5;38,7;17,8",
+    "6;31,0;22,4",
+    "7;28,3;25,1",
+    "8;33,5;24,6",
+    "9;41,8;20,3",
+    "10;52,6;14,7",
+    "11;61,9;8,2",
+    "12;69,3;4,1"),
+  "weather_eu.csv"
+)
+```
+
+### 1a — Read `scores.csv` (standard English CSV)
+
+```{r read-scores}
+# TODO: Read scores.csv into a data frame called 'scores'
+# Hint: standard CSV, header row included
+
+
+# TODO: Use head() to show the first 6 rows of scores
+
+```
+
+### 1b — Read `weather_eu.csv` (European format: semicolon + comma-decimal)
+
+```{r read-weather}
+# TODO: Read weather_eu.csv into a data frame called 'weather'
+# Hint: think about which read function handles semicolon sep + comma decimals
+
+
+# TODO: Use str() to check that rainfall and temp are numeric (not character)
+# If they show as character, you used the wrong function!
+
+```
+
+### 1c — Basic exploration of `scores`
+
+```{r explore-scores}
+# TODO: Show the number of rows and columns in scores
+
+
+# TODO: Show the names of the columns in scores
+
+
+# TODO: Show a summary of the scores data frame
+
+```
+
+---
+
+## Task 2: Descriptive Statistics
+
+Work with the `scores` dataset from Task 1.
+
+### 2a — Summary statistics for the `score` column
+
+```{r score-stats}
+# TODO: Calculate the mean score (handle NAs just in case)
+
+
+# TODO: Calculate the standard deviation of scores
+
+
+# TODO: Calculate the median score
+
+
+# TODO: Find the minimum and maximum scores
+
+```
+
+### 2b — Frequencies
+
+```{r score-freq}
+# TODO: Create a frequency table of the 'passed' column
+# (how many students passed vs failed?)
+
+
+# TODO: Show the proportion (percentage) for each group
+
+```
+
+### 2c — Correlation
+
+```{r correlation}
+# TODO: Calculate the Pearson correlation between hours_study and score
+# Hint: cor(x, y, use = "complete.obs")
+
+
+```
+
+The correlation between study hours and score is `r # TODO: inline R code — cor(scores$hours_study, scores$score)`.
+
+---
+
+## Task 3: Visualizations
+
+### 3a — Histogram of scores
+
+```{r hist-scores}
+# TODO: Create a histogram of scores$score
+# Requirements:
+#   - density scale (not counts)
+#   - meaningful title
+#   - x-axis label: "Score"
+#   - fill color: "lightblue"
+
+
+# TODO: Add a normal distribution curve over the histogram
+# (use the mean and sd of scores$score)
+
+```
+
+### 3b — Boxplot
+
+```{r boxplot-weather}
+# TODO: Create a boxplot of weather$rainfall
+# Requirements:
+#   - meaningful title
+#   - y-axis label: "Rainfall (mm)"
+
+
+```
+
+### 3c — Scatter plot
+
+```{r scatter}
+# TODO: Create a scatter plot of hours_study (x-axis) vs score (y-axis)
+# Requirements:
+#   - meaningful title
+#   - axis labels
+#   - solid dot points (pch = 16)
+
+
+```
+
+---
+
+## Task 4: Central Limit Theorem Simulation
+
+Simulate sampling from a Uniform(0, 10) distribution and demonstrate the CLT.
+
+For X ~ Uniform(0, 10):
+- True mean µ = 5
+- True variance σ² = 100/12 ≈ 8.333
+
+### 4a — Compute theoretical values
+
+```{r clt-theory}
+# TODO: Calculate the theoretical mean and variance of X ~ Uniform(0, 10)
+# mu = (a + b) / 2
+# sigma2 = (b - a)^2 / 12
+a <- 0
+b <- 10
+mu     <- # TODO
+sigma2 <- # TODO
+
+cat("mu =", mu, "\n")
+cat("sigma2 =", round(sigma2, 4), "\n")
+```
+
+### 4b — Simulate M=500 sample means for n=30
+
+```{r clt-simulate}
+set.seed(42)
+M <- 500
+n <- 30
+
+# TODO: Create an M×n matrix of Uniform(0,10) random values
+# Hint: matrix(runif(M * n, min = 0, max = 10), nrow = M, ncol = n)
+mat <- # TODO
+
+# TODO: Compute the row means (one sample mean per simulation)
+xMeans <- # TODO
+
+cat("Mean of simulated sample means:", round(mean(xMeans), 4), "\n")
+cat("Expected (true mu):", mu, "\n")
+cat("SD of simulated sample means:", round(sd(xMeans), 4), "\n")
+cat("Expected (sigma/sqrt(n)):", round(sqrt(sigma2/n), 4), "\n")
+```
+
+### 4c — Plot histogram + theoretical normal curve
+
+```{r clt-plot}
+# TODO: Plot a histogram of xMeans (density scale, not counts)
+# Add the theoretical N(mu, sigma2/n) curve in red
+
+
+```
+
+---
+
+## Task 5: Confidence Intervals
+
+### 5a — Write the `confInt()` function
+
+```{r confint-function}
+# TODO: Complete the confInt() function
+confInt <- function(x, level = 0.95) {
+  n      <- # TODO: count non-NA values
+  xbar   <- # TODO: sample mean (na.rm = TRUE)
+  sx     <- # TODO: sample sd (na.rm = TRUE)
+  alpha  <- 1 - level
+  t_crit <- # TODO: t critical value for given alpha and df
+  margin <- # TODO: margin of error
+  c(lower = xbar - margin, upper = xbar + margin)
+}
+```
+
+### 5b — Apply to scores
+
+```{r apply-confint}
+# TODO: Compute the 95% CI for scores$score using your confInt() function
+
+
+# TODO: Compute the 99% CI for scores$score
+
+
+# TODO: Verify by comparing with t.test(scores$score)
+
+```
+
+### 5c — Interpret the result
+
+Write 1-2 sentences interpreting your 95% CI for scores in formal statistical terms:
+
+> **Your answer:** [fill in here — the interval is roughly [lower, upper].
+> In formal terms: "If we repeated this study many times and built a 95% CI each time,
+> 95% of those intervals would contain the true population mean score µ."]
+
+---
+
+## Submission Checklist
+
+Before submitting, verify:
+
+- [ ] The file knits to HTML without errors
+- [ ] Task 1: `scores` and `weather` are loaded correctly (`str()` shows numeric columns)
+- [ ] Task 2: Mean, SD, median, frequencies, and correlation are computed
+- [ ] Task 3: Three plots are shown (histogram with curve, boxplot, scatter)
+- [ ] Task 4: CLT simulation produces histogram with normal curve overlay
+- [ ] Task 5: `confInt()` works and produces the same result as `t.test()`

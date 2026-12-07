@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SC Prerequisite Exam — R Cheatsheet</title>
+<style>
+  :root {
+    --navy: #1e3a5f; --blue: #2563eb; --teal: #0f766e;
+    --purple: #7c3aed; --amber: #b45309; --red: #dc2626;
+    --green: #15803d;
+    --bg: #f0f4f8; --card: #ffffff; --border: #cbd5e1;
+    --text: #1e293b; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.5;
+         padding: 1.2rem; font-size: 0.9rem; }
+  .page-header { background: var(--navy); color: white; border-radius: 10px;
+                 padding: 1rem 1.5rem; margin-bottom: 1rem; }
+  .page-header h1 { font-size: 1.3rem; margin-bottom: 0.2rem; }
+  .page-header .meta { color: #94a3b8; font-size: 0.82rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.9rem; }
+  .card { background: var(--card); border: 1px solid var(--border);
+          border-radius: 8px; overflow: hidden; }
+  .card-header { padding: 0.5rem 0.9rem; font-size: 0.75rem; font-weight: 700;
+                 text-transform: uppercase; letter-spacing: 0.07em; color: white; }
+  .card-body { padding: 0.8rem 0.9rem; }
+  .h-navy { background: var(--navy); } .h-blue { background: var(--blue); }
+  .h-teal { background: var(--teal); } .h-purple { background: var(--purple); }
+  .h-amber { background: var(--amber); } .h-red { background: var(--red); }
+  .h-green { background: var(--green); }
+  pre { background: var(--code-bg); color: var(--code-fg); border-radius: 6px;
+        padding: 0.6rem 0.8rem; margin: 0.5rem 0; overflow-x: auto;
+        font-family: 'SF Mono','Fira Code',monospace; font-size: 0.82rem; line-height: 1.5; }
+  code { font-family: 'SF Mono','Fira Code',monospace; background: #f1f5f9;
+         color: var(--red); padding: 1px 4px; border-radius: 3px; font-size: 0.84em; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 0.4rem 0; font-size: 0.84rem; }
+  th { background: #f1f5f9; padding: 0.35rem 0.6rem; border: 1px solid #e2e8f0;
+       text-align: left; font-weight: 600; }
+  td { padding: 0.3rem 0.6rem; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .warn { background: #fefce8; border-left: 3px solid #eab308; padding: 0.4rem 0.7rem;
+          margin: 0.4rem 0; border-radius: 0 4px 4px 0; font-size: 0.84rem; }
+  .tip  { background: #f0fdf4; border-left: 3px solid #22c55e; padding: 0.4rem 0.7rem;
+          margin: 0.4rem 0; border-radius: 0 4px 4px 0; font-size: 0.84rem; }
+  .rule { background: #faf5ff; border-left: 3px solid var(--purple); padding: 0.4rem 0.7rem;
+          margin: 0.4rem 0; border-radius: 0 4px 4px 0; font-size: 0.84rem; }
+  h3 { font-size: 0.88rem; font-weight: 700; margin: 0.6rem 0 0.3rem; color: var(--navy); }
+  p { margin: 0.3rem 0; }
+  ul { margin: 0.3rem 0 0.3rem 1.1rem; }
+  li { margin-bottom: 0.15rem; }
+  .full-width { grid-column: 1 / -1; }
+  .exam-box { background: #fff1f2; border: 2px solid #fecaca; border-radius: 6px;
+              padding: 0.7rem 0.9rem; margin-bottom: 0.9rem; }
+  .exam-box strong { color: var(--red); }
+  .formula { background: #f8f0ff; border: 1px solid #d8b4fe; border-radius: 5px;
+             padding: 0.4rem 0.7rem; font-family: 'SF Mono',monospace; font-size: 0.84rem;
+             margin: 0.4rem 0; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Statistical Computing — Prerequisite Exam Cheatsheet</h1>
+  <div class="meta">Prof. Dr. Ulrike Grömping · BHT Berlin WiSe 2026/27 · Exam: Dec 9, 2026 · 60 min · Rmd → HTML/PDF</div>
+</div>
+
+<div class="exam-box">
+  <strong>Goal:</strong> Fill in an Rmd file so it <strong>knits without errors</strong> and produces an HTML/PDF output.
+  Every code chunk must run. If a chunk errors, the whole file fails to knit. When unsure, use
+  <code>eval = FALSE</code> in the chunk options to skip it rather than break everything.
+</div>
+
+<div class="grid">
+
+<!-- READ FUNCTIONS -->
+<div class="card full-width">
+  <div class="card-header h-navy">Reading Data — Function Defaults</div>
+  <div class="card-body">
+    <table>
+      <tr><th>Function</th><th>sep</th><th>dec</th><th>header</th><th>Use for</th></tr>
+      <tr><td><code>read.table()</code></td><td><code>" "</code> (whitespace)</td><td><code>"."</code></td><td><code>FALSE</code></td><td>Space/tab-delimited, no header by default</td></tr>
+      <tr><td><code>read.csv()</code></td><td><code>","</code></td><td><code>"."</code></td><td><code>TRUE</code></td><td>Standard CSV (English)</td></tr>
+      <tr><td><code>read.csv2()</code></td><td><code>";"</code></td><td><code>","</code></td><td><code>TRUE</code></td><td>European CSV (semicolon + comma-decimal)</td></tr>
+      <tr><td><code>read.delim()</code></td><td><code>"\t"</code> (tab)</td><td><code>"."</code></td><td><code>TRUE</code></td><td>Tab-delimited (English decimals)</td></tr>
+      <tr><td><code>read.delim2()</code></td><td><code>"\t"</code> (tab)</td><td><code>","</code></td><td><code>TRUE</code></td><td>Tab-delimited (European decimals)</td></tr>
+    </table>
+    <div class="tip"><strong>Quick check:</strong> Look at the first few lines of the file. Comma-separated + dot decimals → <code>read.csv()</code>. Semicolon-separated + comma decimals → <code>read.csv2()</code>. Tab-separated → <code>read.delim()</code>. When in doubt, use <code>read.table()</code> and specify all args explicitly.</div>
+    <pre><code># Override defaults when needed:
+df &lt;- read.table("file.txt", header = TRUE, sep = ";", dec = ",")
+df &lt;- read.csv("file.csv")                     # has header, comma-sep, dot-dec
+df &lt;- read.csv2("file.csv")                    # has header, semicolon-sep, comma-dec
+
+# Check after loading:
+head(df)         # first 6 rows
+str(df)          # structure — column types
+summary(df)      # basic stats per column
+dim(df)          # rows × cols
+nrow(df); ncol(df)
+names(df)        # column names</code></pre>
+  </div>
+</div>
+
+<!-- DESCRIPTIVE STATS -->
+<div class="card">
+  <div class="card-header h-blue">Descriptive Statistics</div>
+  <div class="card-body">
+    <pre><code>mean(x)             # arithmetic mean
+mean(x, na.rm = TRUE)  # ignore NAs!
+median(x, na.rm = TRUE)
+sd(x, na.rm = TRUE)    # sample sd (n-1)
+var(x, na.rm = TRUE)   # sample var (n-1)
+min(x, na.rm = TRUE)
+max(x, na.rm = TRUE)
+range(x, na.rm = TRUE) # c(min, max)
+sum(x, na.rm = TRUE)
+length(x)           # number of elements
+sum(!is.na(x))      # count non-NAs
+
+quantile(x, probs = c(0.25, 0.5, 0.75),
+         na.rm = TRUE)
+summary(x)          # Min, Q1, Median, Mean, Q3, Max
+
+# Frequencies
+table(x)            # count per unique value
+prop.table(table(x))  # proportions
+
+# Two variables
+cor(x, y, use = "complete.obs")  # Pearson r
+cov(x, y, use = "complete.obs")</code></pre>
+  </div>
+</div>
+
+<!-- PLOTTING -->
+<div class="card">
+  <div class="card-header h-teal">Plotting</div>
+  <div class="card-body">
+    <pre><code># Histogram
+hist(x, freq = FALSE,      # density scale
+     main = "Title", xlab = "x-label",
+     col = "lightblue", breaks = 20)
+
+# Add normal curve over histogram
+mu &lt;- mean(x, na.rm = TRUE)
+s  &lt;- sd(x, na.rm = TRUE)
+xs &lt;- seq(min(x, na.rm=T), max(x, na.rm=T), l=200)
+lines(xs, dnorm(xs, mean=mu, sd=s), col="red", lwd=2)
+
+# Scatter plot
+plot(x, y, main="Title", xlab="x", ylab="y",
+     col="blue", pch=16)
+
+# Boxplot
+boxplot(y ~ group, data = df,
+        main="Title", xlab="Group", ylab="y")
+
+# Barplot of frequencies
+barplot(table(x), main="Title",
+        xlab="Category", ylab="Count")
+
+# Multiple plots on one page
+par(mfrow = c(2, 2))   # 2 rows, 2 cols
+# ... 4 plots here ...
+par(mfrow = c(1, 1))   # reset
+
+# Add elements to existing plot
+lines(x, y, col="red", lwd=2)
+points(x, y, col="blue", pch=16)
+abline(h=0, col="gray", lty=2)   # horizontal line
+legend("topright", legend=c("A","B"),
+       col=c("red","blue"), lwd=2)</code></pre>
+  </div>
+</div>
+
+<!-- CLT SIMULATION -->
+<div class="card">
+  <div class="card-header h-purple">CLT Simulation Pattern</div>
+  <div class="card-body">
+    <p>Simulate sample means from Uniform(1, 9), overlay theoretical Normal curve.</p>
+    <pre><code>set.seed(1)
+M      &lt;- 1000     # number of simulations
+n      &lt;- 30       # sample size per simulation
+mu     &lt;- 5        # true mean = (1+9)/2
+sigma2 &lt;- (9-1)^2/12  # = 16/3
+
+# M×n matrix, each row = one sample
+mat    &lt;- matrix(runif(M*n, min=1, max=9),
+                 nrow=M, ncol=n)
+xMeans &lt;- rowMeans(mat)   # M sample means
+
+# Histogram (must use freq=FALSE!)
+hist(xMeans, freq=FALSE,
+     main=paste("CLT: n =", n),
+     xlab="Sample mean")
+
+# Overlay theoretical N(mu, sigma2/n)
+xs &lt;- seq(min(xMeans), max(xMeans), l=500)
+lines(xs, dnorm(xs, mean=mu,
+      sd=sqrt(sigma2/n)), col="red", lwd=2)</code></pre>
+    <div class="warn"><strong>⚠️</strong> <code>freq = FALSE</code> is REQUIRED — without it the histogram shows counts but dnorm shows density, so they're on different scales and nothing lines up.</div>
+  </div>
+</div>
+
+<!-- CONFIDENCE INTERVALS -->
+<div class="card">
+  <div class="card-header h-amber">Confidence Intervals</div>
+  <div class="card-body">
+    <div class="formula">CI = x̄ ± t(α/2, n−1) · sx/√n</div>
+    <pre><code># confInt() function — build from scratch
+confInt &lt;- function(x, level = 0.95) {
+  n      &lt;- sum(!is.na(x))
+  xbar   &lt;- mean(x, na.rm = TRUE)
+  sx     &lt;- sd(x, na.rm = TRUE)
+  alpha  &lt;- 1 - level
+  t_crit &lt;- qt(1 - alpha/2, df = n - 1)
+  margin &lt;- t_crit * sx / sqrt(n)
+  c(lower = xbar - margin, upper = xbar + margin)
+}
+
+# Apply it:
+confInt(airquality$Temp)        # 95% CI (default)
+confInt(airquality$Temp, 0.99)  # 99% CI
+
+# Or use built-in:
+t.test(x)              # prints CI + test
+t.test(x)$conf.int     # just the CI vector
+
+# Key quantiles:
+qt(0.975, df = n-1)    # t critical for 95% CI
+qt(0.995, df = n-1)    # t critical for 99% CI
+qnorm(0.975)           # z = 1.96 (95%)</code></pre>
+    <div class="rule"><strong>Formal interpretation:</strong> "If repeated many times, 99% of such intervals would contain µ." NOT "99% probability µ is here."</div>
+  </div>
+</div>
+
+<!-- R MARKDOWN -->
+<div class="card">
+  <div class="card-header h-green">R Markdown Essentials</div>
+  <div class="card-body">
+    <h3>YAML header</h3>
+    <pre><code>---
+title: "My Analysis"
+author: "Your Name"
+date: "2026-12-09"
+output: html_document
+---</code></pre>
+    <h3>Code chunk syntax</h3>
+    <pre><code>```{r chunk-name}
+# Your R code here
+mean(airquality$Temp)
+```
+
+```{r, echo=FALSE}
+# Code runs but is NOT shown in output
+```
+
+```{r, eval=FALSE}
+# Code is shown but NOT run (safe if broken)
+```
+
+```{r, warning=FALSE, message=FALSE}
+# Suppress warnings and package messages
+```</code></pre>
+    <h3>Inline R</h3>
+    <pre><code>The mean temperature is `r mean(airquality$Temp)` degrees.</code></pre>
+    <h3>Knit shortcuts</h3>
+    <ul>
+      <li><strong>Knit:</strong> Ctrl+Shift+K (Mac: Cmd+Shift+K)</li>
+      <li><strong>Run chunk:</strong> Ctrl+Shift+Enter</li>
+      <li><strong>Run line:</strong> Ctrl+Enter</li>
+    </ul>
+    <div class="warn"><strong>Knitting fails if any chunk errors.</strong> Run chunks one by one first to debug, then knit the whole file.</div>
+  </div>
+</div>
+
+<!-- COMMON ERRORS -->
+<div class="card">
+  <div class="card-header h-red">Common Errors &amp; Fixes</div>
+  <div class="card-body">
+    <table>
+      <tr><th>Symptom</th><th>Fix</th></tr>
+      <tr><td>Columns are all character / wrong type after read</td><td>Check <code>dec</code> — if file uses <code>,</code> for decimals, use <code>read.csv2()</code> or <code>dec=","</code></td></tr>
+      <tr><td>All data in one column</td><td>Wrong <code>sep</code> — check file format and use correct read function</td></tr>
+      <tr><td>First row of data treated as header (or vice versa)</td><td>Set <code>header=TRUE</code> or <code>header=FALSE</code> explicitly</td></tr>
+      <tr><td><code>NA</code> propagates through mean/sd/etc</td><td>Add <code>na.rm = TRUE</code></td></tr>
+      <tr><td>Histogram + dnorm on different scales</td><td>Use <code>freq = FALSE</code> in <code>hist()</code></td></tr>
+      <tr><td>File not found</td><td>Check working directory: <code>getwd()</code>. Use <code>setwd()</code> or put file in same folder as Rmd</td></tr>
+      <tr><td>Knitting fails but code runs in console</td><td>Each chunk runs in a fresh environment when knitting — make sure all objects are created <em>earlier in the same Rmd</em></td></tr>
+      <tr><td><code>object 'x' not found</code> when knitting</td><td>Object was created in console, not in a chunk. Add the creation code to a chunk above.</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- QUICK REFERENCE -->
+<div class="card">
+  <div class="card-header h-navy">Quick R Reference</div>
+  <div class="card-body">
+    <pre><code># Loading data
+data(airquality)   # built-in dataset
+?airquality        # help / variable descriptions
+
+# NA handling
+sum(is.na(x))      # count NAs
+x[!is.na(x)]      # remove NAs from vector
+na.omit(df)        # remove rows with any NA
+
+# Subsetting
+df[1:5, ]          # first 5 rows
+df[, "Temp"]       # Temp column
+df$Temp            # same thing
+df[df$Month == 7, ]  # rows where Month=7
+subset(df, Month == 7)  # same
+
+# Apply family (quick)
+apply(matrix, 1, mean)  # row means
+apply(matrix, 2, sum)   # col sums
+lapply(list, FUN)       # → list
+sapply(list, FUN)       # → simplified
+
+# Useful utilities
+which(x > 100)     # indices where TRUE
+any(x > 100)       # any element > 100?
+all(x > 0)         # all positive?
+paste("n =", n)    # "n = 50"
+paste0("n=", n)    # "n=50" (no spaces)
+sprintf("%.2f", x) # format to 2 decimal places</code></pre>
+  </div>
+</div>
+
+</div> <!-- end grid -->
+
+<!-- BOTTOM EXAM SURVIVAL BOX -->
+<div style="margin-top: 1rem; background: #fff1f2; border: 2px solid #fecaca; border-radius: 8px; padding: 0.9rem 1.1rem;">
+  <strong style="color: #dc2626;">Dec 9 Survival Checklist</strong>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.87rem;">
+    <div>
+      <ul style="margin-left: 1rem;">
+        <li>Read CSV: <code>read.csv("file.csv")</code></li>
+        <li>European CSV: <code>read.csv2("file.csv")</code></li>
+        <li>Always <code>head()</code> and <code>str()</code> after reading</li>
+        <li>Histogram: <code>hist(x, freq=FALSE)</code></li>
+        <li>Add curve: <code>lines(xs, dnorm(xs, mean, sd))</code></li>
+        <li>Boxplot: <code>boxplot(y ~ group, data=df)</code></li>
+      </ul>
+    </div>
+    <div>
+      <ul style="margin-left: 1rem;">
+        <li>Always <code>na.rm=TRUE</code> for stats</li>
+        <li>CI: <code>confInt(x, level=0.95)</code> or <code>t.test(x)</code></li>
+        <li>t critical: <code>qt(0.975, df=n-1)</code></li>
+        <li>CLT: <code>rowMeans(matrix(runif(...), M, n))</code></li>
+        <li>Knit: Ctrl+Shift+K (Cmd+Shift+K on Mac)</li>
+        <li>Broken chunk? Use <code>eval=FALSE</code> to skip it</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
