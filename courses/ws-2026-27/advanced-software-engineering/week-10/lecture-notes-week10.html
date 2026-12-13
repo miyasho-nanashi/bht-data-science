@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ASE Week 10 — TDD + DDD</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #111; background: white; max-width: 880px; margin: 0 auto; padding: 36px 28px; }
+
+  .header { background: #1a1a2e; color: white; padding: 20px 24px; border-radius: 8px; margin-bottom: 32px; }
+  .header h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  .header .sub { font-size: 0.85rem; color: #a0aec0; }
+
+  .key-concepts { background: #f0fdf4; border-left: 4px solid #16a34a; padding: 16px 20px; border-radius: 0 8px 8px 0; margin-bottom: 32px; }
+  .key-concepts h2 { font-size: 1rem; color: #15803d; margin-bottom: 10px; }
+  .key-concepts ul { padding-left: 20px; }
+  .key-concepts li { margin-bottom: 6px; font-size: 0.9rem; }
+
+  h2 { font-size: 1.15rem; color: #1a1a2e; margin: 36px 0 12px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0; }
+  h3 { font-size: 0.98rem; font-weight: 700; color: #374151; margin: 20px 0 8px; }
+
+  p { margin-bottom: 12px; }
+  ul, ol { padding-left: 22px; margin-bottom: 14px; }
+  li { margin-bottom: 5px; }
+
+  pre { background: #0f172a; color: #e2e8f0; padding: 14px 18px; border-radius: 6px; font-size: 0.82rem; line-height: 1.65; margin: 10px 0 16px; white-space: pre-wrap; }
+  code { font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace; }
+  p code, li code { background: #e2e8f0; padding: 2px 6px; border-radius: 3px; font-size: 0.85rem; }
+
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 0.88rem; }
+  th { background: #f1f5f9; padding: 8px 12px; text-align: left; font-weight: 700; color: #374151; border-bottom: 2px solid #dee2e6; }
+  td { padding: 7px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+
+  .tdd-cycle { display: flex; gap: 0; margin: 16px 0 20px; border-radius: 8px; overflow: hidden; }
+  .tdd-step { flex: 1; padding: 14px 16px; text-align: center; }
+  .tdd-red    { background: #fee2e2; }
+  .tdd-green  { background: #dcfce7; }
+  .tdd-blue   { background: #dbeafe; }
+  .tdd-step .label { font-size: 1.2rem; font-weight: 800; display: block; }
+  .tdd-step .desc  { font-size: 0.8rem; color: #374151; margin-top: 4px; }
+
+  .sticky-row { display: flex; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
+  .sticky { padding: 7px 12px; border-radius: 4px; font-size: 0.82rem; font-weight: 600; }
+  .sticky-orange { background: #fed7aa; color: #9a3412; }
+  .sticky-blue   { background: #bfdbfe; color: #1e40af; }
+  .sticky-yellow { background: #fef9c3; color: #854d0e; }
+  .sticky-red    { background: #fee2e2; color: #991b1b; }
+  .sticky-purple { background: #f3e8ff; color: #6b21a8; }
+
+  .callout { border-left: 4px solid #3b82f6; background: #eff6ff; padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 14px 0; }
+  .callout.warning { border-left-color: #f59e0b; background: #fffbeb; }
+  .callout.industry { border-left-color: #7c3aed; background: #f5f3ff; }
+
+  .layer-stack { margin: 14px 0 20px; }
+  .layer { padding: 10px 16px; border-radius: 4px; margin-bottom: 3px; font-size: 0.88rem; }
+  .layer-ui   { background: #dbeafe; }
+  .layer-app  { background: #dcfce7; }
+  .layer-infra { background: #fef3c7; }
+  .layer-domain { background: #fee2e2; border: 2px solid #ef4444; }
+  .layer .label { font-weight: 700; }
+
+  .deadline-box { background: #fef3c7; border: 2px solid #f59e0b; border-radius: 8px; padding: 16px 20px; margin: 20px 0; }
+  .deadline-box h3 { color: #b45309; margin-bottom: 10px; }
+
+  @media print { body { padding: 20px; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Advanced Software Engineering — Week 10</h1>
+  <div class="sub">08.12.2026 · Prof. Dr. Selcan Ipek-Ugay · TDD + DDD</div>
+</div>
+
+<div class="key-concepts">
+  <h2>Key concepts this week</h2>
+  <ul>
+    <li><strong>TDD:</strong> write the test first, then minimal code, then refactor — Red-Green-Refactor cycle</li>
+    <li><strong>pytest:</strong> <code>assert</code>, <code>@pytest.mark.parametrize</code>, <code>pytest.raises</code>, <code>pytest.ini</code> for path</li>
+    <li><strong>Four test types:</strong> happy path, edge cases, error scenarios, domain rules</li>
+    <li><strong>DDD:</strong> ubiquitous language keeps business and code in sync; model is the heart of the app</li>
+    <li><strong>Event Storming:</strong> team workshop on a timeline — events, commands, actors, hotspots</li>
+    <li><strong>Bounded contexts:</strong> <code>data_acquisition</code>, <code>geo_analysis</code>, <code>visualization</code>, <code>assistant</code> — one package each</li>
+    <li><strong>DDD building blocks:</strong> Entity, Value object, Aggregate, Repository, Domain service, Domain event</li>
+    <li><strong>Layers:</strong> domain → application → infrastructure → UI; dependencies point inward</li>
+    <li><strong>Assignment due:</strong> Sunday 13.12. 23:55 — Event Storming + priorities + UML diagrams + repo structure (one PDF per team)</li>
+  </ul>
+</div>
+
+<!-- ===== SECTION 1 ===== -->
+<h2>1. Why Test?</h2>
+
+<h3>The developer dilemma</h3>
+<p>Developer A is asked to validate emails:</p>
+<pre><code>def validate_email(email):
+    return '@' in email and '.' in email
+</code></pre>
+<p>A week later: <code>"test@"</code> and <code>"@test."</code> both pass. Bugs in production.</p>
+<p>Developer B writes the tests <em>first</em>, thinking through edge cases before coding. No surprises.</p>
+
+<div class="callout">
+  <strong>Key insight:</strong> bugs found early cost x1 to fix. Found in production: x1000. Tests are not overhead — they are the cheapest insurance in a project.
+</div>
+
+<h3>Test classification — focus on Unit Tests</h3>
+<p>Unit tests check individual methods/classes in isolation — no UI, no network, no files.</p>
+
+<table>
+  <tr><th>Level</th><th>Scope</th><th>Written by</th></tr>
+  <tr><td><strong>Unit Tests</strong></td><td>Method, Class</td><td>Developer</td></tr>
+  <tr><td>Component</td><td>Class, Package</td><td>Developer</td></tr>
+  <tr><td>Integration</td><td>Subsystem</td><td>Developer</td></tr>
+  <tr><td>System</td><td>Complete System</td><td>Tester</td></tr>
+  <tr><td>Acceptance</td><td>Application</td><td>PM/Client</td></tr>
+</table>
+
+<!-- ===== SECTION 2 ===== -->
+<h2>2. pytest in five minutes</h2>
+
+<p><strong>Install:</strong> <code>pip install pytest</code></p>
+<p><strong>Conventions:</strong> files named <code>test_*.py</code>, functions named <code>test_*</code>, plain <code>assert</code></p>
+
+<pre><code>import pytest
+from osm_berlin.geo_analysis.domain.indicators import per_10k_residents
+
+@pytest.mark.parametrize("count, residents, expected", [
+    (50, 10_000, 50.0),
+    (0,  10_000,  0.0),
+    (3,    499, None),   # too few residents
+    (3,    500, 60.0),   # boundary value: exactly 500
+])
+def test_per_10k(count, residents, expected):
+    assert per_10k_residents(count, residents) == expected
+</code></pre>
+
+<p><strong>Run:</strong> <code>pytest</code> from project root.</p>
+<p><strong>ModuleNotFoundError fix</strong> — create <code>pytest.ini</code> in project root:</p>
+<pre><code>[pytest]
+pythonpath = .
+</code></pre>
+
+<!-- ===== SECTION 3 ===== -->
+<h2>3. TDD — Red-Green-Refactor</h2>
+
+<p>TDD reverses the classic order: <strong>test first, code second</strong>.</p>
+
+<div class="tdd-cycle">
+  <div class="tdd-step tdd-red"><span class="label">🔴 RED</span><span class="desc">Write a failing test.<br>Interface designed; code not yet written.</span></div>
+  <div class="tdd-step tdd-green"><span class="label">🟢 GREEN</span><span class="desc">Write the minimal code to pass.<br>Don't over-engineer yet.</span></div>
+  <div class="tdd-step tdd-blue"><span class="label">🔵 REFACTOR</span><span class="desc">Clean up with green tests as a safety net.<br>Constants, types, guard clauses.</span></div>
+</div>
+
+<h3>RED: write a failing test</h3>
+<pre><code># tests/geo_analysis/domain/test_indicators.py
+from osm_berlin.geo_analysis.domain.indicators import per_10k_residents
+
+def test_basic():
+    assert per_10k_residents(count=50, residents=10_000) == 50.0
+
+# $ pytest → ModuleNotFoundError → RED ✓
+</code></pre>
+<p>Why red first? Proves the test <em>can</em> fail. Forces you to design the interface before implementing it.</p>
+
+<h3>GREEN: minimal code to pass</h3>
+<pre><code># osm_berlin/geo_analysis/domain/indicators.py  (Cycle 1)
+def per_10k_residents(count, residents):
+    return count / residents * 10_000   # GREEN — just enough
+
+# Cycle 2: new test first (domain rule: &lt; 500 residents → None)
+def test_too_few_residents_gives_none():
+    assert per_10k_residents(count=3, residents=100) is None
+# RED: returns 300.0, not None
+
+# Cycle 2: then update the function
+def per_10k_residents(count, residents):
+    if residents &lt; 500:
+        return None
+    return count / residents * 10_000   # GREEN
+</code></pre>
+
+<h3>REFACTOR: clean up safely</h3>
+<pre><code>MIN_RESIDENTS = 500
+PER = 10_000
+
+def per_10k_residents(count: int, residents: int) -> float | None:
+    """Objects per 10,000 residents; None if area is too small."""
+    if count &lt; 0:
+        raise ValueError("count must not be negative")
+    if residents &lt; MIN_RESIDENTS:
+        return None
+    return count / residents * PER
+
+def test_negative_count_raises():
+    with pytest.raises(ValueError):
+        per_10k_residents(count=-1, residents=10_000)
+# $ pytest → 7 passed  GREEN ✓
+</code></pre>
+
+<!-- ===== SECTION 4 ===== -->
+<h2>4. What to test: four kinds of test cases</h2>
+
+<table>
+  <tr><th>Kind</th><th>What it covers</th><th>OSM example</th></tr>
+  <tr><td><strong>Happy path</strong></td><td>Main success scenario</td><td><code>filter_category(df, "cuisine", "pizza")</code> returns pizza rows</td></tr>
+  <tr><td><strong>Edge cases</strong></td><td>Boundaries, special values</td><td>Exactly 500 residents; empty DataFrame; area with 0 objects</td></tr>
+  <tr><td><strong>Error scenarios</strong></td><td>Invalid input</td><td>Negative count; unknown data source; postal code "1011"</td></tr>
+  <tr><td><strong>Domain rules</strong></td><td>Business constraints</td><td>&lt; 500 residents → <code>None</code>; point outside Berlin not counted</td></tr>
+</table>
+
+<p><strong>Test structure:</strong> Arrange → Act → Assert</p>
+<p><strong>Test naming:</strong> <code>test_&lt;what&gt;_&lt;condition&gt;_&lt;expected&gt;</code></p>
+
+<h3>Tests for existing code (your OSM app already exists)</h3>
+<ol>
+  <li><strong>Characterization tests</strong> — pin down current behaviour with small fixed inputs</li>
+  <li><strong>New features</strong> — test first (Red-Green-Refactor)</li>
+  <li><strong>Refactor</strong> — green tests are your safety net</li>
+</ol>
+
+<pre><code># tests/test_filter.py  (testing existing code from Part I)
+import pandas as pd
+from core.methods import filter_category, category_options
+
+def make():
+    return pd.DataFrame({"name": ["A", "B", "C"],
+                         "cuisine": ["italian;pizza", "greek", None]})
+
+def test_filter_category_matches_multi_values():
+    result = filter_category(make(), "cuisine", "pizza")
+    assert list(result["name"]) == ["A"]
+
+def test_filter_category_all_returns_everything():
+    assert len(filter_category(make(), "cuisine", "All")) == 3
+
+def test_category_options_contains_all_values():
+    assert set(category_options(make(), "cuisine")) == {"italian", "pizza", "greek"}
+</code></pre>
+
+<div class="callout warning">
+  <strong>Rule:</strong> test pure functions first — no UI, no network, no files. Keep Streamlit and map code thin.
+</div>
+
+<!-- ===== SECTION 5 ===== -->
+<h2>5. TDD in Scrum</h2>
+<p>Each sprint (2–4 weeks) contains multiple TDD Red-Green-Refactor cycles, running in parallel with:</p>
+<ul>
+  <li>Continuous code review</li>
+  <li>Continuous Integration (CI) — automated test runs on every push</li>
+  <li>Continuous Deployment (CD) — automated deploy when tests pass</li>
+</ul>
+
+<!-- ===== SECTION 6 ===== -->
+<h2>6. Domain-Driven Design (DDD)</h2>
+
+<p>Introduced by <strong>Eric Evans (2003)</strong> in "Domain-Driven Design: Tackling Complexity in the Heart of Software".</p>
+<p><strong>Core idea:</strong> the business domain, not the technology, drives the software design. The model <em>is</em> the code.</p>
+
+<h3>Ubiquitous Language (UL)</h3>
+<p>One shared vocabulary between business people and developers. The same word appears in conversation, diagrams, tests, code, and UI.</p>
+
+<table>
+  <tr><th>In conversation</th><th>In code</th></tr>
+  <tr><td>"user" (generic)</td><td><code>Analyst</code> or <code>Resident</code> (specific)</td></tr>
+  <tr><td>"data"</td><td><code>PointOfInterest</code>, <code>Area</code>, <code>DataSource</code></td></tr>
+  <tr><td>"transfer"</td><td><code>booking</code>, <code>order</code></td></tr>
+</table>
+
+<h3>OSM project ubiquitous language</h3>
+<table>
+  <tr><th>Term</th><th>Meaning</th><th>Code name</th></tr>
+  <tr><td>Point of interest (POI)</td><td>One OSM object (toilet, pharmacy, restaurant)</td><td><code>PointOfInterest</code></td></tr>
+  <tr><td>Area</td><td>A PLZ or Bezirk polygon</td><td><code>Area</code></td></tr>
+  <tr><td>Data source</td><td>The OSM category chosen in the menu</td><td><code>DataSource</code></td></tr>
+  <tr><td>Category filter</td><td>Restricts objects by sub-attribute (cuisine, brand)</td><td><code>filter_category</code></td></tr>
+  <tr><td>Indicator</td><td>Measure per area: count, per km², per 10k residents</td><td><code>Indicator</code></td></tr>
+  <tr><td>Quality report</td><td>Checks of downloaded data</td><td><code>QualityReport</code></td></tr>
+</table>
+
+<!-- ===== SECTION 7 ===== -->
+<h2>7. Event Storming</h2>
+
+<p>Workshop format to explore the domain together — sticky notes on a timeline, focus on <strong>what happens</strong>.</p>
+
+<h3>Sticky note colours</h3>
+<div class="sticky-row">
+  <span class="sticky sticky-orange">🟠 Domain event (past tense): "OSM data downloaded"</span>
+  <span class="sticky sticky-blue">🔵 Command: "Download OSM data"</span>
+  <span class="sticky sticky-yellow">🟡 Actor: "Analyst"</span>
+  <span class="sticky sticky-yellow">🟡 Aggregate: the object that handles the command</span>
+  <span class="sticky sticky-red">🔴 Hotspot: open question or risk</span>
+  <span class="sticky sticky-purple">🟣 Policy: when X then Y</span>
+</div>
+
+<h3>Steps</h3>
+<ol>
+  <li>Write all domain events on the timeline (left to right)</li>
+  <li>Add the command before each event + the actor who triggers it</li>
+  <li>Mark hotspots (open questions, risks)</li>
+  <li>Add future events (things you want to build next)</li>
+  <li>Draw a line around notes that belong together → these become bounded contexts</li>
+</ol>
+
+<h3>OSM app Event Storming (excerpt)</h3>
+
+<p><strong>A) Prepare the data (once — developer does this):</strong></p>
+<pre><code>Actor:     Team (developer)
+Command:   Download OSM data  →  Event: OSM data downloaded  →  Aggregate: DataSource
+Command:   Check data quality  →  Event: Quality report created  →  Aggregate: DataSource
+Hotspot:   Point outside Berlin? Duplicates?
+</code></pre>
+
+<p><strong>B) Use the app (every session — analyst does this):</strong></p>
+<pre><code>Actor:     Analyst
+Command:   Select data source + area unit  →  Event: Points assigned to areas  →  Aggregate: Area
+Hotspot:   PLZ without district?
+Command:   Choose indicator  →  Event: Indicator calculated  →  Aggregate: Area
+Hotspot:   Too few residents: no value?
+Command:   Choose map type  →  Event: Map rendered  →  Aggregate: Map view (read model)
+</code></pre>
+
+<!-- ===== SECTION 8 ===== -->
+<h2>8. Bounded Contexts</h2>
+
+<p>A bounded context is a part of the app with its own terms and rules. Each becomes <strong>one Python package</strong>.</p>
+
+<table>
+  <tr><th>Context</th><th>Responsibility</th></tr>
+  <tr><td><code>data_acquisition</code></td><td>OSM download, CSV loading, quality checks</td></tr>
+  <tr><td><code>geo_analysis</code></td><td>Assign points to areas, aggregate, calculate indicators</td></tr>
+  <tr><td><code>visualization</code></td><td>Map types, colour scales, map rendering (Folium)</td></tr>
+  <tr><td><code>assistant</code></td><td>LLM chatbot from Part I</td></tr>
+</table>
+
+<!-- ===== SECTION 9 ===== -->
+<h2>9. DDD Building Blocks</h2>
+
+<table>
+  <tr><th>Building block</th><th>Idea</th><th>OSM example</th></tr>
+  <tr><td><strong>Entity</strong></td><td>Has an identity, can change over time</td><td><code>Area</code> (key), <code>PointOfInterest</code> (osm_id), <code>DataSource</code> (name)</td></tr>
+  <tr><td><strong>Value object</strong></td><td>Immutable, defined entirely by its values</td><td><code>PostalCode</code>, <code>Coordinates</code>, <code>IndicatorValue</code></td></tr>
+  <tr><td><strong>Aggregate</strong></td><td>Cluster of objects with one root that guards rules</td><td><code>DataSource</code> owns its points</td></tr>
+  <tr><td><strong>Repository</strong></td><td>Hides where objects are stored</td><td><code>AreaRepository</code>: CSV in production, in-memory for tests</td></tr>
+  <tr><td><strong>Domain service</strong></td><td>Logic that belongs to no single entity</td><td>Assign points to areas, calculate indicators</td></tr>
+  <tr><td><strong>Domain event</strong></td><td>Something that happened (past tense)</td><td><code>OSMDataDownloaded</code>, <code>IndicatorCalculated</code></td></tr>
+</table>
+
+<h3>Value object and Repository in Python</h3>
+
+<pre><code>from dataclasses import dataclass
+from typing import Protocol
+
+# Value object: frozen, validates itself
+@dataclass(frozen=True)
+class PostalCode:
+    value: str
+
+    def __post_init__(self) -> None:
+        if len(self.value) != 5 or not self.value.isdigit():
+            raise ValueError(f"Invalid postal code: {self.value!r}")
+
+# Repository: Protocol = contract (DIP from last week!)
+class AreaRepository(Protocol):
+    def get(self, key: PostalCode) -> "Area | None": ...
+    def add(self, area: "Area") -> None: ...
+
+# In-memory implementation for tests (no CSV needed)
+class InMemoryAreaRepository:
+    def __init__(self) -> None:
+        self._areas: dict[PostalCode, "Area"] = {}
+
+    def add(self, area: "Area") -> None:
+        self._areas[area.key] = area
+
+    def get(self, key: PostalCode) -> "Area | None":
+        return self._areas.get(key)
+</code></pre>
+
+<!-- ===== SECTION 10 ===== -->
+<h2>10. Layers inside each bounded context</h2>
+
+<div class="layer-stack">
+  <div class="layer layer-ui"><span class="label">UI (main.py)</span> — Streamlit pages; connects the parts. <code>@st.cache_data</code>. <strong>Must NOT</strong> contain business rules.</div>
+  <div class="layer layer-app"><span class="label">application</span> — One use case = one user goal. E.g. "Calculate indicator for a data source." <strong>Must NOT</strong> contain business rules.</div>
+  <div class="layer layer-infra"><span class="label">infrastructure</span> — Talks to outside world; implements domain protocols. OSM download, CSV loading, Folium map, LLM adapter. <strong>Must NOT</strong> contain business rules.</div>
+  <div class="layer layer-domain"><span class="label">domain</span> — Business rules; defines protocols. <code>Area</code>, <code>Indicator</code>, <code>AreaRepository</code> protocol. <strong>Must NOT</strong> import Streamlit, Folium; must NOT read files.</div>
+</div>
+
+<p><strong>Dependencies point inward:</strong> UI → application → domain. Infrastructure implements domain interfaces.</p>
+<p>Pragmatic rule: domain code may use <code>pandas</code>/<code>numpy</code> for calculations, but no I/O and no UI.</p>
+
+<!-- ===== SECTION 11 ===== -->
+<h2>11. Project structure for your OSM repo</h2>
+
+<pre><code>osm-berlin/
+├── main.py                    # Streamlit UI (as today)
+├── config.py, download_osm.py # as today
+├── core/                      # Part I code, shrinks over time
+├── osm_berlin/                # NEW
+│   ├── __init__.py
+│   ├── data_acquisition/      # bounded context 1
+│   │   ├── __init__.py
+│   │   └── domain/
+│   │       └── __init__.py
+│   ├── geo_analysis/          # bounded context 2
+│   │   ├── __init__.py
+│   │   └── domain/
+│   │       ├── __init__.py
+│   │       ├── indicators.py  # per_10k_residents lives here
+│   │       └── filters.py     # filter_category lives here
+│   ├── visualization/         # bounded context 3
+│   │   └── __init__.py
+│   └── shared/                # tiny helpers: timer, config
+│       └── __init__.py
+├── tests/                     # mirrors osm_berlin/
+│   └── geo_analysis/domain/
+│       ├── test_indicators.py
+│       └── test_filters.py
+├── docs/                      # Event Storming, diagrams, glossary
+├── pytest.ini
+├── datasets/
+├── requirements.txt
+└── README.md
+</code></pre>
+
+<!-- ===== SECTION 12 ===== -->
+<h2>12. Assignment due Sunday 13.12. 23:55</h2>
+
+<div class="deadline-box">
+  <h3>⚑ One PDF per team, uploaded to Moodle by Sunday 13.12. at 23:55</h3>
+  <table>
+    <tr><th>Step</th><th>What to submit</th></tr>
+    <tr><td><strong>Step 1</strong></td><td>Screenshot of Event Storming board + context map + glossary (6–10 terms)</td></tr>
+    <tr><td><strong>Step 2</strong></td><td>2–3 user stories: "As an analyst, I want X so that Y." + reason for each</td></tr>
+    <tr><td><strong>Step 3</strong></td><td>Use case diagram, class diagram, sequence diagram (Mermaid or draw.io is fine)</td></tr>
+    <tr><td><strong>Step 4</strong></td><td>Screenshots: new folder structure in repo, <code>pytest</code> passing, updated README</td></tr>
+  </table>
+</div>
+
+<h3>Git workflow for Step 4</h3>
+<pre><code>git checkout -b restructure
+# create folders, add __init__.py files, move 1-2 functions, write test
+git add .
+git commit -m "Add bounded context structure and first test"
+git push -u origin restructure
+# → open Pull Request → merge into main
+</code></pre>
+
+<!-- ===== SECTION 13 ===== -->
+<h2>13. Connections</h2>
+
+<ul>
+  <li><strong>Week 9 (OOP/SOLID/Clean Code):</strong> DDD layers = what SOLID was pushing you toward. DIP = your domain defines a Protocol; infrastructure implements it. SRP = one layer, one concern.</li>
+  <li><strong>Python for DS:</strong> <code>@dataclass(frozen=True)</code> is from the standard library — same syntax as in Python for DS.</li>
+</ul>
+
+<div class="callout industry">
+  <strong>Industry context (eBay):</strong> the risk pipeline uses exactly this pattern. <code>RiskModel</code> is in the domain layer (pure logic), <code>FeatureRepository</code> is a protocol, and the infrastructure layer connects to Hive. The domain layer has tests that run in seconds with no database — fast enough to run on every code review.
+</div>
+
+</body>
+</html>

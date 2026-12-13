@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ASE Week 10 — Review Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 1.65; color: #111; background: white; max-width: 860px; margin: 0 auto; padding: 32px 24px; }
+
+  h1 { font-size: 1.5rem; color: #1a1a2e; margin-bottom: 4px; }
+  .meta { font-size: 0.85rem; color: #64748b; margin-bottom: 28px; }
+
+  h2 { font-size: 1.1rem; color: #1a1a2e; margin: 28px 0 10px; padding-bottom: 5px; border-bottom: 2px solid #e2e8f0; }
+
+  .recap { background: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 18px; border-radius: 0 6px 6px 0; margin-bottom: 24px; }
+  .recap ul { padding-left: 18px; }
+  .recap li { margin-bottom: 5px; }
+
+  .question-block { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; }
+  .question-num { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 6px; }
+  .question-text { font-weight: 600; color: #1e293b; margin-bottom: 10px; }
+  .question-text code { background: #e2e8f0; padding: 1px 5px; border-radius: 3px; font-size: 0.88rem; }
+  p.hint { font-size: 0.85rem; color: #64748b; margin-top: 6px; }
+
+  .options { list-style: none; padding: 0; }
+  .options li { padding: 5px 10px; border-radius: 4px; margin-bottom: 3px; }
+  .options li::before { content: attr(data-label) ") "; font-weight: 700; color: #64748b; }
+
+  pre { background: #0f172a; color: #e2e8f0; padding: 12px 16px; border-radius: 6px; font-size: 0.82rem; line-height: 1.6; margin: 8px 0; white-space: pre-wrap; }
+  code { font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace; }
+  p code, li code { background: #e2e8f0; padding: 1px 5px; border-radius: 3px; font-size: 0.85rem; }
+
+  .difficulty { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; margin-left: 8px; }
+  .easy   { background: #dcfce7; color: #15803d; }
+  .medium { background: #fef3c7; color: #b45309; }
+  .hard   { background: #fee2e2; color: #b91c1c; }
+
+  .answer-key { margin-top: 48px; border-top: 3px dashed #e2e8f0; padding-top: 32px; }
+  .answer-key h2 { color: #7c3aed; border-bottom-color: #7c3aed; }
+  .answer-block { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; }
+  .answer-block .q-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: #7c3aed; margin-bottom: 8px; }
+  .answer-block p { margin-bottom: 8px; }
+  .answer-block p code { background: #ede9fe; padding: 1px 5px; border-radius: 3px; font-size: 0.85rem; }
+  .answer-block li code { background: #ede9fe; padding: 1px 5px; border-radius: 3px; font-size: 0.85rem; }
+  .correct-label { display: inline-block; background: #dcfce7; color: #15803d; font-weight: 700; padding: 1px 7px; border-radius: 10px; font-size: 0.75rem; margin-bottom: 6px; }
+
+  @media print { .answer-key { page-break-before: always; } .question-block { break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<h1>ASE Week 10 — Review Quiz</h1>
+<div class="meta">TDD + DDD · 08.12.2026 · Prof. Dr. Selcan Ipek-Ugay</div>
+
+<!-- RECAP -->
+<h2>What we covered this week</h2>
+<div class="recap">
+  <ul>
+    <li><strong>TDD (Test-Driven Development):</strong> write the failing test first, then minimal code to pass, then refactor — Red-Green-Refactor cycle</li>
+    <li><strong>pytest:</strong> <code>assert</code>, <code>@pytest.mark.parametrize</code>, <code>pytest.raises</code>, <code>pytest.ini</code> for path resolution</li>
+    <li><strong>Four test types:</strong> happy path, edge cases, error scenarios, domain rules</li>
+    <li><strong>DDD (Domain-Driven Design):</strong> ubiquitous language — same word in talk, diagrams, tests, code, and UI</li>
+    <li><strong>Event Storming:</strong> team workshop on a timeline — sticky colours: event (orange), command (blue), actor/aggregate (yellow), hotspot (red), policy (purple)</li>
+    <li><strong>Bounded contexts:</strong> <code>data_acquisition</code>, <code>geo_analysis</code>, <code>visualization</code>, <code>assistant</code> — one Python package each</li>
+    <li><strong>DDD building blocks:</strong> Entity, Value object (<code>frozen=True</code>), Aggregate, Repository (Protocol + InMemory), Domain service, Domain event</li>
+    <li><strong>Layers:</strong> domain (no I/O, no UI), application (use cases), infrastructure (outside world), UI — dependencies point inward</li>
+    <li><strong>Assignment due Sun 13.12. 23:55:</strong> Event Storming + user stories + UML diagrams + folder structure + pytest passing — one PDF per team</li>
+  </ul>
+</div>
+
+<!-- QUESTIONS -->
+<h2>Questions</h2>
+
+<div class="question-block">
+  <div class="question-num">Question 1 <span class="difficulty easy">Easy</span></div>
+  <div class="question-text">What does TDD stand for and what is the three-step cycle?</div>
+  <p class="hint">Name each step and what happens in it in one sentence.</p>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 2 <span class="difficulty easy">Easy</span></div>
+  <div class="question-text">Why does TDD require the test to be <em>red</em> first, before writing any implementation code?</div>
+  <p class="hint">Two reasons — think about what a green test from the start would mean.</p>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 3 <span class="difficulty medium">Medium</span></div>
+  <div class="question-text">Fill in the blank: what does <code>@pytest.mark.parametrize</code> do, and why is it better than writing three separate test functions?</div>
+  <p class="hint">Also fix the broken test below — there's a subtle error:</p>
+<pre><code>@pytest.mark.parametrize("count, residents", [
+    (50, 10_000),
+    (0,  10_000),
+    (3,    499),
+])
+def test_per_10k(count, residents):
+    assert per_10k_residents(count, residents) == 50.0</code></pre>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 4 <span class="difficulty easy">Easy</span></div>
+  <div class="question-text">Name the four kinds of test cases. For the OSM app, give one concrete example of each.</div>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 5 <span class="difficulty medium">Medium</span></div>
+  <div class="question-text">What is <strong>Ubiquitous Language</strong> in DDD? Why does it matter that the same word appears in both the team's conversation <em>and</em> the code?</div>
+  <p class="hint">Use the OSM project as a concrete example.</p>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 6 <span class="difficulty medium">Medium</span></div>
+  <div class="question-text">Match each DDD building block to its description:</div>
+  <ul class="options">
+    <li data-label="A">Entity</li>
+    <li data-label="B">Value object</li>
+    <li data-label="C">Repository</li>
+    <li data-label="D">Domain event</li>
+    <li data-label="E">Domain service</li>
+  </ul>
+  <br>
+  <ul class="options">
+    <li data-label="1">Records that something happened (past tense, e.g. "OSM data downloaded")</li>
+    <li data-label="2">Hides where objects are stored; enables swapping CSV for in-memory in tests</li>
+    <li data-label="3">Has identity and can change over time (e.g. <code>Area</code> with its key)</li>
+    <li data-label="4">Logic that belongs to no single object (e.g. assigning points to areas)</li>
+    <li data-label="5">Immutable, defined entirely by its values; validates itself in <code>__post_init__</code></li>
+  </ul>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 7 <span class="difficulty medium">Medium</span></div>
+  <div class="question-text">The code below is a <code>PostalCode</code> value object with a bug. Find and fix it:</div>
+<pre><code>from dataclasses import dataclass
+
+@dataclass
+class PostalCode:
+    value: str
+
+    def __post_init__(self) -> None:
+        if len(self.value) != 5 or not self.value.isdigit():
+            raise ValueError(f"Invalid postal code: {self.value!r}")
+
+pc = PostalCode("10115")
+pc.value = "BROKEN"  # this should be impossible
+print(pc.value)      # prints "BROKEN" — wrong!</code></pre>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 8 <span class="difficulty medium">Medium</span></div>
+  <div class="question-text">What are the four DDD layers inside a bounded context? Put them in order from most inner to most outer, and state one thing each layer <em>must NOT</em> do.</div>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 9 <span class="difficulty hard">Hard</span></div>
+  <div class="question-text">The existing OSM app has this function in <code>core/methods.py</code>:</div>
+<pre><code>def filter_category(df, col, value):
+    if value == "All":
+        return df
+    return df[df[col].fillna("").str.contains(value)]</code></pre>
+  <p style="margin-top:8px;">Write <strong>three characterization tests</strong> that pin down this function's behaviour. Use Arrange-Act-Assert and meaningful test names.</p>
+  <p class="hint">Think: happy path, "All" case, and what happens with a <code>None</code> value in the column.</p>
+</div>
+
+<div class="question-block">
+  <div class="question-num">Question 10 <span class="difficulty hard">Hard</span></div>
+  <div class="question-text">Write a full TDD Cycle 1 for a new <code>count_per_km2(count, area_km2)</code> function in the geo_analysis domain. Include: (a) the test file path and test, (b) the minimal GREEN implementation, (c) a second test for a domain edge case, (d) the refactored final version with types and a guard clause.</div>
+</div>
+
+<!-- ANSWER KEY -->
+<div class="answer-key">
+<h2>Answer Key</h2>
+
+<div class="answer-block">
+  <div class="q-label">Q1 — TDD cycle</div>
+  <p><strong>TDD = Test-Driven Development.</strong> Three-step cycle:</p>
+  <ul style="padding-left:18px;">
+    <li><strong>🔴 Red:</strong> write a failing test for behaviour that doesn't exist yet.</li>
+    <li><strong>🟢 Green:</strong> write the minimal code to make the test pass.</li>
+    <li><strong>🔵 Refactor:</strong> clean up (constants, type hints, guard clauses) with green tests as a safety net.</li>
+  </ul>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q2 — Why red first?</div>
+  <p><strong>Two reasons:</strong></p>
+  <ol style="padding-left:18px;">
+    <li>Proves the test actually <em>can</em> fail — a test that is green from the start might have a bug in the assertion itself and be testing nothing.</li>
+    <li>Forces you to think about the interface (function name, parameters, return type) <em>before</em> implementation, leading to cleaner APIs designed for callers, not for internal convenience.</li>
+  </ol>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q3 — parametrize + bug fix</div>
+  <p><code>@pytest.mark.parametrize</code> runs the same test body multiple times with different inputs. It avoids copy-pasting three test functions that differ only in their values, making the intent clear and additions easy.</p>
+  <p><strong>Bug:</strong> the expected value is hardcoded as <code>50.0</code> for all three rows — it should vary per input, and the case with 499 residents should expect <code>None</code>.</p>
+<pre><code>@pytest.mark.parametrize("count, residents, expected", [
+    (50, 10_000, 50.0),
+    (0,  10_000,  0.0),
+    (3,    499, None),   # expected must be in the data
+])
+def test_per_10k(count, residents, expected):
+    assert per_10k_residents(count, residents) == expected</code></pre>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q4 — Four kinds of test cases</div>
+  <ul style="padding-left:18px;">
+    <li><strong>Happy path:</strong> <code>filter_category(df, "cuisine", "pizza")</code> returns only pizza rows.</li>
+    <li><strong>Edge case:</strong> area with exactly 500 residents — boundary between <code>None</code> and a value.</li>
+    <li><strong>Error scenario:</strong> <code>per_10k_residents(-1, 10_000)</code> raises <code>ValueError</code>.</li>
+    <li><strong>Domain rule:</strong> <code>PostalCode("1011")</code> raises <code>ValueError</code> because it's only 4 digits.</li>
+  </ul>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q5 — Ubiquitous Language</div>
+  <p>Ubiquitous Language is a shared vocabulary that everyone on the team uses — business stakeholders, developers, testers — in every context: meetings, Miro boards, Moodle submissions, variable names, class names, test names.</p>
+  <p>It matters because if a business person says "indicator" and the code uses <code>metric</code>, there is constant mental translation. Translation introduces bugs and slows communication. When the word is the same everywhere, misunderstandings surface immediately.</p>
+  <p><strong>OSM example:</strong> the team says "data source" and the code has <code>DataSource</code>. If the code used <code>Dataset</code> instead, every conversation about the codebase would need a mental mapping step.</p>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q6 — Building block matching</div>
+  <span class="correct-label">Answers</span>
+  <p>A–3: Entity → has identity, can change<br>
+     B–5: Value object → immutable, defined by values<br>
+     C–2: Repository → hides storage<br>
+     D–1: Domain event → something that happened<br>
+     E–4: Domain service → logic across entities</p>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q7 — PostalCode bug fix</div>
+  <p><strong>Bug:</strong> the dataclass is not frozen. Without <code>frozen=True</code>, attributes can be overwritten after construction, defeating the purpose of a value object.</p>
+<pre><code>@dataclass(frozen=True)   # ← add frozen=True
+class PostalCode:
+    value: str
+
+    def __post_init__(self) -> None:
+        if len(self.value) != 5 or not self.value.isdigit():
+            raise ValueError(f"Invalid postal code: {self.value!r}")
+
+pc = PostalCode("10115")
+pc.value = "BROKEN"  # now raises FrozenInstanceError ✓</code></pre>
+  <p><code>frozen=True</code> also makes the object hashable, so it can be used as a dictionary key — which is exactly how <code>InMemoryAreaRepository</code> uses it.</p>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q8 — Four DDD layers</div>
+  <p>From innermost to outermost:</p>
+  <table style="margin-top:8px; font-size:0.88rem;">
+    <tr><th>Layer</th><th>Must NOT</th></tr>
+    <tr><td><strong>domain</strong></td><td>Import Streamlit, Folium; read files; call external APIs</td></tr>
+    <tr><td><strong>application</strong></td><td>Contain business rules (those belong in domain)</td></tr>
+    <tr><td><strong>infrastructure</strong></td><td>Contain business rules</td></tr>
+    <tr><td><strong>UI (main.py)</strong></td><td>Contain business rules</td></tr>
+  </table>
+  <p style="margin-top:8px;">Dependencies point inward: UI → application → domain. Infrastructure implements the protocols that domain defines.</p>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q9 — Three characterization tests for filter_category</div>
+<pre><code>import pandas as pd
+import pytest
+from core.methods import filter_category
+
+def sample_df():
+    return pd.DataFrame({
+        "name": ["A", "B", "C", "D"],
+        "cuisine": ["pizza", "greek", "italian;pizza", None]
+    })
+
+def test_filter_category_returns_exact_match():
+    result = filter_category(sample_df(), "cuisine", "pizza")
+    assert set(result["name"]) == {"A", "C"}
+
+def test_filter_category_all_returns_all_rows():
+    result = filter_category(sample_df(), "cuisine", "All")
+    assert len(result) == 4
+
+def test_filter_category_none_values_do_not_raise():
+    result = filter_category(sample_df(), "cuisine", "pizza")
+    assert "D" not in result["name"].values   # None treated as no match</code></pre>
+  <p>These are characterization tests: they pin down what the code <em>already does</em> so we can safely refactor later. If behaviour needs to change, the test fails and that's intentional.</p>
+</div>
+
+<div class="answer-block">
+  <div class="q-label">Q10 — Full TDD cycle for count_per_km2</div>
+  <p><strong>(a) RED — test first:</strong></p>
+<pre><code># tests/geo_analysis/domain/test_indicators.py
+from osm_berlin.geo_analysis.domain.indicators import count_per_km2
+
+def test_count_per_km2_basic():
+    assert count_per_km2(count=100, area_km2=4.0) == 25.0
+# $ pytest → ImportError → RED ✓</code></pre>
+  <p><strong>(b) GREEN — minimal implementation:</strong></p>
+<pre><code># osm_berlin/geo_analysis/domain/indicators.py
+def count_per_km2(count, area_km2):
+    return count / area_km2   # GREEN</code></pre>
+  <p><strong>(c) Second test for edge case (zero area):</strong></p>
+<pre><code>def test_count_per_km2_zero_area_returns_none():
+    assert count_per_km2(count=5, area_km2=0.0) is None
+# RED: ZeroDivisionError, not None</code></pre>
+  <p><strong>(d) REFACTORED final version:</strong></p>
+<pre><code>def count_per_km2(count: int, area_km2: float) -> float | None:
+    """Objects per km²; None for areas with no polygon data."""
+    if count &lt; 0:
+        raise ValueError("count must not be negative")
+    if area_km2 == 0.0:
+        return None
+    return count / area_km2
+# $ pytest → all pass GREEN ✓</code></pre>
+</div>
+
+</div><!-- /answer-key -->
+</body>
+</html>
