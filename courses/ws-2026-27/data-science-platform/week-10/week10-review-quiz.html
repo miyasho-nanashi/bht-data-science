@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DSP Week 10 Review Quiz — Platform Economy</title>
+<style>
+  :root {
+    --bg: #f9f8f6;
+    --surface: #ffffff;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --green-border: #86efac;
+    --warn-bg: #fef9c3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+  .page { max-width: 800px; margin: 0 auto; }
+  .header {
+    background: var(--accent);
+    color: white;
+    padding: 1.5rem 2rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .header h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .header .sub { opacity: 0.85; font-size: 0.88rem; }
+
+  /* Recap */
+  .recap {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    padding: 1.2rem 1.5rem;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 2rem;
+  }
+  .recap h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 0.6rem; }
+  .recap ul { padding-left: 1.3rem; }
+  .recap li { margin-bottom: 0.4rem; font-size: 0.9rem; }
+
+  /* Questions */
+  .section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 2px solid var(--accent-light);
+    padding-bottom: 0.4rem;
+    margin-bottom: 1.2rem;
+  }
+  .question {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1rem;
+  }
+  .q-num {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.1rem 0.5rem;
+    border-radius: 10px;
+    margin-bottom: 0.5rem;
+  }
+  .q-label {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.1rem 0.5rem;
+    border-radius: 8px;
+    margin-left: 0.3rem;
+    margin-bottom: 0.5rem;
+  }
+  .q-text { font-weight: 600; margin-bottom: 0.5rem; }
+  .blank-line {
+    border-bottom: 1.5px solid var(--border);
+    margin: 0.6rem 0;
+    height: 1.4rem;
+  }
+
+  /* Answer key */
+  .answer-key {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 2px dashed var(--border);
+  }
+  .answer {
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    border-radius: 10px;
+    padding: 1rem 1.3rem;
+    margin-bottom: 1rem;
+  }
+  .a-header { font-weight: 700; color: var(--green); font-size: 0.85rem; margin-bottom: 0.4rem; }
+  .answer p { font-size: 0.88rem; margin-bottom: 0.4rem; }
+  .answer ul, .answer ol { padding-left: 1.3rem; font-size: 0.88rem; }
+  .answer li { margin-bottom: 0.3rem; }
+  pre, code {
+    font-family: 'SF Mono', Consolas, monospace;
+    font-size: 0.82rem;
+  }
+  pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 0.6rem 0.9rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 0.5rem 0;
+  }
+  code {
+    background: #f1f5f9;
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 0.4rem 0; }
+  th { background: #f1f5f9; text-align: left; padding: 0.3rem 0.5rem; border: 1px solid var(--border); font-size: 0.8rem; }
+  td { padding: 0.25rem 0.5rem; border: 1px solid var(--border); }
+  .pipeline { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin: 0.4rem 0; }
+  .pipe-step { background: var(--accent); color: white; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+  .pipe-arr { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Week 10 Review Quiz — Platform Economy</h1>
+    <div class="sub">Data Science Platform &nbsp;·&nbsp; Dec 7, 2026 &nbsp;·&nbsp; Prof. Alexander Löser &nbsp;·&nbsp; 10 questions · answer key at bottom</div>
+  </div>
+
+  <div class="recap">
+    <h2>Week 10 Recap</h2>
+    <ul>
+      <li>Three platform business models: Value Chain (linear), Value Network (multi-sided matching), Value Shop (problem-solving / XaaS)</li>
+      <li>Platform feedback loops create a data flywheel: more data → better products → more customers → more data</li>
+      <li>Data products have unique price elasticity — near-zero marginal cost, "long low rectangle" demand curve</li>
+      <li>Complements strategy: attract products that increase your platform's value (iPhone + apps)</li>
+      <li>IoT has five layers; companies choose: platform provider, app provider, or consultancy</li>
+      <li>Data product vision: map value chain → identify entities → define matching functions → close feedback loops</li>
+      <li>MVP pipeline: Collect → Store → Integrate → Aggregate → Predict → Visualize → Act (60–90% effort in data prep)</li>
+      <li>Evaluation: Precision = TP/(TP+FP), Recall = TP/(TP+FN). Set a baseline before training.</li>
+    </ul>
+  </div>
+
+  <div class="section-title">Questions</div>
+
+  <div class="question">
+    <div><span class="q-num">Q1</span><span class="q-label">Definition</span></div>
+    <div class="q-text">Describe the three platform economy business models (Value Chain, Value Network, Value Shop) in your own words. Give one real-world example for each.</div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+  </div>
+
+  <div class="question">
+    <div><span class="q-num">Q2</span><span class="q-label">Concept</span></div>
+    <div class="q-text">AirBnB underprices hotels without owning real estate, and Uber underprices personal cars without owning a fleet. What is the core mechanism that enables this — and which platform model does it represent?</div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+  </div>
+
+  <div class="question">
+    <div><span class="q-num">Q3</span><span class="q-label">Explain</span></div>
+    <div class="q-text">Draw (or describe) the platform data feedback loop ("flywheel"). How does Amazon Rekognition use this loop?</div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+  </div>
+
+  <div class="question">
+    <div><span class="q-num">Q4</span><span class="q-label">Concept</span></div>
+    <div class="q-text">What is a "complement" in the platform economy sense? Give two examples. Why do platform owners invest in attracting complements?</div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+  </div>
+
+  <div class="question">
+    <div><span class="q-num">Q5</span><span class="q-label">Application</span></div>
+    <div class="q-text">You are building a data product for an eBay-like marketplace. Map the five core entities from the data product vision framework to this context (Product, Complements, Customer, Supplier, Competitors). Then write one matching function in the same format as: <code>CrossSell(Product, Other_Products, Customer)</code>.</div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+  </div>
+
+  <div class="question">
+    <div><span class="q-num">Q6</span><span class="q-label">Calculation</span></div>
+    <div class="q-text">Your fraud classifier is evaluated on 1,000 seller accounts. Results:<br>
+    — True Positives (actual fraud, flagged): 80<br>
+    — False Positives (not fraud, but flagged): 20<br>
+    — False Negatives (actual fraud, not flagged): 40<br>
+    — True Negatives: 860<br><br>
+    Calculate Precision and Recall. Which is more important for a seller fraud use case, and why?</div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+  </div>
+
+  <div class="question">
+    <div><span class="q-num">Q7</span><span class="q-label">Order</span></div>
+    <div class="q-text">Put the MVP data pipeline steps in the correct order and estimate what percentage of total project effort each major group takes:<br>
+    Steps: <em>Act, Aggregate, Collect, Integrate, Predict, Store, Visualize</em></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+  </div>
+
+  <div class="question">
+    <div><span class="q-num">Q8</span><span class="q-label">Classify</span></div>
+    <div class="q-text">Match each DS task to its ML task type (Monitoring, Clustering, Classification, Sequence-Learning, Ensemble):<br>
+    a) Grouping eBay sellers into risk tiers without labeled data<br>
+    b) Predicting whether a new seller account is fraudulent (yes/no score)<br>
+    c) Detecting that a user's login sequence (new device, new location, rapid purchases) looks suspicious<br>
+    d) Combining a rule-based blocklist with a gradient boosting model for a final fraud decision</div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+  </div>
+
+  <div class="question">
+    <div><span class="q-num">Q9</span><span class="q-label">Short answer</span></div>
+    <div class="q-text">Your model's precision and recall aren't good enough. List the three iteration priorities in order and briefly explain what each means in practice.</div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+  </div>
+
+  <div class="question">
+    <div><span class="q-num">Q10</span><span class="q-label">Synthesis</span></div>
+    <div class="q-text">Your company wants to start a DS team to build a fraud detection data product. The VP asks: "how long until we see results?" and "how many people do we need?" <br>Answer both questions using the frameworks from this week, and explain the investment split (what % goes to research vs. shipping).</div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+    <div class="blank-line"></div>
+  </div>
+
+  <!-- Answer Key -->
+  <div class="answer-key">
+    <div class="section-title">Answer Key</div>
+
+    <div class="answer">
+      <div class="a-header">Q1 — Platform Business Models</div>
+      <ul>
+        <li><strong>Value Chain:</strong> Linear product flow, one upstream + one downstream partner. Example: Coca Cola → bottlers → supermarkets. Or Krohne instruments → distributors → industrial customers.</li>
+        <li><strong>Value Network:</strong> Multi-sided matching platform. The platform owns no inventory — it connects supply and demand. Example: eBay (sellers ↔ buyers), AirBnB (hosts ↔ travelers), Uber (drivers ↔ riders).</li>
+        <li><strong>Value Shop:</strong> Problem-solving model — bring a problem, solve it using their infrastructure/expertise. Example: Amazon AWS (IaaS → PaaS → SaaS → DaaS).</li>
+      </ul>
+    </div>
+
+    <div class="answer">
+      <div class="a-header">Q2 — AirBnB / Uber Mechanism</div>
+      <p>Both are <strong>Value Networks</strong>. The core mechanism: <em>mobilizing idle assets owned by others</em>. AirBnB doesn't need to own cheaper hotels — it matches people with spare rooms to travelers. Uber doesn't need a fleet — it matches drivers willing to use their own cars. The platform = the matching layer. This also creates <strong>network effects</strong>: more hosts/drivers → better for travelers/riders → more travelers/riders → more attractive to hosts/drivers.</p>
+    </div>
+
+    <div class="answer">
+      <div class="a-header">Q3 — Platform Flywheel</div>
+      <div class="pipeline">
+        <div class="pipe-step">More Data</div><div class="pipe-arr">→</div>
+        <div class="pipe-step">Better Analytics</div><div class="pipe-arr">→</div>
+        <div class="pipe-step">Better Products</div><div class="pipe-arr">→</div>
+        <div class="pipe-step">More Customers</div><div class="pipe-arr">→</div>
+        <div class="pipe-step">More Data</div>
+      </div>
+      <p><strong>Amazon Rekognition:</strong> More labeled images → better image recognition model → more enterprise customers adopt the API → more labeled data fed back into training. The flywheel spins faster over time — competitors can't match it without the initial data asset.</p>
+    </div>
+
+    <div class="answer">
+      <div class="a-header">Q4 — Complements</div>
+      <p>A <strong>complement</strong> is a product that makes another product more valuable when used together.</p>
+      <ul>
+        <li>iPhone + Angry Birds (apps increase phone value; iPhone user base makes apps viable)</li>
+        <li>Ford vehicles + Android Auto + navigation apps</li>
+        <li>Uber + Foursquare + local shops</li>
+      </ul>
+      <p>Platform owners invest in complements because: (1) each complement makes the platform more valuable to users, (2) more complements create <em>lock-in</em> — users stay because the ecosystem is richer, (3) it makes the platform harder for competitors to displace.</p>
+    </div>
+
+    <div class="answer">
+      <div class="a-header">Q5 — eBay Data Product Entities + Matching Function</div>
+      <ul>
+        <li><strong>Product:</strong> Items listed for sale on eBay</li>
+        <li><strong>Complements:</strong> Shipping services (eBay Shipping), eBay Buyer Protection, payment (Payoneer), photography tools for listings</li>
+        <li><strong>Customer:</strong> Buyers browsing and purchasing; sellers listing items</li>
+        <li><strong>Supplier:</strong> Sellers who provide inventory</li>
+        <li><strong>Competitors:</strong> Amazon, Etsy, Vinted, local classifieds</li>
+      </ul>
+      <p><strong>Example matching function:</strong></p>
+      <pre>Predict_Risk(Seller, Listing, Buyer_History, Transaction_Pattern)
+→ "flag this seller's listing for manual review before item ships"</pre>
+      <p>Or: <code>CrossSell(Item, Related_Items, Buyer)</code> → "customers who bought this vintage camera also bought these lenses"</p>
+    </div>
+
+    <div class="answer">
+      <div class="a-header">Q6 — Precision &amp; Recall Calculation</div>
+      <pre>Precision = TP / (TP + FP) = 80 / (80 + 20) = 80 / 100 = 0.80 (80%)
+Recall    = TP / (TP + FN) = 80 / (80 + 40) = 80 / 120 ≈ 0.667 (66.7%)</pre>
+      <p><strong>Which matters more?</strong> Both matter, but the tradeoff depends on the cost of each error:</p>
+      <ul>
+        <li><strong>Low Precision</strong> = we flag innocent sellers → bad seller experience, potential appeals, operational cost</li>
+        <li><strong>Low Recall</strong> = we miss real fraud → fraud losses, bad buyer experience, trust damage</li>
+      </ul>
+      <p>At eBay, recall typically matters more (don't miss fraud), but precision matters for seller trust. Tune the classification threshold based on the relative business cost of each error type.</p>
+    </div>
+
+    <div class="answer">
+      <div class="a-header">Q7 — MVP Pipeline Order + Effort</div>
+      <div class="pipeline">
+        <div class="pipe-step">Collect</div><div class="pipe-arr">→</div>
+        <div class="pipe-step">Store</div><div class="pipe-arr">→</div>
+        <div class="pipe-step">Integrate</div><div class="pipe-arr">→</div>
+        <div class="pipe-step">Aggregate</div><div class="pipe-arr">→</div>
+        <div class="pipe-step">Predict</div><div class="pipe-arr">→</div>
+        <div class="pipe-step">Visualize</div><div class="pipe-arr">→</div>
+        <div class="pipe-step">Act</div>
+      </div>
+      <table>
+        <tr><th>Group</th><th>Steps</th><th>% Effort</th></tr>
+        <tr><td>Data prep</td><td>Collect + Store + Integrate</td><td>60–90%</td></tr>
+        <tr><td>Modeling</td><td>Predict</td><td>~10%</td></tr>
+        <tr><td>Visualization</td><td>Visualize</td><td>5–10%</td></tr>
+        <tr><td>Action</td><td>Act</td><td>~20%</td></tr>
+      </table>
+      <p>Key point: model training is the fun part but a small fraction. Most time = cleaning and integrating messy data.</p>
+    </div>
+
+    <div class="answer">
+      <div class="a-header">Q8 — ML Task Classification</div>
+      <ul>
+        <li><strong>a)</strong> Grouping sellers into risk tiers without labels → <strong>Clustering</strong></li>
+        <li><strong>b)</strong> Predicting fraud probability for a new seller → <strong>Classification / Prediction</strong></li>
+        <li><strong>c)</strong> Suspicious login → purchase sequence detection → <strong>Sequence-Learning</strong></li>
+        <li><strong>d)</strong> Blocklist + gradient boosting combined → <strong>Ensemble</strong></li>
+      </ul>
+    </div>
+
+    <div class="answer">
+      <div class="a-header">Q9 — Iteration Priorities</div>
+      <ol>
+        <li><strong>Prio 1 — More data:</strong> Run error analysis to identify where the model fails (e.g. it misses a certain fraud type), then collect more labeled examples of exactly those error cases.</li>
+        <li><strong>Prio 2 — Aggressive models:</strong> Try a more powerful architecture (e.g. upgrade from logistic regression to gradient boosting to neural net), add more features, do hyperparameter tuning.</li>
+        <li><strong>Prio 3 — Human in the loop:</strong> For cases where the model is uncertain (probability near 0.5), route to a human reviewer rather than making an automated decision.</li>
+      </ol>
+    </div>
+
+    <div class="answer">
+      <div class="a-header">Q10 — Team Size + Time + Investment Split</div>
+      <p><strong>Time to results:</strong> Starting a new DS org from scratch = ~12 months. If you have existing infrastructure and are building a novel product = ~6 months. If you can reuse existing fraud models for a new use case = ~3 months. For a fraud detection product at a new company: expect 12 months.</p>
+      <p><strong>Team size:</strong> One data product = approximately 6 people: 1 DS + 2 DE + 1 Platform DE + 1 UX + 1 PM.</p>
+      <p><strong>Investment split:</strong></p>
+      <ul>
+        <li>5% Research (&gt;18 months horizon) — long-horizon competitive bets</li>
+        <li>15% Strategic (6–18 months) — next generation capabilities</li>
+        <li>80% Intermediate (~6 months) — shipping working products</li>
+      </ul>
+      <p>The KPI lifecycle after the team is built: Negotiate → Commit → First Results → Final Results → A/B Test → Running. The product isn't done until it's in A/B test contributing to the agreed Global KPI.</p>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

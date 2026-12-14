@@ -3,294 +3,200 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DSP Week 10 — Imbalanced Data &amp; Refined Workflow</title>
+<title>DSP Week 10 — Platform Economy</title>
 <style>
+  :root {
+    --bg: #f9f8f6;
+    --surface: #ffffff;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --tag-bg: #f1f5f9;
+    --code-bg: #f1f5f9;
+    --warning-bg: #fef9c3;
+    --warning-border: #facc15;
+    --success-bg: #dcfce7;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
     font-size: 15px;
-    line-height: 1.65;
-    color: #1a1a2e;
-    background: #f8f9fb;
+    line-height: 1.6;
     padding: 2rem 1rem;
   }
   .page { max-width: 860px; margin: 0 auto; }
 
+  /* Header */
   .header {
-    background: linear-gradient(135deg, #2a1a3a 0%, #7a3d9f 100%);
+    background: var(--accent);
     color: white;
+    padding: 2rem 2rem 1.5rem;
     border-radius: 12px;
-    padding: 2rem 2.5rem;
-    margin-bottom: 1rem;
+    margin-bottom: 2rem;
   }
   .header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.3rem; }
-  .header .subtitle { opacity: 0.85; font-size: 0.95rem; }
-  .header .meta { margin-top: 0.6rem; font-size: 0.83rem; opacity: 0.7; }
+  .header .meta { opacity: 0.85; font-size: 0.9rem; }
 
-  .coverage-banner {
-    background: #2a1a3a;
-    color: #e8d8f8;
-    border-radius: 8px;
-    padding: 0.9rem 1.4rem;
+  /* Summary box */
+  .summary {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    padding: 1.2rem 1.5rem;
+    border-radius: 0 8px 8px 0;
     margin-bottom: 2rem;
-    font-size: 0.88rem;
   }
-  .coverage-banner strong { color: #c8a8f8; }
+  .summary h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 0.6rem; }
+  .summary ul { padding-left: 1.2rem; }
+  .summary li { margin-bottom: 0.3rem; font-size: 0.9rem; }
 
-  section {
-    background: #fff;
+  /* Section */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 1.8rem 2rem;
+    padding: 1.5rem;
     margin-bottom: 1.5rem;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
   }
-  section h2 {
+  .section h2 {
     font-size: 1.1rem;
-    color: #2a1a3a;
-    border-bottom: 2px solid #e0d0f0;
+    font-weight: 700;
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent-light);
     padding-bottom: 0.5rem;
-    margin-bottom: 1.2rem;
+    margin-bottom: 1rem;
   }
-  section h3 { font-size: 0.98rem; color: #7a3d9f; margin: 1.2rem 0 0.5rem; font-weight: 600; }
-  section h4 { font-size: 0.9rem; color: #2a1a3a; margin: 0.9rem 0 0.3rem; font-weight: 600; }
-
-  .part-divider {
-    background: linear-gradient(135deg, #2a1a3a 0%, #7a3d9f 100%);
-    color: white;
-    border-radius: 8px;
-    padding: 1rem 1.5rem;
-    margin: 2rem 0 1rem;
-    font-size: 1.0rem;
-    font-weight: 700;
-  }
-  .part-divider .part-num { font-size: 0.75rem; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.2rem; }
-
-  p { margin: 0.5rem 0; color: #2c3e50; }
-  ul { padding-left: 1.4rem; margin: 0.4rem 0; }
-  ol { padding-left: 1.4rem; margin: 0.4rem 0; }
-  li { margin: 0.3rem 0; color: #2c3e50; }
-
-  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
-  th { background: #2a1a3a; color: white; padding: 0.55rem 0.8rem; text-align: left; }
-  td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #e8eef6; }
-  tr:nth-child(even) td { background: #f7f4fd; }
-  tr:last-child td { border-bottom: none; }
-
-  .formula-box {
-    background: #f5f0ff;
-    border-left: 4px solid #7a3d9f;
-    border-radius: 6px;
-    padding: 1rem 1.2rem;
-    margin: 0.8rem 0;
-    font-family: 'Georgia', serif;
-    font-size: 1.05rem;
-    color: #2a1a4e;
-  }
-
-  .callout {
-    background: #fff8e1;
-    border-left: 4px solid #f39c12;
-    border-radius: 6px;
-    padding: 0.9rem 1.1rem;
-    margin: 0.8rem 0;
-    font-size: 0.92rem;
-  }
-  .callout::before {
-    content: 'Insight';
-    display: block;
-    font-weight: 700;
-    color: #e67e22;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.3rem;
-  }
-
-  .fraud-callout {
-    background: #fce4ec;
-    border-left: 4px solid #c0392b;
-    border-radius: 6px;
-    padding: 0.9rem 1.1rem;
-    margin: 0.8rem 0;
-    font-size: 0.92rem;
-  }
-  .fraud-callout::before {
-    content: 'Fraud/Risk Connection';
-    display: block;
-    font-weight: 700;
-    color: #c0392b;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.3rem;
-  }
-
-  .warning-box {
-    background: #fff0f0;
-    border-left: 4px solid #e74c3c;
-    border-radius: 6px;
-    padding: 0.9rem 1.1rem;
-    margin: 0.8rem 0;
+  .section h3 {
     font-size: 0.95rem;
-  }
-  .warning-box::before {
-    content: 'Common Mistake';
-    display: block;
     font-weight: 700;
-    color: #c0392b;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.3rem;
+    color: var(--text);
+    margin: 1.2rem 0 0.5rem;
   }
+  .section h3:first-of-type { margin-top: 0; }
+  .section p { margin-bottom: 0.8rem; }
+  .section ul, .section ol { padding-left: 1.4rem; margin-bottom: 0.8rem; }
+  .section li { margin-bottom: 0.3rem; }
 
-  .setup-box {
-    background: #1a1a2e;
-    color: #e8f4f8;
-    border-radius: 8px;
-    padding: 1.1rem 1.3rem;
-    font-family: 'Menlo', 'Courier New', monospace;
-    font-size: 0.83rem;
-    line-height: 1.7;
-    margin: 0.8rem 0;
-  }
-
-  .calc-box {
-    background: #f8f4ff;
-    border-left: 4px solid #8e44ad;
-    border-radius: 6px;
-    padding: 1rem 1.2rem;
-    margin: 0.8rem 0;
-    font-family: 'Menlo', monospace;
-    font-size: 0.88rem;
-    line-height: 1.9;
-  }
-
-  .result-box {
-    background: #e8f5e9;
-    border-left: 4px solid #27ae60;
-    border-radius: 6px;
-    padding: 1rem 1.2rem;
-    margin: 0.8rem 0;
-  }
-  .result-box .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: #219a52; font-weight: 700; margin-bottom: 0.3rem; }
-  .result-box .value { font-size: 1.1rem; font-weight: 700; color: #1a3a2a; }
-  .result-box .detail { font-size: 0.85rem; color: #555; margin-top: 0.2rem; }
-
-  .step-box {
-    background: #f9f4ff;
-    border: 1px solid #e0d0f0;
-    border-radius: 8px;
-    padding: 1rem 1.2rem;
-    margin: 0.6rem 0;
-  }
-  .step-num {
+  /* Tags */
+  .tag {
     display: inline-block;
-    background: #7a3d9f;
-    color: white;
-    border-radius: 50%;
-    width: 24px;
-    height: 24px;
-    text-align: center;
-    line-height: 24px;
+    background: var(--tag-bg);
+    color: var(--muted);
     font-size: 0.75rem;
-    font-weight: 700;
-    margin-right: 0.5rem;
-    vertical-align: middle;
+    padding: 0.1rem 0.5rem;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    margin-right: 0.3rem;
   }
 
-  .roadmap-step {
-    display: flex;
-    gap: 1rem;
-    padding: 1rem 1.2rem;
-    background: #f9f4ff;
+  /* Code */
+  pre, code {
+    font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+    font-size: 0.85rem;
+  }
+  code {
+    background: var(--code-bg);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
     border-radius: 8px;
-    border-left: 4px solid #7a3d9f;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    margin: 0.8rem 0;
+    line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.8rem 0;
+    font-size: 0.88rem;
+  }
+  th {
+    background: var(--accent-light);
+    color: var(--accent);
+    text-align: left;
+    padding: 0.5rem 0.8rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+  }
+  td {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #fafafa; }
+
+  /* Callout */
+  .callout {
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.8rem 0;
+    font-size: 0.88rem;
+  }
+  .callout.note { background: var(--accent-light); border-left: 3px solid var(--accent); }
+  .callout.tip { background: var(--success-bg); border-left: 3px solid #16a34a; }
+  .callout.warn { background: var(--warning-bg); border-left: 3px solid var(--warning-border); }
+  .callout strong { display: block; margin-bottom: 0.3rem; }
+
+  /* Pipeline */
+  .pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    align-items: center;
+    margin: 0.8rem 0;
+  }
+  .pipe-step {
+    background: var(--accent);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .pipe-arrow { color: var(--muted); font-size: 1.1rem; }
+
+  /* Formula */
+  .formula {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 0.8rem 1.2rem;
+    border-radius: 8px;
+    font-family: 'SF Mono', monospace;
+    font-size: 0.9rem;
     margin: 0.6rem 0;
   }
-  .roadmap-step .step-badge {
-    background: #7a3d9f;
-    color: white;
+
+  /* Effort bar */
+  .effort-row { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.4rem; font-size: 0.85rem; }
+  .effort-label { width: 200px; flex-shrink: 0; }
+  .effort-bar-bg { flex: 1; background: var(--border); border-radius: 4px; height: 14px; }
+  .effort-bar { height: 14px; border-radius: 4px; background: var(--accent); }
+  .effort-pct { width: 50px; flex-shrink: 0; color: var(--muted); font-size: 0.8rem; }
+
+  /* Connections */
+  .connections {
+    background: #f8fafc;
+    border: 1px dashed var(--border);
     border-radius: 8px;
-    padding: 0.2rem 0.6rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    white-space: nowrap;
-    height: fit-content;
-    margin-top: 2px;
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+    font-size: 0.85rem;
   }
-  .roadmap-step .step-content h4 { color: #2a1a3a; font-size: 0.95rem; margin-bottom: 0.3rem; margin-top: 0; }
-  .roadmap-step .step-content ul { margin: 0.2rem 0; }
-  .roadmap-step .step-content li { font-size: 0.88rem; }
+  .connections h4 { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
 
-  .treatment-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 1rem;
-    margin: 0.8rem 0;
-  }
-  .treatment-card {
-    background: #f7f4fd;
-    border-radius: 8px;
-    padding: 1rem;
-    border-top: 3px solid #7a3d9f;
-  }
-  .treatment-card .title { font-weight: 700; color: #2a1a3a; font-size: 0.9rem; margin-bottom: 0.4rem; }
-  .treatment-card .body { font-size: 0.84rem; color: #555; }
-  .treatment-card .effect { font-size: 0.8rem; color: #7a3d9f; margin-top: 0.4rem; font-style: italic; }
-
-  .weight-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 0.8rem;
-    margin: 0.8rem 0;
-  }
-  .weight-card {
-    background: #f0ebff;
-    border-radius: 8px;
-    padding: 0.9rem;
-    border-bottom: 3px solid #7a3d9f;
-  }
-  .weight-card .wtype { font-weight: 700; font-size: 0.88rem; color: #2a1a3a; }
-  .weight-card .wsource { font-size: 0.8rem; color: #666; margin: 0.2rem 0; }
-  .weight-card .wuse { font-size: 0.8rem; color: #7a3d9f; }
-
-  .boosting-flow {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    overflow-x: auto;
-    padding: 0.8rem 0;
-    margin: 0.8rem 0;
-  }
-  .boost-box {
-    background: #2a1a3a;
-    color: white;
-    border-radius: 8px;
-    padding: 0.6rem 0.8rem;
-    font-size: 0.8rem;
-    text-align: center;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .boost-arrow {
-    color: #7a3d9f;
-    font-size: 1.3rem;
-    flex-shrink: 0;
-  }
-
-  .coverage-table th { background: #2a1a3a; }
-  .coverage-table tr.current td { background: #e8d8ff !important; font-weight: 600; }
-
-  .highlight-row td { background: #e0d0f0 !important; font-weight: 600; }
-
-  .footer {
-    text-align: center;
-    color: #aaa;
-    font-size: 0.8rem;
-    margin-top: 2rem;
-    padding-top: 1rem;
-    border-top: 1px solid #e8eef6;
+  @media print {
+    body { background: white; padding: 0; }
+    .section { break-inside: avoid; }
   }
 </style>
 </head>
@@ -298,363 +204,326 @@
 <div class="page">
 
   <div class="header">
-    <h1>Week 10 — Imbalanced Data &amp; Refined Workflow</h1>
-    <div class="subtitle">Data Science Platform | Part IX: Application: Imbalancy + Part X: Refined Workflow</div>
-    <div class="meta">BHT Berlin &nbsp;|&nbsp; Dec 7, 2026 (Week 10) &nbsp;|&nbsp; Prof. Dr. P. Erdelt</div>
+    <div class="meta">Data Science Platform &nbsp;·&nbsp; Week 10 &nbsp;·&nbsp; Dec 7, 2026 &nbsp;·&nbsp; Prof. Alexander Löser</div>
+    <h1>Platform Economy</h1>
+    <div class="meta">Platform models · IoT ecosystems · Data product vision · MVP pipeline · Team setup</div>
   </div>
 
-  <div class="coverage-banner">
-    <strong>Slide coverage note:</strong> This week completes the full DS-Platforms.pdf slide deck.
-    Part IX = pp. 288–310 &nbsp;|&nbsp; Part X = pp. 311–322 &nbsp;|&nbsp; Part XI = Literature only.
-    Weeks 11–14 are likely project work and exam prep.
+  <div class="summary">
+    <h2>Key Concepts This Week</h2>
+    <ul>
+      <li>Three business models: Value Chain, Value Network, Value Shop</li>
+      <li>Platform feedback loops and network effects (data flywheel)</li>
+      <li>Price elasticity of data products — "long, low rectangle"</li>
+      <li>Complements strategy and why platforms invest in them</li>
+      <li>IoT platform ecosystem layers and real-world industry examples</li>
+      <li>Data product vision: value chain → entities → matching functions → feedback</li>
+      <li>MVP pipeline: Collect → Store → Integrate → Aggregate → Predict → Visualize → Act</li>
+      <li>ML task types and Precision/Recall evaluation</li>
+      <li>DS team structure, scale, time horizons, investment split</li>
+    </ul>
   </div>
 
-  <!-- PART IX DIVIDER -->
-  <div class="part-divider">
-    <div class="part-num">Part IX</div>
-    Application: Imbalancy
+  <!-- SECTION 1: Platform Models -->
+  <div class="section">
+    <h2>1. Platform Economy Models</h2>
+
+    <h3>Value Chain</h3>
+    <p>Linear flow: supplier → product → customer. Each link has exactly one upstream and one downstream partner.</p>
+    <ul>
+      <li>Krohne instruments → distributors → industrial customers</li>
+      <li>Coca Cola → bottlers → supermarkets → consumers</li>
+    </ul>
+
+    <h3>Value Network</h3>
+    <p>Multi-sided matching platform. The platform owns no inventory — it connects supply and demand.</p>
+    <table>
+      <tr><th>Platform</th><th>Who they connect</th><th>Key insight</th></tr>
+      <tr><td>eBay</td><td>Sellers ↔ Buyers</td><td>You know this — fraud lives at both ends</td></tr>
+      <tr><td>AirBnB</td><td>Hosts ↔ Travelers</td><td>Underprices hotels without owning real estate</td></tr>
+      <tr><td>Uber</td><td>Drivers ↔ Riders</td><td>Underprices taxis without owning cars</td></tr>
+      <tr><td>Amazon Marketplace</td><td>3P Sellers ↔ Buyers</td><td>Platformized on top of own retail</td></tr>
+    </table>
+    <div class="callout note">
+      <strong>Network Effects</strong>
+      More users → more valuable platform → more users. Winner-take-all dynamics. This is why eBay is hard to displace — the liquidity of its buyer/seller pool is itself the product.
+    </div>
+
+    <h3>Value Shop</h3>
+    <p>Problem-solving model. Bring a problem; they solve it using their infrastructure + expertise.</p>
+    <table>
+      <tr><th>Layer</th><th>Abbreviation</th><th>Example</th></tr>
+      <tr><td>Infrastructure as a Service</td><td>IaaS</td><td>AWS EC2, S3</td></tr>
+      <tr><td>Platform as a Service</td><td>PaaS</td><td>AWS Elastic Beanstalk, SageMaker</td></tr>
+      <tr><td>Software as a Service</td><td>SaaS</td><td>Salesforce, Google Workspace</td></tr>
+      <tr><td>Data as a Service</td><td>DaaS</td><td>AWS Rekognition (image API), data marketplaces</td></tr>
+    </table>
   </div>
 
-  <!-- Section 1: The Problem -->
-  <section>
-    <h2>1. The Problem: Imbalanced Data</h2>
-    <p><strong>Definition:</strong> Data is <strong>imbalanced</strong> when class proportions are clearly unequal.</p>
+  <!-- SECTION 2: Feedback Loops -->
+  <div class="section">
+    <h2>2. Data Feedback Loops &amp; Network Effects</h2>
 
-    <table>
-      <tr><th>Domain</th><th>Majority class (common)</th><th>Minority class (rare)</th></tr>
-      <tr><td>Spam filter</td><td>SPAM</td><td>Ham (legitimate email)</td></tr>
-      <tr><td>Medicine</td><td>Healthy people</td><td>Disease occurrence</td></tr>
-      <tr><td>Fraud detection</td><td>Legitimate transactions</td><td>Fraudulent transactions</td></tr>
-      <tr><td>Industrial safety</td><td>Normal operation</td><td>Equipment breakdown</td></tr>
-    </table>
-
-    <div class="warning-box">
-      <strong>The 99% accuracy trap:</strong> If 99% of your data is SPAM, a classifier that always predicts "SPAM" achieves 99% accuracy — without learning anything.
-      <br><br>
-      Accuracy is <strong>useless</strong> on imbalanced data. Use Precision/Recall, Sensitivity/Specificity, AUC, or Lift instead.
+    <div class="callout tip">
+      <strong>The Platform Flywheel</strong>
+      More Data → Better Analytics → Better Products → More Customers → More Data
     </div>
 
-    <div class="fraud-callout">
-      eBay seller fraud: legitimate sellers vastly outnumber fraudulent ones. A model predicting "legitimate" for every seller would be ~99%+ accurate — and completely useless. The eBay risk team never reported accuracy; they tracked Precision at the top-N flagged queue, Recall across the full fraudster population, and Lift to justify analyst time.
-    </div>
-  </section>
+    <h3>AWS Data Flywheel — Amazon Rekognition Example</h3>
+    <ul>
+      <li>More images labeled → better image recognition model</li>
+      <li>Better model → more enterprise customers adopt the API</li>
+      <li>More customers → more labeled data fed back into training</li>
+      <li>Flywheel spins faster over time — competitors can't match it without the initial data</li>
+    </ul>
 
-  <!-- Section 2: Terminology -->
-  <section>
-    <h2>2. Terminology: Positive vs Negative Class</h2>
+    <h3>Surveillance Capitalism (Shoshana Zuboff)</h3>
+    <p>Platforms extract behavioral data as a byproduct of service usage. This data predicts and influences behavior. The actual business model is <em>prediction products sold to advertisers</em>, not the user-facing service itself.</p>
 
-    <table>
-      <tr><th>Class</th><th>Nature</th><th>Role</th></tr>
-      <tr><td><strong>Positive class</strong></td><td>Interesting, rare, what you're detecting</td><td>Your hypothesis</td></tr>
-      <tr><td><strong>Negative class</strong></td><td>Normal, common, background</td><td>Null hypothesis</td></tr>
-    </table>
-
-    <p><em>Note: this convention can be reversed. What matters is consistency.</em></p>
-
-    <h3>Full Metric Map</h3>
-    <table>
-      <tr><th>Metric</th><th>Formula</th><th>Also called</th></tr>
-      <tr><td>Precision</td><td>TP / (TP + FP)</td><td>Positive Predictive Value</td></tr>
-      <tr><td>Recall / Sensitivity / TPR</td><td>TP / (TP + FN)</td><td>Hit rate</td></tr>
-      <tr><td>Specificity / TNR</td><td>TN / (TN + FP)</td><td>True negative rate</td></tr>
-      <tr class="highlight-row"><td>Error Type I / FPR</td><td>FP / (TN + FP)</td><td>α, false alarm rate = 1 − Specificity</td></tr>
-      <tr class="highlight-row"><td>Error Type II / FNR</td><td>FN / (TP + FN)</td><td>β, miss rate = 1 − Recall</td></tr>
-    </table>
-
-    <div class="callout">
-      α (alpha) = P(falsely rejecting null hypothesis) = Error Type I = FPR<br>
-      β (beta) = P(failing to reject false null hypothesis) = Error Type II = FNR<br>
-      These are standard statistical testing terms — same concept, different vocabulary.
-    </div>
-  </section>
-
-  <!-- Section 3: Imbalanced Costs -->
-  <section>
-    <h2>3. Imbalanced Costs</h2>
-    <p>Even if your data is balanced, the <strong>consequences</strong> of Error Type I and Error Type II often differ dramatically.</p>
-
-    <div class="formula-box">
-      Imbalanced Costs: Error Type I ≠ Error Type II in real-world impact
-    </div>
-
-    <table>
-      <tr><th>Domain</th><th>Error Type I (False Positive)</th><th>Error Type II (False Negative)</th></tr>
-      <tr><td>Marketing</td><td>Waste resources on a non-customer</td><td>Lose a potential customer</td></tr>
-      <tr><td>Medicine</td><td>Unnecessary treatment</td><td>Missed diagnosis — serious consequences</td></tr>
-      <tr><td>Fraud detection</td><td>Legitimate seller blocked</td><td>Fraudster gets through</td></tr>
-      <tr><td>Safety/machinery</td><td>Unnecessary shutdown</td><td>Equipment breakdown or failure</td></tr>
-    </table>
-
-    <div class="callout">
-      You must decide which error is more costly <em>before</em> tuning your model. This determines where to set the threshold, which metric to optimise, and which class to weight more heavily.
-    </div>
-  </section>
-
-  <!-- Section 4: Treatments -->
-  <section>
-    <h2>4. Treatments for Imbalanced Data</h2>
-
-    <div class="treatment-grid">
-      <div class="treatment-card">
-        <div class="title">Oversampling</div>
-        <div class="body">Add more examples of the minority / costly class to training.<br><br>Simple: duplicate minority examples.<br>Advanced: SMOTE (synthetic interpolation).</div>
-        <div class="effect">→ Model sees more positives → better Recall</div>
-      </div>
-      <div class="treatment-card">
-        <div class="title">Undersampling</div>
-        <div class="body">Remove examples of the majority / cheap class from training.<br><br>Randomly drop majority class instances until balanced.</div>
-        <div class="effect">→ Wastes data, but shifts balance</div>
-      </div>
-      <div class="treatment-card">
-        <div class="title">Adjust Threshold</div>
-        <div class="body">Default threshold = 0.5. Lower it to flag more positives.<br><br>Lower threshold → Recall↑, Precision↓<br>Raise threshold → Recall↓, Precision↑</div>
-        <div class="effect">→ No retraining needed — tune to cost</div>
-      </div>
-    </div>
-
-    <div class="fraud-callout">
-      eBay fraud queues use threshold adjustment constantly. During peak seasons (Black Friday), thresholds are lowered to catch more fraud even at the cost of more false alarms — analysts know to expect more "borderline" cases. During normal periods, thresholds are raised to focus analyst time on the highest-confidence fraud cases only.
-    </div>
-  </section>
-
-  <!-- Section 5: Ensembler -->
-  <section>
-    <h2>5. Ensembler: Weights and Boosting</h2>
-
-    <h3>Three Types of Weights</h3>
-    <div class="weight-grid">
-      <div class="weight-card">
-        <div class="wtype">Feature Weights</div>
-        <div class="wsource">Source: Feature selection (Information Gain, etc.)</div>
-        <div class="wuse">Use: Only use features above threshold, or scale inputs by weight</div>
-      </div>
-      <div class="weight-card">
-        <div class="wtype">Example Weights</div>
-        <div class="wsource">Source: Misclassification cost</div>
-        <div class="wuse">Use: Influence which training examples the model emphasises</div>
-      </div>
-      <div class="weight-card">
-        <div class="wtype">Classifier Weights</div>
-        <div class="wsource">Source: Classifier performance on validation</div>
-        <div class="wuse">Use: Weighted voting — better classifiers get higher vote share</div>
-      </div>
-    </div>
-
-    <h3>Boosting</h3>
-    <p><strong>Key property:</strong> Classifiers are <em>not</em> trained independently — each one learns from what the previous one got wrong.</p>
-
-    <div class="boosting-flow">
-      <div class="boost-box">Weight examples equally</div>
-      <div class="boost-arrow">→</div>
-      <div class="boost-box">Train classifier C₁</div>
-      <div class="boost-arrow">→</div>
-      <div class="boost-box">↑ weight misclassified ↓ weight correct</div>
-      <div class="boost-arrow">→</div>
-      <div class="boost-box">Train classifier C₂ on new weights</div>
-      <div class="boost-arrow">→</div>
-      <div class="boost-box">Repeat…</div>
-      <div class="boost-arrow">→</div>
-      <div class="boost-box">Weighted ensemble vote</div>
-    </div>
-
-    <div class="step-box">
-      <strong>Boosting algorithm step-by-step:</strong>
-      <ol style="margin-top:0.5rem; padding-left:1.3rem;">
-        <li>Put equal weights on all training examples</li>
-        <li>Build a classifier using those weights</li>
-        <li>After classification: <strong>increase</strong> weight for misclassified examples, <strong>decrease</strong> for correctly classified; compute classifier weight based on its accuracy</li>
-        <li>Go to step 2 until stopping condition</li>
-        <li>Build final ensemble using votes weighted by each classifier's weight</li>
-      </ol>
-    </div>
-
-    <div class="callout">
-      Intuition: Round 1 handles easy cases. Round 2 focuses on what Round 1 got wrong. Round 3 focuses on what Round 2 still missed. The final ensemble is a committee of specialists — each specialising in the hard cases. AdaBoost and Gradient Boosting are well-known implementations.
-    </div>
-
-    <div class="fraud-callout">
-      In fraud detection: Round 1 catches obvious fraud signals (bad IP, known device fingerprint). Round 2 focuses on the subtle fraudsters that passed Round 1 — those with clean device history but suspicious listing patterns. The ensemble votes with Round 2 weighted higher for marginal cases. This is why gradient boosting (XGBoost, LightGBM) dominates fraud ML competitions.
-    </div>
-  </section>
-
-  <!-- PART X DIVIDER -->
-  <div class="part-divider">
-    <div class="part-num">Part X</div>
-    Refined Workflow in Data Science
+    <h3>Price Elasticity of Data Products</h3>
+    <p>Normal goods: steep demand drop as price rises. Data products: "long, low rectangle" — high demand across a wide range, then a cliff.</p>
+    <ul>
+      <li>Near-zero marginal cost per additional copy</li>
+      <li>No "wear out" — a dataset can be sold infinitely</li>
+      <li>Pricing strategy must reflect this, not standard cost-plus logic</li>
+    </ul>
   </div>
 
-  <!-- Section 6: The Roadmap -->
-  <section>
-    <h2>6. The Full ML Project Roadmap</h2>
-    <p>Source: Géron (2017), <em>Hands-On Machine Learning with Scikit-Learn and TensorFlow</em></p>
-    <p>A complete 8-step checklist from business problem to production deployment.</p>
+  <!-- SECTION 3: Complements -->
+  <div class="section">
+    <h2>3. Complements Strategy</h2>
+    <p>A <strong>complement</strong> is a product that makes another product more valuable when used together.</p>
 
-    <div class="roadmap-step">
-      <div class="step-badge">Step 1</div>
-      <div class="step-content">
-        <h4>Frame the Problem</h4>
-        <ul>
-          <li>Define objective in <strong>business terms</strong></li>
-          <li>How will the solution be used? Who uses it?</li>
-          <li>What's the current baseline solution?</li>
-          <li>Frame in ML terms: supervised/unsupervised? Classification/regression?</li>
-          <li>Define the <strong>performance metric</strong> (AUC? Precision@K? Lift?)</li>
-          <li>List assumptions and constraints</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="roadmap-step">
-      <div class="step-badge">Step 2</div>
-      <div class="step-content">
-        <h4>Get the Data</h4>
-        <ul>
-          <li>List the data you need</li>
-          <li>Find data sources</li>
-          <li>Check authorisation: legal, anonymised, GDPR-compliant</li>
-          <li>Prepare workspace / data infrastructure</li>
-          <li><strong>Put aside a held-out test set immediately</strong> — do not look at it again until the very end</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="roadmap-step">
-      <div class="step-badge">Step 3</div>
-      <div class="step-content">
-        <h4>Explore the Data</h4>
-        <ul>
-          <li>Involve <strong>domain experts</strong></li>
-          <li>Keep records of exploration (notebooks, notes)</li>
-          <li>Study each attribute: type, distribution, noise, potential usefulness</li>
-          <li>Identify and understand the <strong>target label</strong> distribution</li>
-          <li>Visualise data; study correlations</li>
-          <li>Think: how would you solve this <em>manually</em>?</li>
-          <li>Identify promising transformations and new features → might need to go back to Step 2</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="roadmap-step">
-      <div class="step-badge">Step 4</div>
-      <div class="step-content">
-        <h4>Prepare the Data</h4>
-        <ul>
-          <li>Always work on a <strong>copy</strong> of the data</li>
-          <li><strong>Automate</strong> transformations in reusable functions / subprocesses</li>
-          <li>Fix or remove outliers (optional)</li>
-          <li>Handle <strong>missing values</strong>: remove rows, fill with zero/mean/median/mode</li>
-          <li>Drop attributes that add no value</li>
-          <li><strong>Feature engineering</strong>: discretise, decompose, transform, aggregate</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="roadmap-step">
-      <div class="step-badge">Step 5</div>
-      <div class="step-content">
-        <h4>Short-List Promising Models</h4>
-        <ul>
-          <li>If you have a lot of data, use only part for initial experiments</li>
-          <li>Try <strong>many quick algorithms</strong> with standard (default) parameters: kNN, Decision Tree, Naive Bayes, Logistic Regression, Random Forest</li>
-          <li>Measure and compare with <strong>cross-validation</strong></li>
-          <li>Analyse most important features per algorithm</li>
-          <li>Analyse the <strong>types of errors</strong> each model makes (what gets confused?)</li>
-          <li>Reprepare data if needed → back to Step 4</li>
-          <li><strong>Short-list</strong> the best 2–3 models</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="roadmap-step">
-      <div class="step-badge">Step 6</div>
-      <div class="step-content">
-        <h4>Fine-Tune the System</h4>
-        <ul>
-          <li>Use <strong>all</strong> your training data for fine-tuning</li>
-          <li>Treat all choices as <strong>hyperparameters</strong> (max depth, k, num trees…)</li>
-          <li>Use <strong>grid search</strong> or <strong>random search</strong> to explore hyperparameter space</li>
-          <li>Try <strong>ensemble methods</strong> (combine your short-listed models)</li>
-          <li>Only when confident in the final model: evaluate on the <strong>held-out test set</strong></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="roadmap-step">
-      <div class="step-badge">Step 7</div>
-      <div class="step-content">
-        <h4>Present Your Solution</h4>
-        <ul>
-          <li>Document everything you did</li>
-          <li>Create a clear presentation — <strong>big picture first</strong></li>
-          <li>Explain why the solution achieves the business objective</li>
-          <li>Describe what worked and what didn't (honest retrospective)</li>
-          <li>Communicate key findings to stakeholders</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="roadmap-step">
-      <div class="step-badge">Step 8</div>
-      <div class="step-content">
-        <h4>Launch</h4>
-        <ul>
-          <li>Plug model into <strong>production pipeline</strong></li>
-          <li>Write <strong>monitoring code</strong> to track live performance (data drift, model drift)</li>
-          <li><strong>Retrain models</strong> when new data arrives — models degrade over time as the world changes</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="fraud-callout">
-      eBay/AWS fraud models are never "done." Fraudsters adapt — a model trained 6 months ago sees a completely different fraud landscape today. The monitoring step (Step 8) is what keeps the system useful: when FPR or miss rate suddenly shifts, it's a signal that fraudster behaviour has changed and the model needs retraining on fresh labeled data.
-    </div>
-  </section>
-
-  <!-- Section 7: Slide Coverage -->
-  <section>
-    <h2>7. Slide Coverage — Full Course Map</h2>
-    <p>Week 10 completes the entire DS-Platforms.pdf slide deck (343 pages total).</p>
-
-    <table class="coverage-table">
-      <tr><th>Part</th><th>Topic</th><th>Week covered</th></tr>
-      <tr><td>I–III</td><td>Data Science Workflow, Basic Workflow, Sampling &amp; Validation</td><td>Weeks 1–4</td></tr>
-      <tr><td>IV–V</td><td>kNN, Decision Trees, HPO, Ensembling</td><td>Weeks 5–6</td></tr>
-      <tr><td>VI</td><td>Tool: Probability (Bayes Classification)</td><td>Week 7</td></tr>
-      <tr><td>VII</td><td>Tool: Information Theory</td><td>Week 8</td></tr>
-      <tr><td>VIII</td><td>Tool: Information Retrieval + ROC/Lift</td><td>Week 9</td></tr>
-      <tr class="current"><td><strong>IX</strong></td><td><strong>Application: Imbalancy</strong></td><td><strong>Week 10 (today)</strong></td></tr>
-      <tr class="current"><td><strong>X</strong></td><td><strong>Refined Workflow in Data Science</strong></td><td><strong>Week 10 (today)</strong></td></tr>
-      <tr><td>XI</td><td>Literature (bibliography only)</td><td>—</td></tr>
-    </table>
-
-    <div class="callout">
-      Weeks 11–14 (Jan 11–27, 2027) are likely project work, group presentations, and exam preparation. The exam is a group project — implement a data science project on a platform (RapidMiner).
-    </div>
-  </section>
-
-  <!-- Key Formulas -->
-  <section>
-    <h2>Key Formulas — Exam Reference</h2>
     <table>
-      <tr><th>Formula</th><th>What it's for</th></tr>
-      <tr><td style="font-family:Georgia;font-size:0.95rem;">Error Type I = FPR = FP / (TN + FP)</td><td>False alarm rate = 1 − Specificity</td></tr>
-      <tr><td style="font-family:Georgia;font-size:0.95rem;">Error Type II = FNR = FN / (TP + FN)</td><td>Miss rate = 1 − Recall/Sensitivity</td></tr>
-      <tr><td style="font-family:Georgia;font-size:0.95rem;">Lift = [TP/(TP+FP)] ÷ [(TP+FN)/(TP+FP+FN+TN)]</td><td>Improvement over random sampling</td></tr>
-      <tr><td style="font-family:Georgia;font-size:0.95rem;">Boosting: w↑ for misclassified, w↓ for correct</td><td>Sequential error-focused ensemble</td></tr>
+      <tr><th>Platform</th><th>Complement</th><th>Why it works</th></tr>
+      <tr><td>iPhone</td><td>Angry Birds / App Store</td><td>Apps increase iPhone value; iPhone users make apps viable</td></tr>
+      <tr><td>Ford vehicles</td><td>Android Auto / navigation apps</td><td>Apps make the car platform valuable; cars make apps reach drivers</td></tr>
+      <tr><td>Uber</td><td>Foursquare + local shops</td><td>Uber delivers to places Foursquare users discover</td></tr>
     </table>
 
-    <h3>Treatments: Quick Reference</h3>
+    <div class="callout note">
+      <strong>Strategic Implication</strong>
+      If you own a platform, aggressively attract complements. This is why AWS gives away developer tools and why Apple invests in app developer relations — the complements create lock-in and make the platform more defensible.
+    </div>
+  </div>
+
+  <!-- SECTION 4: IoT Ecosystem -->
+  <div class="section">
+    <h2>4. IoT Platform Ecosystem</h2>
+
+    <h3>WEF B2B Platform Roles</h3>
     <table>
-      <tr><th>Treatment</th><th>When to use</th><th>Effect</th></tr>
-      <tr><td>Oversampling (duplicate / SMOTE)</td><td>Few positive examples in training</td><td>Recall ↑</td></tr>
-      <tr><td>Undersampling</td><td>Huge majority class, OK to discard data</td><td>Balances classes, reduces training set size</td></tr>
-      <tr><td>Lower threshold (&lt; 0.5)</td><td>FN is costly (missing positives hurts)</td><td>Recall ↑, Precision ↓</td></tr>
-      <tr><td>Raise threshold (&gt; 0.5)</td><td>FP is costly (false alarms hurt)</td><td>Precision ↑, Recall ↓</td></tr>
+      <tr><th>Role</th><th>Description</th></tr>
+      <tr><td><strong>Orchestrator</strong></td><td>Runs the platform, sets rules, manages relationships</td></tr>
+      <tr><td><strong>Producers</strong></td><td>Create and offer products/services on the platform</td></tr>
+      <tr><td><strong>Consumers</strong></td><td>Buy or use the products/services</td></tr>
+      <tr><td><strong>Infrastructure Suppliers</strong></td><td>Provide underlying technical/physical infrastructure</td></tr>
     </table>
-  </section>
 
-  <div class="footer">
-    Data Science Platform — Week 10 &nbsp;|&nbsp; BHT Berlin WS 2026/27 &nbsp;|&nbsp; Dec 7, 2026
+    <h3>IoT Platform Layers</h3>
+    <ol>
+      <li><strong>Infrastructure Providers</strong> — cloud, connectivity (AWS, Azure, Siemens)</li>
+      <li><strong>IoT Platform Providers</strong> — device management, data ingestion middleware</li>
+      <li><strong>App/Software Developers</strong> — build applications on top</li>
+      <li><strong>Plant/Service Providers</strong> — integrate IoT into physical operations</li>
+      <li><strong>Factory Operators</strong> — end users operating equipment</li>
+    </ol>
+
+    <h3>Three Strategic Options</h3>
+    <ol>
+      <li><strong>Become a platform provider</strong> — highest investment, highest defensibility</li>
+      <li><strong>Become an app/solution provider</strong> — build on others' platforms</li>
+      <li><strong>Consultancy services</strong> — help others implement IoT solutions</li>
+    </ol>
+
+    <h3>Real-World IoT Examples</h3>
+    <table>
+      <tr><th>Company</th><th>Use Case</th><th>Outcome</th></tr>
+      <tr><td>Relayr</td><td>Elevator compliance monitoring</td><td>Safety/regulatory predictive maintenance</td></tr>
+      <tr><td>Axoom / Trumpf</td><td>Machine monitoring in factories</td><td>Predictive maintenance for machine tools</td></tr>
+      <tr><td>Konux</td><td>Railway switch health monitoring</td><td>Predict failures before service disruption</td></tr>
+      <tr><td>C3 IoT</td><td>Oil &amp; gas failure prediction</td><td>Avoided unplanned downtime</td></tr>
+      <tr><td>Kaeser Compressors</td><td>Industrial compressor monitoring</td><td><strong>60% downtime reduction</strong></td></tr>
+      <tr><td>Sight Machine</td><td>Manufacturing data platform</td><td>Real-time plant performance visibility</td></tr>
+    </table>
+  </div>
+
+  <!-- SECTION 5: Data Product Vision -->
+  <div class="section">
+    <h2>5. Task 2: Data Product Vision</h2>
+
+    <h3>Step 1 — Map the Value Chain</h3>
+    <p>Start by mapping the customer's journey to find data touchpoints. Example: running gear company.</p>
+    <div class="pipeline">
+      <div class="pipe-step">Decision</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Purchase</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Schedule</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Track</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Running</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Logging</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Community</div>
+    </div>
+    <p>Each step generates data and creates opportunities for data products (recommendations, predictions, ads).</p>
+
+    <h3>Step 2 — Identify Core Entities</h3>
+    <table>
+      <tr><th>Entity</th><th>Description</th></tr>
+      <tr><td>Product</td><td>What you sell (running shoes, GPS watch)</td></tr>
+      <tr><td>Complements</td><td>Products that increase your product's value</td></tr>
+      <tr><td>Customer</td><td>Who buys / uses</td></tr>
+      <tr><td>Supplier</td><td>Who provides inputs</td></tr>
+      <tr><td>Competitors</td><td>Who else competes for the customer</td></tr>
+    </table>
+
+    <h3>Step 3 — Define Matching Functions</h3>
+    <p>Matching functions are the core logic — connecting entities to create value.</p>
+    <pre><code>CrossSell(Product, Other_Products, Customer)
+  → "customers who bought these shoes also need this GPS watch"
+
+Predict_Best_Time_Track(Customer, Schedule, Track, Community)
+  → "you're free Saturday, Tiergarten is least crowded at 7am, 3 friends are going"
+
+Match(Advertisement, Customer)
+  → "show Garmin ad to customers who've been tracking runs for 3+ months"</code></pre>
+
+    <h3>Step 4 — Feedback Loops</h3>
+    <p>Each matching function feeds back into operations:</p>
+    <ul>
+      <li><strong>R&amp;D:</strong> which features do customers actually use? → inform next product</li>
+      <li><strong>Marketing:</strong> which customers respond to which offers? → better targeting</li>
+      <li><strong>Logistics:</strong> which products are bought together? → proactive bundling / inventory</li>
+    </ul>
+
+    <h3>Step 5 — Business KPIs</h3>
+    <ul>
+      <li><strong>Revenue</strong> — direct, upsell, cross-sell</li>
+      <li><strong>Growth</strong> — acquisition, retention, churn reduction</li>
+      <li><strong>Visibility / Customer Perception</strong> — brand, NPS, trust</li>
+    </ul>
+    <div class="callout warn">
+      <strong>Business Plan Canvas Limitation</strong>
+      Standard canvas doesn't capture data-specific dynamics well — it's designed for physical/service products. For data products you must explicitly model data flows, matching functions, and how feedback loops close.
+    </div>
+  </div>
+
+  <!-- SECTION 6: MVP Pipeline -->
+  <div class="section">
+    <h2>6. Task 3: MVP Design &amp; Implementation</h2>
+
+    <h3>Build-Measure-Learn Cycle</h3>
+    <p>Build the smallest testable thing → measure whether it works → learn what to do next → repeat.</p>
+
+    <h3>The Data Pipeline</h3>
+    <div class="pipeline">
+      <div class="pipe-step">Collect</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Store</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Integrate</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Aggregate</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Predict</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Visualize</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Act</div>
+    </div>
+
+    <h3>Reality Check — Effort Distribution</h3>
+    <div class="effort-row"><div class="effort-label">Collect + Store + Integrate</div><div class="effort-bar-bg"><div class="effort-bar" style="width:80%"></div></div><div class="effort-pct">60–90%</div></div>
+    <div class="effort-row"><div class="effort-label">Predict</div><div class="effort-bar-bg"><div class="effort-bar" style="width:10%"></div></div><div class="effort-pct">~10%</div></div>
+    <div class="effort-row"><div class="effort-label">Visualize</div><div class="effort-bar-bg"><div class="effort-bar" style="width:7%"></div></div><div class="effort-pct">5–10%</div></div>
+    <div class="effort-row"><div class="effort-label">Act</div><div class="effort-bar-bg"><div class="effort-bar" style="width:20%"></div></div><div class="effort-pct">~20%</div></div>
+    <p style="margin-top:0.6rem; font-size:0.85rem; color: var(--muted);">Model training is the fun part but a small fraction. Most time = cleaning and integrating messy data — same as eBay risk team experience.</p>
+    <div class="callout tip">
+      <strong>Deep Learning Advantage</strong>
+      DL reduces integration/aggregation effort by learning features from raw data, skipping manual feature engineering.
+    </div>
+
+    <h3>ML Task Types</h3>
+    <table>
+      <tr><th>Type</th><th>Description</th><th>Fraud/Risk Example</th></tr>
+      <tr><td>Monitoring</td><td>Track metrics, detect anomalies</td><td>ATO detection, GMV spike alerting</td></tr>
+      <tr><td>Clustering</td><td>Group unlabeled data</td><td>Seller risk tiering by behavioral cohort</td></tr>
+      <tr><td>Classification / Prediction</td><td>Predict a label or score</td><td>Seller fraud score, item miscategorization</td></tr>
+      <tr><td>Sequence-Learning</td><td>Model ordered events over time</td><td>Session-level fraud: action sequence → chargeback</td></tr>
+      <tr><td>Ensemble</td><td>Combine multiple models</td><td>Stack rule-based + ML for final fraud decision</td></tr>
+    </table>
+
+    <h3>Evaluation Metrics</h3>
+    <div class="formula">Precision = TP / (TP + FP)   ← "Of the ones we flagged, how many were actually bad?"
+Recall    = TP / (TP + FN)   ← "Of all the bad ones, how many did we catch?"</div>
+    <p>In fraud: high recall = don't miss fraud; high precision = don't harass good sellers. Tune threshold based on the business cost of each error type.</p>
+
+    <h3>Setting Baselines</h3>
+    <p>Before training, set a baseline from prior art: academic benchmark, old rule-based system, or human reviewer performance. Your model must beat the baseline to justify the investment.</p>
+
+    <h3>Iteration Strategy (Fast Forward)</h3>
+    <ol>
+      <li><strong>Prio 1 — More data:</strong> Error analysis first, then get more labeled data for those error cases</li>
+      <li><strong>Prio 2 — Aggressive models:</strong> More powerful architecture, more features, hyperparameter tuning</li>
+      <li><strong>Prio 3 — Human in the loop:</strong> Human review for edge cases the model can't handle</li>
+    </ol>
+  </div>
+
+  <!-- SECTION 7: Team Setup -->
+  <div class="section">
+    <h2>7. Task 4: Team Setup</h2>
+
+    <h3>Team Structures</h3>
+    <table>
+      <tr><th>Team Type</th><th>Focus</th><th>Composition</th></tr>
+      <tr><td><strong>End-to-End (Product Analytics)</strong></td><td>Build new products, rapid prototyping</td><td>Engineering + Product + UX + Web Dev + DS</td></tr>
+      <tr><td><strong>Decision Sciences</strong></td><td>Reporting, dashboards, A/B testing, ETL/BI</td><td>DS + DE + BI analysts</td></tr>
+    </table>
+
+    <h3>Scale for One Data Product</h3>
+    <ul>
+      <li>1 Data Scientist</li>
+      <li>2 Data Engineers</li>
+      <li>1 Platform Data Engineer</li>
+      <li>1 UX Designer</li>
+      <li>1 Product Manager</li>
+    </ul>
+    <p><em>6 people for one data product — small but specialized.</em></p>
+
+    <h3>Time Horizons</h3>
+    <table>
+      <tr><th>Situation</th><th>Expected Time to First Results</th></tr>
+      <tr><td>New org, starting from scratch</td><td>~12 months</td></tr>
+      <tr><td>Novel product, existing infrastructure</td><td>~6 months</td></tr>
+      <tr><td>Reusing existing models for new use case</td><td>~3 months</td></tr>
+    </table>
+
+    <h3>Data Product → KPI Lifecycle</h3>
+    <div class="pipeline">
+      <div class="pipe-step">Negotiate</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Commit</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">First Results</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Final Results</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">A/B Test</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Running</div>
+    </div>
+    <p>A data product isn't done when the model is built — it's done when it's running in A/B test and contributing to the Global KPI.</p>
+
+    <h3>Research vs. Applied DS (Pasteur's Quadrant)</h3>
+    <table>
+      <tr><th>Type</th><th>Focus</th><th>Time horizon</th></tr>
+      <tr><td>Research Science Unit</td><td>Deep, long-horizon research</td><td>&gt;18 months</td></tr>
+      <tr><td>Data Science Team</td><td>Applied, tied to product KPIs</td><td>3–6 months</td></tr>
+    </table>
+
+    <h3>Investment Split</h3>
+    <div class="effort-row"><div class="effort-label">Research (&gt;18 months)</div><div class="effort-bar-bg"><div class="effort-bar" style="width:5%"></div></div><div class="effort-pct">5%</div></div>
+    <div class="effort-row"><div class="effort-label">Strategic (6–18 months)</div><div class="effort-bar-bg"><div class="effort-bar" style="width:15%"></div></div><div class="effort-pct">15%</div></div>
+    <div class="effort-row"><div class="effort-label">Intermediate (~6 months)</div><div class="effort-bar-bg"><div class="effort-bar" style="width:80%"></div></div><div class="effort-pct">80%</div></div>
+    <p style="margin-top:0.6rem; font-size:0.85rem; color: var(--muted);">Most of the work is shipping. Research is a small but important hedge for future competitive advantage.</p>
+  </div>
+
+  <!-- Connections -->
+  <div class="connections">
+    <h4>Connections to Other Courses</h4>
+    <ul>
+      <li><strong>DSP prev. weeks:</strong> Collect/Store/Serve architecture is the infrastructure underneath this week's pipeline</li>
+      <li><strong>Business Intelligence:</strong> Decision Sciences team = BI team. ETL/dashboards/A/B testing is classic BI work</li>
+      <li><strong>Statistical Computing:</strong> A/B testing methodology, Precision/Recall tradeoffs under uncertainty</li>
+      <li><strong>Python for Data Science:</strong> Collect → Predict → Visualize steps are implemented in Python (pandas, sklearn, plotly)</li>
+    </ul>
   </div>
 
 </div>

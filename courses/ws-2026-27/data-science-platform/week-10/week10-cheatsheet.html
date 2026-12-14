@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DSP Week 10 Cheatsheet — Platform Economy</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --orange: #d97706;
+    --orange-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.45;
+    padding: 1rem;
+  }
+  .header {
+    background: var(--accent);
+    color: white;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .header h1 { font-size: 1rem; font-weight: 700; }
+  .header .sub { font-size: 0.75rem; opacity: 0.85; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 0.8rem;
+  }
+  .card h2 {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+    border-bottom: 1.5px solid var(--accent-light);
+    padding-bottom: 0.3rem;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th {
+    background: var(--accent-light);
+    color: var(--accent);
+    text-align: left;
+    padding: 0.25rem 0.4rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+  }
+  td { padding: 0.2rem 0.4rem; border: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .pill {
+    display: inline-block;
+    padding: 0.1rem 0.4rem;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .pill-blue { background: var(--accent-light); color: var(--accent); }
+  .pill-green { background: var(--green-bg); color: var(--green); }
+  .pill-orange { background: var(--orange-bg); color: var(--orange); }
+  pre, code {
+    font-family: 'SF Mono', Consolas, monospace;
+    font-size: 0.78rem;
+  }
+  pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 0.5rem 0.6rem;
+    border-radius: 5px;
+    overflow-x: auto;
+    margin: 0.3rem 0;
+    line-height: 1.4;
+  }
+  ul { padding-left: 1.1rem; }
+  li { margin-bottom: 0.2rem; font-size: 0.82rem; }
+  p { font-size: 0.82rem; margin-bottom: 0.3rem; }
+  .arrows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+    align-items: center;
+    margin: 0.3rem 0;
+  }
+  .a-step {
+    background: var(--accent);
+    color: white;
+    padding: 0.15rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .a-arr { color: var(--muted); font-size: 0.85rem; }
+  .full-span { grid-column: 1 / -1; }
+  .effort { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem; }
+  .e-label { width: 160px; flex-shrink: 0; font-size: 0.78rem; }
+  .e-bg { flex: 1; background: var(--border); border-radius: 3px; height: 10px; }
+  .e-bar { height: 10px; border-radius: 3px; background: var(--accent); }
+  .e-pct { width: 40px; text-align: right; font-size: 0.72rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="h1">Data Science Platform — Week 10 Cheatsheet</div>
+    <div class="sub">Platform Economy · Dec 7, 2026 · Prof. Alexander Löser</div>
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- Platform Models -->
+  <div class="card">
+    <h2>Platform Business Models</h2>
+    <table>
+      <tr><th>Model</th><th>How it works</th><th>Example</th></tr>
+      <tr><td><span class="pill pill-blue">Value Chain</span></td><td>Linear: supplier → product → customer</td><td>Coca Cola, Krohne</td></tr>
+      <tr><td><span class="pill pill-green">Value Network</span></td><td>Multi-sided matching platform</td><td>eBay, AirBnB, Uber</td></tr>
+      <tr><td><span class="pill pill-orange">Value Shop</span></td><td>Problem-solving: bring problem → solve with infrastructure</td><td>Amazon AWS</td></tr>
+    </table>
+    <p style="margin-top:0.4rem;"><strong>Value Network key insight:</strong> AirBnB underprices hotels without owning real estate. Uber underprices taxis without owning cars. <em>Platform = matching layer over idle assets.</em></p>
+  </div>
+
+  <!-- Network Effects + Flywheel -->
+  <div class="card">
+    <h2>Feedback Loops &amp; Network Effects</h2>
+    <div class="arrows">
+      <div class="a-step">More Data</div><div class="a-arr">→</div>
+      <div class="a-step">Better Analytics</div><div class="a-arr">→</div>
+      <div class="a-step">Better Products</div><div class="a-arr">→</div>
+      <div class="a-step">More Customers</div><div class="a-arr">→</div>
+      <div class="a-step">More Data</div>
+    </div>
+    <ul>
+      <li><strong>Network effects:</strong> more users → more valuable for all users → winner-take-all</li>
+      <li><strong>Surveillance capitalism</strong> (Zuboff): behavioral data extracted as byproduct → sold as prediction products to advertisers</li>
+      <li><strong>Data price elasticity:</strong> "long, low rectangle" — high demand across wide price range; near-zero marginal cost per copy</li>
+    </ul>
+  </div>
+
+  <!-- Complements + WEF -->
+  <div class="card">
+    <h2>Complements Strategy &amp; Ecosystem Roles</h2>
+    <p><strong>Complement:</strong> product that makes another more valuable when used together.</p>
+    <ul>
+      <li>iPhone + Angry Birds (apps increase phone value)</li>
+      <li>Ford + Android Auto + navigation apps</li>
+      <li>Uber + Foursquare + local shops</li>
+    </ul>
+    <p style="margin-top:0.4rem;"><strong>WEF B2B Platform Roles:</strong></p>
+    <table>
+      <tr><th>Role</th><th>Function</th></tr>
+      <tr><td>Orchestrator</td><td>Runs the platform, sets rules</td></tr>
+      <tr><td>Producers</td><td>Create products/services on platform</td></tr>
+      <tr><td>Consumers</td><td>Buy / use products/services</td></tr>
+      <tr><td>Infrastructure Suppliers</td><td>Provide underlying infrastructure</td></tr>
+    </table>
+  </div>
+
+  <!-- IoT Ecosystem -->
+  <div class="card">
+    <h2>IoT Platform Layers &amp; Examples</h2>
+    <p><strong>Layers (bottom to top):</strong> Infrastructure → IoT Platform → App/SW Developers → Plant/Service → Factory Operators</p>
+    <p style="margin-top:0.3rem;"><strong>3 strategic options for a company:</strong></p>
+    <ol style="padding-left:1rem;">
+      <li>Become platform provider (high investment, most defensible)</li>
+      <li>Become app/solution provider</li>
+      <li>Consultancy services</li>
+    </ol>
+    <table style="margin-top:0.4rem;">
+      <tr><th>Company</th><th>Use Case</th><th>Result</th></tr>
+      <tr><td>Relayr</td><td>Elevator compliance monitoring</td><td>Predictive maintenance</td></tr>
+      <tr><td>Konux</td><td>Railway switch health</td><td>Predict failures</td></tr>
+      <tr><td>Kaeser</td><td>Compressor monitoring</td><td><strong>60% ↓ downtime</strong></td></tr>
+      <tr><td>C3 IoT</td><td>Oil &amp; gas failure prediction</td><td>Avoided unplanned downtime</td></tr>
+    </table>
+  </div>
+
+  <!-- Data Product Vision -->
+  <div class="card">
+    <h2>Task 2: Data Product Vision</h2>
+    <p><strong>Customer value chain (running gear):</strong></p>
+    <div class="arrows">
+      <div class="a-step">Decision</div><div class="a-arr">→</div>
+      <div class="a-step">Purchase</div><div class="a-arr">→</div>
+      <div class="a-step">Schedule</div><div class="a-arr">→</div>
+      <div class="a-step">Track</div><div class="a-arr">→</div>
+      <div class="a-step">Running</div><div class="a-arr">→</div>
+      <div class="a-step">Log</div><div class="a-arr">→</div>
+      <div class="a-step">Community</div>
+    </div>
+    <p style="margin-top:0.3rem;"><strong>5 Core Entities:</strong> Product · Complements · Customer · Supplier · Competitors</p>
+    <p><strong>Matching functions:</strong></p>
+    <pre>CrossSell(Product, Other_Products, Customer)
+Predict_Best_Time_Track(Customer, Schedule, Track, Community)
+Match(Advertisement, Customer)</pre>
+    <p><strong>Feedback loops → R&amp;D, Marketing, Logistics</strong></p>
+    <p><strong>KPIs:</strong> Revenue · Growth · Visibility/Perception</p>
+  </div>
+
+  <!-- MVP Pipeline -->
+  <div class="card">
+    <h2>Task 3: MVP Pipeline &amp; ML</h2>
+    <div class="arrows" style="margin-bottom:0.4rem;">
+      <div class="a-step">Collect</div><div class="a-arr">→</div>
+      <div class="a-step">Store</div><div class="a-arr">→</div>
+      <div class="a-step">Integrate</div><div class="a-arr">→</div>
+      <div class="a-step">Aggregate</div><div class="a-arr">→</div>
+      <div class="a-step">Predict</div><div class="a-arr">→</div>
+      <div class="a-step">Visualize</div><div class="a-arr">→</div>
+      <div class="a-step">Act</div>
+    </div>
+    <div class="effort"><div class="e-label">Collect+Store+Integrate</div><div class="e-bg"><div class="e-bar" style="width:80%"></div></div><div class="e-pct">60–90%</div></div>
+    <div class="effort"><div class="e-label">Predict</div><div class="e-bg"><div class="e-bar" style="width:10%"></div></div><div class="e-pct">~10%</div></div>
+    <div class="effort"><div class="e-label">Act</div><div class="e-bg"><div class="e-bar" style="width:20%"></div></div><div class="e-pct">~20%</div></div>
+    <table style="margin-top:0.4rem;">
+      <tr><th>Metric</th><th>Formula</th><th>Meaning</th></tr>
+      <tr><td>Precision</td><td>TP / (TP+FP)</td><td>Accuracy of flags</td></tr>
+      <tr><td>Recall</td><td>TP / (TP+FN)</td><td>Coverage of real cases</td></tr>
+    </table>
+    <p style="margin-top:0.3rem;"><strong>Iteration priority:</strong> 1) More data &nbsp; 2) Aggressive models &nbsp; 3) Human-in-loop</p>
+  </div>
+
+  <!-- ML Task Types -->
+  <div class="card">
+    <h2>ML Task Types</h2>
+    <table>
+      <tr><th>Type</th><th>Fraud/Risk Example</th></tr>
+      <tr><td>Monitoring</td><td>ATO detection, GMV spike alerting</td></tr>
+      <tr><td>Clustering</td><td>Seller risk tiering</td></tr>
+      <tr><td>Classification</td><td>Seller fraud score, item miscategorization</td></tr>
+      <tr><td>Sequence-Learning</td><td>Session-level fraud: actions → chargeback</td></tr>
+      <tr><td>Ensemble</td><td>Rule-based + ML stacked</td></tr>
+    </table>
+    <p style="margin-top:0.4rem;"><strong>Build-Measure-Learn:</strong> Build smallest testable thing → measure → learn → repeat</p>
+    <p><strong>Baseline:</strong> set from prior art (academic / old system / human reviewer) before training any model</p>
+  </div>
+
+  <!-- Team Setup -->
+  <div class="card">
+    <h2>Task 4: Team Setup</h2>
+    <table>
+      <tr><th>Team</th><th>Focus</th></tr>
+      <tr><td>End-to-End (Product Analytics)</td><td>New products, rapid prototyping (Eng+PM+UX+DS)</td></tr>
+      <tr><td>Decision Sciences</td><td>Reporting, dashboards, A/B testing, ETL</td></tr>
+    </table>
+    <p style="margin-top:0.3rem;"><strong>1 data product team:</strong> 1 DS + 2 DE + 1 Platform DE + 1 UX + 1 PM</p>
+    <table style="margin-top:0.3rem;">
+      <tr><th>Situation</th><th>Time to 1st results</th></tr>
+      <tr><td>New org from scratch</td><td>~12 months</td></tr>
+      <tr><td>Novel product, existing infra</td><td>~6 months</td></tr>
+      <tr><td>Reusing models</td><td>~3 months</td></tr>
+    </table>
+    <p style="margin-top:0.3rem;"><strong>Investment split:</strong> 5% research · 15% strategic · <strong>80% intermediate (shipping)</strong></p>
+    <p><strong>KPI lifecycle:</strong> Negotiate → Commit → 1st Results → Final → A/B Test → Running</p>
+  </div>
+
+</div>
+</body>
+</html>

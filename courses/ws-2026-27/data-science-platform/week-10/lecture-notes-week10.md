@@ -1,252 +1,331 @@
-# Data Science Platform — Week 10 Lecture Notes
-## Imbalanced Data & Refined Workflow
+# Data Science Platform — Week 10: Platform Economy
 
-**BHT Berlin | WS 2026/27 | Dec 7, 2026 | Prof. Dr. P. Erdelt**
-
-> **Coverage note:** This is the final content of DS-Platforms.pdf.
-> Part IX = pp. 288–310 | Part X = pp. 311–322 | Part XI = Literature only
+**Course:** Data Science Platform  
+**Week:** 10 (Dec 7, 2026)  
+**Lecturer:** Prof. Alexander Löser  
 
 ---
 
-## Part IX: Application — Imbalancy
+## Key Concepts This Week
 
-Real-world datasets are rarely balanced. This part covers how imbalanced data breaks naive evaluation and what to do about it.
-
----
-
-## 1. The Problem: Imbalanced Data
-
-**Definition:** Data is **imbalanced** when class proportions are clearly unequal.
-
-**Common use cases:**
-
-| Domain | Majority class | Minority class |
-|--------|---------------|----------------|
-| Spam filter | SPAM (lots of it) | Ham (legitimate email, rare) |
-| Medicine | Healthy people | Disease occurrence |
-| Fraud detection | Legitimate transactions | Fraudulent ones |
-| Catastrophes / malfunctions | Normal operation | Breakdown |
-
-### The 99% Accuracy Trap
-
-If 99% of your data is SPAM, a classifier that always predicts SPAM achieves 99% accuracy — without learning anything.
-
-**Accuracy is useless on imbalanced data.**
+- Three business models: Value Chain, Value Network, Value Shop
+- Platform feedback loops and network effects
+- Price elasticity of data products
+- Complements strategy (iPhone model)
+- IoT platform ecosystem and real-world examples
+- Data product vision: value chain analysis + matching functions
+- MVP lifecycle: Collect → Store → Integrate → Aggregate → Predict → Visualize → Act
+- ML task types and evaluation metrics (Precision, Recall)
+- DS team structure and investment horizons
 
 ---
 
-## 2. Terminology: Positive vs Negative Class
+## 1. Platform Economy Models
 
-By convention:
-- **Positive class** = the interesting thing you're trying to detect = rare = your hypothesis
-- **Negative class** = the normal situation = common = null hypothesis
+### Value Chain
+Linear transfer of product from supplier to customer. Classic manufacturing / retail.
 
-*(Note: this convention can be reversed depending on context.)*
+- Example: Krohne (instruments manufacturer) → distributors → customers
+- Example: Coca Cola → bottlers → supermarkets → consumers
 
-**Fraud example:** Positive = fraudulent transaction (rare, interesting). Negative = legitimate transaction (common, normal).
+**Key property:** Value flows in one direction. Each party in the chain has one upstream and one downstream partner.
 
----
+### Value Network
+Multi-sided matching platform. The platform doesn't own the product — it connects suppliers and customers.
 
-## 3. How to Evaluate Imbalanced Classifiers
+- Example: **Amazon Marketplace** — connects 3rd-party sellers with buyers
+- Example: **eBay** — connects buyer and seller (you know this one well)
+- Example: **AirBnB** — connects property owners with travelers
 
-Don't use accuracy. Use these instead:
+**Key insight:** AirBnB underprices hotels, Uber underprices personal cars — not by owning cheaper assets, but by mobilizing idle assets other people own. The platform is the matching layer.
 
-**From Information Retrieval:**
-| Metric | Formula | Focus |
-|--------|---------|-------|
-| Precision | TP / (TP + FP) | Quality: when you flag something, is it real? |
-| Recall | TP / (TP + FN) | Coverage: how many real positives did you find? |
+**Network Effects:** The more users join, the more valuable the platform becomes to all users. This creates winner-take-all dynamics — late entrants struggle to displace incumbents.
 
-**From Statistical Tests:**
-| Metric | Formula | Also called |
-|--------|---------|-------------|
-| Sensitivity | TP / (TP + FN) | TPR, Recall |
-| Specificity | TN / (TN + FP) | TNR |
-| Error Type I | FP / (TN + FP) = FPR | False alarm rate = 1 − Specificity |
-| Error Type II | FN / (TP + FN) = FNR | Miss rate = 1 − Sensitivity (Recall) |
+**Scalability:** Platforms scale without proportional cost increases. eBay adding its millionth seller costs almost nothing marginal.
 
-**Key relationship:**
-- Error Type I = α (false positive rate)
-- Error Type II = β (false negative rate)
+### Value Shop
+Problem-solving model — you bring a problem, they solve it using their infrastructure, tools, and expertise.
 
-**Threshold-independent tools:** ROC curve, AUC, Lift chart.
+- Example: **Amazon AWS** — provides compute/storage/AI as infrastructure, platform, software, or data as-a-service
+- Hierarchy: Infrastructure-as-a-Service (IaaS) → Platform-as-a-Service (PaaS) → Software-as-a-Service (SaaS) → Data-as-a-Service (DaaS)
 
 ---
 
-## 4. Imbalanced Costs
+## 2. Data Feedback Loops
 
-Even if your data is balanced, the **costs** of different errors may not be.
+```
+More Data → Better Analytics → Better Products → More Customers → More Data
+```
 
-**Definition:** We have **imbalanced costs** when Error Type I and Error Type II have different consequences.
+This is the platform flywheel. Once spinning, it's hard to stop — and hard for competitors to replicate without the initial data asset.
 
-| Domain | Error Type I (False Positive) | Error Type II (False Negative) |
-|--------|------------------------------|-------------------------------|
-| Marketing | Waste resources on non-customer | Lose a potential customer |
-| Medicine | Unnecessary treatment | Missed diagnosis — serious health consequences |
-| Fraud detection | Innocent seller blocked | Fraudster gets through |
-| Machinery/safety | Unnecessary shutdown | Equipment breakdown |
+**AWS Data Flywheel Example — Amazon Rekognition:**
+- More images labeled → better image recognition model → better product → more enterprise customers using it → more labeled data feedback into the model
 
-**Key insight:** You need to know *which error is more costly* before deciding where to set your threshold.
-
----
-
-## 5. Treatments for Imbalanced Data
-
-Three main strategies:
-
-### Strategy 1: Oversampling
-Add more examples of the minority class (or the costly class) to training:
-- Simple: **duplicate** minority class examples
-- Advanced: **SMOTE** — generate synthetic minority examples by interpolating between existing ones
-
-**Fraud example:** Duplicate fraudulent transaction records (or use SMOTE) so the model sees enough fraud examples to learn from.
-
-### Strategy 2: Undersampling
-Remove some examples of the majority class (or the cheap class) from training:
-- Simple: randomly drop majority class examples until classes are more balanced
-- Preserves minority class signals but wastes data
-
-### Strategy 3: Adjust the Threshold
-Most classifiers output a probability (soft classification). The default threshold is 0.5.
-
-> Lower the threshold → more positives predicted → Recall↑, Precision↓
-> Raise the threshold → fewer positives predicted → Recall↓, Precision↑
-
-If FN is costly (missing fraud is expensive), lower the threshold to flag more positives and catch more fraudsters — accept more false alarms.
+**Surveillance Capitalism (Shoshana Zuboff):**
+Platforms extract behavioral data from users as a byproduct of service usage. This data is used to predict and influence behavior, often without users' awareness. The business model is prediction product sold to advertisers, not the service itself.
 
 ---
 
-## 6. Ensembler
+## 3. Price Elasticity of Data Products
 
-Ensemble methods combine multiple classifiers. There are three types of **weights** in an ensemble:
+Normal goods have an elasticity curve: steep drop in quantity demanded as price increases.
 
-| Weight type | Comes from | Used for |
-|-------------|-----------|---------|
-| **Feature weights** | Feature selection (Information Gain, etc.) | Use only features above threshold, or scale inputs |
-| **Example weights** | Misclassification cost | Influence which training examples matter more |
-| **Classifier weights** | Classifier performance on validation | Weighted voting — better classifiers vote more |
+**Data products are different:** Their elasticity curve is a "long, low rectangle" — high demand across a wide price range, with a sharp cliff at some point. Data products have:
+- Near-zero marginal cost to produce additional copies
+- High value to some customers, low value to others
+- No "wear out" — a dataset can be sold infinitely
 
-### Boosting
-
-**Definition:** In Boosting, every classifier C_i learns from the mistakes the previous classifier C_{i−1} made. Classifiers are **not** trained independently.
-
-**Algorithm:**
-1. Assign equal weights to all training examples
-2. Build a classifier using the current weights
-3. After classification:
-   - **Increase** weight for misclassified examples
-   - **Decrease** weight for correctly classified examples
-   - Compute classifier weight based on its accuracy
-4. Repeat from step 2 until stopping condition
-5. Build final ensemble using votes weighted by classifier weight
-
-**Intuition:** Each new classifier focuses on what the previous one got wrong. The ensemble is a committee of specialists — each specialising in the hard cases.
-
-**Fraud example:** Round 1 learns easy fraud signals (unusual IP, known bad email). Round 2 focuses on the sophisticated fraudsters that Round 1 missed. Round 3 targets the remaining hard cases. Final vote weights Round 1 less (it was weaker on the hard cases).
+**Implication:** Pricing strategy for data products is fundamentally different from pricing physical goods.
 
 ---
 
-## Part X: Refined Workflow in Data Science
+## 4. Complements Strategy
 
-After learning many ML techniques, this part steps back to show the full **production workflow** — a 8-step roadmap from business problem to deployed model.
+A **complement** is a product that becomes more valuable when used together with another product.
 
----
+- iPhone + App Store — apps make the iPhone more valuable; iPhone users make each app more valuable
+- iPhone + Angry Birds — Angry Birds raised iPhone sales; iPhone user base made Angry Birds viable
+- Ford + Android/CarPlay + navigation apps — apps make the car platform valuable
+- Uber + Foursquare + local shops — Uber delivers to shops that Foursquare users find
 
-## 7. The Full ML Project Roadmap (Géron, 2017)
-
-### Step 1: Frame the Problem
-- Define the **business objective** in business terms
-- How will the solution be used (automated decision? human-in-the-loop?)
-- What's the current solution / baseline?
-- Comparable problems in the literature?
-- Frame in ML terms: supervised/unsupervised? Classification/regression?
-- Define the **performance metric** (accuracy? AUC? Lift? Precision@K?)
-- Identify expertise and assumptions
-
-### Step 2: Get the Data
-- List the data you need
-- Find data sources
-- Check and get **authorisation** (legal, anonymised, GDPR-compliant)
-- Prepare workspace / data infrastructure
-- Get the data
-- **Put aside a held-out test set immediately** — never touch it until the very end
-
-### Step 3: Explore the Data
-- Get help from **domain experts**
-- Keep a record of your exploration (notebooks, notes)
-- Study each attribute: type, distribution, noise, potential usefulness
-- Identify the **target label** (and understand its distribution)
-- Visualise data
-- Study **correlations** between features and label
-- Think: how would you solve this manually without ML?
-- Identify promising transformations, features to engineer
-- Identify what extra data you might need → back to Step 2
-
-### Step 4: Prepare the Data
-- Always work on a **copy**, not the original
-- **Automate** transformations into reusable functions/subprocesses
-- Fix or remove outliers (optional)
-- Handle **missing values** (remove rows, fill with zero/mean/median/mode)
-- Drop attributes that are not useful
-- **Feature engineering**: discretise, decompose, transform, aggregate
-
-### Step 5: Short-List Promising Models
-- Having a lot of data? Use only part for initial experiments
-- Try **many algorithms** quickly with standard (default) parameters:
-  - Decision Tree, kNN, Naive Bayes, Logistic Regression, Random Forest
-- Measure and compare with **cross-validation**
-- Analyse the most significant features per algorithm
-- Analyse types of errors (what's being confused?)
-- Reprepare data if needed → back to Step 4
-- **Short-list** the best 2–3 models
-
-### Step 6: Fine-Tune the System
-- Use all your training data for fine-tuning
-- **Treat choices as hyperparameters**: max depth, k, number of trees, etc.
-- Use **grid search** or **random search** to explore hyperparameters systematically
-- Try **ensemble methods** (combine your short-listed models)
-- Only when confident in your final model: evaluate on the **held-out test set**
-
-### Step 7: Present Your Solution
-- Document everything you did
-- Create a clear presentation — **big picture first**
-- Explain why the solution achieves the business objective
-- Describe what worked and what didn't
-- Communicate key findings for stakeholders
-
-### Step 8: Launch
-- **Plug model into production** pipeline
-- Write **monitoring code** to track live performance
-- **Retrain** models when new data arrives (models drift over time!)
+**Strategic implication:** If you own a platform, you want as many complements as possible. This is why Apple aggressively courts app developers, and why AWS gives away tools to attract developers who will then use AWS infrastructure.
 
 ---
 
-## 8. Slide Coverage Summary
+## 5. WEF B2B Platform Ecosystem Roles
 
-Week 10 completes the entire DS-Platforms.pdf slide deck:
+The World Economic Forum model identifies four roles in a B2B platform ecosystem:
 
-| Part | Topic | Slides |
-|------|-------|--------|
-| I | Data Science Workflow | pp. 1–? |
-| II | Basic Workflow | early |
-| III | Sampling & Validation | early |
-| IV-V | kNN, Decision Trees | mid |
-| VI | Tool: Probability (Bayes) | Week 7 |
-| VII | Tool: Information Theory | Week 8 |
-| VIII | Tool: Information Retrieval + Eval | Week 9 |
-| **IX** | **Application: Imbalancy** | **Week 10** |
-| **X** | **Refined Workflow** | **Week 10** |
-| XI | Literature | — |
-
-**After Week 10: remaining weeks (11–14) are likely project work and exam prep.**
+| Role | Description |
+|------|-------------|
+| **Orchestrator** | Runs the platform, sets rules, manages relationships |
+| **Producers** | Create and offer products/services on the platform |
+| **Consumers** | Buy or use the products/services |
+| **Infrastructure Suppliers** | Provide the underlying technical/physical infrastructure |
 
 ---
 
-## Key Formulas Summary
+## 6. IoT Platform Layers
 
-| Formula | What it's for |
-|---------|---------------|
-| Error Type I = FPR = FP / (TN + FP) | False alarm rate = 1 − Specificity |
-| Error Type II = FNR = FN / (TP + FN) | Miss rate = 1 − Recall/Sensitivity |
-| Lift = TP/(TP+FP) ÷ (TP+FN)/(TP+FP+FN+TN) | Improvement over random sampling |
-| Boosting: weight_{t+1}(i) ∝ weight_t(i) × f(error) | Upweight misclassified, downweight correct |
+For industrial IoT specifically, there are five layers:
+
+1. **Infrastructure Providers** — cloud, connectivity (AWS, Azure, Siemens)
+2. **IoT Platform Providers** — device management, data ingestion middleware
+3. **App/Software Developers** — build applications on top of the platform
+4. **Plant/Service Providers** — integrate IoT into their physical operations
+5. **Factory Operators** — the end users operating equipment on the floor
+
+**Three strategic options for a company in this ecosystem:**
+1. **Become a platform provider** — highest investment, highest defensibility
+2. **Become an app/solution provider** — build on others' platforms
+3. **Consultancy services** — help others implement IoT solutions
+
+### Real-World IoT Examples
+
+| Company | Use Case | Outcome |
+|---------|----------|---------|
+| **Relayr** | Elevator compliance monitoring — sensor data for safety/regulatory checks | Predictive maintenance |
+| **Axoom / Trumpf** | Machine monitoring in machine tool factories | Predictive maintenance |
+| **Konux** | Railway switch health monitoring | Predict failures before they cause delays |
+| **C3 IoT** | Oil & gas failure prediction | Avoided unplanned downtime |
+| **Kaeser Compressors** | Industrial compressor monitoring | 60% downtime reduction |
+| **Sight Machine** | Manufacturing data platform | Real-time plant performance |
+
+---
+
+## 7. Task 2: Data Product Vision
+
+### Step 1 — Map the Value Chain
+
+Before building anything, map the customer's journey. Example: **running gear company**
+
+```
+Decision → Purchase → Schedule → Track → Running → Logging → Community
+```
+
+Each step is a touchpoint that generates data and creates opportunities for data products.
+
+### Step 2 — Identify Core Entities
+
+Five standard entities in a data product context:
+
+| Entity | Description |
+|--------|-------------|
+| **Product** | What you sell |
+| **Complements** | Products that increase your product's value |
+| **Customer** | Who buys / uses |
+| **Supplier** | Who provides inputs |
+| **Competitors** | Who else is competing for the customer |
+
+### Step 3 — Define Matching Functions
+
+Matching functions are the core logic of your data product. They connect entities to create value.
+
+Examples from the running gear case:
+```
+CrossSell(Product, Other_Products, Customer)
+  → "customers who bought these shoes also need this GPS watch"
+
+Predict_Best_Time_Track(Customer, Schedule, Track, Community)
+  → "you're free Saturday, Tiergarten is least crowded at 7am, 3 friends from your group are going"
+
+Match(Adv, Customer)
+  → "show this Garmin ad to customers who've been tracking runs for 3+ months"
+```
+
+### Step 4 — Identify Feedback Loops
+
+Each matching function feeds back into operations:
+- **R&D:** Which features do customers actually use? → inform next product design
+- **Marketing:** Which customers respond to which offers? → better targeting
+- **Logistics:** Which products are bought together? → proactive bundling / inventory management
+
+### Step 5 — Define Business KPIs
+
+Data products need to map to business outcomes:
+- **Revenue** — direct revenue from product, upsell, cross-sell
+- **Growth** — customer acquisition, retention, churn reduction
+- **Visibility / Customer Perception** — brand, trust, NPS
+
+**Note:** The standard Business Plan Canvas doesn't capture data product specifics well. It's designed for physical/service businesses. For data products you need to explicitly map how data flows, what the matching function is, and how feedback loops close.
+
+---
+
+## 8. Task 3: MVP Design & Implementation
+
+### Build-Measure-Learn Cycle
+
+```
+  BUILD
+  ↙      ↘
+LEARN    MEASURE
+  ↖      ↗
+```
+
+Build the smallest thing that can be measured, measure whether it works, learn what to do next. Repeat.
+
+### The Data Pipeline
+
+```
+Collect → Store → Integrate → Aggregate → Predict → Visualize → Act
+```
+
+**Reality check on effort distribution:**
+
+| Step | Effort |
+|------|--------|
+| Collect + Store + Integrate | 60–90% |
+| Predict | ~10% |
+| Visualize | 5–10% |
+| Act | ~20% |
+
+The model training is the fun part but it's a small fraction of the actual work. Most time goes into cleaning and integrating messy data — this matches what the eBay risk team experiences: data prep dominates before any model can run.
+
+**Deep Learning advantage:** DL can reduce the effort in Integrate/Aggregate/Predict by learning features directly from raw data, skipping manual feature engineering.
+
+### ML Task Types
+
+| Type | Description | eBay/AWS Example |
+|------|-------------|-----------------|
+| **Monitoring** | Track metrics, detect anomalies | Account takeover detection, GMV spike alerting |
+| **Clustering** | Group unlabeled data | Seller risk tiering by behavioral cohort |
+| **Classification/Prediction** | Predict a label or score | Seller fraud score, item miscategorization |
+| **Sequence-Learning** | Model ordered events over time | Session-level fraud: sequence of actions leading to chargeback |
+| **Ensemble** | Combine multiple models | Stack rule-based + ML for final fraud decision |
+
+### Evaluation Metrics
+
+```
+Precision = TP / (TP + FP)   → "Of the ones we flagged, how many were actually bad?"
+Recall    = TP / (TP + FN)   → "Of all the bad ones, how many did we catch?"
+```
+
+**In fraud:** High recall matters (don't miss fraud) but precision matters too (false positives = bad seller experience). Tune the threshold based on the business cost of each error type.
+
+### Setting Baselines
+
+Before building your model, set a baseline from prior art:
+- Academic benchmark on the same dataset type
+- Previous rule-based system performance
+- Human reviewer performance
+
+Your model needs to beat the baseline to justify the investment.
+
+### Iteration Strategy (Fast Forward)
+
+When your model isn't good enough yet:
+
+1. **Prio 1 — More data:** Error analysis first (what errors are you making?), then get more labeled data for those error cases
+2. **Prio 2 — Aggressive models:** Try a more powerful model architecture, more features, hyperparameter tuning
+3. **Prio 3 — Human in the loop:** Add human review for edge cases the model can't handle confidently
+
+---
+
+## 9. Task 4: Team Setup
+
+### Team Structures
+
+**End-to-End (Product Analytics) Team:**
+- Builds new products from scratch
+- Rapid prototyping focus
+- Composition: Engineering + Product + UX + Web Dev + Data Scientists
+- Works together from problem definition to live product
+
+**Decision Sciences Team:**
+- Reporting, dashboards, A/B testing
+- ETL/BI pipeline work
+- More operational than product-building
+
+### Team Scale
+
+One data product team = approximately:
+- 1 Data Scientist
+- 2 Data Engineers
+- 1 Platform Data Engineer
+- 1 UX Designer
+- 1 Product Manager
+
+That's 6 people for one data product. Smaller than you might expect, but each person is specialized.
+
+### Time Horizons
+
+| Situation | Expected Time to First Results |
+|-----------|-------------------------------|
+| New org, starting from scratch | ~12 months |
+| Novel product, existing infrastructure | ~6 months |
+| Reusing existing models for new use case | ~3 months |
+
+### Data Product → KPI Lifecycle
+
+```
+Negotiate → Commit → First Results → Final Results → A/B Test → Running
+```
+
+A data product isn't done when the model is built — it's done when it's running in A/B test and contributing to the Global KPI that was negotiated at the start.
+
+### Research vs. Applied Science
+
+**Pasteur's Quadrant** distinguishes:
+- **Research Science Unit:** Deep, long-horizon research. Not tied to immediate product needs.
+- **Data Science Team:** Applied work tied directly to product KPIs.
+
+Both are valuable but serve different functions. Confusing them causes frustration — a researcher asked to do BI work, or a product DS asked to do 2-year research, both end up misaligned.
+
+### Investment Split
+
+Healthy DS investment portfolio:
+- **5% Research** (>18 months horizon)
+- **15% Strategic** (6–18 months)
+- **80% Intermediate** (~6 months, shipping products)
+
+Most of the work is shipping. Research is a small but important hedge for future competitive advantage.
+
+---
+
+## Connections to Other Courses
+
+- **DSP previous weeks:** Data product architecture (collect/store/serve) is the infrastructure underneath this week's pipeline model
+- **Business Intelligence:** Decision Sciences team = BI team. ETL/dashboards/A/B testing is classic BI work
+- **Statistical Computing:** A/B testing methodology, precision/recall tradeoffs under uncertainty
+- **Python for Data Science:** Collect → Predict → Visualize steps are implemented in Python (pandas, sklearn, plotly)
