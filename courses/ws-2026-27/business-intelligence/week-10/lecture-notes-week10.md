@@ -1,6 +1,6 @@
-# Data Science Platform — Week 10: Platform Economy
+# Business Intelligence — Week 10: Platform Economy
 
-**Course:** Data Science Platform  
+**Course:** Business Intelligence  
 **Week:** 10 (Dec 7, 2026)  
 **Lecturer:** Prof. Alexander Löser  
 
@@ -325,7 +325,7 @@ Most of the work is shipping. Research is a small but important hedge for future
 
 ## Connections to Other Courses
 
-- **DSP previous weeks:** Data product architecture (collect/store/serve) is the infrastructure underneath this week's pipeline model
-- **Business Intelligence:** Decision Sciences team = BI team. ETL/dashboards/A/B testing is classic BI work
+- **BI previous weeks:** Star schemas and OLAP queries are the reporting layer underneath this week's Decision Sciences team model
+- **Data Science Platform:** Collect/Store/Serve architecture is the infrastructure underneath this week's pipeline model
 - **Statistical Computing:** A/B testing methodology, precision/recall tradeoffs under uncertainty
 - **Python for Data Science:** Collect → Predict → Visualize steps are implemented in Python (pandas, sklearn, plotly)
