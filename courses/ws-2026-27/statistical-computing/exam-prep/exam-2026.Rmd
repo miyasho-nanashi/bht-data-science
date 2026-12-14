@@ -1,0 +1,130 @@
+---
+title: "Exam participation prerequisite 2026"
+author: "Shotaro Miyazaki"
+date: "2026-12-09"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+```{r load-data}
+load("myworkspace22732.rda")
+names(dat)
+legend
+```
+
+## Task 1
+
+My workspace file is: **myworkspace22732.rda**
+
+## Task 2
+
+Distribution of Income per month [EUR].
+
+```{r task2-summary}
+summary(dat$IncomeM)
+sd(dat$IncomeM, na.rm = TRUE)
+```
+
+```{r task2-plots}
+income_range <- range(dat$IncomeM, na.rm = TRUE)
+
+hist(dat$IncomeM,
+     main = "Income per month",
+     xlab = "Income [EUR]",
+     xlim = income_range,
+     col  = "lightblue")
+
+boxplot(dat$IncomeM,
+        horizontal = TRUE,
+        ylim = income_range,
+        main = "Income per month (boxplot)",
+        xlab = "Income [EUR]")
+```
+
+The income distribution is roughly bell-shaped / skewed (describe what you actually see). The median is around `r median(dat$IncomeM, na.rm=TRUE)` EUR. There is some spread with values ranging from `r min(dat$IncomeM, na.rm=TRUE)` to `r max(dat$IncomeM, na.rm=TRUE)` EUR.
+
+## Task 3
+
+Distribution of Study satisfaction (1-5).
+
+```{r task3-tables}
+tab  <- table(dat$Satisfaction1to5)
+ptab <- prop.table(tab)
+cbind(tab, ptab)
+```
+
+```{r task3-barplot}
+barplot(tab,
+        main = "Study Satisfaction",
+        xlab = "Satisfaction (1-5)",
+        ylab = "Count")
+```
+
+## Task 4
+
+Crosstabulation of Study satisfaction and Field of study.
+
+```{r task4-crosstab}
+crosstab <- table(dat$Satisfaction1to5, dat$StudyProgram)
+crosstab
+```
+
+```{r task4-relative}
+rel_freq <- prop.table(crosstab, margin = 2)
+rel_freq
+```
+
+```{r task4-barplot}
+barplot(rel_freq,
+        beside  = TRUE,
+        legend  = TRUE,
+        main    = "Study Satisfaction by Field of Study",
+        xlab    = "Field of Study",
+        ylab    = "Relative Frequency",
+        args.legend = list(x = "topright", cex = 0.7))
+```
+
+```{r task4-coarsen}
+numsat    <- as.numeric(dat$Satisfaction1to5)
+coarsesat <- cut(numsat, breaks = c(0, 2.5, 3.5, 6))
+levels(coarsesat) <- c("Dissatisfied", "Neutral", "Satisfied")
+
+coarse_cross <- table(coarsesat, dat$StudyProgram)
+coarse_rel   <- prop.table(coarse_cross, margin = 2)
+
+barplot(coarse_rel,
+        beside  = TRUE,
+        legend  = TRUE,
+        main    = "Coarsened Satisfaction by Field of Study",
+        xlab    = "Field of Study",
+        ylab    = "Relative Frequency",
+        args.legend = list(x = "topright", cex = 0.8))
+```
+
+The coarsened version makes it easier to see the overall pattern — whether students in each field are mostly satisfied, neutral, or dissatisfied.
+
+## Task 5
+
+Age in years vs Completed study semesters.
+
+```{r task5-scatter}
+plot(jitter(dat$AgeYrs), jitter(dat$StudyYrs),
+     main = "Age vs Completed Study Semesters",
+     xlab = "Age in years",
+     ylab = "Completed study semesters",
+     pch  = 16,
+     col  = "blue")
+
+lm_fit <- lm(dat$StudyYrs ~ dat$AgeYrs)
+abline(lm_fit, col = "red", lwd = 2)
+```
+
+```{r task5-regression}
+summary(lm_fit)
+coef(lm_fit)
+```
+
+The regression equation is: Semesters = `r round(coef(lm_fit)[1], 2)` + `r round(coef(lm_fit)[2], 2)` × Age.

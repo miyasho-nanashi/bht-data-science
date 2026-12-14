@@ -1,0 +1,116 @@
+---
+title: "Exam participation prerequisite 2026"
+author: "Shotaro Miyazaki"
+date: "2026-12-09"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+```{r load-data}
+load("myworkspace22732.rda")
+names(dat)
+legend
+```
+
+
+## Task 1
+
+My workspace file is: **myworkspace22732.rda**
+
+## Task 2
+##checking data set
+head(dat)
+str(dat)
+
+```{r task2-i}
+##i. Provide a reasonable set of summarizing numbers.
+
+summary(dat$IncomeM)
+sd(dat$IncomeM, na.rm = TRUE)
+
+```
+```{r task2-ii}
+
+##histogram
+hist(dat$IncomeM, main = "distribution check", xlab = "income", col = "lightblue")
+
+
+##boxplot
+boxplot(dat$IncomeM,horizontal = TRUE, main = "income boxplot")
+
+
+```
+##task 2 iii 
+
+## the graph is typical bell shaped like we learned in class and median income in the range of 500-700 range
+
+
+## Task 3
+head(dat)
+str(dat)
+```{r task3-i and ii}
+table(dat$Satisfaction1to5)
+tab <- table(dat$Satisfaction1to5)
+prop.table(tab)
+ptab <- prop.table(tab)
+cbind (tab, ptab)
+
+```
+```{r task3-iii}
+barplot(tab, main = "study satisfaction")
+
+```
+## Task 4
+```{r task4-i}
+crosstabulation <-table(dat$Satisfaction1to5, dat$StudyProgram)
+crosstabulation
+
+```
+```{r task4-ii}
+relative_frequency <- prop.table(crosstabulation)
+relative_frequency
+```
+```{r task4-iii}
+barplot(relative_frequency, beside = TRUE, main = "study satisfaction", legend = TRUE)
+```
+```{r task4-iv}
+numsat <- as.numeric(dat$Satisfaction1to5)
+coarsesat <- cut(numsat, breaks=c(0,2.5,3.5,6))
+levels(coarsesat) <- c("Dissatisfied", "Neutral", "Satisfied")
+
+coarse_crosstabulation <- table(coarsesat, dat$StudyProgram)
+coarse_crosstabulation
+
+barplot(coarse_crosstabulation,  beside  = TRUE,legend  = TRUE, main = "Coarsened Satisfaction")
+
+## compared to before, coarsened satisfaction can see at glance the ratio of satisied and dissatisfied and neutral easier. For this type of data we don't need granularity like before to see if people are satisfied of their studies or not.
+```
+## Task 5
+
+Age in years vs Completed study semesters
+
+```{r task5-i}
+
+plot(jitter(dat$AgeYrs), jitter(dat$StudyYrs))
+
+```
+```{r task5-ii}
+
+linear_regression <- lm(dat$StudyYrs ~ dat$AgeYrs)
+linear_regression
+```
+
+```{r task5-iii}
+plot(jitter(dat$AgeYrs), jitter(dat$StudyYrs))
+
+abline(linear_regression, col = "red" )
+```
+
+
+
+
+
+
