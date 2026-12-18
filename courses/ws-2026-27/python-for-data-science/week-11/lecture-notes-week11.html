@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python for Data Science — Week 11: ML Pipelines</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #1a1a2e;
+    background: #f8f9fc;
+    padding: 0 0 60px 0;
+  }
+  header {
+    background: #3949AB;
+    color: white;
+    padding: 32px 40px 28px;
+  }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 6px; }
+  header .meta { font-size: 0.9rem; opacity: 0.85; }
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+  h2 {
+    font-size: 1.2rem;
+    color: #3949AB;
+    margin: 36px 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 2px solid #c5cae9;
+  }
+  h3 { font-size: 1rem; color: #283593; margin: 20px 0 6px; }
+  p { margin: 8px 0; }
+  pre {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    margin: 10px 0;
+  }
+  code {
+    font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', Menlo, monospace;
+  }
+  p code, li code, td code {
+    background: #e8eaf6;
+    color: #283593;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.88rem;
+  }
+  th {
+    background: #3949AB;
+    color: white;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  td { padding: 7px 12px; border-bottom: 1px solid #e0e4f0; }
+  tr:nth-child(even) td { background: #f0f2fb; }
+  .note {
+    background: #e8f5e9;
+    border-left: 4px solid #43a047;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+  .warn {
+    background: #fce4ec;
+    border-left: 4px solid #e53935;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+  .tip {
+    background: #e3f2fd;
+    border-left: 4px solid #1e88e5;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+  .math {
+    background: #fff8e1;
+    border-left: 4px solid #f9a825;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+  ul, ol { margin: 8px 0 8px 22px; }
+  li { margin: 3px 0; }
+  .quiz-section {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+  .quiz-section h2 { color: #e65100; border-bottom-color: #ffcc80; margin-top: 0; }
+  .q-block { margin: 16px 0; }
+  .q-block strong { color: #1a237e; }
+  details summary {
+    cursor: pointer;
+    color: #3949AB;
+    font-weight: 600;
+    margin-top: 4px;
+    user-select: none;
+  }
+  details[open] summary { color: #1b5e20; }
+  details .answer {
+    background: #e8f5e9;
+    border-left: 3px solid #43a047;
+    padding: 8px 12px;
+    margin-top: 6px;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Python for Data Science — Week 11</h1>
+    <div class="meta">
+      Topic: Machine Learning 2 — Feature Extraction, Model Evaluation, Pipelines &nbsp;|&nbsp;
+      Lecturer: Felix Biessmann &nbsp;|&nbsp;
+      Wednesday, December 16, 2026
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+<h2>1. Overview</h2>
+<table>
+  <tr><th>Topic</th><th>What it covers</th></tr>
+  <tr><td>Feature Extraction</td><td>Turning raw data into vectors ML models can use</td></tr>
+  <tr><td>Scikit-Learn API</td><td>Transformers, Estimators, Pipelines</td></tr>
+  <tr><td>Model Evaluation</td><td>Accuracy, Precision, Recall, F1, cross-validation</td></tr>
+</table>
+
+<h2>2. Feature Extraction</h2>
+<p>Feature extraction = transforming raw data into numeric vectors (the input to any ML model).</p>
+<div class="warn"><strong>Key principle:</strong> Extracting good features is <strong>more important</strong> than choosing the right ML model. Feature extractors must be optimised as part of the pipeline — not treated as fixed preprocessing.</div>
+
+<h3>2.1 Continuous Features</h3>
+<p>Continuous features (numbers like age, price) often need <strong>normalisation</strong> before training — especially for SGD-based models and regularised models.</p>
+
+<h3>Standard Scaling (z-scoring)</h3>
+<div class="math">x ← (x − μ) / σ &nbsp;&nbsp;→&nbsp;&nbsp; mean = 0, std = 1</div>
+<pre><code>from sklearn.preprocessing import StandardScaler
+
+data = [[0, 0], [0, 0], [1, 1], [1, 1]]
+scaler = StandardScaler()
+scaler.fit(data)
+print(scaler.mean_)              # [0.5, 0.5]
+scaler.transform([[.5, .5]])     # [[0., 0.]]</code></pre>
+
+<h3>Min-Max Scaling</h3>
+<div class="math">x ← (x − min) / (max − min) &nbsp;&nbsp;→&nbsp;&nbsp; range [0, 1]</div>
+<pre><code>from sklearn.preprocessing import MinMaxScaler</code></pre>
+
+<h3>2.2 Categorical Features</h3>
+<p>Categorical features have no numeric ordering (colours, user IDs, movie IDs). Use <strong>one-hot encoding</strong>: each category becomes a binary column.</p>
+<pre><code>from sklearn.preprocessing import OneHotEncoder
+
+enc = OneHotEncoder()
+X = [['red'], ['green'], ['blue'], ['red']]
+enc.fit(X)
+enc.transform([['red'], ['green'], ['blue']]).toarray()
+# array([[0., 0., 1.],   # alphabetical: blue=0, green=1, red=2
+#        [0., 1., 0.],
+#        [1., 0., 0.]])</code></pre>
+
+<div class="warn"><strong>Problems with one-hot encoding:</strong>
+<ul>
+  <li>Cardinality must be known upfront — new categories can't be represented</li>
+  <li>Similarity is lost (light-blue and blue are as "different" as black and white)</li>
+</ul>
+</div>
+
+<h3>2.3 Text Features — Bag-of-Words</h3>
+<p>Count word occurrences per document:</p>
+<table>
+  <tr><th>if</th><th>can</th><th>like</th><th>you</th><th>…</th></tr>
+  <tr><td>1</td><td>1</td><td>1</td><td>2</td><td>…</td></tr>
+</table>
+<ul>
+  <li>Loses word order and language structure</li>
+  <li>Very <strong>sparse</strong> — most words = 0 for any given text</li>
+  <li>Very efficient</li>
+</ul>
+<pre><code>from sklearn.feature_extraction.text import CountVectorizer
+
+corpus = [
+    'This is the first document.',
+    'This document is the second document.',
+    'And this is the third one.',
+    'Is this the first document?']
+vectorizer = CountVectorizer()
+X = vectorizer.fit_transform(corpus)
+print(vectorizer.get_feature_names_out())
+# ['and' 'document' 'first' 'is' 'one' 'second' 'the' 'third' 'this']
+X.toarray()</code></pre>
+
+<h3>N-Grams</h3>
+<p>Count sequences of n tokens to capture some word order. Memory cost grows exponentially:</p>
+<table>
+  <tr><th>n-gram</th><th>Memory (vocab size V)</th></tr>
+  <tr><td>unigrams</td><td>V</td></tr>
+  <tr><td>bigrams</td><td>V²</td></tr>
+  <tr><td>trigrams</td><td>V³</td></tr>
+</table>
+
+<h3>Character N-Grams</h3>
+<p>Use characters as tokens — powerful for language-independent models and spelling correction.</p>
+<pre><code>vect = CountVectorizer(analyzer='char', ngram_range=(1,3)).fit(animals)
+
+# String similarity via matrix multiplication
+typo = 'olifant'
+string_similarity = correct_spelling @ vect.transform([typo]).T.toarray()
+animals[string_similarity.argmax()]   # 'Elefant'</code></pre>
+
+<h3>TF-IDF</h3>
+<p>Downweights frequent but uninformative words (like "the"):</p>
+<div class="math">idf(t, D) = log( |documents| / |documents containing t| )</div>
+<p>Alternative: <strong>stopwords</strong> — just exclude common meaningless words.</p>
+
+<h3>2.4 Image Features</h3>
+<table>
+  <tr><th>Method</th><th>When to use</th></tr>
+  <tr><td><strong>HOG</strong> (Histograms of Oriented Gradients)</td><td>Simple shape-based features, fast, interpretable</td></tr>
+  <tr><td><strong>CNN features</strong> (pretrained ResNet etc.)</td><td>State-of-the-art; use pretrained model, strip final layer</td></tr>
+</table>
+<pre><code># HOG
+from skimage.feature import hog
+fd, hog_image = hog(image, orientations=8, pixels_per_cell=(16, 16),
+                    cells_per_block=(1, 1), visualize=True, channel_axis=-1)
+
+# CNN (pretrained ResNet-50 as feature extractor)
+import torch
+from torchvision import models
+model = models.resnet50(pretrained=True)
+model = torch.nn.Sequential(*list(model.children())[:-2])  # remove FC layer
+model.eval()
+with torch.no_grad():
+    features = model(input_tensor)   # shape: (2048, H, W)</code></pre>
+<div class="tip"><strong>Fraud/risk:</strong> CNN features from pretrained ResNet were used at eBay for counterfeit image detection — penultimate layer gives 2048-dim feature vector, then logistic regression trained on top. No need to train the CNN from scratch.</div>
+
+<h2>3. Scikit-Learn API</h2>
+
+<h3>3.1 Two types of objects</h3>
+<table>
+  <tr><th>Type</th><th>Has data-dependent state?</th><th>Key methods</th></tr>
+  <tr><td><strong>Transformer</strong></td><td>No</td><td><code>transform(X)</code></td></tr>
+  <tr><td><strong>Estimator</strong></td><td>Yes — learns from data</td><td><code>fit(X, y)</code> → becomes a Transformer</td></tr>
+</table>
+<div class="warn">An Estimator does nothing useful until you call <code>fit()</code>. Once fitted, it also exposes <code>transform()</code>.</div>
+
+<p>Examples:</p>
+<ul>
+  <li><code>CountVectorizer.fit()</code> → learns vocabulary</li>
+  <li><code>StandardScaler.fit()</code> → learns mean and std</li>
+  <li><code>Perceptron.fit()</code> → learns weight vector</li>
+</ul>
+
+<h3>3.2 Pipelines</h3>
+<p>Chain feature extraction + model into one object:</p>
+<pre><code>from sklearn.pipeline import Pipeline
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.linear_model import Perceptron
+
+text_clf = Pipeline([
+    ('vect', CountVectorizer()),
+    ('clf', Perceptron())
+])
+
+text_clf.fit(reviews, sentiment)
+text_clf.predict(["this is a great movie"])</code></pre>
+
+<div class="note"><strong>Pipeline benefits:</strong>
+<ul>
+  <li>One <code>fit()</code> trains everything end-to-end</li>
+  <li>One <code>predict()</code> runs the whole chain</li>
+  <li>All hyperparameters can be optimised jointly with <code>GridSearchCV</code></li>
+  <li>Prevents data leakage (fit only on training data)</li>
+</ul>
+</div>
+
+<h3>3.3 ColumnTransformer — mixed feature types</h3>
+<p>Apply different pipelines to different columns, then concatenate results:</p>
+<pre><code>from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+
+# Numeric: impute missing → scale
+numeric_transformer = Pipeline(steps=[
+    ('imputer', SimpleImputer(strategy='median')),
+    ('scaler', StandardScaler())
+])
+
+# Categorical: impute missing → one-hot encode
+categorical_transformer = Pipeline(steps=[
+    ('imputer', SimpleImputer(strategy='constant', fill_value='missing')),
+    ('onehot', OneHotEncoder(handle_unknown='ignore'))
+])
+
+preprocessor = ColumnTransformer(transformers=[
+    ('num', numeric_transformer, ['age', 'fare']),
+    ('cat', categorical_transformer, ['embarked', 'sex', 'pclass'])
+])
+
+clf = Pipeline(steps=[
+    ('preprocessor', preprocessor),
+    ('classifier', LogisticRegression())
+])
+
+clf.fit(X_train, y_train)
+clf.score(X_test, y_test)   # 0.790 on Titanic</code></pre>
+
+<h2>4. Model Evaluation</h2>
+<div class="warn"><strong>Key rule:</strong> ML models can memorise any training dataset. All metrics must always be computed using <strong>cross-validation</strong> — never on training data.</div>
+
+<h3>4.1 Accuracy</h3>
+<div class="math">accuracy = correct predictions / total data points</div>
+<pre><code>from sklearn.metrics import accuracy_score
+accuracy_score([1,0,1,1], [1,1,1,1])   # 0.75</code></pre>
+<div class="warn"><strong>Problem:</strong> Useless with imbalanced classes. If 99% are class 0, predicting 0 always gives 99% accuracy.</div>
+
+<h3>4.2 Precision</h3>
+<p>Of all instances the model <strong>predicted positive</strong>, how many actually were?</p>
+<div class="math">precision = TP / (TP + FP) = |relevant ∩ predicted| / |predicted|</div>
+<pre><code>from sklearn.metrics import precision_score
+precision_score([1,0,1,1], [1,1,0,0])   # 0.5</code></pre>
+<div class="tip"><strong>Fraud/risk:</strong> Low precision = too many false positives = harming legitimate sellers with wrongful bans.</div>
+
+<h3>4.3 Recall</h3>
+<p>Of all instances that <strong>actually were positive</strong>, how many did the model find?</p>
+<div class="math">recall = TP / (TP + FN) = |relevant ∩ predicted| / |relevant|</div>
+<pre><code>from sklearn.metrics import recall_score
+recall_score([1,0,1,1], [1,1,0,0])   # 0.333</code></pre>
+<div class="tip"><strong>Fraud/risk:</strong> Low recall = missing fraud = financial loss. High recall = catching more fraudsters but possibly at the cost of more false positives.</div>
+
+<h3>4.4 F1 Score</h3>
+<p>Harmonic mean of precision and recall — balances both:</p>
+<div class="math">F1 = 2 · (precision · recall) / (precision + recall)</div>
+<pre><code>from sklearn.metrics import f1_score
+f1_score([1,0,1,1], [1,1,0,0])   # 0.4</code></pre>
+
+<h3>4.5 Precision vs Recall trade-off</h3>
+<table>
+  <tr><th>Scenario</th><th>Prioritise</th><th>Why</th></tr>
+  <tr><td>Missing fraud = very costly</td><td>Recall</td><td>Don't miss fraudsters</td></tr>
+  <tr><td>False accusation = very costly</td><td>Precision</td><td>Don't wrongly ban users</td></tr>
+  <tr><td>Both matter equally</td><td>F1</td><td>Balanced trade-off</td></tr>
+</table>
+
+<h3>4.6 Multiclass precision averaging</h3>
+<pre><code>precision_score(y_true, y_pred, average='micro')     # count TP/FP across all classes
+precision_score(y_true, y_pred, average='macro')     # average equally per class
+precision_score(y_true, y_pred, average='weighted')  # weight by class frequency</code></pre>
+
+<h3>4.7 Full classification report</h3>
+<pre><code>from sklearn.metrics import classification_report
+print(classification_report(y_pred, y_true))
+#               precision    recall  f1-score   support
+#            0       0.88      0.80      0.84       177
+#            1       0.65      0.76      0.70        85</code></pre>
+
+<h2>5. Key Concepts Summary</h2>
+<table>
+  <tr><th>Concept</th><th>One-line definition</th></tr>
+  <tr><td>Feature extraction</td><td>Transform raw data → numeric vectors</td></tr>
+  <tr><td>z-scoring</td><td>x ← (x − μ) / σ — zero mean, unit variance</td></tr>
+  <tr><td>Min-max scaling</td><td>x ← (x − min) / (max − min) — range [0,1]</td></tr>
+  <tr><td>One-hot encoding</td><td>Categorical → binary vector, one 1 per row</td></tr>
+  <tr><td>Bag-of-words</td><td>Word count histogram per document</td></tr>
+  <tr><td>n-gram</td><td>Sequence of n tokens; memory cost = Vⁿ</td></tr>
+  <tr><td>TF-IDF</td><td>Downweights frequent but uninformative words</td></tr>
+  <tr><td>Transformer</td><td>sklearn object: transforms data, no fit needed</td></tr>
+  <tr><td>Estimator</td><td>sklearn object: learns from data, must fit first</td></tr>
+  <tr><td>Pipeline</td><td>Chain of estimators — fit/predict in one call</td></tr>
+  <tr><td>ColumnTransformer</td><td>Apply different pipelines to different columns</td></tr>
+  <tr><td>Accuracy</td><td>Correct / total — fails on imbalanced data</td></tr>
+  <tr><td>Precision</td><td>TP / (TP + FP) — quality of positive predictions</td></tr>
+  <tr><td>Recall</td><td>TP / (TP + FN) — coverage of actual positives</td></tr>
+  <tr><td>F1</td><td>Harmonic mean of precision and recall</td></tr>
+  <tr><td>Cross-validation</td><td>Always evaluate on held-out data, never training data</td></tr>
+</table>
+
+<!-- QUIZ SECTION -->
+<div class="quiz-section">
+  <h2>Review Quiz — Week 11: ML Pipelines</h2>
+
+  <div class="q-block">
+    <strong>Q1.</strong> What is more important: choosing the right ML model or choosing good features?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">Choosing <strong>good features is more important</strong> than choosing the right ML model. The lecture states this explicitly: feature extraction is the harder and more impactful step.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q2.</strong> You have a feature "city" with 500 possible values. What are two problems with one-hot encoding it?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">
+        1. <strong>Cardinality / sparsity:</strong> Creates 500 binary columns — high-dimensional and very sparse. New cities seen at inference time can't be represented.<br>
+        2. <strong>No similarity:</strong> Cities 1 mile apart are encoded as "equally different" as cities on opposite sides of the world.
+      </div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q3.</strong> What does <code>StandardScaler.fit()</code> learn? What does <code>transform()</code> then do?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer"><code>fit()</code> computes and stores the <strong>mean (μ)</strong> and <strong>standard deviation (σ)</strong> of the training data. <code>transform()</code> then applies: x ← (x − μ) / σ — resulting in zero mean and unit variance.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q4.</strong> What is the difference between a Transformer and an Estimator in sklearn?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">A <strong>Transformer</strong> has no data-dependent state — it can <code>transform()</code> immediately. An <strong>Estimator</strong> must be <code>fit()</code> first (it learns from data); once fitted it also becomes a Transformer. Example: <code>StandardScaler</code> is an Estimator (must learn mean/std before scaling).</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q5.</strong> Why must you always use cross-validation when evaluating ML?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">Because ML models can memorise any training dataset — a model could report 100% training accuracy by simply memorising every example. Cross-validation (held-out test data) gives an honest estimate of performance on <em>unseen</em> examples.</div>
+    </details>
+  </div>
+
+  <div class="q-block">
+    <strong>Q6.</strong> A fraud model has precision=0.95, recall=0.30. What does this mean operationally, and what would you do?
+    <details>
+      <summary>Show answer</summary>
+      <div class="answer">When it flags fraud it's right 95% of the time (almost no false positives). But it only catches 30% of actual fraudsters — missing 70% of fraud. You'd <strong>lower the decision threshold</strong> to flag more cases, trading some precision loss for a large recall gain.</div>
+    </details>
+  </div>
+
+</div>
+
+</div><!-- /container -->
+</body>
+</html>
