@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathematical Models — Week 11: Integration</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.6; background: #f5f5f5; color: #222; padding: 24px; }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 1.7em; color: #1a1a2e; margin-bottom: 4px; }
+  .meta { color: #666; font-size: 0.9em; margin-bottom: 20px; }
+  h2 { font-size: 1.25em; color: #1a1a2e; margin: 28px 0 10px; border-bottom: 2px solid #dee2e6; padding-bottom: 4px; }
+  h3 { font-size: 1.05em; color: #333; margin: 18px 0 8px; }
+  p { margin-bottom: 10px; }
+  .card { background: white; border-radius: 8px; padding: 18px 22px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .banner { border-radius: 8px; padding: 16px 20px; margin-bottom: 14px; }
+  .banner-teal   { background: #e0f2f1; border-left: 5px solid #00897b; }
+  .banner-indigo { background: #e8eaf6; border-left: 5px solid #3949ab; }
+  .banner-orange { background: #fff3e0; border-left: 5px solid #f57c00; }
+  .banner-purple { background: #f3e5f5; border-left: 5px solid #8e24aa; }
+  .banner-green  { background: #e8f5e9; border-left: 5px solid #43a047; }
+  .banner h3 { margin-top: 0; }
+  .formula { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 10px 16px; font-family: 'Courier New', monospace; font-size: 1.0em; margin: 8px 0; }
+  .formula strong { color: #1a1a2e; font-size: 1.05em; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.9em; }
+  th { background: #1a1a2e; color: white; padding: 7px 10px; text-align: left; }
+  td { padding: 6px 10px; border-bottom: 1px solid #dee2e6; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f9fa; }
+  tr.highlight td { background: #fff3e0; font-weight: bold; }
+  pre { background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 14px 16px; font-size: 0.88em; overflow-x: auto; margin: 10px 0; }
+  code { font-family: 'Courier New', monospace; }
+  .comment { color: #6c7086; }
+  .step-box { border-left: 3px solid #3949ab; padding: 8px 14px; margin: 8px 0; background: #f8f9ff; border-radius: 0 6px 6px 0; }
+  .step-box.teal { border-color: #00897b; background: #f0faf9; }
+  .step-box.orange { border-color: #f57c00; background: #fff9f0; }
+  .step-box.green { border-color: #43a047; background: #f1f8f1; }
+  .step-box strong { color: #3949ab; }
+  .step-box.teal strong { color: #00897b; }
+  .step-box.orange strong { color: #f57c00; }
+  .step-box.green strong { color: #43a047; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0; }
+  .box { background: #f8f9fa; border-radius: 6px; padding: 12px 16px; }
+  .anti-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .anti-item { background: white; border-radius: 6px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.07); border-top: 3px solid #3949ab; }
+  .anti-item h4 { margin: 0 0 6px; font-size: 0.9em; color: #666; }
+  .anti-item .given { font-family: monospace; color: #333; margin-bottom: 6px; }
+  .anti-item .answer { font-family: monospace; font-weight: bold; color: #1a1a2e; border-top: 1px dashed #dee2e6; padding-top: 6px; margin-top: 6px; }
+  .check { color: #43a047; font-weight: bold; }
+  .int-box { background: #fff; border: 2px solid #3949ab; border-radius: 8px; padding: 14px 18px; margin: 10px 0; }
+  .int-box .int-eq { font-size: 1.3em; font-family: monospace; color: #1a1a2e; text-align: center; padding: 8px 0; }
+  .exam-note { background: #fff8e1; border-left: 4px solid #ffc107; padding: 12px 16px; border-radius: 4px; margin: 14px 0; font-size: 0.9em; }
+  .warn { background: #fff8e1; border-left: 3px solid #ffc107; padding: 8px 14px; border-radius: 0 6px 6px 0; margin: 8px 0; font-size: 0.9em; }
+  hr { border: none; border-top: 1px solid #dee2e6; margin: 20px 0; }
+  @media print { body { background: white; padding: 0; } .container { max-width: 100%; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Mathematical Models — Week 11</h1>
+<div class="meta">Prof. Dr. Marlene Müller &nbsp;|&nbsp; Tuesday, December 15, 2026 &nbsp;|&nbsp; Exercises 8 &nbsp;|&nbsp; <em>Last lecture before Christmas break</em></div>
+
+<!-- WHY INTEGRATION -->
+<h2>Why Integration Matters for Distributions</h2>
+<div class="banner banner-indigo">
+  <h3>Every probability calculation for a continuous RV is an integral</h3>
+  <table>
+    <tr><th>What you want</th><th>Formula</th></tr>
+    <tr><td>P(a ≤ X ≤ b)</td><td>∫ₐ<sup>b</sup> f(x) dx</td></tr>
+    <tr><td>E(X)</td><td>∫<sub>−∞</sub><sup>∞</sup> x·f(x) dx</td></tr>
+    <tr><td>CDF: P(X ≤ x)</td><td>F(x) = ∫<sub>−∞</sub><sup>x</sup> f(t) dt</td></tr>
+    <tr><td>Valid pdf check</td><td>∫<sub>−∞</sub><sup>∞</sup> f(x) dx = 1 &nbsp;(and f(x) ≥ 0)</td></tr>
+  </table>
+</div>
+
+<!-- PART 1: ANTIDERIVATIVES -->
+<h2>Part 1 — Antiderivatives (Indefinite Integrals)</h2>
+
+<div class="card">
+  <p>F(x) is an antiderivative of f(x) if <strong>F′(x) = f(x)</strong>. Integration is the reverse of differentiation.</p>
+  <p>∫f(x)dx = F(x) + C &nbsp; (C = any constant; it disappears when you differentiate back)</p>
+</div>
+
+<div class="banner banner-teal">
+  <h3>Antiderivative Rules — Memorise</h3>
+  <div class="two-col">
+    <table>
+      <tr><th>f(x)</th><th>∫f(x)dx</th></tr>
+      <tr><td>xⁿ (n ≠ −1)</td><td>xⁿ⁺¹/(n+1) + C</td></tr>
+      <tr><td>1/x</td><td>ln|x| + C</td></tr>
+      <tr><td>eˣ</td><td>eˣ + C</td></tr>
+      <tr><td>e<sup>ax</sup></td><td>(1/a)e<sup>ax</sup> + C</td></tr>
+      <tr><td>c·f(x)</td><td>c·F(x) + C</td></tr>
+      <tr><td>f(x) ± g(x)</td><td>F(x) ± G(x) + C</td></tr>
+    </table>
+    <div class="box">
+      <strong>Power rule memory aid:</strong><br>
+      "Raise power by 1, divide by new power"<br><br>
+      ∫x² dx = x³/3 + C<br>
+      ∫x<sup>1/2</sup> dx = x<sup>3/2</sup>/(3/2) = (2/3)x<sup>3/2</sup> + C<br>
+      ∫x<sup>3/2</sup> dx = x<sup>5/2</sup>/(5/2) = (2/5)x<sup>5/2</sup> + C<br><br>
+      <strong>e<sup>ax</sup>:</strong> divide by inner constant a<br>
+      ∫e<sup>3x</sup> dx = (1/3)e<sup>3x</sup> + C
+    </div>
+  </div>
+</div>
+
+<h3>Exercise 1 — All 5 Antiderivatives</h3>
+<div class="anti-grid">
+
+  <div class="anti-item">
+    <h4>(a) Power rule term by term</h4>
+    <div class="given">f(x) = 4x³ + 3x + 1</div>
+    ∫4x³dx = x⁴ &nbsp;|&nbsp; ∫3xdx = (3/2)x² &nbsp;|&nbsp; ∫1dx = x
+    <div class="answer">F(x) = x⁴ + (3/2)x² + x + C</div>
+  </div>
+
+  <div class="anti-item">
+    <h4>(b) Expand first, then integrate</h4>
+    <div class="given">f(x) = (x−2)² = x²−4x+4</div>
+    ∫x²dx = x³/3 &nbsp;|&nbsp; ∫4xdx = 2x²
+    <div class="answer">F(x) = x³/3 − 2x² + 4x + C</div>
+  </div>
+
+  <div class="anti-item">
+    <h4>(c) Rewrite as power first</h4>
+    <div class="given">f(x) = √(x³) = x<sup>3/2</sup></div>
+    n = 3/2 → new exponent = 5/2 → divide by 5/2 = ×(2/5)
+    <div class="answer">F(x) = (2/5)x<sup>5/2</sup> + C</div>
+  </div>
+
+  <div class="anti-item">
+    <h4>(d) eˣ is its own antiderivative</h4>
+    <div class="given">f(x) = 3eˣ</div>
+    ∫eˣdx = eˣ, so ×3 stays
+    <div class="answer">F(x) = 3eˣ + C</div>
+  </div>
+
+  <div class="anti-item" style="grid-column: span 2">
+    <h4>(e) e<sup>ax</sup>: divide by inner constant</h4>
+    <div class="given">f(x) = 3e<sup>3x</sup></div>
+    ∫e<sup>3x</sup>dx = (1/3)e<sup>3x</sup> &nbsp;→&nbsp; 3×(1/3)e<sup>3x</sup> = e<sup>3x</sup>
+    <div class="answer">F(x) = e<sup>3x</sup> + C &nbsp; &nbsp; <span class="check">Verify: (e<sup>3x</sup>)′ = 3e<sup>3x</sup> ✓</span></div>
+  </div>
+
+</div>
+
+<!-- PART 2: DEFINITE INTEGRALS -->
+<h2>Part 2 — Definite Integrals</h2>
+
+<div class="int-box">
+  <div class="int-eq">∫ₐᵇ f(x) dx = F(b) − F(a)</div>
+  <p style="text-align:center; color:#555; font-size:0.9em">Fundamental Theorem of Calculus — the constant C always cancels</p>
+</div>
+
+<div class="card">
+  <h3>(a) ∫₀² (3x+1)² dx</h3>
+  <div class="step-box"><strong>Step 1 — Expand:</strong> (3x+1)² = 9x² + 6x + 1</div>
+  <div class="step-box teal" style="margin-top:8px"><strong>Step 2 — Antiderivative:</strong> 3x³ + 3x² + x</div>
+  <div class="step-box green" style="margin-top:8px"><strong>Step 3 — Evaluate:</strong><br>
+  [3x³ + 3x² + x]₀² = (3·8 + 3·4 + 2) − 0 = 24 + 12 + 2 = <strong>38</strong></div>
+</div>
+
+<div class="card">
+  <h3>(b) ∫₋₁¹ x³ dx</h3>
+  <div class="step-box"><strong>Antiderivative:</strong> x⁴/4</div>
+  <div class="step-box teal" style="margin-top:8px"><strong>Evaluate:</strong><br>
+  [x⁴/4]₋₁¹ = (1/4) − (1/4) = <strong>0</strong></div>
+  <div class="warn" style="margin-top:8px">
+    <strong>Why zero?</strong> x³ is an <em>odd function</em> — symmetric around the origin. The negative area (x &lt; 0) exactly cancels the positive area (x &gt; 0). Any odd function integrated symmetrically around 0 gives zero.
+  </div>
+</div>
+
+<div class="card">
+  <h3>(c) ∫₁² (1/x) dx</h3>
+  <div class="step-box"><strong>Antiderivative of 1/x = ln(x)</strong></div>
+  <div class="step-box teal" style="margin-top:8px"><strong>Evaluate:</strong><br>
+  [ln(x)]₁² = ln(2) − ln(1) = ln(2) − 0 = <strong>ln(2) ≈ 0.6931</strong></div>
+</div>
+
+<!-- PART 3: pdf CONDITION -->
+<h2>Part 3 — The Valid pdf Condition (Exercise 3)</h2>
+
+<div class="banner banner-purple">
+  <h3>Two Conditions for a Valid Continuous pdf</h3>
+  <div class="two-col">
+    <div class="box"><strong>Condition 1:</strong> f(x) ≥ 0 for all x<br><em>(no negative probabilities)</em></div>
+    <div class="box"><strong>Condition 2:</strong> ∫<sub>−∞</sub><sup>∞</sup> f(x) dx = 1<br><em>(total probability = 100%)</em></div>
+  </div>
+  <p style="margin-top:10px">Use Condition 2 to <strong>solve for unknown constants</strong> (a, c, etc.).</p>
+</div>
+
+<div class="card">
+  <h3>f(x) = ax on [0,2]</h3>
+
+  <div class="step-box"><strong>(a) Find a — set total area = 1:</strong><br>
+  ∫₀² ax dx = a·[x²/2]₀² = a·2 = 2a = 1<br>
+  → <strong>a = 1/2</strong></div>
+
+  <p style="margin-top:10px">So <strong>f(x) = x/2 for 0 ≤ x ≤ 2</strong> — a triangle-shaped pdf that rises linearly from 0 to 1.</p>
+
+  <div class="step-box teal" style="margin-top:12px"><strong>(b) E(X) — integrate x·f(x):</strong><br>
+  E(X) = ∫₀² x·(x/2) dx = ∫₀² x²/2 dx = [x³/6]₀² = 8/6 = <strong>4/3 ≈ 1.33</strong></div>
+
+  <p style="margin-top:8px; color:#555; font-size:0.9em">More than the midpoint (1.0) because the pdf is bigger for large x — more probability mass near x=2.</p>
+
+  <div class="step-box orange" style="margin-top:12px"><strong>(c) P(X ≤ 1) — integrate from 0 to 1:</strong><br>
+  P(X ≤ 1) = ∫₀¹ (x/2) dx = [x²/4]₀¹ = 1/4 = <strong>0.25</strong></div>
+
+  <p style="margin-top:8px; color:#555; font-size:0.9em">Only 25% of probability is in the lower half [0,1] — the pdf is thin there (triangle starts at 0).</p>
+</div>
+
+<!-- PART 4: CDF FROM pdf -->
+<h2>Part 4 — CDF from pdf by Integration (Exercise 4)</h2>
+
+<div class="card">
+  <div class="formula"><strong>F(x) = ∫<sub>left boundary</sub><sup>x</sup> f(t) dt</strong></div>
+  <p>Integrate from the start of the support up to x. F must go from 0 to 1 smoothly.</p>
+</div>
+
+<div class="card">
+  <h3>f(x) = (x−1)/2 on [1, 3]</h3>
+
+  <p><strong>Quick validity check:</strong> ∫₁³ (x−1)/2 dx = [(x−1)²/4]₁³ = (2²/4) − 0 = 1 ✓</p>
+
+  <div class="step-box"><strong>For x &lt; 1:</strong> F(x) = 0</div>
+
+  <div class="step-box teal" style="margin-top:8px"><strong>For 1 ≤ x ≤ 3:</strong><br>
+  F(x) = ∫₁^x (t−1)/2 dt<br><br>
+  ∫(t−1)/2 dt = (t−1)²/4 &nbsp;← power rule with substitution u=t−1<br><br>
+  F(x) = [(t−1)²/4]₁^x = (x−1)²/4 − 0 = <strong>(x−1)²/4</strong></div>
+
+  <div class="step-box green" style="margin-top:8px"><strong>For x &gt; 3:</strong> F(x) = 1</div>
+
+  <div style="margin-top:12px">
+  <table>
+    <tr><th>Check</th><th>Calculation</th><th>Expected</th></tr>
+    <tr><td>F(1)</td><td>(1−1)²/4 = 0</td><td class="check">0 ✓</td></tr>
+    <tr><td>F(3)</td><td>(3−1)²/4 = 4/4 = 1</td><td class="check">1 ✓</td></tr>
+    <tr><td>F′(x)</td><td>2(x−1)/4 = (x−1)/2</td><td class="check">= f(x) ✓</td></tr>
+  </table>
+  </div>
+</div>
+
+<!-- PART 5: FINDING c -->
+<h2>Part 5 — Solving for the Upper Boundary (Exercise 5)</h2>
+
+<div class="card">
+  <h3>f(x) = 3x² on [0, c]</h3>
+
+  <div class="step-box"><strong>(a) Find c — set total area = 1:</strong><br>
+  ∫₀^c 3x² dx = [x³]₀^c = c³ = 1<br>
+  → <strong>c = 1</strong></div>
+
+  <p style="margin-top:10px">So f(x) = 3x² for 0 ≤ x ≤ 1.</p>
+
+  <div class="step-box teal" style="margin-top:12px"><strong>(b) Graph and image:</strong><br>
+  f is a parabola on [0,1] — strictly increasing.<br>
+  f(0) = 0, f(1) = 3·1² = 3<br>
+  <strong>Image (range) = [0, 3]</strong></div>
+
+  <div class="warn" style="margin-top:10px">
+    <strong>Important:</strong> A pdf value can exceed 1! Only the total area must equal 1. Here f(1)=3 is fine — it just means the density is high near x=1.
+  </div>
+
+<pre><code><span class="comment"># Draw the pdf in R</span>
+curve(3*x^2, from=0, to=1, col="darkred", lwd=2,
+      xlim=c(-0.1, 1.2), ylim=c(-0.1, 3.2),
+      main="pdf: f(x) = 3x² for x in [0,1]",
+      xlab="x", ylab="f(x)")
+abline(h=0, v=0, col="gray")
+abline(h=3, lty=2, col="steelblue")
+text(0.5, 3.1, "max = 3", col="steelblue")</code></pre>
+</div>
+
+<!-- SUMMARY TABLES -->
+<h2>Quick Reference — Integration Rules</h2>
+
+<div class="card">
+<table>
+  <tr><th>∫ ... dx</th><th>Result</th><th>Trick</th></tr>
+  <tr><td>xⁿ</td><td>xⁿ⁺¹/(n+1) + C</td><td>n ≠ −1; raise power, divide by new power</td></tr>
+  <tr><td>√x = x<sup>1/2</sup></td><td>(2/3)x<sup>3/2</sup> + C</td><td></td></tr>
+  <tr><td>√(x³) = x<sup>3/2</sup></td><td>(2/5)x<sup>5/2</sup> + C</td><td></td></tr>
+  <tr><td>1/x</td><td>ln|x| + C</td><td>special case — power rule doesn't apply</td></tr>
+  <tr><td>eˣ</td><td>eˣ + C</td><td>eˣ is its own antiderivative</td></tr>
+  <tr><td>e<sup>ax</sup></td><td>(1/a)e<sup>ax</sup> + C</td><td>divide by inner constant a</td></tr>
+</table>
+</div>
+
+<h2>Quick Reference — Integration and Distributions</h2>
+
+<div class="card">
+<table>
+  <tr><th>Task</th><th>Method</th></tr>
+  <tr><td>Find constant (a or c) for valid pdf</td><td>Set ∫f(x)dx = 1 over support, solve</td></tr>
+  <tr><td>Compute E(X)</td><td>∫x·f(x) dx over support</td></tr>
+  <tr><td>Compute P(a ≤ X ≤ b)</td><td>∫ₐᵇ f(x) dx</td></tr>
+  <tr><td>Derive CDF from pdf</td><td>F(x) = ∫<sub>left boundary</sub><sup>x</sup> f(t) dt</td></tr>
+  <tr><td>Verify CDF is correct</td><td>F′(x) = f(x), F(left)=0, F(right)=1</td></tr>
+</table>
+</div>
+
+<div class="exam-note">
+  <strong>Exam focus (exams ~late Jan):</strong> This is the last lecture. The exam will likely combine integration with distributions — expect "find a so f is a valid pdf", "compute E(X) by integration", "derive F(x) from f(x)". All antiderivative rules (especially power rule and e<sup>ax</sup>) must be memorised.
+</div>
+
+</div>
+</body>
+</html>
