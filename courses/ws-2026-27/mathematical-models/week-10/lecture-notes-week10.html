@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathematical Models — Week 10: Differentiation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.6; background: #f5f5f5; color: #222; padding: 24px; }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 1.7em; color: #1a1a2e; margin-bottom: 4px; }
+  .meta { color: #666; font-size: 0.9em; margin-bottom: 20px; }
+  h2 { font-size: 1.25em; color: #1a1a2e; margin: 28px 0 10px; border-bottom: 2px solid #dee2e6; padding-bottom: 4px; }
+  h3 { font-size: 1.05em; color: #333; margin: 18px 0 8px; }
+  p { margin-bottom: 10px; }
+  .card { background: white; border-radius: 8px; padding: 18px 22px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .banner { border-radius: 8px; padding: 16px 20px; margin-bottom: 14px; }
+  .banner-teal  { background: #e0f2f1; border-left: 5px solid #00897b; }
+  .banner-indigo{ background: #e8eaf6; border-left: 5px solid #3949ab; }
+  .banner-orange{ background: #fff3e0; border-left: 5px solid #f57c00; }
+  .banner-purple{ background: #f3e5f5; border-left: 5px solid #8e24aa; }
+  .banner-green { background: #e8f5e9; border-left: 5px solid #43a047; }
+  .banner-rose  { background: #fce4ec; border-left: 5px solid #e91e63; }
+  .banner h3 { margin-top: 0; }
+  .formula { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 10px 16px; font-family: 'Courier New', monospace; font-size: 1.0em; margin: 8px 0; }
+  .formula strong { color: #1a1a2e; font-size: 1.05em; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.9em; }
+  th { background: #1a1a2e; color: white; padding: 7px 10px; text-align: left; }
+  td { padding: 6px 10px; border-bottom: 1px solid #dee2e6; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f9fa; }
+  tr.highlight td { background: #fff3e0; font-weight: bold; }
+  tr.new-dist td { background: #e8f5e9; font-weight: bold; }
+  pre { background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 14px 16px; font-size: 0.88em; overflow-x: auto; margin: 10px 0; }
+  code { font-family: 'Courier New', monospace; }
+  .comment { color: #6c7086; }
+  .step-box { border-left: 3px solid #3949ab; padding: 8px 14px; margin: 8px 0; background: #f8f9ff; border-radius: 0 6px 6px 0; }
+  .step-box.teal { border-color: #00897b; background: #f0faf9; }
+  .step-box.orange { border-color: #f57c00; background: #fff9f0; }
+  .step-box strong { color: #3949ab; }
+  .step-box.teal strong { color: #00897b; }
+  .step-box.orange strong { color: #f57c00; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0; }
+  .box { background: #f8f9fa; border-radius: 6px; padding: 12px 16px; }
+  .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ex-item { background: white; border-radius: 6px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.07); border-top: 3px solid #3949ab; }
+  .ex-item.chain { border-top-color: #00897b; }
+  .ex-item.product { border-top-color: #f57c00; }
+  .ex-item.quotient { border-top-color: #8e24aa; }
+  .ex-item h4 { margin: 0 0 6px; font-size: 0.9em; color: #666; font-weight: 600; }
+  .ex-item .given { font-family: monospace; font-size: 0.95em; color: #333; margin-bottom: 6px; }
+  .ex-item .answer { font-family: monospace; color: #1a1a2e; font-weight: bold; border-top: 1px dashed #dee2e6; padding-top: 6px; margin-top: 6px; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 0.75em; font-weight: 600; margin-left: 6px; }
+  .badge-blue { background: #e8eaf6; color: #3949ab; }
+  .badge-green { background: #e8f5e9; color: #2e7d32; }
+  .badge-orange { background: #fff3e0; color: #e65100; }
+  .badge-purple { background: #f3e5f5; color: #7b1fa2; }
+  hr { border: none; border-top: 1px solid #dee2e6; margin: 20px 0; }
+  .warn { background: #fff8e1; border-left: 4px solid #ffc107; padding: 10px 14px; border-radius: 4px; margin: 10px 0; font-size: 0.9em; }
+  @media print { body { background: white; padding: 0; } .container { max-width: 100%; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Mathematical Models — Week 10</h1>
+<div class="meta">Prof. Dr. Marlene Müller &nbsp;|&nbsp; Tuesday, December 8, 2026 &nbsp;|&nbsp; Exercises 7</div>
+
+<!-- PART 1: FUNCTIONS -->
+<h2>Part 1 — Functions: Domain, Image, Invertibility</h2>
+
+<div class="card">
+  <table>
+    <tr><th>Concept</th><th>Definition</th><th>How to find it</th></tr>
+    <tr><td><strong>Domain</strong></td><td>All valid input values x</td><td>Exclude: division by 0, sqrt of negative, ln of non-positive</td></tr>
+    <tr><td><strong>Image (Range)</strong></td><td>All possible output values f(x)</td><td>Sketch the graph, see which y-values are reachable</td></tr>
+    <tr><td><strong>Invertible</strong></td><td>Each output from exactly one input</td><td>Horizontal line test: does any horizontal line hit twice?</td></tr>
+  </table>
+</div>
+
+<div class="two-col">
+  <div class="box">
+    <strong>(i) f(x) = 2x + 1</strong> <span class="badge badge-blue">Linear</span><br>
+    Domain: ℝ &nbsp;|&nbsp; Image: ℝ<br>
+    Invertible: <span style="color:#43a047">✓ Yes</span> — strictly increasing<br>
+    Inverse: f⁻¹(x) = (x−1)/2
+  </div>
+  <div class="box">
+    <strong>(iii) f(x) = e<sup>−x+1</sup> + 2</strong> <span class="badge badge-orange">Exponential</span><br>
+    Domain: ℝ &nbsp;|&nbsp; Image: (2, ∞)<br>
+    <em>e<sup>(anything)</sup> &gt; 0, so f(x) &gt; 2</em><br>
+    Invertible: <span style="color:#43a047">✓ Yes</span> — strictly decreasing
+  </div>
+</div>
+<div class="two-col" style="margin-top:10px">
+  <div class="box">
+    <strong>(ii) Piecewise function</strong> <span class="badge badge-purple">Piecewise</span><br>
+    Domain: [0, 3]<br>
+    Jumps at x=2 (x² gives 4, 3−x gives 1) and x=3<br>
+    Invertible: <span style="color:#e53935">✗ No</span> — discontinuities & overlapping outputs
+  </div>
+  <div class="box">
+    <strong>(iv) f(x) = 1/(x²+1)</strong> <span class="badge badge-green">Rational</span><br>
+    Domain: ℝ &nbsp;|&nbsp; Image: (0, 1]<br>
+    <em>x²+1 ≥ 1, so f(x) ≤ 1; x²+1 &gt; 0 always</em><br>
+    Invertible: <span style="color:#e53935">✗ No</span> — symmetric: f(1) = f(−1) = ½
+  </div>
+</div>
+
+<!-- PART 2: DIFFERENTIATION RULES -->
+<h2>Part 2 — Differentiation Rules</h2>
+
+<div class="banner banner-indigo">
+  <h3>Core Rules — Memorise These</h3>
+  <div class="two-col">
+    <table>
+      <tr><th>Rule</th><th>Formula</th></tr>
+      <tr><td>Constant</td><td>d/dx(c) = 0</td></tr>
+      <tr><td>Power</td><td>d/dx(xⁿ) = nxⁿ⁻¹</td></tr>
+      <tr><td>Sum / diff</td><td>(f ± g)′ = f′ ± g′</td></tr>
+      <tr><td>Const × f</td><td>(c·f)′ = c·f′</td></tr>
+      <tr><td>Product</td><td>(fg)′ = f′g + fg′</td></tr>
+      <tr><td>Quotient</td><td>(f/g)′ = (f′g − fg′)/g²</td></tr>
+      <tr><td>Chain</td><td>(f(g(x)))′ = f′(g)·g′</td></tr>
+    </table>
+    <table>
+      <tr><th>f(x)</th><th>f′(x)</th></tr>
+      <tr><td>eˣ</td><td>eˣ</td></tr>
+      <tr><td>e<sup>g(x)</sup></td><td>e<sup>g(x)</sup>·g′(x)</td></tr>
+      <tr><td>ln(x)</td><td>1/x</td></tr>
+      <tr><td>ln(g(x))</td><td>g′(x)/g(x)</td></tr>
+      <tr><td>sin(x)</td><td>cos(x)</td></tr>
+      <tr><td>cos(x)</td><td>−sin(x)</td></tr>
+    </table>
+  </div>
+</div>
+
+<h3>Exercise 2 — All 13 Derivatives</h3>
+
+<div class="ex-grid">
+
+  <div class="ex-item">
+    <h4>(a) Power rule</h4>
+    <div class="given">f(x) = 10x⁸ − 5x⁷ + 2</div>
+    <div class="answer">f′(x) = 80x⁷ − 35x⁶</div>
+  </div>
+
+  <div class="ex-item">
+    <h4>(b) Power rule — √x = x<sup>1/2</sup></h4>
+    <div class="given">f(x) = 3x³ − 3√x</div>
+    d/dx(x<sup>1/2</sup>) = (1/2)x<sup>−1/2</sup> = 1/(2√x)
+    <div class="answer">f′(x) = 9x² − 3/(2√x)</div>
+  </div>
+
+  <div class="ex-item">
+    <h4>(c) Combine first: x²√x = x<sup>5/2</sup></h4>
+    <div class="given">f(x) = x²√x = x<sup>5/2</sup></div>
+    <div class="answer">f′(x) = (5/2)x<sup>3/2</sup></div>
+  </div>
+
+  <div class="ex-item product">
+    <h4>(d) Product rule <span class="badge badge-orange">fg</span></h4>
+    <div class="given">f(x) = x⁴eˣ</div>
+    u=x⁴ → u′=4x³ &nbsp;|&nbsp; v=eˣ → v′=eˣ
+    <div class="answer">f′(x) = eˣ(4x³ + x⁴) = x³eˣ(x+4)</div>
+  </div>
+
+  <div class="ex-item product">
+    <h4>(e) Product rule <span class="badge badge-orange">fg</span></h4>
+    <div class="given">f(x) = x⁻⁴eˣ</div>
+    u=x⁻⁴ → u′=−4x⁻⁵
+    <div class="answer">f′(x) = eˣ(x−4)/x⁵</div>
+  </div>
+
+  <div class="ex-item quotient">
+    <h4>(f) Quotient rule <span class="badge badge-purple">f/g</span></h4>
+    <div class="given">f(x) = (x−1)/(x+1)</div>
+    f′g−fg′ = 1·(x+1)−(x−1)·1 = 2
+    <div class="answer">f′(x) = 2/(x+1)²</div>
+  </div>
+
+  <div class="ex-item quotient">
+    <h4>(g) Simplify then differentiate</h4>
+    <div class="given">f(x) = (3x²+4)/(2x)</div>
+    = (3/2)x + 2x⁻¹ &nbsp; ← split the fraction
+    <div class="answer">f′(x) = 3/2 − 2/x²</div>
+  </div>
+
+  <div class="ex-item">
+    <h4>(h) Trig</h4>
+    <div class="given">f(x) = sin(x) − cos(x)</div>
+    d/dx(cos) = −sin, so −d/dx(cos) = +sin
+    <div class="answer">f′(x) = cos(x) + sin(x)</div>
+  </div>
+
+  <div class="ex-item chain">
+    <h4>(i) Chain rule <span class="badge badge-green">◦</span></h4>
+    <div class="given">f(x) = √(2x+1)</div>
+    outer: (u)<sup>1/2</sup> → (1/2)u<sup>−1/2</sup><br>
+    inner: u=2x+1 → u′=2
+    <div class="answer">f′(x) = 1/√(2x+1)</div>
+  </div>
+
+  <div class="ex-item chain">
+    <h4>(j) Chain rule <span class="badge badge-green">◦</span></h4>
+    <div class="given">f(x) = e<sup>sin(x)</sup></div>
+    outer: e<sup>u</sup> → e<sup>u</sup><br>
+    inner: sin(x) → cos(x)
+    <div class="answer">f′(x) = e<sup>sin(x)</sup>·cos(x)</div>
+  </div>
+
+  <div class="ex-item chain">
+    <h4>(k) Chain rule <span class="badge badge-green">◦</span></h4>
+    <div class="given">f(x) = e<sup>3x⁵+x</sup></div>
+    inner: 3x⁵+x → 15x⁴+1
+    <div class="answer">f′(x) = e<sup>3x⁵+x</sup>·(15x⁴+1)</div>
+  </div>
+
+  <div class="ex-item chain">
+    <h4>(l) Chain rule with ln</h4>
+    <div class="given">f(x) = ln(x⁴−x)</div>
+    d/dx ln(u) = u′/u<br>
+    u=x⁴−x → u′=4x³−1
+    <div class="answer">f′(x) = (4x³−1)/(x⁴−x)</div>
+  </div>
+
+</div>
+
+<div class="banner banner-orange" style="margin-top:14px">
+  <h3>(m) f(x) = x<sup>sin(2x)</sup> — Exponential Trick</h3>
+  <p>Can't use power rule — the exponent depends on x. <strong>Rewrite using e<sup>ln</sup></strong>:</p>
+  <div class="formula">x<sup>sin(2x)</sup> = e<sup>sin(2x)·ln(x)</sup></div>
+  <p>Now differentiate with chain + product rule. Let g(x) = sin(2x)·ln(x):</p>
+  <div class="step-box orange"><strong>Product rule on g(x):</strong><br>
+  g′(x) = 2cos(2x)·ln(x) + sin(2x)·(1/x)</div>
+  <div class="step-box teal" style="margin-top:8px"><strong>Final answer:</strong><br>
+  f′(x) = x<sup>sin(2x)</sup>·[2cos(2x)·ln(x) + sin(2x)/x]</div>
+</div>
+
+<!-- PART 3: HIGHER-ORDER -->
+<h2>Part 3 — Higher-Order Derivatives (Exercise 3)</h2>
+
+<div class="card">
+  <p>Just keep differentiating. f″ = derivative of f′, f‴ = derivative of f″.</p>
+  <table>
+    <tr><th>Function</th><th>f′(x)</th><th>f″(x)</th><th>f‴(x)</th></tr>
+    <tr>
+      <td>(a) x⁴ + 2x</td>
+      <td>4x³ + 2</td>
+      <td>12x²</td>
+      <td><strong>24x</strong></td>
+    </tr>
+    <tr>
+      <td>(b) e<sup>2x</sup></td>
+      <td>2e<sup>2x</sup></td>
+      <td>4e<sup>2x</sup></td>
+      <td><strong>8e<sup>2x</sup></strong> &nbsp;<em>(×2 each time)</em></td>
+    </tr>
+    <tr>
+      <td>(c) sin(x)</td>
+      <td>cos(x)</td>
+      <td>−sin(x)</td>
+      <td><strong>−cos(x)</strong> &nbsp;<em>(cycle of 4)</em></td>
+    </tr>
+    <tr>
+      <td>(d) 5x⁵+3cos(x)−eˣ</td>
+      <td>25x⁴−3sin(x)−eˣ</td>
+      <td>100x³−3cos(x)−eˣ</td>
+      <td><strong>300x²+3sin(x)−eˣ</strong></td>
+    </tr>
+  </table>
+  <p style="margin-top:10px; color:#555; font-size:0.9em">Pattern (b): f<sup>(n)</sup>(e<sup>2x</sup>) = 2ⁿe<sup>2x</sup> &nbsp;|&nbsp; Pattern (c): sin cycle: sin→cos→−sin→−cos→sin…</p>
+</div>
+
+<!-- PART 4: PARAMETER DERIVATIVES -->
+<h2>Part 4 — Derivatives with Respect to a Specific Variable (Exercise 4)</h2>
+
+<div class="card">
+  <p>When a function has multiple letters, treat all <em>except the stated variable</em> as constants (like numbers).</p>
+  <table>
+    <tr><th>Function</th><th>Variable</th><th>Constants</th><th>Derivative</th></tr>
+    <tr>
+      <td>(a) 1 − e<sup>−ab</sup></td>
+      <td>b</td>
+      <td>a</td>
+      <td>Chain: inner = −ab → d/db = −a → <strong>a·e<sup>−ab</sup></strong></td>
+    </tr>
+    <tr>
+      <td>(b) e<sup>2ac+b</sup></td>
+      <td>c</td>
+      <td>a, b</td>
+      <td>Chain: inner = 2ac+b → d/dc = 2a → <strong>2a·e<sup>2ac+b</sup></strong></td>
+    </tr>
+    <tr>
+      <td>(c) 1 − e<sup>−αy<sup>β</sup></sup></td>
+      <td>y</td>
+      <td>α, β</td>
+      <td>Chain: inner = −αy<sup>β</sup> → d/dy = −αβy<sup>β−1</sup> → <strong>αβy<sup>β−1</sup>·e<sup>−αy<sup>β</sup></sup></strong></td>
+    </tr>
+    <tr>
+      <td>(d) μ − 1/(ν+θ)</td>
+      <td>θ</td>
+      <td>μ, ν</td>
+      <td>d/dθ(ν+θ)⁻¹ = −(ν+θ)⁻²·1 → <strong>1/(ν+θ)²</strong></td>
+    </tr>
+  </table>
+</div>
+
+<!-- PART 5: OPTIMIZATION -->
+<h2>Part 5 — Optimization: Local Minima and Maxima (Exercise 5)</h2>
+
+<div class="banner banner-teal">
+  <h3>Method: Second Derivative Test</h3>
+  <p><strong>Step 1:</strong> Set f′(x) = 0, solve for critical points.</p>
+  <p><strong>Step 2:</strong> Evaluate f″ at each critical point:</p>
+  <div class="two-col" style="margin-top:8px">
+    <div class="box">f″(x) &gt; 0 → <strong>Local minimum</strong><br>(concave up = bowl shape)</div>
+    <div class="box">f″(x) &lt; 0 → <strong>Local maximum</strong><br>(concave down = hill shape)</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>f(x) = x³ − 3x − 1</h3>
+
+  <div class="step-box"><strong>Step 1 — Critical points:</strong><br>
+  f′(x) = 3x² − 3 = 3(x−1)(x+1) = 0<br>
+  → <strong>x = −1</strong> and <strong>x = 1</strong>
+  </div>
+
+  <div class="step-box teal" style="margin-top:8px"><strong>Step 2 — Second derivative:</strong><br>
+  f″(x) = 6x
+  </div>
+
+  <div style="margin-top: 12px">
+  <table>
+    <tr><th>x</th><th>f″(x)</th><th>f(x)</th><th>Conclusion</th></tr>
+    <tr><td><strong>−1</strong></td><td>6·(−1) = −6 &lt; 0</td><td>(−1)³−3(−1)−1 = <strong>1</strong></td><td>⬆ Local <strong>maximum</strong> at (−1, 1)</td></tr>
+    <tr><td><strong>1</strong></td><td>6·(1) = +6 &gt; 0</td><td>(1)³−3(1)−1 = <strong>−3</strong></td><td>⬇ Local <strong>minimum</strong> at (1, −3)</td></tr>
+  </table>
+  </div>
+
+<pre><code><span class="comment"># Draw in R and mark the critical points</span>
+curve(x^3 - 3*x - 1, from=-3, to=3, col="darkblue", lwd=2,
+      main="f(x) = x³ - 3x - 1")
+abline(h=0, col="gray", lty=2)
+points(c(-1, 1), c(1, -3), col=c("red","blue"), pch=19, cex=1.5)
+legend("topright", c("local max (-1,1)","local min (1,-3)"),
+       col=c("red","blue"), pch=19)</code></pre>
+</div>
+
+<!-- PART 6: pdf = F'(x) -->
+<h2>Part 6 — pdf = F′(x): Calculus Meets Distributions (Exercise 6)</h2>
+
+<div class="banner banner-purple">
+  <h3>Key Rule for Continuous Random Variables</h3>
+  <div class="formula"><strong>f(x) = F′(x)</strong></div>
+  <p>The <strong>probability density function (pdf)</strong> is the first derivative of the <strong>CDF</strong>.</p>
+  <p>Intuitively: CDF accumulates probability as x increases; differentiating gives the rate of accumulation = the density.</p>
+</div>
+
+<div class="card">
+  <h3>(a) Uniform Distribution — verify our formula</h3>
+  <p>Given CDF: F(x) = (x−a)/(b−a) for a ≤ x ≤ b</p>
+  <div class="step-box"><strong>Differentiate:</strong><br>
+  d/dx[(x−a)/(b−a)] = 1/(b−a) &nbsp; ← constant denominator, numerator derivative is 1
+  </div>
+  <div class="step-box teal" style="margin-top:8px"><strong>Result: f(x) = 1/(b−a)</strong> ✓ — matches the Uniform pdf we know!</div>
+</div>
+
+<div class="card">
+  <h3>(b) Exponential Distribution — NEW distribution!</h3>
+  <p>Given CDF: F(x) = 1 − e<sup>−λx</sup> for x ≥ 0</p>
+  <div class="step-box"><strong>Differentiate (chain rule):</strong><br>
+  F′(x) = d/dx[1] − d/dx[e<sup>−λx</sup>]<br>
+  = 0 − e<sup>−λx</sup>·(−λ)<br>
+  = λe<sup>−λx</sup>
+  </div>
+  <div class="step-box teal" style="margin-top:8px"><strong>Result: f(x) = λe<sup>−λx</sup> for x ≥ 0</strong> — the Exponential pdf!</div>
+
+  <div style="margin-top:14px">
+  <table>
+    <tr><th colspan="2">Exponential Distribution: X ~ Exp(λ)</th></tr>
+    <tr><td><strong>What it models</strong></td><td>Waiting time between events (continuous version of Geometric)</td></tr>
+    <tr><td><strong>pdf</strong></td><td>f(x) = λe<sup>−λx</sup>, x ≥ 0</td></tr>
+    <tr><td><strong>CDF</strong></td><td>F(x) = 1 − e<sup>−λx</sup></td></tr>
+    <tr><td><strong>E(X)</strong></td><td>1/λ</td></tr>
+    <tr><td><strong>Var(X)</strong></td><td>1/λ²</td></tr>
+  </table>
+  </div>
+
+  <div class="warn" style="margin-top:12px">
+    <strong>Fraud example:</strong> Fraud alerts arrive at rate λ = 3/hour. Time between alerts X ~ Exp(3).
+    E(X) = 1/3 hr = 20 min. P(wait &lt; 10 min) = P(X &lt; 1/6) = 1 − e<sup>−3×(1/6)</sup> = 1 − e<sup>−0.5</sup> ≈ 0.39.
+  </div>
+
+<pre><code><span class="comment"># Exponential in R: dexp, pexp, qexp, rexp</span>
+pexp(1/6, rate=3)     <span class="comment"># P(X < 10 min) where time is in hours → ~0.39</span>
+curve(dexp(x, rate=3), from=0, to=3, col="darkred", lwd=2,
+      main="Exp(3): time between fraud alerts")</code></pre>
+</div>
+
+<!-- DISTRIBUTION TABLE -->
+<h2>All Distributions — Complete Reference</h2>
+
+<div class="card">
+<table>
+  <tr><th>Distribution</th><th>Type</th><th>pdf / formula</th><th>E(X)</th><th>Var(X)</th></tr>
+  <tr><td>Bernoulli B(1,p)</td><td>Discrete</td><td>p^k(1−p)^(1−k)</td><td>p</td><td>p(1−p)</td></tr>
+  <tr><td>Binomial B(n,p)</td><td>Discrete</td><td>C(n,k)·p^k·(1−p)^(n−k)</td><td>np</td><td>np(1−p)</td></tr>
+  <tr><td>Geometric Geo(p)</td><td>Discrete</td><td>p·(1−p)^(k−1)</td><td>1/p</td><td>(1−p)/p²</td></tr>
+  <tr><td>Poisson Poi(λ)</td><td>Discrete</td><td>e<sup>−λ</sup>·λ^k/k!</td><td>λ</td><td>λ</td></tr>
+  <tr><td>Hypergeometric H(N,M,n)</td><td>Discrete</td><td>C(M,k)·C(N−M,n−k)/C(N,n)</td><td>nM/N</td><td>—</td></tr>
+  <tr><td>Uniform U[a,b]</td><td>Continuous</td><td>1/(b−a)</td><td>(a+b)/2</td><td>(b−a)²/12</td></tr>
+  <tr class="new-dist"><td>Exponential Exp(λ) ← NEW</td><td>Continuous</td><td>λe<sup>−λx</sup></td><td>1/λ</td><td>1/λ²</td></tr>
+</table>
+</div>
+
+</div>
+</body>
+</html>
